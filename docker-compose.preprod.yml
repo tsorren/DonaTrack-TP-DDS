@@ -321,6 +321,10 @@ services:
       - INCENTIVOS_URL=http://api-gateway:8086
       - LOGISTICA_URL=http://api-gateway:8086
       - SPRING_MAIN_BANNER_MODE=off
+      - MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED=true
+      - MANAGEMENT_OTLP_METRICS_EXPORT_URL=http://otel-lgtm:4318/v1/metrics
+      - MANAGEMENT_OTLP_METRICS_EXPORT_STEP=15s
+      - MANAGEMENT_OTLP_METRICS_EXPORT_BASE_TIME_UNIT=seconds
     depends_on:
       postgres:
         condition: service_healthy

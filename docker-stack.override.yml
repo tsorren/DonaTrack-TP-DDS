@@ -41,6 +41,7 @@ services:
     healthcheck: *salud-replicado
 
   cliente-liviano:
+    environment: *instancia
     deploy:
       <<: *replicado
       resources:
