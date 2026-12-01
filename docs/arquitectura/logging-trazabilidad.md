@@ -84,6 +84,8 @@ El span del servidor lo abre Micrometer Tracing (puente OpenTelemetry) antes de 
 
 `docker-compose.preprod.yml` prende las tres señales hacia `otel-lgtm` en los cinco módulos con `common-lib` (métricas cada 15 s y en segundos, como esperan alertas y tableros), y el stack de Swarm las hereda. En Swarm, `docker-stack.override.yml` le pone a cada réplica su slot como `service.instance.id`: el contenedor que reemplaza a uno caído sigue en la misma serie, que es lo que mira la alerta de reinicios.
 
+La latencia HTTP (`http.server.requests`) sale con ocho cubetas fijas, de 25 ms a 5 s: sin cubetas, por OTLP solo llega `le="+Inf"` y los percentiles p50, p95 y p99 de los tableros dan NaN. La fija `OtlpValoresPorDefecto` en los cinco módulos con `common-lib` y `application.properties` en el cliente liviano. Se eligieron fijas y no el histograma completo (`percentiles-histogram`) porque este tiene unas 70 cubetas por serie.
+
 El muestreo queda en 1.0 por defecto (entorno de demostración); se baja con `MANAGEMENT_TRACING_SAMPLING_PROBABILITY`, salvo en los pedidos con `X-Trace-Id` adoptado, que se muestrean siempre (el padre remoto llega muestreado). Cualquier `application.properties` o variable de entorno pisa estos valores.
 
 El envío usa el emisor con el `HttpClient` de la JDK (`opentelemetry-exporter-sender-jdk`): el de okhttp que trae el starter arrastra okhttp 5 y rompe el cliente de MinIO, que usa okhttp 4. `[VERIFIED]` 2026-11-19: con los dos endpoints apuntando a un receptor de prueba, `api-gateway` mandó `POST /v1/traces` y `POST /v1/logs`.
