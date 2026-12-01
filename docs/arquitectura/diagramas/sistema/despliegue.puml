@@ -1,0 +1,112 @@
+@startuml despliegue
+' Fuente: rama ENTREGA_7 (a5d3c9e47). docker-compose.preprod.yml + docker-stack.override.yml,
+' convertidos a stack por scripts/swarm/generar-stack.js (puertos publicados y red overlay).
+' ADR 20261118: despliegue en Docker Swarm de un nodo con réplicas.
+!include ../common/tema-lucid.puml
+left to right direction
+skinparam nodesep 22
+skinparam ranksep 70
+skinparam node {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontSize 16
+}
+skinparam component {
+  FontSize 13
+  BorderThickness 1.6
+}
+
+$titulo("Diagrama de Despliegue")
+
+node "Dispositivo del usuario" as N_USER {
+  component "Navegador Web" as nav $NAVEGADOR
+}
+
+node "Internet (simulado)" as N_EXT {
+  component "Red Social (simulada)\nhttpbin.org" as red $EXTERNO
+}
+
+node "Servidor — Docker Swarm (1 nodo manager) · red overlay donatrack_preprod-network" as N_SWARM {
+
+  node "Borde" as N_BORDE {
+    component "cliente-liviano\n:8090 (publicado) · réplicas N · 640M" as cli $INTERNO
+    component "api-gateway\n:8086 · réplicas N · 448M" as gw $INTERNO
+    component "keycloak (auth-service)\n:8080 (publicado en :8180) · 1024M" as kc $INTERNO
+    component "redis 7.4-alpine\nrate limiting" as redis #FFC9A8
+  }
+
+  node "Servicios de negocio" as N_SERV {
+    component "donaciones-service\n:8080 · réplicas N · 640M" as dona $INTERNO
+    component "logistica-service\n:8083 · réplicas N · 640M" as logi $INTERNO
+    component "incentivos-service\n:8082 · réplicas N · 640M" as ince $INTERNO
+    component "notificaciones-service\n:8081 · réplicas N · 640M" as noti $INTERNO
+  }
+
+  node "Datos y mensajería" as N_DATOS {
+    database "postgres:16-alpine\n:5432 · 384M\nuna base por servicio: donaciones,\nincentivos, notificaciones, cliente, keycloak" as pg $POSTGRES
+    database "mongo 7.0\n:27017 · 512M\nbase: logistica" as mongo #F08BE0
+    queue "rabbitmq:3.13-alpine\n:5672 (AMQP) · :15692 (métricas) · 768M" as mq $RABBIT
+    component "minio\n:9000 · consola :9001 · 256M" as minio $MINIO
+  }
+
+  node "Automatización y observabilidad" as N_OPS {
+    component "n8n 2.37.7\n:5678 · 640M" as n8n #D7DBFF
+    component "grafana/otel-lgtm 0.8.2\n(colector OTel + Prometheus + Loki + Tempo + Grafana)\nOTLP :4318 · Grafana :3000 (publicado) · 1024M" as obs #E3E5E8
+  }
+}
+
+nav --> cli : HTTPS vía túnel (:8090)
+nav --> kc : HTTPS vía túnel (login OIDC, :8180)
+cli --> gw : HTTP
+cli --> kc : OIDC
+gw --> redis : RESP
+gw ..> kc : JWKS
+
+gw -[$L_HTTP]-> dona : HTTP/REST · GraphQL
+gw -[$L_HTTP]-> logi : HTTP/REST
+gw -[$L_HTTP]-> ince : HTTP/REST
+gw -[$L_HTTP]-> noti : HTTP/REST
+
+dona ..> kc : JWKS
+logi ..> kc : JWKS
+ince ..> kc : JWKS
+noti ..> kc : JWKS
+
+dona -[$L_SQL]-> pg : JDBC
+ince -[$L_SQL]-> pg : JDBC
+noti -[$L_SQL]-> pg : JDBC
+cli -[$L_SQL]-> pg : JDBC (sesiones)
+kc -[$L_SQL]-> pg : JDBC
+logi -[$L_SQL]-> mongo : TCP/IP
+
+dona -[$L_AMQP]-> mq : AMQP
+logi -[$L_AMQP]-> mq : AMQP
+ince -[$L_AMQP]-> mq : AMQP
+noti -[$L_AMQP]-> mq : AMQP
+kc -[$L_AMQP]-> mq : AMQP (correos)
+
+dona -[$L_S3]-> minio : S3
+logi -[$L_S3]-> minio : S3
+ince -[$L_S3]-> minio : S3
+
+ince --> n8n : HTTP (webhooks)
+n8n --> red : HTTPS (httpbin.org)
+
+N_SERV ..> obs : OTLP/HTTP :4318 (métricas, trazas, logs)
+gw ..> obs : OTLP/HTTP :4318 (métricas, trazas, logs)
+cli ..> obs : OTLP/HTTP :4318 (métricas)
+
+legend bottom left
+|<#B5F3EC>      | Externo |
+|<#FCD5F3>      | Interno |
+|<#DC8BFA>      | Base de datos |
+|<#6DB1FF>      | Message broker |
+|<#C3F5C5>      | Almacenamiento de archivos |
+|<#D7DBFF>      | Automatización (propia del stack) |
+N = DONATRACK_REPLICAS (1 por defecto, 2 en la defensa). Límites de memoria: docker-stack.override.yml.
+Puertos publicados fuera del nodo: solo 8090 (cliente liviano), 8180 (Keycloak) y 3000 (Grafana); el resto queda en la red overlay.
+JWKS (punteado): el gateway y los cuatro servicios validan el JWT con donatrack.seguridad.habilitada=true (por defecto en Swarm).
+No se despliegan: los envíos de SMS, WhatsApp y correo (adapters simulados dentro de notificaciones-service), el planificador de rutas
+(simulador dentro de logistica-service) ni el proveedor de logística externo (solo en docker-compose.demo.yml: 2.ª instancia de logistica-service en :8084).
+endlegend
+@enduml

@@ -1,0 +1,911 @@
+@startuml clases-donaciones
+' Fuente: donaciones-service/src/main/java/grupo5/donaciones/models — rama ENTREGA_7 (a5d3c9e47)
+' Solo dominio: agregados, entidades, value objects, enums y patrones. Sin getters ni infraestructura.
+!include ../common/tema-lucid.puml
+!include ../common/tema-clases.puml
+
+$titulo("Servicio de Donaciones - Dominio")
+
+' =============================== PERSONAS ===============================
+package "PERSONAS" as P_PERSONAS {
+  abstract class Persona <<Abstract>> <<sealed>> <<AggregateRoot>> $ABSTRACTA {
+    - id: UUID {final}
+    - tipoDocumento: TipoDocumento
+    - documento: String
+    - direccion: Direccion
+    - mediosDeContacto: List<MedioDeContacto>
+    --
+    + actualizarDocumento(TipoDocumento, String): void
+    + actualizarDireccion(Direccion): void
+    + agregarMedioDeContacto(MedioDeContacto): void
+    + quitarMedioDeContacto(MedioDeContacto): void
+    + definirMedioDeContactoPredeterminado(MedioDeContacto): void
+    + esDuplicadaDe(Persona): Boolean
+    + entraEnConflictoCon(Persona): boolean
+    + direccionesDeCorreo(): List<String>
+    + {abstract} estaAnonimizada(): boolean
+  }
+  class Humana <<final>> {
+    - nombre: String
+    - apellido: String
+    - genero: Genero
+    - fechaNacimiento: LocalDate
+    --
+    + actualizar(String, String, LocalDate, Genero): void
+    + estaAnonimizada(): boolean
+    + anonimizar(): void
+  }
+  class Juridica <<final>> {
+    - razonSocial: String
+    - tipo: TipoJuridico
+    - rubro: String
+    - representantes: List<Humana>
+    --
+    + actualizar(String, TipoJuridico, String): void
+    + agregarRepresentante(Humana): void
+    + quitarRepresentante(Humana): void
+    + estaAnonimizada(): boolean
+    + anonimizar(): void
+  }
+  abstract class MedioDeContacto <<Abstract>> $ABSTRACTA {
+    - esPredeterminado: Boolean
+  }
+  class Correo {
+    - direccionCorreo: String
+    --
+    + anonimizar(): void
+  }
+  class Telefono {
+    - caracteristica: String
+    - codigoArea: String
+    - numero: String
+    - tipo: TipoTelefono
+    --
+    + obtenerNumeroCompleto(): String
+    + anonimizar(): void
+  }
+  class Direccion <<Record>> {
+    calle: String
+    altura: Integer
+    piso: Integer
+    departamento: String
+    codigoPostal: String
+    localidad: Localidad
+  }
+  class Localidad <<Record>> {
+    nombre: String
+    provincia: Provincia
+  }
+  class Provincia <<Record>> {
+    nombre: String
+    pais: Pais
+  }
+  class Pais <<Record>> {
+    nombre: String
+  }
+  class AceptacionLegales <<Record>> <<AggregateRoot>> {
+    id: UUID
+    personaId: UUID
+    version: int
+    aceptadaEn: LocalDateTime
+  }
+  class PersonaFactory {
+    + {static} crearHumana(...): Humana
+    + {static} crearHumanaConId(...): Humana
+    + {static} crearJuridica(...): Juridica
+  }
+  interface Anonimizable $ABSTRACTA {
+    + anonimizar(): void
+  }
+  enum TipoDocumento <<Enum>> $ENUM {
+    DNI
+    PASAPORTE
+    LIBRETA
+    CUIT
+  }
+  enum Genero <<Enum>> $ENUM {
+    PREFIERO_NO_DECIR
+    HOMBRE
+    MUJER
+    NO_BINARIO
+  }
+  enum TipoJuridico <<Enum>> $ENUM {
+    GUBERNAMENTAL
+    ONG
+    EMPRESA
+    INSTITUCION
+  }
+  enum TipoTelefono <<Enum>> $ENUM {
+    ESTANDAR
+    WHATSAPP
+  }
+
+  Persona <|-- Humana
+  Persona <|-- Juridica
+  Anonimizable <|.. Persona
+  Anonimizable <|.. MedioDeContacto
+  MedioDeContacto <|-- Correo
+  MedioDeContacto <|-- Telefono
+  Persona *--> "*" MedioDeContacto
+  Persona *--> "0..1" Direccion
+  Juridica "0..1" o--> "1..*" Humana : representantes
+  Direccion *-right-> Localidad
+  Localidad *-right-> Provincia
+  Provincia *-right-> Pais
+  Persona -right-> TipoDocumento
+  Humana -right-> Genero
+  Juridica -right-> TipoJuridico
+  Telefono -right-> TipoTelefono
+  PersonaFactory ..> Persona : crea
+  AceptacionLegales ..> Persona : «por id»
+}
+
+' =============================== DONANTES ===============================
+package "DONANTES" as P_DONANTES {
+  class Donante <<AggregateRoot>> {
+    - id: UUID {final}
+    - activo: boolean
+    - mostrarNombre: boolean
+    - fechaAlta: LocalDateTime
+    --
+    + personaId(): UUID
+    + muestraNombre(): boolean
+    + mostrarNombre(boolean): void
+    + darDeBaja(): boolean
+    + reactivar(): boolean
+    + anonimizar(): void
+  }
+  class Archivo <<AggregateRoot>> {
+    - id: UUID {final}
+    - path: String
+    - nombreOriginal: String
+    - subidoEn: LocalDateTime
+    - estado: EstadoArchivo
+    - totalFilas: Integer
+    - creadas: int
+    - actualizadas: int
+    - conError: int
+    - ultimos: List<UltimoImportado>
+    --
+    + marcarComoProcesando(): void
+    + iniciarConteo(int): void
+    + registrarCreada(String): void
+    + registrarActualizada(String): void
+    + registrarError(): void
+    + finalizarProcesamiento(): void
+    + marcarComoError(): void
+  }
+  class FilaConError <<Record>> {
+    archivoId: UUID
+    linea: int
+    motivo: MotivoErrorFila
+    codigo: String
+  }
+  class DonanteParser {
+    + procesarLinea(String, String[]): Map<String, String>
+  }
+  interface CargadorDonantes $ABSTRACTA {
+    + contarFilas(InputStream): int
+    + leerPorTandas(InputStream, int, Consumer<List<FilaPadron>>): void
+  }
+  class FilaPadron <<Record>> {
+    linea: int
+    campos: Map<String, String>
+    --
+    + formatoValido(): boolean
+  }
+  class UltimoImportado <<Record>> {
+    nombre: String
+    resultado: Resultado
+  }
+  enum "UltimoImportado.Resultado" as ResultadoImportado <<Enum>> $ENUM {
+    NUEVO
+    ACTUALIZADO
+  }
+  UltimoImportado -right-> ResultadoImportado
+  enum EstadoArchivo <<Enum>> $ENUM {
+    PENDIENTE
+    PROCESANDO
+    PROCESADO
+    PROCESADO_CON_ERRORES
+    ERROR
+  }
+  enum MotivoErrorFila <<Enum>> $ENUM {
+    FORMATO_INVALIDO
+    DATOS_INVALIDOS
+    DONANTE_DADO_DE_BAJA
+    PERSONA_DUPLICADA_EN_CONFLICTO
+    ERROR_INESPERADO
+  }
+  Archivo -right-> EstadoArchivo
+  FilaConError ..> Archivo : «por id»
+  FilaConError -right-> MotivoErrorFila
+  CargadorDonantes .right.> FilaPadron
+  Archivo *-right-> "*" UltimoImportado
+}
+
+' ============================= BENEFICIARIOS =============================
+package "BENEFICIARIOS" as P_BENEF {
+  class EntidadBeneficiaria <<AggregateRoot>> {
+    - id: UUID {final}
+    - activo: boolean
+    --
+    + {static} validarApta(Persona): Juridica
+    + {static} validarRequisitos(TipoJuridico, boolean): void
+    + juridicaId(): UUID
+    + darDeBaja(): boolean
+    + reactivar(): boolean
+    + anonimizar(): void
+  }
+}
+
+' =============================== CATEGORIAS ===============================
+package "CATEGORIAS" as P_CAT {
+  class Categoria <<AggregateRoot>> {
+    - id: UUID {final}
+    - nombre: String
+    - conUso: Boolean
+    - conVencimiento: Boolean
+    - tipoUnidad: Unidad
+    --
+    + actualizar(String, Boolean, Boolean, Unidad): void
+  }
+  class Subcategoria <<AggregateRoot>> {
+    - id: UUID {final}
+    - categoriaId: UUID
+    - nombre: String
+    - unidad: Unidad
+    - aliases: List<AliasSubcategoria>
+    --
+    + agregarAlias(String): void
+    + removerAlias(String): void
+    + tieneAlias(String): boolean
+    + actualizar(UUID, String): void
+    + asignarUnidad(Unidad): void
+    + unidadCon(Unidad): Unidad
+  }
+  class AliasSubcategoria <<Record>> {
+    alias: String
+    subcategoriaNombre: String
+  }
+  enum Unidad <<Enum>> $ENUM {
+    UNIDADES
+    KILOGRAMO
+    LITROS
+    METRO
+    METRO_CUADRADO
+    METRO_CUBICO
+  }
+  Subcategoria ..> Categoria : «por id»
+  Subcategoria *--> "*" AliasSubcategoria
+  Categoria -right-> Unidad
+  Subcategoria -right-> Unidad
+}
+
+' =============================== DONACIONES ===============================
+package "DONACIONES" as P_DON {
+  class Donacion <<AggregateRoot>> {
+    - id: UUID {final}
+    - donanteId: UUID
+    - items: List<ItemDonacion>
+    - descripcion: String
+    - fecha: LocalDateTime
+    - depositoRecepcion: Deposito
+    - estadoActual: EstadoDonacion
+    - historialEstados: List<CambioEstadoDonacion> {final}
+    - nombreOculto: boolean
+    --
+    + agregarItem(ItemDonacion): void
+    + quitarItem(ItemDonacion): void
+    + marcarNormalizada(): void
+    + marcarSegmentada(): void
+    + esPerecedera(): boolean
+    + ocultarNombre(): void
+    + muestraNombreDe(Donante): boolean
+  }
+  class ItemDonacion <<Record>> {
+    bien: Bien
+    cantidad: Integer
+  }
+  class Bien <<Record>> {
+    descripcion: String
+    fotoUrl: String
+    fechaVencimiento: LocalDate
+    estado: Estado
+    pesoUnitario: Double
+    volumenUnitario: Double
+    --
+    + esPerecedero(): boolean
+    + estaVencido(): boolean
+  }
+  class Deposito <<Record>> {
+    nombre: String
+    direccion: Direccion
+  }
+  class CambioEstadoDonacion {
+    - estadoAnterior: EstadoDonacion {final}
+    - estadoNuevo: EstadoDonacion {final}
+    - timestamp: LocalDateTime {final}
+  }
+  abstract class EventoDonacion <<Abstract>> $ABSTRACTA {
+    - donacionId: UUID {final}
+    - donanteId: UUID {final}
+  }
+  class DonacionCargada
+  class DonacionNormalizada
+  class DonacionSegmentada
+  enum EstadoDonacion <<Enum>> $ENUM {
+    CARGADA
+    NORMALIZADA
+    SEGMENTADA
+  }
+  enum Estado <<Enum>> $ENUM {
+    NUEVO
+    USADO
+    DESGASTADO
+  }
+  Donacion *--> "*" ItemDonacion
+  ItemDonacion *--> Bien
+  Bien -right-> Estado
+  Donacion *--> "0..1" Deposito
+  Donacion *--> "*" CambioEstadoDonacion
+  Donacion -right-> EstadoDonacion
+  Donacion ..> EventoDonacion : registra
+  EventoDonacion <|-- DonacionCargada
+  EventoDonacion <|-- DonacionNormalizada
+  EventoDonacion <|-- DonacionSegmentada
+}
+
+' =========================== ITEMS_NORMALIZADOS ===========================
+package "ITEMS_NORMALIZADOS" as P_ITEMS {
+  class ItemDonacionNormalizado <<AggregateRoot>> {
+    - id: UUID {final}
+    - donacionOriginalId: UUID {final}
+    - bien: BienNormalizado
+    - cantidad: Integer {final}
+    - segmentado: boolean
+    --
+    + actualizarBien(BienNormalizado): void
+    + marcarComoSegmentado(): void
+    + estaPendienteDeRevision(): boolean
+    + estaResuelto(): boolean
+    + estaAceptado(): boolean
+  }
+  class BienNormalizado <<Record>> {
+    bienOriginal: Bien
+    subcategoriaId: UUID
+    confianza: Double
+    estadoNormalizacion: EstadoNormalizacion
+    --
+    + estaVencido(): Boolean
+  }
+  class EvaluadorNormalizacion {
+    + {static} estanTodosNormalizados(List<ItemDonacionNormalizado>): boolean
+  }
+  class NormalizadorSemanticoBien $SERVICIO {
+    - comparador: ComparadorTexto
+    --
+    + normalizar(...): List<ItemDonacionNormalizado>
+  }
+  class ComparadorTexto {
+    - normalizador: Normalizador
+    --
+    + contarPalabrasEnComun(String, String): Integer
+  }
+  interface Normalizador $ABSTRACTA {
+    + normalizar(String): String
+  }
+  class NormalizadorBasicoTexto
+  class NormalizadorSemantico {
+    - basicNormalizer: Normalizador
+    - semanticMap: Map<String, String>
+  }
+  enum EstadoNormalizacion <<Enum>> $ENUM {
+    PENDIENTE_REVISION
+    ACEPTADO
+    RECHAZADO
+  }
+  ItemDonacionNormalizado *--> BienNormalizado
+  BienNormalizado -right-> EstadoNormalizacion
+  EvaluadorNormalizacion ..> ItemDonacionNormalizado
+  NormalizadorSemanticoBien ..> ItemDonacionNormalizado : crea
+  NormalizadorSemanticoBien --> ComparadorTexto
+  ComparadorTexto --> Normalizador
+  Normalizador <|.. NormalizadorBasicoTexto
+  Normalizador <|.. NormalizadorSemantico
+  NormalizadorSemantico *--> "1" NormalizadorBasicoTexto : delega
+}
+
+' ============================== SEGMENTACION ==============================
+package "SEGMENTACION" as P_SEG {
+  interface Segmentador $ABSTRACTA {
+    + segmentar(List<ItemDonacionNormalizado>): List<DonacionIndependiente>
+  }
+  abstract class "AbstractSegmentador<K>" as AbstractSegmentador <<Abstract>> $PLANTILLA {
+    + segmentar(List<ItemDonacionNormalizado>): List<DonacionIndependiente>
+    # {abstract} obtenerClaveDeAgrupacion(ItemDonacionNormalizado): K
+  }
+  class SegmentadorSimple
+  class SegmentadorComplejo
+  Segmentador <|.. AbstractSegmentador
+  AbstractSegmentador <|-- SegmentadorSimple
+  AbstractSegmentador <|-- SegmentadorComplejo
+}
+
+' ======================== DONACIONES_INDEPENDIENTES ========================
+package "DONACIONES_INDEPENDIENTES" as P_DI {
+  class DonacionIndependiente <<AggregateRoot>> {
+    - id: UUID {final}
+    - donacionOriginalId: UUID {final}
+    - items: List<ItemDonacionIndependiente>
+    - estadoActual: EstadoDonacionIndependiente
+    - historial: List<CambioEstado> {final}
+    - fechaRegistro: LocalDateTime {final}
+    - necesidadId: UUID
+    - periodoId: UUID
+    - entidadBeneficiariaId: UUID
+    - cantidadNoRecibida: Integer
+    - fechaEntrega: LocalDateTime
+    - fotosRecepcion: List<String>
+    - cancelacionPedida: boolean
+    - version: Long
+    --
+    + fragmentarse(int): DonacionIndependiente
+    + estaVencida(): Boolean
+    + cambiarEstado(SolicitudCambioEstadoDonacionIndependiente): void
+    + registrar(String): void
+    + asignar(String, DestinoAsignacion): void
+    + planificarRuta(String): void
+    + iniciarRecorrido(String): void
+    + llegarAPuerta(String): void
+    + confirmarEntrega(String): void
+    + registrarFalla(String, String): void
+    + retornar(String): void
+    + replanificar(String): void
+    + vencer(String): void
+    + pedirCancelacion(): void
+    + esCancelable(): boolean
+    + liberarPorCancelacion(String): void
+    + registrarCantidadRecibida(double): void
+    + registrarFotosDeRecepcion(LocalDateTime, List<String>): void
+  }
+  class ItemDonacionIndependiente <<Record>> {
+    itemNormalizadoId: UUID
+    bien: BienNormalizado
+    cantidad: Integer
+    --
+    + fragmentarse(Integer): ItemDonacionIndependiente
+  }
+  class CambioEstado {
+    - estadoAnterior: EstadoDonacionIndependiente {final}
+    - estadoNuevo: EstadoDonacionIndependiente {final}
+    - timestamp: LocalDateTime {final}
+    - justificacion: String {final}
+    - actor: String {final}
+  }
+  class SolicitudCambioEstadoDonacionIndependiente {
+    - estado: TipoEstadoDonacion
+    - necesidad: Necesidad
+    - justificacion: String
+    - urlMapa: String
+    - patenteCamion: String
+    - replanificable: Boolean
+    - actor: String
+  }
+  interface EstadoDonacionIndependiente $ABSTRACTA {
+    + getTipo(): TipoEstadoDonacion
+    + asignar(DonacionIndependiente, String): void
+    + planificarRuta(DonacionIndependiente, String): void
+    + iniciarRecorrido(DonacionIndependiente, String): void
+    + llegarAPuerta(DonacionIndependiente, String): void
+    + confirmarEntrega(DonacionIndependiente, String): void
+    + registrarFalla(DonacionIndependiente, String, String): void
+    + retornar(DonacionIndependiente, String): void
+    + replanificar(DonacionIndependiente, String): void
+    + vencer(DonacionIndependiente, String): void
+    + liberarPorCancelacion(DonacionIndependiente, String): void
+  }
+  class EnDeposito {
+    + asignar(...): void
+    + vencer(...): void
+  }
+  class AsignacionRealizada {
+    + planificarRuta(...): void
+    + liberarPorCancelacion(...): void
+  }
+  class ListaParaEntregar {
+    + iniciarRecorrido(...): void
+    + liberarPorCancelacion(...): void
+  }
+  class EnTraslado {
+    + llegarAPuerta(...): void
+    + confirmarEntrega(...): void
+    + registrarFalla(...): void
+  }
+  class EnPuerta {
+    + llegarAPuerta(...): void
+  }
+  class Entregada {
+    - patenteCamion: String {final}
+  }
+  class EntregaFallida {
+    + retornar(...): void
+    + replanificar(...): void
+  }
+  class Vencida
+  abstract class EventoDonacionIndependiente <<Abstract>> $ABSTRACTA {
+    - donacionIndependienteId: UUID {final}
+    - donacionOriginalId: UUID {final}
+  }
+  class EventoDonacionAsignada {
+    - idNecesidad: UUID
+  }
+  class EventoRutaIniciada {
+    - idNecesidad: UUID
+    - urlMapa: String
+  }
+  class EventoDonacionRecibida {
+    - idNecesidad: UUID
+    - patenteCamion: String
+  }
+  class EventoDonacionFallida {
+    - idNecesidad: UUID
+    - justificacion: String
+    - replanificable: Boolean
+  }
+  class EventoDonacionVencida {
+    - motivo: String
+  }
+  enum TipoEstadoDonacion <<Enum>> $ENUM {
+    EN_DEPOSITO
+    ASIGNACION_REALIZADA
+    LISTA_PARA_ENTREGAR
+    EN_TRASLADO
+    EN_PUERTA
+    ENTREGADA
+    ENTREGA_FALLIDA
+    VENCIDA
+  }
+
+  DonacionIndependiente *--> "*" ItemDonacionIndependiente
+  DonacionIndependiente *--> "1" EstadoDonacionIndependiente : estadoActual
+  DonacionIndependiente *--> "*" CambioEstado
+  CambioEstado --> "2" EstadoDonacionIndependiente : anterior, nuevo
+  EstadoDonacionIndependiente .right.> TipoEstadoDonacion
+  DonacionIndependiente ..> SolicitudCambioEstadoDonacionIndependiente
+  SolicitudCambioEstadoDonacionIndependiente -right-> TipoEstadoDonacion
+  EstadoDonacionIndependiente <|.. EnDeposito
+  EstadoDonacionIndependiente <|.. AsignacionRealizada
+  EstadoDonacionIndependiente <|.. ListaParaEntregar
+  EstadoDonacionIndependiente <|.. EnTraslado
+  EnTraslado <|-- EnPuerta
+  EstadoDonacionIndependiente <|.. Entregada
+  EstadoDonacionIndependiente <|.. EntregaFallida
+  EstadoDonacionIndependiente <|.. Vencida
+  DonacionIndependiente ..> EventoDonacionIndependiente : registra
+  EventoDonacionIndependiente <|-- EventoDonacionAsignada
+  EventoDonacionIndependiente <|-- EventoRutaIniciada
+  EventoDonacionIndependiente <|-- EventoDonacionRecibida
+  EventoDonacionIndependiente <|-- EventoDonacionFallida
+  EventoDonacionIndependiente <|-- EventoDonacionVencida
+}
+
+' =============================== NECESIDADES ===============================
+package "NECESIDADES" as P_NEC {
+  abstract class Necesidad <<Abstract>> <<AggregateRoot>> $ABSTRACTA {
+    - id: UUID {final}
+    - subcategoriaId: UUID {final}
+    - entidadId: UUID
+    - cantidadNecesitada: Integer
+    - descripcion: String
+    - fechaInicio: LocalDate {final}
+    - cantidadAnterior: Integer
+    - fechaUltimoCambio: LocalDate
+    - version: Long
+    --
+    + asociarAEntidad(UUID): void
+    + actualizar(String, Integer): void
+    + actualizarCantidadNecesitada(Integer): void
+    + admiteAsignaciones(LocalDate): boolean
+    + cantidadRestante(int): int
+    + finDelPeriodoActual(): LocalDate
+    + {abstract} desactivar(): void
+    + {abstract} estado(int, LocalDate): EstadoNecesidad
+    + {abstract} destinoDeAsignacion(): DestinoAsignacion
+    + {abstract} periodoActualId(): UUID
+    + {abstract} estaSatisfechaCon(int): boolean
+  }
+  class NecesidadExtraordinaria {
+    - activa: boolean
+    - fechaLimite: LocalDate {final}
+    --
+    + estado(int, LocalDate): EstadoNecesidad
+    + admiteAsignaciones(LocalDate): boolean
+    + destinoDeAsignacion(): DestinoAsignacion
+    + estaSatisfechaCon(int): boolean
+    + desactivar(): void
+  }
+  class NecesidadRecurrente {
+    - periodo: Period {final}
+    - periodos: List<PeriodoNecesidad>
+    - activa: Boolean
+    --
+    + obtenerPeriodoActual(): PeriodoNecesidad
+    + hayQueGenerarNuevo(LocalDate): boolean
+    + renovarPeriodoSiCorresponde(LocalDate, int): boolean
+    + generarNuevoPeriodo(): void
+    + estado(int, LocalDate): EstadoNecesidad
+    + destinoDeAsignacion(): DestinoAsignacion
+    + estaSatisfechaCon(int): boolean
+    + desactivar(): void
+  }
+  class PeriodoNecesidad <<Record>> {
+    id: UUID
+    fechaFin: LocalDate
+    cantidadObjetivo: Integer
+    --
+    + estaSatisfechaCon(int): boolean
+    + estaEnPeriodo(LocalDate): boolean
+    + finalizo(int): void
+  }
+  class DestinoAsignacion <<Record>> {
+    necesidadId: UUID
+    periodoId: UUID
+    entidadBeneficiariaId: UUID
+  }
+  enum EstadoNecesidad <<Enum>> $ENUM {
+    VIGENTE
+    CUMPLIDA
+    TERMINADA
+    DADA_DE_BAJA
+  }
+  enum Periodicidad <<Enum>> $ENUM {
+    SEMANAL
+    QUINCENAL
+    MENSUAL
+    --
+    + periodo(): Period
+    + {static} de(Period): Periodicidad
+  }
+  enum ResultadoPeriodo <<Enum>> $ENUM {
+    EN_CURSO
+    CUMPLIDO
+    INCOMPLETO
+  }
+  Necesidad <|-- NecesidadExtraordinaria
+  Necesidad <|-- NecesidadRecurrente
+  NecesidadRecurrente *--> "1..*" PeriodoNecesidad
+  Necesidad ..> DestinoAsignacion : crea
+  Necesidad ..> EstadoNecesidad
+  NecesidadRecurrente ..> Periodicidad
+}
+
+' ========================== ALGORITMOS_ASIGNACION ==========================
+package "ALGORITMOS_ASIGNACION" as P_ALG {
+  abstract class AlgoritmoAsignacion <<Abstract>> $PLANTILLA {
+    - limitePropuestas: int {final}
+    --
+    + ejecutar(List<Necesidad>, List<DonacionIndependiente>, DatosDeAsignacion): List<Propuesta>
+    + ordenarNecesidades(List<Necesidad>, DatosDeAsignacion): List<Necesidad>
+    + {abstract} tipo(): TipoAlgoritmo
+    + {abstract} filtrarDonaciones(...): List<DonacionIndependiente>
+  }
+  class AlgoritmoCompatibilidadSemantica {
+    - comparadorTexto: ComparadorTexto {final}
+    --
+    + tipo(): TipoAlgoritmo
+    + filtrarDonaciones(...): List<DonacionIndependiente>
+  }
+  class AlgoritmoPrioridadSubAtendidos {
+    + ordenarNecesidades(...): List<Necesidad>
+    + tipo(): TipoAlgoritmo
+    + filtrarDonaciones(...): List<DonacionIndependiente>
+  }
+  class StockDeDonaciones {
+    - cantidades: Map<DonacionIndependiente, Integer>
+    --
+    + disponibles(): List<DonacionIndependiente>
+    + disponibleDe(DonacionIndependiente): int
+    + registrarReservas(Propuesta): void
+  }
+  class DatosDeAsignacion <<Record>> {
+    + {static} sinAsignaciones(): DatosDeAsignacion
+    + asignadoA(UUID): int
+    + recibidasPor(UUID): int
+  }
+  AlgoritmoAsignacion <|-- AlgoritmoCompatibilidadSemantica
+  AlgoritmoAsignacion <|-- AlgoritmoPrioridadSubAtendidos
+  AlgoritmoAsignacion ..> StockDeDonaciones
+  AlgoritmoAsignacion ..> DatosDeAsignacion
+}
+
+' =============================== PROPUESTAS ===============================
+package "PROPUESTAS" as P_PROP {
+  class GestorPropuestasDeAsignacion $SERVICIO {
+    - algoritmos: List<AlgoritmoAsignacion> {final}
+    --
+    + generarPropuestas(...): List<Propuesta>
+  }
+  class Propuesta <<AggregateRoot>> {
+    - id: UUID
+    - necesidadQueSatisfaceId: UUID
+    - posiblesFragmentaciones: List<PosibleFragmentacion>
+    - estado: EstadoPropuesta
+    - fechaCreacion: LocalDateTime
+    - decididaPor: String
+    - fechaDecision: LocalDateTime
+    - motivoDescarte: String
+    - sugerencias: List<SugerenciaDeAlgoritmo>
+    --
+    + agregarFragmentacion(DonacionIndependiente, int): void
+    + registrarSugerencia(SugerenciaDeAlgoritmo): void
+    + estaActiva(): boolean
+    + aceptar(String): void
+    + rechazar(String, String): void
+  }
+  class PosibleFragmentacion {
+    - donacionOriginal: DonacionIndependiente
+    - donacionOriginalId: UUID
+    - cantidadNecesaria: Integer
+    --
+    + confirmar(Necesidad, String): DonacionIndependiente
+  }
+  class SugerenciaDeAlgoritmo <<Record>> {
+    algoritmo: TipoAlgoritmo
+    puesto: int
+    deCuantas: int
+    eligioLasDonaciones: boolean
+  }
+  class PropuestaAprobada {
+    - propuestaId: UUID {final}
+    - necesidadId: UUID {final}
+    - fragmentaciones: List<PosibleFragmentacion> {final}
+    - actor: String {final}
+  }
+  class EjecucionAsignacion <<AggregateRoot>> {
+    - id: UUID {final}
+    - fechaEjecucion: LocalDateTime {final}
+    - cantidadPropuestasGeneradas: Integer {final}
+  }
+  enum EstadoPropuesta <<Enum>> $ENUM {
+    PENDIENTE
+    APROBADA
+    DESCARTADA
+  }
+  enum TipoAlgoritmo <<Enum>> $ENUM {
+    COMPATIBILIDAD_SEMANTICA
+    PRIORIDAD_SUBATENDIDOS
+  }
+  enum SituacionPropuesta <<Enum>> $ENUM {
+    LIBRE
+    EN_CONFLICTO
+    SIN_STOCK
+  }
+  Propuesta *--> "*" PosibleFragmentacion
+  Propuesta *--> "*" SugerenciaDeAlgoritmo
+  Propuesta -right-> EstadoPropuesta
+  SugerenciaDeAlgoritmo -right-> TipoAlgoritmo
+  Propuesta ..> PropuestaAprobada : registra
+  GestorPropuestasDeAsignacion ..> Propuesta : usa
+  GestorPropuestasDeAsignacion ..> SugerenciaDeAlgoritmo : crea
+}
+
+' ================================ LOGISTICA ================================
+package "LOGISTICA" as P_LOG {
+  class SolicitudEntrega <<AggregateRoot>> {
+    - id: UUID {final}
+    - donacionIndependienteId: UUID {final}
+    - fechaCreacion: LocalDateTime {final}
+    - proveedoresDescartados: Set<String>
+    - proveedorActual: String
+    - estado: EstadoSolicitudEntrega
+    - ronda: int
+    --
+    + asignarProveedor(String): void
+    + marcarEnviada(): void
+    + descartarProveedorActual(): void
+    + iniciarNuevaRonda(): void
+    + marcarFallida(): void
+    + marcarCancelada(): void
+    + estaActiva(): boolean
+    + fueDescartado(String): boolean
+  }
+  enum EstadoSolicitudEntrega <<Enum>> $ENUM {
+    PENDIENTE
+    ENVIADA
+    FALLIDA
+    CANCELADA
+  }
+  SolicitudEntrega -right-> EstadoSolicitudEntrega
+}
+
+' ================================ ACTIVIDAD ================================
+package "ACTIVIDAD" as P_ACT {
+  class Actividad <<Record>> {
+    + {static} nueva(...): Actividad
+  }
+  enum AccionDeAdministracion <<Enum>> $ENUM {
+    PROPUESTA_APROBADA
+    PROPUESTA_DESCARTADA
+    ASIGNACION_CORRIDA
+    DONACION_REGISTRADA
+    DONACION_VENCIDA
+    DONANTE_REGISTRADO
+    IMPORTACION_SUBIDA
+    ORGANIZACION_APROBADA
+    ...
+    --
+    + laAnotaElSitio(): boolean
+    + esSobreUnaCuenta(): boolean
+  }
+  Actividad -right-> AccionDeAdministracion
+}
+
+' ================================ COMMON_LIB ================================
+package "COMMON_LIB (externo)" as P_COMMON {
+  abstract class "AgregadoConEventos<E>" as AgregadoConEventos <<Abstract>> #E3E5E8 {
+    + registrarEvento(E): void
+    + getDomainEvents(): List<E>
+    + clearDomainEvents(): void
+  }
+  abstract class EventoDeDominio <<Abstract>> #E3E5E8
+  AgregadoConEventos o-right-> "*" EventoDeDominio
+}
+
+' ========================= Relaciones entre paquetes =========================
+Donante .[norank].> Persona
+Anonimizable <|.[norank]. Donante
+Anonimizable <|.[norank]. EntidadBeneficiaria
+EntidadBeneficiaria .[norank].> Juridica
+Deposito *-[norank]-> Direccion
+Donacion .[norank].> Donante
+ItemDonacionNormalizado .[norank].> Donacion
+BienNormalizado *-[norank]-> Bien
+BienNormalizado .[norank].> Subcategoria
+AbstractSegmentador .[norank].> DonacionIndependiente
+Segmentador .[norank].> ItemDonacionNormalizado
+DonacionIndependiente .[norank].> Donacion
+ItemDonacionIndependiente *-[norank]-> BienNormalizado
+DonacionIndependiente .[norank].> Necesidad
+DonacionIndependiente .[norank].> DestinoAsignacion
+Necesidad .[norank].> Subcategoria
+Necesidad .[norank].> EntidadBeneficiaria
+GestorPropuestasDeAsignacion o-[norank]-> "1..*" AlgoritmoAsignacion
+AlgoritmoAsignacion .[norank].> Propuesta
+AlgoritmoCompatibilidadSemantica -[norank]-> ComparadorTexto
+Propuesta .[norank].> Necesidad
+PosibleFragmentacion -[norank]-> DonacionIndependiente
+SolicitudEntrega .[norank].> DonacionIndependiente
+DonacionIndependiente .[norank].> EntidadBeneficiaria
+DonacionIndependiente .[norank].> PeriodoNecesidad
+SolicitudCambioEstadoDonacionIndependiente -[norank]-> Necesidad
+
+' --- Bases de common-lib (eventos de dominio) ---
+AgregadoConEventos <|-[norank]- Donacion
+AgregadoConEventos <|-[norank]- DonacionIndependiente
+AgregadoConEventos <|-[norank]- Propuesta
+EventoDeDominio <|-[norank]- EventoDonacion
+EventoDeDominio <|-[norank]- EventoDonacionIndependiente
+EventoDeDominio <|-[norank]- PropuestaAprobada
+
+' --- Grilla de paquetes (enlaces ocultos, solo ordenan la lámina) ---
+Humana -[hidden]-> EvaluadorNormalizacion
+MotivoErrorFila -[hidden]-> Segmentador
+Estado -[hidden]-> DonacionIndependiente
+AliasSubcategoria -[hidden]-> SolicitudEntrega
+NormalizadorBasicoTexto -[hidden]-> AlgoritmoAsignacion
+SegmentadorSimple -[hidden]-> Necesidad
+EnPuerta -[hidden]-> GestorPropuestasDeAsignacion
+EstadoSolicitudEntrega -[hidden]-> Actividad
+
+legend top right
+|<#FCD5F3>      | Clase concreta |
+|<#C9F2C7>      | Abstracta / Interfaz |
+|<#B5F3EC>      | Template Method |
+|<#FFF2B3>      | Servicio de dominio |
+|<#D6EBFF>      | Enum |
+|<#E3E5E8>      | Externo (common-lib) |
+«AggregateRoot»: raíz de agregado (implementa AggregateRoot o extiende AgregadoConEventos).
+Punteada entre paquetes: referencia por id (UUID) o dependencia de uso (crea / recibe). Solo las líneas llenas son asociaciones navegables al objeto.
+endlegend
+@enduml

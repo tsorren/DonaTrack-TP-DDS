@@ -1,0 +1,39 @@
+' Diagramas de clases al estilo Lucid del grupo:
+' paquetes grises con solapa, clases rosa, abstractas/interfaces verdes, enums celestes.
+' Incluir DESPUÉS de tema-lucid.puml.
+
+!$ABSTRACTA = "#C9F2C7"
+!$ENUM      = "#D6EBFF"
+!$PLANTILLA = "#B5F3EC"
+!$SERVICIO  = "#FFF2B3"
+
+show stereotype
+skinparam class {
+  BackgroundColor #FDE4F8
+  HeaderBackgroundColor #FCD5F3
+  BorderColor #C98BC0
+  BorderThickness 1.2
+  FontSize 15
+  FontStyle bold
+  AttributeFontSize 13
+  StereotypeFontSize 12
+  StereotypeFontStyle bold
+}
+skinparam package {
+  Style folder
+  BackgroundColor #F1F2F4
+  BorderColor #C9CCD1
+  BorderThickness 1.2
+  FontSize 22
+  FontStyle bold
+  FontColor #333333
+}
+skinparam ArrowColor #333333
+skinparam ArrowThickness 1.2
+skinparam ArrowFontSize 11
+skinparam ArrowFontStyle plain
+skinparam nodesep 26
+skinparam ranksep 40
+
+' Líneas en ángulo recto, como en Lucid
+skinparam linetype ortho

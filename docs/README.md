@@ -40,6 +40,7 @@ docs/
 │   ├── eventos-amqp.md                    # Topología RabbitMQ y contratos de eventos asíncronos
 │   ├── seguridad/matriz-permisos.md       # Matriz de permisos E6: rol, permiso y pertenencia por endpoint (borrador)
 │   ├── contratos/                         # Especificaciones OpenAPI 3.0 (YAML), esquema y contrato GraphQL de Donaciones (SPEC-11), Schemas JSON y guía de migración E4
+│   ├── diagramas/                         # Diagramas UML de E7 como código (PlantUML + SVG, estética Lucid): componentes, despliegue, clases, DER y secuencias
 │   └── diseno/                            # Bitácoras de refactor por oleadas, diagramas PUML y anexos
 │       ├── README.md                      # 🟢 Portal de diseño y anexos técnicos
 │       ├── donaciones/                # Diagrama de clases, DER implementado (V1-V12), cambios al DER y componentes de persistencia
@@ -200,6 +201,7 @@ docs/
 * 🧾 **HG-03, quien recibió una entrega (propuesta):** [SPEC-HG03](specs/active/SPEC-HG03-nombre-de-quien-recibio.md) · [ADR del nombre de quien recibió (`proposed`)](adr/logistica-service/20261125-nombre-de-quien-recibio-la-entrega.md)
 * 📊 **HG-04, avance de una necesidad en unidades (propuesta):** [SPEC-HG04](specs/active/SPEC-HG04-avance-en-unidades.md) · contrato: `avance` en [`openapi-donaciones.yaml`](arquitectura/contratos/openapi-donaciones.yaml) (1.14.0)
 * 🗺️ **Diagramas de E7 (borrador de componentes y de despliegue en Docker Swarm):** [entrega-7/arquitectura/diagramas/](entrega-7/arquitectura/diagramas/README.md)
+* 🧩 **Diagramas UML del sistema (componentes, despliegue, clases, DER y secuencias, estética Lucid):** [arquitectura/diagramas/](arquitectura/diagramas/README.md)
 * 🧭 **Plan de trabajo de E6 sin autenticación ni estilos:** [requerimientos/plan-e6-trabajo-sin-auth.md](requerimientos/plan-e6-trabajo-sin-auth.md)
 * 🔌 **Plan del cliente liviano con datos reales y gateway (alternativas y fases):** [requerimientos/plan-e6-cliente-datos-reales-y-gateway.md](requerimientos/plan-e6-cliente-datos-reales-y-gateway.md) · brechas por pantalla: [requerimientos/brechas-de-datos-por-pantalla-e6.md](requerimientos/brechas-de-datos-por-pantalla-e6.md)
 * 🎨 **Proceso de diseño de la interfaz (UX, identidad visual y vistas):** [interfaz/README.md](interfaz/README.md) · reglas del módulo: [../cliente-liviano/AGENTS.md](../cliente-liviano/AGENTS.md)

@@ -1,0 +1,285 @@
+@startuml clases-notificaciones
+' Fuente: notificaciones-service/src/main/java/grupo5/notificaciones/models — rama ENTREGA_7 (a5d3c9e47)
+' Solo dominio: agregados, entidades, enums, puertos, eventos y patrones. Sin getters ni infraestructura.
+' Notificacion extiende AgregadoConEventos<NotificacionDomainEvent>, NotificacionDomainEvent extiende EventoDeDominio
+' y Persona implementa AggregateRoot: los tres tipos base son de common-lib (no se dibujan).
+' Tampoco se dibujan los puertos de repositorio (models/repositories).
+!include ../common/tema-lucid.puml
+!include ../common/tema-clases.puml
+
+$titulo("Servicio de Notificaciones - Dominio")
+
+' =============================== PERSONAS ===============================
+package "PERSONAS" as P_PERSONAS {
+  class Persona <<AggregateRoot>> {
+    - id: UUID {final}
+    - mediosDeContacto: List<MedioDeContacto> {final}
+    - denominacion: String
+    - tipoPersona: TipoPersona
+    --
+    + agregarMedioDeContacto(MedioDeContacto): void
+    + quitarMedioDeContacto(MedioDeContacto): void
+    + definirMedioDeContactoPredeterminado(MedioDeContacto): void
+    + anonimizar(): void
+  }
+  abstract class MedioDeContacto <<Abstract>> $ABSTRACTA {
+    - esPredeterminado: Boolean
+    --
+    + marcarComoPredeterminado(): void
+    + desmarcarComoPredeterminado(): void
+    + {abstract} enviarMensaje(String, NotificacionSender): boolean
+  }
+  class Correo {
+    - direccionCorreo: String
+    --
+    + enviarMensaje(String, NotificacionSender): boolean
+    + anonimizar(): void
+  }
+  class Telefono {
+    - caracteristica: String
+    - codigoArea: String
+    - numero: String
+    - tipo: TipoTelefono
+    --
+    + enviarMensaje(String, NotificacionSender): boolean
+    + obtenerNumeroCompleto(): String
+    + anonimizar(): void
+  }
+  enum TipoPersona <<Enum>> $ENUM {
+    HUMANA
+    JURIDICA
+  }
+  enum TipoTelefono <<Enum>> $ENUM {
+    ESTANDAR
+    WHATSAPP
+  }
+  Persona *--> "*" MedioDeContacto
+  MedioDeContacto <|-- Correo
+  MedioDeContacto <|-- Telefono
+  Persona -right-> TipoPersona
+  Telefono -right-> TipoTelefono
+}
+
+' ================================ PUERTOS ================================
+package "PUERTOS" as P_PUERTOS {
+  interface NotificacionSender $ABSTRACTA {
+    + enviarA(Correo, String): boolean
+    + enviarA(Telefono, String): boolean
+  }
+  interface Anonimizable $ABSTRACTA {
+    + anonimizar(): void
+  }
+}
+
+' ============================= NOTIFICACIONES =============================
+package "NOTIFICACIONES" as P_NOTIF {
+  class Notificacion <<AggregateRoot>> {
+    - id: UUID {final}
+    - personaId: UUID {final}
+    - mensaje: String
+    - fechaCreacion: LocalDateTime {final}
+    - estadoNotificacion: EstadoNotificacion
+    - leida: boolean
+    - fechaLectura: LocalDateTime
+    - tipoEvento: String
+    - referenciaId: UUID
+    - historialEstado: List<CambioEstadoNotificacion> {final}
+    --
+    + etiquetar(String, UUID): void
+    + actualizarEstado(EstadoNotificacion): void
+    + notificar(Persona, NotificacionSender): void
+    + ordenarMedios(Persona): List<MedioDeContacto>
+    + marcarComoLeida(): void
+    + marcarComoNoLeida(): void
+    + anonimizar(): void
+  }
+  class CambioEstadoNotificacion {
+    - estadoAnterior: EstadoNotificacion {final}
+    - estadoNuevo: EstadoNotificacion {final}
+    - timestamp: LocalDateTime {final}
+  }
+  enum EstadoNotificacion <<Enum>> $ENUM {
+    PENDIENTE
+    ENVIADA
+    FALLIDA
+  }
+  abstract class NotificacionDomainEvent <<Abstract>> $ABSTRACTA {
+    - notificacionId: UUID {final}
+  }
+  class NotificacionCreada {
+    - personaId: UUID {final}
+  }
+  class NotificacionEnviada
+  class NotificacionFallida
+
+  Notificacion *--> "*" CambioEstadoNotificacion
+  Notificacion -right-> EstadoNotificacion
+  Notificacion ..> NotificacionDomainEvent : registra
+  NotificacionDomainEvent <|-- NotificacionCreada
+  NotificacionDomainEvent <|-- NotificacionEnviada
+  NotificacionDomainEvent <|-- NotificacionFallida
+}
+
+' ========================== EVENTOS_NOTIFICABLES ==========================
+package "EVENTOS_NOTIFICABLES" as P_EVENTOS {
+  abstract class EventoNotificable <<Abstract>> $PLANTILLA {
+    - persona: Persona {final}
+    - fecha: LocalDateTime {final}
+    - referenciaId: UUID
+    --
+    + asociarReferencia(UUID): void
+    + generarNotificaciones(): List<Notificacion> {final}
+    + {abstract} tipoEvento(): TipoEvento
+    # {abstract} crearNotificaciones(): List<Notificacion>
+  }
+  abstract class EventoDeDonacion <<Abstract>> $PLANTILLA {
+    - entidadBeneficiaria: Persona {final}
+    - detalleDonacion: String {final}
+    --
+    # crearNotificaciones(): List<Notificacion>
+    # {abstract} armarMensajeDonante(): String
+    # {abstract} armarMensajeBeneficiario(): String
+  }
+  class DonacionAsignada
+  class DonacionEnCamino {
+    - enlaceSeguimiento: String {final}
+  }
+  class DonacionRecibida {
+    - patenteCamion: String {final}
+  }
+  class EntregaFallida {
+    - administracion: Persona {final}
+    - motivo: String {final}
+    - replanificable: boolean {final}
+    --
+    # crearNotificaciones(): List<Notificacion>
+  }
+  class DonacionVencida {
+    - administracion: Persona {final}
+    - detalleDonacion: String {final}
+    - motivo: String {final}
+  }
+  class DonanteRegistrado {
+    - credencialesDeAcceso: String {final}
+  }
+  class DonanteInactivo {
+    - diasInactividad: Integer {final}
+  }
+  class MisionCumplida {
+    - nombreMision: String {final}
+    - recompensa: String {final}
+  }
+  class SubioCategoria {
+    - categoriaVieja: String {final}
+    - categoriaNueva: String {final}
+  }
+  class ImportacionTerminada {
+    - cortada: boolean {final}
+    - cifras: Cifras {final}
+    - subidoEn: LocalDateTime {final}
+  }
+  class Cifras <<Record>> {
+    procesadas: int
+    creadas: int
+    actualizadas: int
+    conError: int
+  }
+  enum TipoEvento <<Enum>> $ENUM {
+    DONANTE_REGISTRADO
+    DONANTE_INACTIVO
+    MISION_CUMPLIDA
+    SUBIO_CATEGORIA
+    DONACION_ASIGNADA
+    DONACION_RECIBIDA
+    DONACION_EN_CAMINO
+    ENTREGA_FALLIDA
+    DONACION_VENCIDA
+    IMPORTACION_TERMINADA
+    IMPORTACION_CORTADA
+    MENSAJE_CONTACTO
+  }
+
+  EventoNotificable <|-- EventoDeDonacion
+  EventoDeDonacion <|-- DonacionAsignada
+  EventoDeDonacion <|-- DonacionEnCamino
+  EventoDeDonacion <|-- DonacionRecibida
+  EventoDeDonacion <|-- EntregaFallida
+  EventoNotificable <|-- DonacionVencida
+  EventoNotificable <|-- DonanteRegistrado
+  EventoNotificable <|-- DonanteInactivo
+  EventoNotificable <|-- MisionCumplida
+  EventoNotificable <|-- SubioCategoria
+  EventoNotificable <|-- ImportacionTerminada
+  ImportacionTerminada *--> Cifras
+  EventoNotificable .right.> TipoEvento
+}
+
+' ================================ CONTACTO ================================
+package "CONTACTO" as P_CONTACTO {
+  class MensajeContacto {
+    - numero: Long
+    - claveEnvio: UUID {final}
+    - tema: TemaContacto {final}
+    - texto: String {final}
+    - codigoError: String {final}
+    - correo: String {final}
+    - ipOrigen: String {final}
+    - recibidoEn: LocalDateTime {final}
+    - estado: EstadoMensajeContacto
+    - respuesta: String
+    - respondidoEn: LocalDateTime
+    --
+    + {static} recibido(...): MensajeContacto
+    + asignarNumero(long): void
+    + responder(String, NotificacionSender): void
+  }
+  enum TemaContacto <<Enum>> $ENUM {
+    ENTREGA
+    DONACION
+    NECESIDAD
+    CUENTA
+    SITIO
+    OTRO
+    --
+    - descripcion: String
+  }
+  enum EstadoMensajeContacto <<Enum>> $ENUM {
+    RECIBIDO
+    RESPONDIDO
+    ENVIO_FALLIDO
+  }
+  MensajeContacto -right-> TemaContacto
+  MensajeContacto -right-> EstadoMensajeContacto
+}
+
+' ========================= Relaciones entre paquetes =========================
+Anonimizable <|.[norank]. Persona
+Anonimizable <|.[norank]. MedioDeContacto
+Anonimizable <|.[norank]. Notificacion
+' Double dispatch: el medio llama a sender.enviarA(this, ...) y el puerto tiene una sobrecarga por tipo
+MedioDeContacto .[norank].> NotificacionSender
+NotificacionSender .[norank].> Correo
+NotificacionSender .[norank].> Telefono
+' Notificacion guarda personaId (UUID) y recibe la Persona por parámetro: dependencia, no asociación
+Notificacion .[norank].> Persona
+Notificacion .[norank].> NotificacionSender
+EventoNotificable -[norank]-> Persona
+EventoNotificable .[norank].> Notificacion
+MensajeContacto .[norank].> NotificacionSender
+MensajeContacto .[norank].> Correo
+
+' --- Grilla de paquetes (enlaces ocultos, solo ordenan la lámina) ---
+Correo -[hidden]-> NotificacionSender
+NotificacionEnviada -[hidden]-> MensajeContacto
+
+legend top right
+|<#FCD5F3>      | Clase concreta |
+|<#C9F2C7>      | Abstracta / Interfaz |
+|<#B5F3EC>      | Template Method |
+|<#D6EBFF>      | Enum |
+<<AggregateRoot>>: raíz de agregado (extiende AgregadoConEventos o implementa AggregateRoot, de common-lib).
+No se dibujan las bases de common-lib ni los puertos de repositorio.
+Notificacion -> Persona (punteada): guarda personaId (UUID) y recibe la Persona por parámetro.
+Double dispatch: MedioDeContacto.enviarMensaje llama a NotificacionSender.enviarA(this, ...), sobrecargado por Correo y Telefono.
+endlegend
+@enduml

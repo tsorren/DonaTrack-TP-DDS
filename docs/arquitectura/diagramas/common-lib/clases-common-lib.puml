@@ -1,0 +1,348 @@
+@startuml clases-common-lib
+' Fuente: common-lib/src/main/java/grupo5/common (rama ENTREGA_7, a5d3c9e47)
+' Shared kernel: clases base de agregados y eventos, repositorios genéricos, errores, seguridad y trazabilidad.
+!include ../common/tema-lucid.puml
+!include ../common/tema-clases.puml
+!$EXTERNO_CL = "#E3E5E8"
+
+$titulo("Common Lib (Shared Kernel) - Clases")
+
+' =============================== REPOSITORIES ===============================
+package "REPOSITORIES" as P_REPO {
+  interface AggregateRoot $ABSTRACTA {
+    + getId(): UUID
+  }
+  interface "CrudRepository<T extends AggregateRoot>" as CrudRepository $ABSTRACTA {
+    + save(T): T
+    + saveAll(List<T>): List<T>
+    + findAll(): List<T>
+    + findById(UUID): Optional<T>
+    + delete(T): void
+    + existsById(UUID): boolean
+    + count(): long
+    + deleteAll(): void
+  }
+  abstract class "CrudRepositoryEnMemoria<T extends AggregateRoot>" as CrudRepositoryEnMemoria <<Abstract>> $ABSTRACTA {
+    # storage: Map<UUID, T> {final}
+  }
+  abstract class "CrudRepositoryJpaAdapter<T extends AggregateRoot, E, R extends JpaRepository<E, UUID>>" as CrudRepositoryJpaAdapter <<Abstract>> $ABSTRACTA {
+    # springDataRepo: R {final}
+    # toEntity: Function<T, E> {final}
+    # toDomain: Function<E, T> {final}
+  }
+  interface RecursoDTO $ABSTRACTA {
+    + getId(): UUID
+    + setId(UUID): void
+  }
+  CrudRepository ..> AggregateRoot
+  CrudRepository <|.. CrudRepositoryEnMemoria
+  CrudRepository <|.. CrudRepositoryJpaAdapter
+  note bottom of RecursoDTO
+    Sin uso en el código
+    (ningún módulo la implementa).
+  end note
+}
+
+' ================================= EVENTS =================================
+package "EVENTS" as P_EVENTS {
+  abstract class EventoDeDominio <<Abstract>> $ABSTRACTA {
+    - id: UUID {final}
+    - timestamp: LocalDateTime {final}
+    --
+    # EventoDeDominio()
+    # EventoDeDominio(UUID, LocalDateTime)
+  }
+  abstract class "AgregadoConEventos<E extends EventoDeDominio>" as AgregadoConEventos <<Abstract>> $ABSTRACTA {
+    - domainEvents: List<E> {final}
+    --
+    + registrarEvento(E): void
+    + getDomainEvents(): List<E>
+    + clearDomainEvents(): void
+  }
+  AgregadoConEventos o--> "*" EventoDeDominio : domainEvents
+}
+
+' =============================== EXCEPTIONS ===============================
+package "EXCEPTIONS" as P_EXC {
+  abstract class DonaTrackException <<Abstract>> $ABSTRACTA {
+    - error: ErrorCatalog {final}
+    --
+    # DonaTrackException(ErrorCatalog)
+    # DonaTrackException(ErrorCatalog, Throwable)
+    + getErrorCode(): String
+  }
+  class ValidationException {
+    + ValidationException(ErrorCatalog)
+  }
+  class BusinessStateException {
+    + BusinessStateException(ErrorCatalog)
+  }
+  class InfrastructureException {
+    + InfrastructureException(ErrorCatalog, Throwable)
+  }
+  class RecursoNoEncontradoException {
+    - id: UUID {final}
+    --
+    + RecursoNoEncontradoException(UUID)
+  }
+  enum ErrorCatalog <<Enum>> $ENUM {
+    CSV_READ_ERROR
+    RECURSO_NO_ENCONTRADO
+    ARGUMENTO_NULO
+    ARGUMENTO_INVALIDO
+    NO_AUTENTICADO
+    ACCESO_DENEGADO
+    DEMASIADAS_SOLICITUDES
+    ERROR_INTERNO
+    ...
+    --
+    - code: String {final}
+  }
+  DonaTrackException <|-- ValidationException
+  DonaTrackException <|-- BusinessStateException
+  DonaTrackException <|-- InfrastructureException
+  DonaTrackException <|-- RecursoNoEncontradoException
+  DonaTrackException -right-> "1" ErrorCatalog : error
+}
+
+' ========================== RESPONSES / HANDLERS ==========================
+package "RESPONSES_HANDLERS" as P_RESP {
+  class ErrorResponse <<Record>> {
+    code: String
+    type: String
+    details: String
+    traceId: String
+    timestamp: LocalDateTime
+    errors: List<FieldErrorDTO>
+    --
+    + ErrorResponse(DonaTrackException)
+    + ErrorResponse(DonaTrackException, String)
+    + ErrorResponse(Exception, String, String)
+    - {static} resolveTraceId(String): String
+  }
+  class FieldErrorDTO <<Record>> {
+    field: String
+    message: String
+    rejectedValue: Object
+  }
+  class GlobalExceptionHandler <<RestControllerAdvice>> {
+    + handleRecursoNoEncontrado(RecursoNoEncontradoException): ResponseEntity<ErrorResponse>
+    + handleValidation(ValidationException): ResponseEntity<ErrorResponse>
+    + handleBusinessState(BusinessStateException): ResponseEntity<ErrorResponse>
+    + handleInfrastructure(InfrastructureException): ResponseEntity<ErrorResponse>
+    + handleMethodArgumentNotValid(...): ResponseEntity<ErrorResponse>
+    + handleConstraintViolation(...): ResponseEntity<ErrorResponse>
+    + handleFeignException(FeignException): ResponseEntity<ErrorResponse>
+    + handleGeneric(Exception): ResponseEntity<ErrorResponse>
+    ...
+  }
+  class CommonLibAutoConfiguration <<Config>>
+  ErrorResponse *--> "*" FieldErrorDTO
+  GlobalExceptionHandler ..> ErrorResponse : crea
+  CommonLibAutoConfiguration ..> GlobalExceptionHandler : importa
+}
+
+' ================================ SEGURIDAD ================================
+package "SEGURIDAD" as P_SEG {
+  interface Actor <<sealed>> $ABSTRACTA {
+    + puedeOperarSobre(UUID): boolean
+    + tiene(Permiso): boolean
+  }
+  class Administrador <<Record>>
+  class Miembro <<Record>> {
+    personaId: UUID
+    permisos: Set<String>
+  }
+  interface Permiso $ABSTRACTA {
+    + name(): String
+  }
+  annotation ActorActual <<Annotation>>
+  class Actores {
+    + {static} desde(Jwt): Actor
+    + {static} autoridades(Jwt): Collection<GrantedAuthority>
+    ~ {static} autenticacion(Jwt): PreAuthenticatedAuthenticationToken
+  }
+  interface ReglasDeAcceso $ABSTRACTA {
+    + rutasPublicas(): List<String>
+  }
+  class SeguridadAutoConfiguration <<Config>> {
+    - {static} PROPIEDAD: String = "donatrack.seguridad.habilitada"
+    --
+    ~ cadenaAbierta(HttpSecurity): SecurityFilterChain
+  }
+  class "SeguridadAutoConfiguration.Habilitada" as Habilitada <<Config>> {
+    - errores: HandlerExceptionResolver {final}
+    --
+    ~ rutasDeInfraestructura(): ReglasDeAcceso
+    ~ cadenaProtegida(HttpSecurity, List<ReglasDeAcceso>): SecurityFilterChain
+  }
+  class RespuestasDeSeguridad <<RestControllerAdvice>> {
+    ~ noAutenticado(AuthenticationException): ResponseEntity<ErrorResponse>
+    ~ accesoDenegado(AccessDeniedException): ResponseEntity<ErrorResponse>
+  }
+  Actor <|.. Administrador
+  Actor <|.. Miembro
+  Actor ..> Permiso
+  Actores ..> Actor : crea
+  ActorActual ..> Actor : <<inyecta principal>>
+  SeguridadAutoConfiguration +-- Habilitada
+  Habilitada ..> ReglasDeAcceso
+  Habilitada ..> RespuestasDeSeguridad : importa
+  Habilitada ..> Actores
+  SeguridadAutoConfiguration ..> Administrador : crea (seguridad apagada)
+  note bottom of Actor
+    sealed: permits Administrador, Miembro
+  end note
+}
+
+' ================================= LOGGING =================================
+package "LOGGING" as P_LOG {
+  class LoggingAutoConfiguration <<Config>> {
+    + serviceLoggingAspect(): ServiceLoggingAspect
+    + traceResponseHeaderFilter(): TraceResponseHeaderFilter
+  }
+  class CommonAsyncAutoConfiguration <<Config>> {
+    + mdcTaskDecorator(): TaskDecorator
+    + taskExecutor(TaskDecorator): Executor
+  }
+  class TraceResponseHeaderFilter <<Filter>> {
+    + {static} TRACE_HEADER: String = "X-Trace-Id"
+    + {static} REQUEST_ID_HEADER: String = "X-Request-Id"
+    + {static} MDC_TRACE_KEY: String = "traceId"
+    --
+    # doFilterInternal(...): void
+  }
+  class XTraceIdPropagator {
+    - delegate: TextMapPropagator {final}
+    --
+    + fields(): Collection<String>
+    + inject(Context, C, TextMapSetter<C>): void
+    + extract(Context, C, TextMapGetter<C>): Context
+    ~ {static} adoptarTraceId(Context, String): Context
+  }
+  class FeignTraceRequestInterceptor {
+    + {static} TRACE_HEADER: String = "X-Trace-Id"
+    + {static} MDC_TRACE_KEY: String = "traceId"
+    --
+    + apply(RequestTemplate): void
+  }
+  class ControllerLoggingInterceptor {
+    + preHandle(HttpServletRequest, HttpServletResponse, Object): boolean
+    + afterCompletion(...): void
+  }
+  class ServiceLoggingAspect <<Aspect>> {
+    + logServiceMethodSuccess(JoinPoint, Object): void
+    + logServiceMethodError(JoinPoint, Throwable): void
+  }
+  class ScheduledJobLoggingAspect <<Aspect>> {
+    - tracer: Tracer {final}
+    --
+    + traceScheduledJob(ProceedingJoinPoint): Object
+  }
+  class MdcTaskDecorator {
+    + decorate(Runnable): Runnable
+  }
+  class LoggingAsyncUncaughtExceptionHandler {
+    + handleUncaughtException(Throwable, Method, Object...): void
+  }
+  class OtlpValoresPorDefecto {
+    ~ {static} NOMBRE: String
+    ~ {static} CUBETAS_DE_LATENCIA: String
+    ~ {static} VALORES: Map<String, Object>
+    --
+    + postProcessEnvironment(...): void
+  }
+  class InstanceIdPropertyDefiner {
+    - {static} INSTANCE_ID: String
+    --
+    + getPropertyValue(): String
+  }
+  LoggingAutoConfiguration ..> TraceResponseHeaderFilter : crea
+  LoggingAutoConfiguration ..> ServiceLoggingAspect : crea
+  LoggingAutoConfiguration ..> ScheduledJobLoggingAspect : crea
+  LoggingAutoConfiguration ..> XTraceIdPropagator : crea
+  LoggingAutoConfiguration ..> FeignTraceRequestInterceptor : crea
+  LoggingAutoConfiguration ..> ControllerLoggingInterceptor
+  CommonAsyncAutoConfiguration ..> MdcTaskDecorator : crea
+  note bottom of LoggingAsyncUncaughtExceptionHandler
+    Sin uso en el código:
+    nadie la registra.
+  end note
+  XTraceIdPropagator ..> TraceResponseHeaderFilter
+  note bottom of XTraceIdPropagator
+    <<Decorator>> de TextMapPropagator:
+    lo implementa y reenvía a su delegate.
+    LoggingAutoConfiguration envuelve con él
+    cualquier TextMapPropagator (BeanPostProcessor).
+  end note
+  FeignTraceRequestInterceptor -[hidden]-> ServiceLoggingAspect
+  ControllerLoggingInterceptor -[hidden]-> ScheduledJobLoggingAspect
+  ServiceLoggingAspect -[hidden]-> CommonAsyncAutoConfiguration
+  ScheduledJobLoggingAspect -[hidden]-> OtlpValoresPorDefecto
+  TraceResponseHeaderFilter -[hidden]-> InstanceIdPropertyDefiner
+}
+
+' ====================== OPENAPI / SHEDLOCK / TESTING ======================
+package "OPENAPI_SHEDLOCK_TESTING" as P_OTROS {
+  class DonaTrackOpenApiAutoConfiguration <<Config>> {
+    + donaTrackOpenApi(DonaTrackOpenApiProperties, Environment): OpenAPI
+  }
+  class DonaTrackOpenApiProperties {
+    - title: String
+    - version: String = "v1"
+    - description: String
+    - serverUrl: String
+    - serverDescription: String
+  }
+  class ShedLockAutoConfiguration <<Config>> {
+    - {static} TABLA: String = "shedlock"
+    --
+    + lockProvider(DataSource, Environment): LockProvider
+    ~ {static} tabla(Environment): String
+  }
+  annotation DisabledIfDockerUnavailable <<Annotation>>
+  class DisabledIfDockerUnavailableCondition {
+    + evaluateExecutionCondition(ExtensionContext): ConditionEvaluationResult
+  }
+  DonaTrackOpenApiAutoConfiguration ..> DonaTrackOpenApiProperties
+  DisabledIfDockerUnavailable ..> DisabledIfDockerUnavailableCondition
+}
+
+' ============================== Tipos externos ==============================
+package "JAVA / SPRING / OPENTELEMETRY (externo)" as P_EXT #E3E5E8 {
+  class RuntimeException $EXTERNO_CL
+  interface TextMapPropagator $EXTERNO_CL
+  interface TaskDecorator $EXTERNO_CL
+}
+
+' ========================= Relaciones entre paquetes =========================
+AggregateRoot <|.[norank]. AgregadoConEventos
+CrudRepositoryEnMemoria .[norank].> ValidationException
+GlobalExceptionHandler .[norank].> DonaTrackException
+ErrorResponse .[norank].> DonaTrackException
+RespuestasDeSeguridad .[norank].> ErrorResponse
+RuntimeException <|-[norank]- DonaTrackException
+TextMapPropagator <|.[norank]. XTraceIdPropagator
+XTraceIdPropagator -[norank]-> TextMapPropagator
+TaskDecorator <|.[norank]. MdcTaskDecorator
+
+' --- Grilla de paquetes (enlaces ocultos, solo ordenan la lámina) ---
+CrudRepositoryEnMemoria -[hidden]-> DonaTrackException
+EventoDeDominio -[hidden]-> ErrorResponse
+RecursoNoEncontradoException -[hidden]-> Actor
+FieldErrorDTO -[hidden]-> LoggingAutoConfiguration
+Miembro -[hidden]-> DonaTrackOpenApiAutoConfiguration
+
+legend top right
+|<#FCD5F3>      | Clase concreta |
+|<#C9F2C7>      | Abstracta / Interfaz |
+|<#D6EBFF>      | Enum |
+|<#E3E5E8>      | Tipo externo (Java, Spring, OpenTelemetry) |
+Paquetes = paquetes Java de grupo5.common, salvo RESPONSES_HANDLERS
+(responses + handlers + raíz) y OPENAPI_SHEDLOCK_TESTING, que agrupan varios.
+<<Config>> auto-configuración · <<Record>> record · <<sealed>> interfaz sellada
+<<RestControllerAdvice>> manejador de errores · <<Filter>> filtro servlet
+<<Aspect>> aspecto AOP · <<Annotation>> anotación
+XTraceIdPropagator --> TextMapPropagator: rol delegate, multiplicidad 1.
+endlegend
+@enduml

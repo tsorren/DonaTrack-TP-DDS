@@ -1,0 +1,181 @@
+' =====================================================================
+' DonaTrack — tema PlantUML con la estética de los diagramas de Lucidchart
+' Uso:  !include ../common/tema-lucid.puml
+' =====================================================================
+
+' --- Paleta (tomada de las láminas de Lucid del grupo) ---
+!$NEGRO        = "#000000"
+!$GRIS_CABEZA  = "#D9DBDE"
+!$GRIS_FILA    = "#E9E9E9"
+!$BLANCO       = "#FFFFFF"
+!$INTERNO      = "#FCD5F3"
+!$EXTERNO      = "#B5F3EC"
+!$NAVEGADOR    = "#FFF4A3"
+!$POSTGRES     = "#DC8BFA"
+!$RABBIT       = "#6DB1FF"
+!$MINIO        = "#C3F5C5"
+!$NUEVO_E7     = "#DDF7DD"
+!$L_HTTP       = "#F58BE0"
+!$L_SQL        = "#B63BE8"
+!$L_AMQP       = "#6DB1FF"
+!$L_S3         = "#5CC466"
+
+' Lucid usa Inter (brew install --cask font-inter). Sin Inter, usar "Helvetica Neue".
+!$FUENTE = "Inter"
+
+<style>
+title {
+  HorizontalAlignment left
+  FontSize 54
+  FontStyle bold
+}
+</style>
+
+' Marco negro de la lámina y título grande arriba a la izquierda, como en Lucid.
+skinparam DiagramBorderColor #000000
+skinparam DiagramBorderThickness 2
+!procedure $titulo($texto)
+left header
+<size:54><b><color:#000000>$texto</color></b></size>
+
+endheader
+!endprocedure
+
+skinparam backgroundColor $BLANCO
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam defaultFontName $FUENTE
+skinparam defaultFontSize 14
+skinparam defaultFontColor $NEGRO
+skinparam padding 2
+skinparam nodesep 28
+skinparam ranksep 42
+skinparam ArrowColor $NEGRO
+skinparam ArrowThickness 1.6
+skinparam ArrowFontSize 11
+skinparam ArrowFontStyle bold
+
+skinparam title {
+  FontName $FUENTE
+  FontSize 54
+  FontStyle bold
+  FontColor $NEGRO
+}
+skinparam titleBorderThickness 0
+
+skinparam class {
+  BackgroundColor $BLANCO
+  HeaderBackgroundColor $GRIS_CABEZA
+  BorderColor $NEGRO
+  BorderThickness 1.6
+  FontStyle bold
+  FontSize 15
+  AttributeFontSize 13
+  StereotypeFontSize 10
+}
+skinparam entity {
+  BackgroundColor $BLANCO
+  HeaderBackgroundColor $GRIS_CABEZA
+  BorderColor $NEGRO
+  BorderThickness 1.6
+  FontStyle bold
+  FontSize 15
+}
+skinparam note {
+  BackgroundColor $BLANCO
+  BorderColor $NEGRO
+  BorderThickness 1.4
+  FontName Menlo
+  FontSize 10
+}
+skinparam legend {
+  BackgroundColor $BLANCO
+  BorderColor $NEGRO
+  BorderThickness 1.4
+  FontSize 11
+}
+skinparam component {
+  BackgroundColor $INTERNO
+  BorderColor $NEGRO
+  BorderThickness 1.6
+  FontStyle bold
+  FontSize 13
+}
+skinparam interface {
+  BackgroundColor $BLANCO
+  BorderColor $NEGRO
+}
+skinparam database {
+  BackgroundColor $POSTGRES
+  BorderColor $NEGRO
+  FontStyle bold
+}
+skinparam queue {
+  BackgroundColor $RABBIT
+  BorderColor $NEGRO
+  FontStyle bold
+}
+skinparam node {
+  BackgroundColor $BLANCO
+  BorderColor $NEGRO
+  BorderThickness 1.6
+  FontStyle bold
+}
+skinparam package {
+  BackgroundColor $BLANCO
+  BorderColor $NEGRO
+  BorderThickness 1.4
+  FontStyle bold
+}
+skinparam sequence {
+  ParticipantBackgroundColor $INTERNO
+  ParticipantBorderColor $NEGRO
+  ParticipantBorderThickness 1.6
+  ParticipantFontStyle bold
+  LifeLineBorderColor $NEGRO
+  LifeLineBackgroundColor $GRIS_FILA
+  ArrowColor $NEGRO
+  GroupBorderColor $NEGRO
+  GroupBackgroundColor $GRIS_CABEZA
+  DividerBackgroundColor $GRIS_CABEZA
+  DividerBorderColor $NEGRO
+}
+hide circle
+hide empty members
+hide stereotype
+
+' ---------------------------------------------------------------------
+' Tablas de DER al estilo Lucid: columnas [clave | nombre | tipo],
+' fila de PK en negrita, filas alternadas en gris, novedades en verde.
+' ---------------------------------------------------------------------
+!$fila = 0
+
+!procedure $tabla($alias, $nombre)
+!$fila = 0
+entity "$nombre" as $alias
+!endprocedure
+
+!procedure $pk($nombre, $tipo, $clave="PK")
+!$fila = 0
+<#FFFFFF,#FFFFFF>| <b>$clave</b> | <b>$nombre</b> | <b>$tipo</b> |
+!endprocedure
+
+!procedure $col($nombre, $tipo, $clave=" ")
+!$fila = $fila + 1
+!if (%mod($fila, 2) == 1)
+<#E9E9E9,#FFFFFF>| $clave | $nombre | $tipo |
+!else
+<#FFFFFF,#FFFFFF>| $clave | $nombre | $tipo |
+!endif
+!endprocedure
+
+!procedure $fk($nombre, $tipo)
+$col($nombre, $tipo, "FK")
+!endprocedure
+
+' columna agregada en la Entrega 7 (resaltada en verde, como en Lucid)
+!procedure $nueva($nombre, $tipo, $clave=" ")
+' Resaltado desactivado: se dibuja como una columna común.
+' Para volver al verde: <#DDF7DD>| $clave | $nombre | $tipo |
+$col($nombre, $tipo, $clave)
+!endprocedure

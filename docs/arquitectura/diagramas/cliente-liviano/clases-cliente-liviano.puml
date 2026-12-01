@@ -1,0 +1,649 @@
+@startuml clases-cliente-liviano
+' Fuente: cliente-liviano/src/main/java/grupo5/cliente (rama ENTREGA_7, a5d3c9e47)
+' Vista por capas con las clases PRINCIPALES de cada paquete (el módulo tiene ~250 clases).
+!include ../common/tema-lucid.puml
+!include ../common/tema-clases.puml
+
+$titulo("Cliente Liviano - Clases (vista parcial: clases principales)")
+
+' =================================== WEB ===================================
+package "WEB" as P_WEB {
+  class AccesoController <<Controller>> {
+    - pantallas: Pantallas {final}
+    - perfiles: PerfilService {final}
+    - solicitudes: SolicitudEntidadPuerto {final}
+    --
+    ~ ingresar(): String
+    ~ formulario(...): String
+    ~ guardarDonantePersona(...): String
+    ~ guardarDonanteEmpresa(...): String
+    ~ guardarEntidad(...): String
+    ~ corregirSolicitud(...): String
+    ~ inicio(OidcUser): String
+  }
+  class PublicoEntidadesController <<Controller>> {
+    - pantallas: Pantallas {final}
+    - entidades: PublicoEntidadesPuerto {final}
+    --
+    ~ entidades(...): String
+  }
+  class MisDonacionesController <<Controller>> {
+    - donaciones: DonacionesPuerto {final}
+    - cuentas: CuentaActual {final}
+    - pantallas: Pantallas {final}
+    --
+    ~ misDonaciones(...): String
+    ~ detalle(...): String
+  }
+  class DonanteInicioController <<Controller>> {
+    - inicios: DonanteInicioPuerto {final}
+    - cuentas: CuentaActual {final}
+    - pantallas: Pantallas {final}
+    --
+    ~ inicio(Model, HttpServletRequest): String
+  }
+  class EntidadNecesidadesController <<Controller>> {
+    - necesidades: EntidadNecesidadesPuerto {final}
+    - cuentas: CuentaActual {final}
+    - pantallas: Pantallas {final}
+    --
+    ~ necesidades(Model, HttpServletRequest): String
+  }
+  class AdminDonacionesController <<Controller>> {
+    - operacion: AdminOperacionPuerto {final}
+    - pantallas: Pantallas {final}
+    - maqueta: boolean {final}
+    --
+    ~ donaciones(...): String
+    ~ detalle(...): String
+    ~ registrar(...): String
+  }
+  class AdminAsignacionesController <<Controller>> {
+    - operacion: AdminOperacionPuerto {final}
+    - administrador: ObjectProvider<AdministradorActual> {final}
+    - pantallas: Pantallas {final}
+    --
+    ~ asignaciones(...): String
+  }
+  class AdminDonantesController <<Controller>> {
+    - personas: AdminPersonasPuerto {final}
+    - pantallas: Pantallas {final}
+    --
+    ~ donantes(...): String
+    ~ importacion(...): String
+    ~ descargarFilasConError(UUID, HttpServletResponse): void
+  }
+  class AdminAdministradoresController <<Controller>> {
+    - directorio: DirectorioDeAdministradores {final}
+    - actual: AdministradorActual {final}
+    - actividad: AdminActividadPuerto {final}
+    - cifrado: CifradoDeLaSesion {final}
+    --
+    ~ lista(Model, HttpServletRequest): String
+    ~ nuevo(Model, HttpServletRequest): String
+    ~ alta(...): String
+    ~ contrasena(...): String
+    ~ otraContrasena(...): String
+  }
+  class CampanitaController <<Controller>> {
+    - campanita: CampanitaPuerto {final}
+    --
+    ~ recientes(HttpServletRequest): ModelAndView
+    ~ abrir(String, HttpServletRequest): View
+  }
+  class RankingController <<Controller>> {
+    - rankings: RankingPuerto {final}
+    - pantallas: Pantallas {final}
+  }
+  class Pantallas $SERVICIO {
+    + {static} NOMBRE: String
+    - dibujadas: Set<String> {final}
+    - cuentas: CuentasDelMenu {final}
+    - avisos: ObjectProvider<AvisosSinLeer> {final}
+    - sesiones: ObjectProvider<AreaDeLaSesion> {final}
+    --
+    + existe(String): boolean
+    + mostrar(String, Model): String
+    + mostrarReal(String, Model): String
+    + mostrarDonante(...): String
+    + conMarcoDeLaCuenta(HttpServletRequest, Model): void
+  }
+  class TraceIdFiltro <<Filter>> {
+    + {static} CABECERA: String = "X-Trace-Id"
+    + {static} CLAVE: String = "traceId"
+    --
+    # doFilterInternal(...): void
+  }
+  class ErroresHttp <<ControllerAdvice>> {
+    ~ falloUnaApi(RestClientException, HttpServletResponse): String
+  }
+
+  AccesoController --> Pantallas
+  PublicoEntidadesController --> Pantallas
+  MisDonacionesController --> Pantallas
+  DonanteInicioController --> Pantallas
+  AccesoController -[hidden]-> EntidadNecesidadesController
+  PublicoEntidadesController -[hidden]-> AdminDonacionesController
+  MisDonacionesController -[hidden]-> AdminAsignacionesController
+  DonanteInicioController -[hidden]-> AdminDonantesController
+  EntidadNecesidadesController --> Pantallas
+  AdminDonacionesController --> Pantallas
+  AdminAsignacionesController --> Pantallas
+  AdminDonantesController --> Pantallas
+  RankingController --> Pantallas
+  Pantallas -[hidden]-> AdminAdministradoresController
+  Pantallas -[hidden]-> CampanitaController
+  Pantallas -[hidden]-> RankingController
+  Pantallas -[hidden]-> TraceIdFiltro
+  Pantallas -[hidden]-> ErroresHttp
+}
+
+' ================================= PUERTOS =================================
+package "PUERTOS" as P_PUERTOS {
+  interface PublicoEntidadesPuerto $ABSTRACTA {
+    + entidades(): PublicoEntidadesVista
+  }
+  interface DonacionesPuerto $ABSTRACTA {
+    + misDonaciones(UUID): MisDonacionesVista
+    + misDonaciones(UUID, Consulta): MisDonacionesVista
+    + detalle(UUID, String): Optional<DetalleDonacionVista>
+    + filtraPorDestino(): boolean
+    + porPagina(): int
+  }
+  interface DonanteInicioPuerto $ABSTRACTA {
+    + inicio(UUID): DonanteInicioVista
+    + tablero(UUID, int, int, int): DonanteTableroVista
+    + anio(UUID): DonanteAnioVista
+  }
+  interface EntidadNecesidadesPuerto $ABSTRACTA {
+    + necesidades(UUID, String): EntidadNecesidadesVista
+    + publicar(...): void
+    + cambiar(UUID, long, int, String): void
+    + darDeBaja(UUID): void
+  }
+  interface AdminOperacionPuerto $ABSTRACTA {
+    + camiones(String): AdminCamionesVista
+    + agregarCamion(String, float, float, float): String
+    + cambiarCamion(String, boolean, String): String
+    + asignaciones(ConsultaAsignaciones, String): AdminAsignacionesVista
+    + correrAsignacion(): int
+    + decidirPropuesta(String, boolean, String): int
+    + donaciones(ConsultaDonaciones, String): AdminDonacionesVista
+    + marcarVencida(String, String, String): void
+    + registrarDonacion(DonacionNueva): void
+  }
+  interface AdminPersonasPuerto $ABSTRACTA {
+    + donantes(ConsultaDonantes): AdminDonantesVista
+    + importar(MultipartFile): UUID
+    + importaciones(ConsultaImportaciones, String): AdminImportacionesVista
+    + filasConError(UUID): DescargaDeFilas
+    + registrarDonante(PersonaNueva): void
+    + registrarEntidad(PersonaNueva.Juridica): void
+    + entidades(String, Filtro, int): AdminEntidadesVista
+    + aprobarEntidad(String): String
+    + inicio(): AdminInicioVista
+  }
+  interface CampanitaPuerto $ABSTRACTA {
+    + recientes(String, HttpServletRequest): CampanitaVista
+    + abrir(String, String, HttpServletRequest): String
+  }
+  interface RankingPuerto $ABSTRACTA {
+    + ranking(): RankingVista
+    + ranking(String, int): RankingVista
+  }
+  interface CuentaActual $ABSTRACTA {
+    + donante(HttpServletRequest): Optional<UUID>
+    + entidad(HttpServletRequest): Optional<UUID>
+  }
+  interface CuentasDelMenu $ABSTRACTA {
+    + de(String): Optional<CuentaVista>
+    + deLaSesion(String): Optional<CuentaVista>
+    + olvidar(HttpServletRequest): void
+  }
+  interface DirectorioDeCuentas $ABSTRACTA {
+    + correoDe(String): String
+    + vincular(String, Map<String, String>, Optional<String>): void
+    + solicitudesDeEntidad(): List<SolicitudDeEntidad>
+    + asignarRol(String, String): void
+    + asignarPlantilla(String, String): void
+    + quitarAtributo(String, String): void
+  }
+  interface DirectorioDeAdministradores $ABSTRACTA {
+    + total(): long
+    + pagina(int): List<Administrador>
+    + buscar(String, int): List<Administrador>
+    + cuenta(String): Optional<Administrador>
+    + cambiarNombre(String, String, String): void
+    + alta(Alta, String, String): String
+    + otraContrasena(String, String): boolean
+  }
+  interface PersonasDeDonaciones $ABSTRACTA {
+    + crear(PersonaNueva): UUID
+    + registrarDonante(UUID): void
+    + aceptarLegalesVigentes(UUID): void
+    + eliminar(UUID): void
+  }
+  interface DonacionesComoUsuario $ABSTRACTA {
+    + necesidadesDe(UUID): List<NecesidadDeEntidad>
+    + juridicas(List<UUID>): List<Juridica>
+    + registrarEntidad(UUID): void
+  }
+
+  PublicoEntidadesPuerto -[hidden]-> AdminOperacionPuerto
+  DonacionesPuerto -[hidden]-> AdminPersonasPuerto
+  DonanteInicioPuerto -[hidden]-> CampanitaPuerto
+  EntidadNecesidadesPuerto -[hidden]-> CuentaActual
+  AdminOperacionPuerto -[hidden]-> CuentasDelMenu
+  AdminPersonasPuerto -[hidden]-> DirectorioDeCuentas
+  CampanitaPuerto -[hidden]-> DirectorioDeAdministradores
+  CuentaActual -[hidden]-> PersonasDeDonaciones
+  CuentasDelMenu -[hidden]-> DonacionesComoUsuario
+  DirectorioDeCuentas -[hidden]-> RankingPuerto
+}
+
+' ========================= REST (adaptadores y clientes) =========================
+package "REST" as P_REST {
+  class PublicoEntidadesRest {
+    - api: DonacionesApi {final}
+    - reloj: Clock {final}
+  }
+  class PublicoEntidadesGraphQl {
+    - graphQl: DonacionesGraphQlApi {final}
+    - api: DonacionesApi {final}
+    - reloj: Clock {final}
+  }
+  class DonacionesRest {
+    - api: DonacionesApi {final}
+    - logistica: LogisticaApi {final}
+    - reloj: Clock {final}
+  }
+  class DonanteInicioRest {
+    - api: DonacionesApi {final}
+    - logistica: LogisticaApi {final}
+    - notificaciones: NotificacionesApi {final}
+    - reloj: Clock {final}
+  }
+  class EntidadNecesidadesRest {
+    - api: DonacionesApi {final}
+    - reloj: Clock {final}
+  }
+  class AdminOperacionRest {
+    - logistica: LogisticaApi {final}
+    - donaciones: DonacionesApi {final}
+    - registro: AdminOperacionRegistro {final}
+    - cuentas: DirectorioDeAdministradores {final}
+  }
+  class AdminPersonasRest {
+    - donaciones: DonacionesApi {final}
+    - entidades: AdminPersonasEntidades {final}
+    - inicio: AdminPersonasInicio {final}
+    - importaciones: AdminPersonasImportaciones {final}
+  }
+  class CampanitaRest {
+    - api: NotificacionesApi {final}
+    - cuentas: CuentaActual {final}
+    - administracion: UUID {final}
+    - reloj: Clock {final}
+  }
+  class RankingRest {
+    - incentivos: IncentivosApi {final}
+    - reloj: Clock {final}
+  }
+  interface DonacionesApi <<Client>> $ABSTRACTA {
+    + donaciones(UUID): List<Donacion>
+    + pagina(MultiValueMap<String, String>): ResponseEntity<List<Donacion>>
+    + cambiarEstado(...): Donacion
+    + registrarDonacion(DonacionNueva): Original
+    + entidadesPublicas(...): ResponseEntity<List<EntidadPublica>>
+    + necesidades(MultiValueMap<String, String>): List<Necesidad>
+    + publicarNecesidad(Necesidad): Necesidad
+    + crearPersona(PersonaNueva): Persona
+    + registrarDonante(DonanteNuevo): Donante
+    + importarDonantes(MultiValueMap<String, ?>): Archivo
+    + correrAsignacion(): List<Propuesta>
+    + decidirPropuesta(UUID, Decision): void
+    ...
+  }
+  interface DonacionesGraphQlApi <<Client>> $ABSTRACTA {
+    + entidadesYNecesidades(Pedido): Respuesta<EntidadesYNecesidades>
+  }
+  interface LogisticaApi <<Client>> $ABSTRACTA {
+    + seguimiento(UUID): Seguimiento
+    + seguimientoDeEntidad(...): List<Seguimiento>
+    + seguimientoDeDonante(UUID): List<Seguimiento>
+    + entrega(UUID): Entrega
+    + mapa(...): ResponseEntity<List<EntregaEnElMapa>>
+    + cambiarEstado(UUID, CambioDeEntrega): Entrega
+    + subirFotos(UUID, MultiValueMap<String, ?>): List<FotoSubida>
+    + camiones(Boolean): List<Camion>
+    + agregarCamion(CamionNuevo): Camion
+    + cambiarEstadoDeCamion(UUID, CambioDeCamion): Camion
+  }
+  interface IncentivosApi <<Client>> $ABSTRACTA {
+    + historial(int, int): ResponseEntity<List<RankingMensual>>
+    + rankingDe(String): RankingMensual
+    + ultimoRanking(): RankingMensual
+    + donante(UUID): PerfilDeDonante
+    + misiones(UUID): List<Mision>
+    + insignias(...): List<Insignia>
+    + mostrarInsignia(...): void
+    + ascensos(UUID): List<Ascenso>
+    + metricas(UUID): Metricas
+    + resumen(): Resumen
+  }
+  interface NotificacionesApi <<Client>> $ABSTRACTA {
+    + bandeja(...): ResponseEntity<List<Notificacion>>
+    + sinLeer(UUID): Conteo
+    + marcarLeida(UUID, boolean): Notificacion
+    + marcarTodasLeidas(UUID): void
+    + contacto(...): MensajeRecibido
+  }
+  class ClientesHttp <<Config>> {
+    - constructores: Supplier<RestClient.Builder> {final}
+    --
+    ~ reloj(): Clock
+    ~ donacionesApi(...): DonacionesApi
+    ~ donacionesGraphQlApi(...): DonacionesGraphQlApi
+    ~ logisticaApi(...): LogisticaApi
+    ~ incentivosApi(...): IncentivosApi
+    ~ notificacionesApi(...): NotificacionesApi
+    ~ {static} cliente(...): T
+    ~ {static} ipDelNavegador(): String
+  }
+
+  PublicoEntidadesRest --> DonacionesApi
+  PublicoEntidadesGraphQl --> DonacionesGraphQlApi
+  PublicoEntidadesGraphQl --> DonacionesApi
+  DonacionesRest --> DonacionesApi
+  DonacionesRest --> LogisticaApi
+  PublicoEntidadesRest -[hidden]-> EntidadNecesidadesRest
+  PublicoEntidadesGraphQl -[hidden]-> AdminOperacionRest
+  DonacionesRest -[hidden]-> AdminPersonasRest
+  DonanteInicioRest -[hidden]-> CampanitaRest
+  DonanteInicioRest --> DonacionesApi
+  DonanteInicioRest --> LogisticaApi
+  DonanteInicioRest --> NotificacionesApi
+  EntidadNecesidadesRest --> DonacionesApi
+  AdminOperacionRest --> LogisticaApi
+  AdminOperacionRest --> DonacionesApi
+  AdminPersonasRest --> DonacionesApi
+  CampanitaRest --> NotificacionesApi
+  RankingRest --> IncentivosApi
+  CampanitaRest -[hidden]-> RankingRest
+  DonacionesApi <.. ClientesHttp : crea
+  DonacionesGraphQlApi <.. ClientesHttp : crea
+  LogisticaApi <.. ClientesHttp : crea
+  IncentivosApi <.. ClientesHttp : crea
+  NotificacionesApi <.. ClientesHttp : crea
+}
+
+' ================================ SEGURIDAD ================================
+package "SEGURIDAD" as P_SEG {
+  class SeguridadConfig <<Config>> {
+    - clientes: ClientRegistrationRepository {final}
+    --
+    ~ cadena(HttpSecurity): SecurityFilterChain
+    ~ {static} autoridades(): GrantedAuthoritiesMapper
+    ~ cuentasDelMenu(...): CuentasDelMenu
+  }
+  class UsuarioActual <<Record>> {
+    roles: Set<String>
+    permisos: Set<String>
+    personaId: UUID
+    solicitudEntidad: String
+    --
+    + {static} desde(Map<String, Object>): UsuarioActual
+    + estado(): EstadoDeCuenta
+    + area(): Optional<Area>
+    + autoridades(): Collection<GrantedAuthority>
+  }
+  class CuentaDelToken {
+    + donante(HttpServletRequest): Optional<UUID>
+    + entidad(HttpServletRequest): Optional<UUID>
+  }
+  class CuentaDeLaSesion {
+    - cambiarClave: String {final}
+    - donantes: ObjectProvider<DonantePerfilPuerto> {final}
+    - entidades: ObjectProvider<EntidadPerfilPuerto> {final}
+    - administradores: ObjectProvider<DirectorioDeAdministradores> {final}
+    --
+    + de(String): Optional<CuentaVista>
+    + deLaSesion(String): Optional<CuentaVista>
+    + olvidar(HttpServletRequest): void
+  }
+  class PerfilPendiente <<Filter>> {
+    # doFilterInternal(...): void
+  }
+  enum Area <<Enum>> $ENUM {
+    ADMIN
+    ENTIDAD
+    DONANTE
+    --
+    + prefijo(): String
+    + etiqueta(): String
+    + requierePersona(): boolean
+    + inicio(): String
+    + {static} deRuta(String): Optional<Area>
+    + {static} de(Collection<String>): Optional<Area>
+  }
+  enum EstadoDeCuenta <<Enum>> $ENUM {
+    SIN_PERFIL
+    SOLICITUD_RECIBIDA
+    ACTIVA
+    --
+    + permite(String): boolean
+    + destino(): String
+  }
+  SeguridadConfig ..> CuentaDeLaSesion : crea
+  SeguridadConfig ..> PerfilPendiente
+  CuentaDelToken ..> UsuarioActual
+  PerfilPendiente ..> UsuarioActual
+  UsuarioActual .right.> Area
+  UsuarioActual .right.> EstadoDeCuenta
+}
+
+' ================================= CUENTAS =================================
+package "CUENTAS" as P_CUENTAS {
+  class PerfilService $SERVICIO {
+    - donaciones: PersonasDeDonaciones {final}
+    - cuentas: DirectorioDeCuentas {final}
+    --
+    + completar(String, Perfil): void
+  }
+  interface Perfil <<sealed>> $ABSTRACTA {
+    + persona(String): PersonaNueva
+    + atributos(UUID): Map<String, String>
+    + plantilla(): Optional<String>
+    + darDeAlta(PersonasDeDonaciones, UUID): void
+  }
+  class SolicitudesDeEntidad $SERVICIO {
+    - donaciones: DonacionesComoUsuario {final}
+    - cuentas: DirectorioDeCuentas {final}
+    --
+    + pendientes(): List<Pendiente>
+    + aprobar(String): void
+  }
+  class DirectorioKeycloak {
+    - keycloak: RestClient {final}
+  }
+  class AdministradoresKeycloak {
+    - keycloak: RestClient {final}
+  }
+  PerfilService ..> Perfil
+  PerfilService -[hidden]-> DirectorioKeycloak
+  SolicitudesDeEntidad -[hidden]-> AdministradoresKeycloak
+}
+
+' ========================== INTEGRACION / SESION ==========================
+package "INTEGRACION_SESION" as P_INT {
+  class IntegracionConfig <<Config>> {
+    ~ tokenDeServicio(...): OAuth2ClientHttpRequestInterceptor
+    ~ tokenDelUsuario(...): OAuth2ClientHttpRequestInterceptor
+    ~ donacionesComoServicio(...): RestClient
+    ~ donacionesComoUsuario(...): RestClient
+    ~ keycloak(...): RestClient
+  }
+  class PersonasRest {
+    - donaciones: RestClient {final}
+  }
+  class DonacionesRestComoUsuario {
+    - donaciones: RestClient {final}
+  }
+  class SesionesJdbcConfig <<Config>> {
+    - {static} ESQUEMA: String
+    --
+    + sesionesDataSource(...): HikariDataSource
+    + sesionesTransactionManager(DataSource): PlatformTransactionManager
+    + inactividadDeLaSesion(long): SessionRepositoryCustomizer
+    ~ {static} crearLasTablasSiFaltan(DataSource): void
+  }
+  class CifradoDeLaSesion {
+    - azar: SecureRandom {final}
+    - clave: SecretKey {final}
+    --
+    + cifrar(byte[]): String
+    + descifrar(String): Optional<byte[]>
+  }
+  IntegracionConfig <.. PersonasRest : RestClient donacionesComoServicio
+  IntegracionConfig <.. DonacionesRestComoUsuario : RestClient donacionesComoUsuario
+  SesionesJdbcConfig -[hidden]-> CifradoDeLaSesion
+}
+
+' ============================= VISTAS / MAQUETA =============================
+package "VISTAS_MAQUETA" as P_VISTAS {
+  class Listado <<Record>> {
+    id: String
+    ruta: String
+    rotulo: String
+    buscar: Texto
+    fecha: Fechas
+    estado: Eleccion
+    ...
+    --
+    + {static} en(String, String, String): Armado
+    + conCategorias(...): Listado
+    + conEstados(...): Listado
+    + filtrada(): boolean
+  }
+  class Paginador <<Record>> {
+    nombre: String
+    pagina: int
+    paginas: int
+    primera: String
+    anterior: String
+    siguiente: String
+    ...
+    --
+    + {static} de(...): Paginador
+  }
+  class "Tramo<T>" as Tramo <<Record>> {
+    filas: List<T>
+    total: long
+    pagina: int
+    paginas: int
+    --
+    + {static} de(List<T>, int, int): Tramo<T>
+    + {static} paginas(long, int): int
+    + {static} pedida(String): int
+  }
+  class CuentaVista <<Record>> {
+    nombre: String
+    rol: String
+    cambiarClave: String
+  }
+  class MaquetaConfig <<Config>> {
+    - recursos: ResourceLoader {final}
+    --
+    + addInterceptors(InterceptorRegistry): void
+    ~ cadenaAbierta(HttpSecurity): SecurityFilterChain
+    ~ cuentasDelMenu(): CuentasDelMenu
+    ~ avisosSinLeer(): AvisosSinLeer
+  }
+  class DonacionesMaqueta {
+    + misDonaciones(UUID): MisDonacionesVista
+    + porPagina(): int
+    + detalle(UUID, String): Optional<DetalleDonacionVista>
+  }
+  class PublicoEntidadesMaqueta {
+    + entidades(): PublicoEntidadesVista
+  }
+  class RankingMaqueta {
+    + ranking(): RankingVista
+  }
+  Listado -[hidden]-> CuentaVista
+  CuentaVista -[hidden]-> PublicoEntidadesMaqueta
+  MaquetaConfig -[hidden]-> RankingMaqueta
+  Paginador -[hidden]-> MaquetaConfig
+  Tramo -[hidden]-> DonacionesMaqueta
+}
+
+' ========================= Relaciones entre paquetes =========================
+PublicoEntidadesPuerto <|.[norank]. PublicoEntidadesRest
+PublicoEntidadesPuerto <|.[norank]. PublicoEntidadesGraphQl
+DonacionesPuerto <|.[norank]. DonacionesRest
+DonacionesPuerto <|.[norank]. DonacionesMaqueta
+DonanteInicioPuerto <|.[norank]. DonanteInicioRest
+EntidadNecesidadesPuerto <|.[norank]. EntidadNecesidadesRest
+AdminOperacionPuerto <|.[norank]. AdminOperacionRest
+AdminPersonasPuerto <|.[norank]. AdminPersonasRest
+CampanitaPuerto <|.[norank]. CampanitaRest
+CuentaActual <|.[norank]. CuentaDelToken
+CuentasDelMenu <|.[norank]. CuentaDeLaSesion
+DirectorioDeCuentas <|.[norank]. DirectorioKeycloak
+DirectorioDeAdministradores <|.[norank]. AdministradoresKeycloak
+PersonasDeDonaciones <|.[norank]. PersonasRest
+DonacionesComoUsuario <|.[norank]. DonacionesRestComoUsuario
+PublicoEntidadesPuerto <|.[norank]. PublicoEntidadesMaqueta
+RankingPuerto <|.[norank]. RankingRest
+RankingPuerto <|.[norank]. RankingMaqueta
+
+' Principales consumidores de cada puerto (atributos inyectados por constructor)
+PublicoEntidadesController -[norank]-> PublicoEntidadesPuerto
+MisDonacionesController -[norank]-> DonacionesPuerto
+MisDonacionesController -[norank]-> CuentaActual
+DonanteInicioController -[norank]-> DonanteInicioPuerto
+EntidadNecesidadesController -[norank]-> EntidadNecesidadesPuerto
+AdminDonacionesController -[norank]-> AdminOperacionPuerto
+AdminAsignacionesController -[norank]-> AdminOperacionPuerto
+AdminDonantesController -[norank]-> AdminPersonasPuerto
+AdminAdministradoresController -[norank]-> DirectorioDeAdministradores
+CampanitaController -[norank]-> CampanitaPuerto
+RankingController -[norank]-> RankingPuerto
+AccesoController -[norank]-> PerfilService
+Pantallas -[norank]-> CuentasDelMenu
+PerfilService -[norank]-> PersonasDeDonaciones
+PerfilService -[norank]-> DirectorioDeCuentas
+SolicitudesDeEntidad -[norank]-> DonacionesComoUsuario
+SolicitudesDeEntidad -[norank]-> DirectorioDeCuentas
+
+note as N_HEX
+  <b>Puertos y adaptadores</b>
+  Controller --> Puerto <|.. Adaptador.
+  Cada puerto de datos (cliente.datos.<hilo>) tiene un adaptador *Rest (o *GraphQl) y otro *Maqueta;
+  queda UNO solo activo según la propiedad cliente.datos.<hilo>
+  (@ConditionalOnProperty; sin la propiedad, la maqueta).
+  PublicoEntidadesPuerto: graphql (el configurado) | rest | maqueta.
+  Cuentas, seguridad e integración: @Profile("!maqueta").
+  Vista parcial: 68 de ~256 clases; hay puertos y adaptadores
+  que aparecen solo como tipo de atributo.
+end note
+
+' --- Grilla de paquetes (enlaces ocultos, solo ordenan la lámina) ---
+AdminAdministradoresController -[hidden]-> PublicoEntidadesRest
+PersonasDeDonaciones -[hidden]-> SeguridadConfig
+DonacionesComoUsuario -[hidden]-> PerfilService
+DirectorioKeycloak -[hidden]-> IntegracionConfig
+EstadoDeCuenta -[hidden]-> Listado
+
+legend top right
+|<#FCD5F3>      | Clase concreta (controller, adaptador, config) |
+|<#C9F2C7>      | Puerto / cliente HTTP declarativo (interfaz) |
+|<#FFF2B3>      | Servicio |
+|<#D6EBFF>      | Enum |
+Paquetes = paquetes Java de grupo5.cliente, salvo INTEGRACION_SESION
+(integracion + sesion) y VISTAS_MAQUETA (vistas + maqueta), que agrupan dos.
+<<Controller>> @Controller · <<Config>> @Configuration · <<Record>> record
+<<Client>> interfaz HTTP declarativa · <<Filter>> filtro servlet
+<<ControllerAdvice>> manejador de errores · <<sealed>> interfaz sellada
+endlegend
+@enduml

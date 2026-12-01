@@ -1,0 +1,166 @@
+@startuml clases-auth
+' Fuente: auth-service/spi/src/main/java/grupo5/auth/correo y auth-service/themes/donatrack (rama ENTREGA_7, a5d3c9e47)
+' El servicio es un Keycloak con una extensión (SPI de correo) y un tema de login. No tiene dominio propio.
+!include ../common/tema-lucid.puml
+!include ../common/tema-clases.puml
+!$EXTERNO_CL = "#E3E5E8"
+
+$titulo("Servicio de Autenticación - Clases")
+
+' ============================== KEYCLOAK (SPI) ==============================
+package "KEYCLOAK :: org.keycloak.email(.freemarker) (externo)" as P_KC #E3E5E8 {
+  interface EmailTemplateProvider $EXTERNO_CL {
+    + setUser(UserModel): EmailTemplateProvider
+    + setRealm(RealmModel): EmailTemplateProvider
+    + sendPasswordReset(String, long): void
+    + sendVerifyEmail(String, long): void
+  }
+  interface EmailTemplateProviderFactory $EXTERNO_CL {
+    + create(KeycloakSession): EmailTemplateProvider
+    + init(Config.Scope): void
+    + postInit(KeycloakSessionFactory): void
+    + close(): void
+    + getId(): String
+  }
+  class FreeMarkerEmailTemplateProvider $EXTERNO_CL {
+    + setUser(UserModel): EmailTemplateProvider
+    + setRealm(RealmModel): EmailTemplateProvider
+    + sendPasswordReset(String, long): void
+    + sendVerifyEmail(String, long): void
+  }
+  EmailTemplateProvider <|.. FreeMarkerEmailTemplateProvider
+  EmailTemplateProviderFactory ..> EmailTemplateProvider : create()
+}
+
+' ================================= CORREO =================================
+package "grupo5.auth.correo" as P_CORREO {
+  class CorreoPorAmqpProviderFactory {
+    + {static} ID: String = "donatrack-amqp"
+    - publicador: PublicadorDeEventos
+    --
+    + create(KeycloakSession): EmailTemplateProvider
+    + init(Config.Scope): void
+    + postInit(KeycloakSessionFactory): void
+    + close(): void
+    + getId(): String
+  }
+  class CorreoPorAmqpProvider {
+    ~ {static} IDIOMA_POR_DEFECTO: String = "es"
+    - sesion: KeycloakSession {final}
+    - emisor: EmisorDeEnlacesDeCuenta {final}
+    - usuario: UserModel
+    - reino: RealmModel
+    --
+    + setUser(UserModel): EmailTemplateProvider
+    + setRealm(RealmModel): EmailTemplateProvider
+    + sendPasswordReset(String, long): void
+    + sendVerifyEmail(String, long): void
+    - idiomaDeLaCuenta(): String
+  }
+  class EmisorDeEnlacesDeCuenta $SERVICIO {
+    - publicador: PublicadorDeEventos {final}
+    --
+    ~ emitir(String, UserModel, String, String, long): void
+    ~ {static} nuevoTraceId(): String
+  }
+  interface PublicadorDeEventos $ABSTRACTA {
+    + publicar(EventoEnlaceDeCuenta, String): void
+  }
+  class PublicadorRabbitMq {
+    - {static} HEADER_TIPO: String = "__TypeId__"
+    - {static} HEADER_TRACE: String = "X-Trace-Id"
+    - config: ConfiguracionAmqp {final}
+    --
+    + publicar(EventoEnlaceDeCuenta, String): void
+    - fabrica(): ConnectionFactory
+    - {static} propiedades(EventoEnlaceDeCuenta, String): AMQP.BasicProperties
+  }
+  class ConfiguracionAmqp <<Record>> {
+    host: String
+    puerto: int
+    vhost: String
+    usuario: String
+    clave: String
+    exchange: String
+    timeoutMs: int
+    --
+    + {static} EXCHANGE_POR_DEFECTO: String = "auth.exchange"
+    + {static} desde(Config.Scope): ConfiguracionAmqp
+    + completa(): boolean
+  }
+  class EventoEnlaceDeCuenta <<Record>> {
+    tipo: String
+    cuentaId: String
+    destinatario: String
+    enlace: String
+    venceEnMinutos: long
+    idioma: String
+    fecha: Instant
+    --
+    + {static} RECUPERAR_CLAVE: String
+    + {static} VERIFICAR_EMAIL: String
+    + {static} ROUTING_KEY: String = "cuenta.enlace-solicitado.v1"
+    + aJson(): String
+  }
+  class PublicacionFallida <<Exception>> {
+    + PublicacionFallida(String)
+    + PublicacionFallida(String, Throwable)
+  }
+
+  CorreoPorAmqpProviderFactory ..> CorreoPorAmqpProvider : crea
+  CorreoPorAmqpProviderFactory --> "1" PublicadorDeEventos : publicador
+  CorreoPorAmqpProviderFactory ..> PublicadorRabbitMq : crea (init)
+  CorreoPorAmqpProviderFactory ..> ConfiguracionAmqp : crea (init)
+  CorreoPorAmqpProvider *--> "1" EmisorDeEnlacesDeCuenta : emisor
+  EmisorDeEnlacesDeCuenta --> "1" PublicadorDeEventos : publicador
+  EmisorDeEnlacesDeCuenta ..> EventoEnlaceDeCuenta : crea
+  PublicadorDeEventos <|.. PublicadorRabbitMq
+  PublicadorRabbitMq --> "1" ConfiguracionAmqp : config
+  PublicadorRabbitMq ..> EventoEnlaceDeCuenta
+  PublicadorDeEventos ..> PublicacionFallida : lanza
+}
+
+' ============================== Excepción base ==============================
+package "JAVA (externo)" as P_JAVA #E3E5E8 {
+  class Exception $EXTERNO_CL
+}
+
+' ========================= Relaciones entre paquetes =========================
+EmailTemplateProviderFactory <|.[norank]. CorreoPorAmqpProviderFactory
+FreeMarkerEmailTemplateProvider <|-[norank]- CorreoPorAmqpProvider
+Exception <|-[norank]- PublicacionFallida
+
+' --- Grilla de paquetes (enlaces ocultos, solo ordenan la lámina) ---
+EmailTemplateProviderFactory -[hidden]-> CorreoPorAmqpProviderFactory
+FreeMarkerEmailTemplateProvider -[hidden]-> CorreoPorAmqpProvider
+
+note bottom of CorreoPorAmqpProviderFactory
+  Fábrica del SPI de Keycloak (Factory Method).
+  Keycloak la descubre por ServiceLoader:
+  META-INF/services/org.keycloak.email.EmailTemplateProviderFactory
+  En init() arma el adaptador PublicadorRabbitMq
+  y lo entrega al puerto PublicadorDeEventos.
+end note
+
+note bottom of CorreoPorAmqpProvider
+  Hereda de una clase concreta de Keycloak y solo
+  redefine setUser, setRealm y los correos de recuperar clave y verificar
+  email: publica un evento por AMQP en vez de enviar SMTP.
+end note
+
+note as N_TEMA
+  <b>Tema de login "donatrack"</b> (artefacto, no es una clase)
+  auth-service/themes/donatrack/login/theme.properties
+  parent = keycloak.v2 · darkMode = false
+  styles = css/styles.css css/tokens.css css/donatrack.css
+  messages/messages_es.properties · resources/css · resources/img/logo.svg
+end note
+
+legend top right
+|<#FCD5F3>      | Clase concreta |
+|<#C9F2C7>      | Interfaz propia (puerto) |
+|<#FFF2B3>      | Servicio |
+|<#E3E5E8>      | Tipo externo (Keycloak / Java) |
+<<Record>> record de Java · <<Exception>> excepción chequeada
+endlegend
+@enduml

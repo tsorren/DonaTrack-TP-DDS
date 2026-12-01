@@ -1,0 +1,141 @@
+@startuml der-incentivos
+' Fuente: incentivos-service/src/main/resources/db/migration V1..V5 — rama ENTREGA_7 (a5d3c9e47). PostgreSQL, schema incentivos.
+!include ../common/tema-lucid.puml
+skinparam linetype ortho
+left to right direction
+
+$titulo("Servicio de Incentivos - DER")
+
+' ============================ Donante ============================
+entity "Donante_incentivos" as donante {
+$pk("id", "UUID")
+$col("persona_id", "UUID", "UQ")
+$col("nombre", "VARCHAR(255)")
+$col("categoria", "VARCHAR(20)")
+$col("fecha_registro", "DATE")
+$col("total_donaciones_historicas", "INTEGER")
+$col("total_donaciones_exitosas", "INTEGER")
+$col("ultima_donacion", "DATE")
+$col("version", "BIGINT")
+}
+
+entity "Donante_historial_categoria" as historial {
+$pk("donante_id", "UUID", "PK, FK")
+$pk("orden", "INTEGER", "PK")
+$col("categoria_anterior", "VARCHAR(20)")
+$col("categoria_nueva", "VARCHAR(20)")
+$col("fecha", "DATE")
+}
+
+entity "Donante_insignia_ganada" as insignia {
+$pk("donante_id", "UUID", "PK, FK")
+$pk("orden", "INTEGER", "PK")
+$col("nombre", "VARCHAR(255)", "UQ (con donante_id)")
+$col("descripcion", "TEXT")
+$col("imagen_url", "TEXT")
+$col("visible", "BOOLEAN")
+$col("fecha_obtenida", "DATE")
+}
+
+entity "Donante_organizacion_ayudada" as organizacion {
+$pk("donante_id", "UUID", "PK, FK")
+$pk("organizacion_id", "UUID", "PK")
+}
+
+entity "Donante_donaciones_por_periodo" as por_periodo {
+$pk("donante_id", "UUID", "PK, FK")
+$pk("periodo", "VARCHAR(7)", "PK")
+$col("cantidad", "BIGINT")
+}
+
+' ============================ Misiones ============================
+entity "Mision" as mision {
+$pk("id", "UUID")
+$col("donante_id", "UUID", "FK, IDX")
+$col("tipo_mision", "VARCHAR(20)")
+$col("numero_mision", "INTEGER")
+$col("nombre", "VARCHAR(255)")
+$col("descripcion", "TEXT")
+$col("categoria", "VARCHAR(20)")
+$col("objetivo", "INTEGER")
+$col("progreso_actual", "INTEGER")
+$col("completada", "BOOLEAN")
+$col("fecha_completada", "DATE")
+$col("insignia_nombre", "VARCHAR(255)")
+$col("insignia_descripcion", "TEXT")
+$col("insignia_imagen_url", "TEXT")
+$col("fecha_ultimo_donacion", "DATE")
+$col("ultimo_mes_donado", "VARCHAR(7)")
+}
+
+entity "Mision_categorias_donadas" as mision_cat {
+$pk("mision_id", "UUID", "PK, FK")
+$pk("categoria", "VARCHAR(255)", "PK")
+}
+
+' ============================ Ranking ============================
+entity "Ranking_mensual" as ranking {
+$pk("id", "UUID")
+$col("periodo", "VARCHAR(7)", "UQ")
+$col("calculado_en", "TIMESTAMPTZ")
+}
+
+entity "Ranking_mensual_entrada" as ranking_entrada {
+$pk("ranking_id", "UUID", "PK, FK")
+$pk("posicion", "INTEGER", "PK")
+$col("donante_id", "UUID")
+$col("nombre_donante", "VARCHAR(255)")
+$col("misiones_completadas", "BIGINT")
+}
+
+' ============================ Mensajería y soporte ============================
+entity "Evento_procesado" as evento {
+$pk("event_id", "UUID")
+$col("fecha_procesamiento", "TIMESTAMP")
+}
+
+entity "Outbox_incentivos" as outbox {
+$pk("id", "UUID")
+$col("routing_key", "TEXT")
+$col("payload", "JSONB")
+$col("fecha_creacion", "TIMESTAMP")
+$col("proximo_intento", "TIMESTAMP", "IDX*")
+$col("estado", "VARCHAR(20)")
+$col("intentos", "INTEGER")
+$col("max_intentos", "INTEGER")
+}
+
+entity "Shedlock" as shedlock {
+$pk("name", "VARCHAR(64)")
+$col("lock_until", "TIMESTAMP")
+$col("locked_at", "TIMESTAMP")
+$col("locked_by", "VARCHAR(255)")
+}
+
+' ============================ Relaciones ============================
+donante  ||--o{ historial
+donante  ||--o{ insignia
+donante  ||--o{ organizacion
+donante  ||--o{ por_periodo
+donante  ||--o{ mision
+mision   ||--o{ mision_cat
+ranking  ||--o{ ranking_entrada
+
+' --- Tablas sin FK: se ordenan con enlaces ocultos ---
+ranking_entrada -[hidden]-> outbox
+mision_cat -[hidden]-> evento
+evento -[hidden]-> shedlock
+
+' Referencia sin FK en la base (ver leyenda)
+donante ||..o{ ranking_entrada
+
+legend bottom left
+<font:Menlo><size:12>CHECK estado (outbox) <color:#2F6FDE>IN</color> (<color:#1E8E3E>'PENDIENTE', 'PUBLICADO', 'FALLIDO'</color>);  intentos >= 0;  max_intentos >= 1;
+<font:Menlo><size:12>Valores de categoria / categoria_anterior / categoria_nueva (sin CHECK): <color:#1E8E3E>'COLABORADOR', 'SOSTENEDOR', 'TRANSFORMADOR'</color>;
+<font:Menlo><size:12>Valores de tipo_mision (discriminador SINGLE_TABLE, sin CHECK): <color:#1E8E3E>'COMPLETITUD', 'EXITOSAS', 'HABIL', 'RACHA'</color>;
+<font:Menlo><size:12>UNIQUE donante_incentivos (persona_id);  UNIQUE donante_insignia_ganada (donante_id, nombre);  UNIQUE ranking_mensual (periodo);
+<font:Menlo><size:12>INDEX mision (<color:#1E8E3E>donante_id</color>);  IDX* outbox_incentivos (<color:#1E8E3E>proximo_intento</color>) <color:#2F6FDE>WHERE</color> estado = <color:#1E8E3E>'PENDIENTE'</color> (índice parcial);
+<font:Menlo><size:12>Clave: <color:#2F6FDE>PK</color> · <color:#2F6FDE>FK</color> · <color:#2F6FDE>UQ</color> único · <color:#2F6FDE>IDX</color> índice.
+<font:Menlo><size:12>periodo / ultimo_mes_donado con formato <color:#1E8E3E>'yyyy-MM'</color>;  ranking_mensual_entrada.donante_id sin FK (el ranking sobrevive al donante).
+endlegend
+@enduml

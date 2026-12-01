@@ -1,0 +1,118 @@
+@startuml sec-incentivos-notificaciones
+' Fuente: código de la rama ENTREGA_7 (a5d3c9e47).
+' donaciones-service (DonacionesIndependientesNotificacionesService, DonacionesEventPublisher,
+' ProcesadorEventosLogistica), incentivos-service (IncentivosEventosListener, MisionesDonacionService,
+' NotificacionesIncentivosListener, N8nClientAdapter, OutboxIncentivosRelay), notificaciones-service
+' (DonacionEventListener, IncentivoEventListener, NotificacionService, EventoNotificable,
+' EventoDeDonacion, NotificacionGestor, NotificacionRouter, adapters simulados).
+!include ../common/tema-lucid.puml
+hide footbox
+autonumber
+$titulo("Secuencia - Hechos de donación hacia Incentivos y Notificaciones")
+
+skinparam sequenceMessageAlign left
+
+box "Servicio de Donaciones" #F1F2F4
+  participant "DonacionesIndependientes\nNotificacionesService\nDonacionesEventPublisher" as DON #FCD5F3
+end box
+
+queue "RabbitMQ" as MQ #6DB1FF
+
+box "Servicio de Incentivos" #F1F2F4
+  participant "IncentivosEventos\nListener" as IL #FCD5F3
+  participant "MisionesDonacionService\nNotificacionesIncentivos\nListener" as MIS #FCD5F3
+  participant "OutboxIncentivos\nRelay" as IREL #FCD5F3
+  database "PostgreSQL\nincentivos" as PGI #DC8BFA
+end box
+
+participant "n8n" as N8N #B5F3EC
+
+box "Servicio de Notificaciones" #F1F2F4
+  participant "DonacionEventListener\nIncentivoEventListener" as NL #FCD5F3
+  participant "NotificacionService" as NS #FCD5F3
+  participant "NotificacionGestor\nNotificacionRouter" as NG #FCD5F3
+  database "PostgreSQL\nnotificaciones" as PGN #DC8BFA
+end box
+
+participant "Correo / WhatsApp / SMS\n(adapters simulados,\nen el mismo proceso)" as CAN #B5F3EC
+
+== Donaciones publica el hecho ==
+note over DON
+  Disparado por entrega.exitosa (lámina de la entrega),
+  después del commit de ENTREGADA + evento_consumido.
+end note
+DON -> DON : EventoDonacionRecibida (dominio)\n→ EventoDonacionRecibidaV1
+DON -[#2F6FDE]>> MQ : donacion.recibida.v1 (donaciones.exchange)\nmessageId + X-Trace-Id
+note right of DON
+  Sale en TransactionSynchronization.afterCommit,
+  sin outbox persistente: si RabbitMQ no responde
+  en ese momento, el aviso se pierde y queda en el log.
+  El OutboxStore en memoria (reintento cada 10 s) solo
+  cubre el cambio de estado por REST, que no abre
+  transacción; cada reintento lleva un messageId nuevo.
+end note
+
+== Incentivos: métricas, misiones e insignias ==
+MQ -[#2F6FDE]>> IL : cola incentivos.donacion-recibida
+IL -> MIS : procesarDonacionExitosa(request,\neventoId = messageId)
+MIS -> PGI : yaProcesado(eventoId)? (evento_procesado)
+alt evento nuevo
+  MIS -> MIS : donante.registrarDonacionExitosa():\nmétricas, misión activa, insignia, ascenso
+  MIS -> PGI : una transacción: evento_procesado +\ndonante_incentivos + outbox_incentivos
+  opt misión completada con insignia
+    MIS ->> N8N : después de guardar, sin esperar respuesta:\nPOST /webhook/insignia-ganada\n(N8nClientAdapter, WebClient.subscribe)
+  end
+else duplicado
+  MIS -> MIS : se descarta sin modificar al donante
+end
+note right of IL
+  Si el consumo falla: sin reencolar,
+  va a incentivos.donacion-recibida.dlq
+  (incentivos.dlx)
+end note
+
+== Relay del outbox de Incentivos (@Scheduled cada 5 s + ShedLock) ==
+IREL -> PGI : reclamarPendientes() (arrendamiento)
+PGI --> IREL : entradas de outbox_incentivos
+loop por cada aviso
+  IREL -[#2F6FDE]>> MQ : incentivo.mision-cumplida.v1 o\nincentivo.subio-categoria.v1\n(incentivos.exchange, messageId = id de entrada)
+  IREL -> PGI : actualizar(): PUBLICADO\no reintento / FALLIDO
+end
+
+== Notificaciones: inbox, Template Method y envío ==
+MQ -[#2F6FDE]>> NL : cola notificaciones.donaciones\n(donacion.recibida.v1)
+MQ -[#2F6FDE]>> NL : cola notificaciones.incentivos\n(binding incentivo.#)
+NL -> NS : procesar(evento, messageId)
+NS -> PGN : INSERT evento_procesado\nON CONFLICT DO NOTHING (inbox)
+alt evento nuevo
+  NS -> NS : EventoMapper.toEntity() → EventoNotificable\ngenerarNotificaciones(): crearNotificaciones()\n+ etiquetar(tipoEvento, referenciaId)
+  NS -> PGN : saveAll(notificaciones) en estado PENDIENTE; commit
+  loop por cada notificación (donacion.recibida.v1 genera dos: donante y entidad)
+    NS ->> NG : después del commit, @Async:\nNotificacionCreada
+    NG -> PGN : lee Notificacion y Persona
+    NG -> NG : notificacion.notificar(): ordenarMedios()\n(predeterminado primero)
+    loop por cada medio hasta el primer envío exitoso
+      alt Correo
+        NG -> CAN : enviarMail(dirección, mensaje)
+      else Teléfono tipo WHATSAPP
+        NG -> CAN : enviarWhatsApp(número, mensaje)
+      else otro Teléfono
+        NG -> CAN : enviarSms(número, mensaje)
+      end
+      CAN --> NG : enviado (true / false)
+    end
+    NG -> PGN : guarda estado ENVIADA o FALLIDA
+  end
+else duplicado
+  NS -> NS : se ignora (ya está en el inbox)
+end
+
+legend bottom left
+  <b>Notación</b>
+  Flecha negra llena: llamada sincrónica (método o HTTP). Flecha punteada: respuesta.
+  Flecha negra abierta: llamada asíncrona sin esperar respuesta (@Async o WebClient.subscribe).
+  <color:#2F6FDE><b>Flecha azul abierta</b></color>: mensaje asíncrono AMQP (exchange topic → cola).
+  No se dibujan activaciones ni todas las respuestas: solo las que cambian el flujo.
+  Rosa: componente interno · Turquesa: externo o simulado · Violeta: PostgreSQL · Azul: RabbitMQ
+endlegend
+@enduml
