@@ -1,8 +1,8 @@
 # API gateway: enrutar `/donaciones-independientes` tal como la publica Donaciones
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-11-26
-- Deciders: tsorren; falta la aprobación del equipo en el PR
+- Deciders: tsorren (aceptado como revisor humano el 2026-12-01, al integrar el PR 1014); visto bueno de seguridad de Anush en el PR 1014 (opción B)
 - Tags: gateway, contratos, donaciones, cliente-liviano, entrega-7
 
 > **Origen:** hallazgo del recorrido con login sobre el stack local `donatrack-guia` (2026-11-25),
