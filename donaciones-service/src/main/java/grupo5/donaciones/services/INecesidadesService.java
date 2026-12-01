@@ -20,6 +20,7 @@ public interface INecesidadesService {
   /**
    * Necesidades vigentes para las rutas públicas (D26): activas, sin vencer y no satisfechas, de la
    * entidad si se indica. La baja de una entidad desactiva sus necesidades, así que no aparecen.
+   * Mismo orden que {@link #buscarPublicas}: por descripción e id.
    */
   List<NecesidadPublicaDTO> listarPublicas(UUID entidadId);
 

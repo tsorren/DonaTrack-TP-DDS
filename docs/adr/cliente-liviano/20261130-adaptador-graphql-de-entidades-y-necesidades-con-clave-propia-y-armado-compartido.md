@@ -109,18 +109,21 @@ Las opciones A, B y C responden la pregunta (1); la D responde la (2) y se combi
   del repo ya la tienen.
 - Mala: si se llega al corte de 20 pedidos, la pantalla muestra lo leído hasta ahí. Queda un aviso
   en el log (`warn`), no en la pantalla.
-- Mala: la consulta del cliente no se valida contra `donaciones.graphqls` en el build. Un cambio del
-  esquema se vería recién en ejecución, aunque el esquema está congelado (D16 de SPEC-11).
-  Registrado en [DTI-46](../DEUDA_TECNICA.md#dti-46), ítem 15.
+- Mala: la consulta queda en dos copias, la del adaptador y la publicada en
+  [`consultas-del-cliente/`](../../arquitectura/contratos/consultas-del-cliente/entidades-y-necesidades.graphql).
+  Un test del cliente exige que sean idénticas y uno de Donaciones corre la publicada contra el
+  esquema y los límites reales, así que un cambio del esquema que la rompa falla en el build de
+  Donaciones ([DTI-46](../DEUDA_TECNICA.md#dti-46), ítem 15, saldado).
 - Neutra: el REST traía hasta 100 entidades; el GraphQL trae todas, hasta 1000.
 - Neutra: la paginación es por número de página. Si entre un pedido y el siguiente cambia una
   entidad o una necesidad, puede saltearse o repetirse un elemento hasta la próxima carga. Es
   aceptable para una lista pública.
-- Neutra: dentro de cada organización, los pedidos salen en otro orden. `[OBSERVED]`
-  `GET /api/necesidades/publicas` no ordena (`NecesidadesService.listarPublicas` usa `findAll()`);
-  la raíz `necesidades` ordena por descripción y después por id. Como el ícono de la tarjeta es la
-  categoría del primer pedido, en algunas organizaciones también cambia el ícono. El orden de
-  GraphQL es el estable. Registrado en [DTI-46](../DEUDA_TECNICA.md#dti-46), ítem 16.
+- Neutra: el REST no ordenaba las necesidades (`findAll()`), y por eso, al principio, los pedidos
+  de cada organización salían en otro orden por cada camino. `listarPublicas` ahora ordena con el
+  mismo comparador que la raíz `necesidades` (`CriterioNecesidades.ORDEN`: descripción e id), y
+  los dos caminos dan el mismo orden ([DTI-46](../DEUDA_TECNICA.md#dti-46), ítem 16, saldado).
+  `[INFERRED]` Con Postgres, el REST ordena en Java y GraphQL en SQL: descripciones con espacios o
+  signos podrían salir en otro orden, por la intercalación de la base.
 
 ## Validación
 
@@ -136,11 +139,17 @@ solo adaptador por puerto, la portada sigue andando y con Donaciones caída la p
 demo (10 entidades, 34 necesidades vigentes). Con `graphql`, el gateway registra un solo
 `POST /api/donaciones/graphql` (200) y el `GET /api/subcategorias`; con `rest`, los dos GET de
 antes. El HTML de `/publico-entidades` tiene las mismas organizaciones, en el mismo orden, con los
-mismos pedidos; solo cambia el orden de los pedidos dentro de cada una (ver Consecuencias).
+mismos pedidos; solo cambiaba el orden de los pedidos dentro de cada una, porque el REST no
+ordenaba (ver Consecuencias). Desde el 2026-12-01 el REST ordena igual.
+
+`[VERIFIED]` (2026-12-01) `ConsultaDeEntidadesPublicadaTest`, en el cliente, y
+`ConsultaDelClienteLivianoTest`, en Donaciones: la consulta del adaptador es la publicada, y la
+publicada se resuelve contra el esquema y los límites reales.
 
 ## Referencias
 
 - [ADR del GraphQL de solo lectura en Donaciones](../donaciones-service/20261117-graphql-de-solo-lectura-en-donaciones.md)
 - [SPEC-11](../../specs/active/SPEC-11-graphql-de-solo-lectura-en-donaciones.md)
 - [Esquema](../../arquitectura/contratos/donaciones.graphqls)
+- [Consulta del cliente](../../arquitectura/contratos/consultas-del-cliente/entidades-y-necesidades.graphql)
 - [`cliente-liviano/AGENTS.md`](../../../cliente-liviano/AGENTS.md)

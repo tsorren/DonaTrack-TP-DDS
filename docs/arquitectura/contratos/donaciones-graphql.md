@@ -308,3 +308,15 @@ entero a cualquiera. La divergencia se suma a las de SPEC-11, §6, para el PR 98
 | `g2-relaciones` | Las tres relaciones de §4.5 y sus reglas de §4.6 |
 | `g3-limites` | El dato de profundidad de §4.5 y los entornos de §4.7 |
 | `g4-gateway-contrato` | La ruta de §2 y la comparación de las dos copias del esquema |
+
+## 7. Consultas de los clientes
+
+`[VERIFIED]` (2026-12-01) Las consultas que manda el cliente liviano están publicadas en
+[`consultas-del-cliente/`](consultas-del-cliente/), con dos copias, como el esquema (D14): la del
+adaptador y la publicada. El test del cliente exige que sean idénticas, y el de Donaciones corre la
+publicada contra el esquema y los límites reales. Así, un cambio que rompa una consulta del cliente
+falla en el build de Donaciones ([DTI-46](../../adr/DEUDA_TECNICA.md#dti-46), ítem 15).
+
+| Consulta | Pantalla | Adaptador | Test en Donaciones |
+|---|---|---|---|
+| [`entidades-y-necesidades.graphql`](consultas-del-cliente/entidades-y-necesidades.graphql) | Entidades y necesidades (`/publico-entidades`) | `PublicoEntidadesGraphQl` | `ConsultaDelClienteLivianoTest` |

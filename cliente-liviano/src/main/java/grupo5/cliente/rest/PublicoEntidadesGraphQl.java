@@ -46,7 +46,9 @@ class PublicoEntidadesGraphQl implements PublicoEntidadesPuerto {
 
   /**
    * Las dos raíces en un pedido. {@code @include} deja afuera la que ya se leyó entera; el orden lo
-   * fija el servicio (entidades por razón social, necesidades por descripción).
+   * fija el servicio (entidades por razón social, necesidades por descripción). Es idéntica a la
+   * publicada en {@code docs/arquitectura/contratos/consultas-del-cliente/}, que Donaciones valida
+   * contra su esquema y sus límites (DTI-46, ítem 15).
    */
   static final String CONSULTA =
       """
