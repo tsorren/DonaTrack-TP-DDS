@@ -8,9 +8,7 @@ import grupo5.donaciones.models.repositories.IDonacionesIndependientesRepository
 import grupo5.donaciones.models.repositories.INecesidadesRepository;
 import grupo5.donaciones.models.repositories.ISubcategoriasRepository;
 import grupo5.donaciones.models.repositories.listados.CriterioNecesidades;
-import grupo5.donaciones.models.repositories.listados.TextoBuscado;
 import grupo5.donaciones.models.repositories.listados.Tramo;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,11 +24,6 @@ import org.springframework.stereotype.Repository;
 @Profile("!postgres")
 public class NecesidadesRepositoryEnMemoria extends CrudRepositoryEnMemoria<Necesidad>
     implements INecesidadesRepository {
-
-  /** El orden de {@link #buscarVigentes}: el mismo que el SQL del adaptador JPA. */
-  private static final Comparator<Necesidad> POR_DESCRIPCION =
-      Comparator.comparing((Necesidad n) -> TextoBuscado.normalizar(n.getDescripcion()))
-          .thenComparing(n -> n.getId().toString());
 
   private final ISubcategoriasRepository subcategorias;
   private final IDonacionesIndependientesRepository independientes;
@@ -93,7 +86,7 @@ public class NecesidadesRepositoryEnMemoria extends CrudRepositoryEnMemoria<Nece
     List<Necesidad> vigentes =
         candidatas.stream()
             .filter(n -> !n.estaSatisfechaCon(asignado.getOrDefault(n.getId(), 0)))
-            .sorted(POR_DESCRIPCION)
+            .sorted(CriterioNecesidades.ORDEN)
             .toList();
     return Tramo.de(vigentes, criterio.paginado());
   }

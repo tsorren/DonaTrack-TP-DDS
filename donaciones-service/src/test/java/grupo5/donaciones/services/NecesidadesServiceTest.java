@@ -228,6 +228,44 @@ class NecesidadesServiceTest {
   }
 
   @Test
+  void listarPublicas_ordenaPorDescripcionSinTildesNiMayusculas_comoGraphQl() {
+    // DTI-46, ítem 16: el mismo orden que la raíz necesidades de GraphQL (buscarPublicas)
+    UUID entidadId = UUID.randomUUID();
+    NecesidadExtraordinaria zapatillas = conDescripcion(entidadId, "zapatillas");
+    NecesidadExtraordinaria abrigos = conDescripcion(entidadId, "Ábrigos");
+    NecesidadExtraordinaria leche = conDescripcion(entidadId, "Leche");
+    when(necesidadRepositoryMock.findAll()).thenReturn(List.of(zapatillas, leche, abrigos));
+
+    assertEquals(
+        List.of("Ábrigos", "Leche", "zapatillas"),
+        necesidadesService.listarPublicas(null).stream()
+            .map(NecesidadPublicaDTO::descripcion)
+            .toList());
+  }
+
+  @Test
+  void listarPublicas_conLaMismaDescripcion_desempataPorId() {
+    UUID entidadId = UUID.randomUUID();
+    NecesidadExtraordinaria una = conDescripcion(entidadId, "Leche");
+    NecesidadExtraordinaria otra = conDescripcion(entidadId, "Leche");
+    boolean unaVaPrimero = una.getId().toString().compareTo(otra.getId().toString()) < 0;
+    NecesidadExtraordinaria primera = unaVaPrimero ? una : otra;
+    NecesidadExtraordinaria segunda = unaVaPrimero ? otra : una;
+    when(necesidadRepositoryMock.findAll()).thenReturn(List.of(segunda, primera));
+
+    assertEquals(
+        List.of(primera.getId(), segunda.getId()),
+        necesidadesService.listarPublicas(null).stream().map(NecesidadPublicaDTO::id).toList());
+  }
+
+  private static NecesidadExtraordinaria conDescripcion(UUID entidadId, String descripcion) {
+    NecesidadExtraordinaria necesidad =
+        NecesidadMother.extraordinaria(entidadId, UUID.randomUUID(), 2);
+    necesidad.actualizar(descripcion, 2);
+    return necesidad;
+  }
+
+  @Test
   void listarPublicas_recurrente_informaElFinDelPeriodoActual() {
     UUID entidadId = UUID.randomUUID();
     NecesidadRecurrente semanal =

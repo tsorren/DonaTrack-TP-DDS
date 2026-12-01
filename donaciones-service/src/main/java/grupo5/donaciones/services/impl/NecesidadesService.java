@@ -171,6 +171,7 @@ public class NecesidadesService implements INecesidadesService {
     Map<UUID, Integer> sinLlegar = acumulados.sinLlegarA(necesidades);
     return necesidades.stream()
         .filter(n -> !n.estaSatisfechaCon(asignado.getOrDefault(n.getId(), 0)))
+        .sorted(CriterioNecesidades.ORDEN)
         .map(
             n ->
                 publica(
