@@ -3,8 +3,8 @@ package grupo5.cliente.puertos;
 import grupo5.cliente.vistas.PublicoEntidadesVista;
 
 /**
- * Lo que lee Entidades y necesidades, sin sesión. Lo implementan la maqueta y el adaptador REST;
- * {@code cliente.datos.publico} elige cuál.
+ * Lo que lee Entidades y necesidades, sin sesión. Lo implementan la maqueta, el adaptador REST y el
+ * GraphQL; {@code cliente.datos.publico-entidades} elige cuál (maqueta, rest o graphql).
  */
 public interface PublicoEntidadesPuerto {
 

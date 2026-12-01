@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @ConditionalOnProperty(
-    name = "cliente.datos.publico",
+    name = "cliente.datos.publico-entidades",
     havingValue = "maqueta",
     matchIfMissing = true)
 class PublicoEntidadesMaqueta implements PublicoEntidadesPuerto {
