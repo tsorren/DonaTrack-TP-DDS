@@ -9,7 +9,9 @@ Compose sigue siendo el entorno de desarrollo, del CI y de la demo pública.
 | `generar-stack.test.js` | Un test por regla de la transformación, sobre `ejemplo-compose.json` (datos sintéticos) |
 | `desplegar.sh` | Exporta el `.env`, genera `target/swarm/stack.json` y despliega con `docker-stack.override.yml` |
 | `verificar-replicas.sh` | SW2: despliega con dos réplicas, espera a que converja y deja la evidencia en `target/swarm/evidencia-replicas.md` |
+| `probar-rate-limit.sh` | R4: corre el escenario de k6 del rate limiting contra el stack desplegado y deja `target/swarm/evidencia-rate-limit.md` |
 | `humo-jwt.sh` | S3 y S4: prueba de humo de la cadena JWT con el Keycloak real (401, 200 y 403) y de los encabezados de seguridad del gateway en cada réplica; evidencia en `target/swarm/evidencia-humo-jwt.md` |
+| `caos.sh` | K6: rompe una réplica (congelada o muerta), espera a que Swarm la reemplace y deja la evidencia en `target/swarm/` |
 | `../../docker-stack.override.yml` | Réplicas, límites de memoria, `hostname` de mongodb, healthchecks y `minio-init` |
 
 ## Por qué hay una transformación
@@ -196,6 +198,90 @@ converge con 2 réplicas, las comprobaciones 1, 3 y 4 dan bien, una réplica con
 con el motivo `unhealthy container`, y un servicio que no sana sale por tiempo con `FALLA`. La comprobación de la VIP
 no se pudo verificar ahí: ese kernel no tiene IPVS. `[INFERRED]` Con las imágenes reales y en Docker Desktop no se
 corrió todavía: los tiempos, la memoria y los reemplazos reales salen de esa corrida.
+
+## Rate limiting con dos réplicas (R4)
+
+```bash
+scripts/swarm/verificar-replicas.sh   # el stack con dos réplicas, si no está desplegado
+docker pull grafana/k6
+scripts/swarm/probar-rate-limit.sh
+```
+
+Corre [`tests/performance/k6/gateway-rate-limit-replicas.js`](../../tests/performance/k6/gateway-rate-limit-replicas.js)
+en un contenedor de k6 dentro de la red del stack. Es el escenario que eligió el grupo en E7-S02c (opción A): demuestra
+tres cosas y no calibra los cupos.
+
+1. **El tráfico normal pasa.** Diez clientes, cada uno con su IP, hacen un pedido por segundo durante 30 s, por el
+   nombre del servicio (la VIP). Ninguno recibe `429`.
+2. **Una ráfaga recibe `429`.** Un cliente hace el cupo más 40 pedidos seguidos. Los últimos reciben `429`.
+3. **El cupo se comparte entre las réplicas.** Un cliente hace el doble del cupo alternando entre las dos réplicas,
+   por la IP de cada una. Pasa un cupo (más lo que se recarga mientras dura la tanda, con margen de 5) y las dos
+   réplicas devuelven `429`. Si cada réplica contara por su lado pasarían todos; el informe lo dice y sugiere mirar
+   si Redis contesta (`[REDIS-NO-DISPONIBLE]` en los logs del gateway, *fail-open*).
+
+Los pedidos son `GET /api/categorias` (una lectura, sin efectos) y el cupo es el de lecturas por IP: el script lo lee
+de `GATEWAY_LIMITE_LECTURAS_IP` y `GATEWAY_LIMITE_VENTANA` del servicio, o usa los valores por defecto (120 por
+minuto). Cada cliente se distingue por `X-Forwarded-For`: k6 corre en la red del stack, que el gateway trata como
+proxy confiable (`GATEWAY_LIMITE_PROXIES_CONFIABLES` incluye `10.*`). Las IPs se sortean en cada corrida dentro de
+198.19.0.0/16 (rango de pruebas), así que se puede repetir sin esperar a que se vacíen las cubetas.
+
+Cuenta como error, y falla, un `5xx`, un `401` (la seguridad del gateway encendida) o un pedido sin respuesta. Tarda
+unos 35 s y sale con el código de k6: 0 si se cumplen las tres.
+
+`[VERIFIED]` En un Swarm de un nodo con un gateway sustituto de dos réplicas (cubetas con recarga gradual, en un
+almacén compartido o una por réplica) y k6 1.4.2: con el almacén compartido se cumplen las tres (pasaron 121 de 240,
+con `429` en las dos réplicas); con una cubeta por réplica la tercera falla (pasaron 240) y el informe muestra el
+diagnóstico. Ahí no hay IPVS, así que las demostraciones 1 y 2 fueron contra una réplica (`GATEWAY_URL`), no por la
+VIP. `[INFERRED]` Con el gateway real los pedidos son más lentos, la tanda dura más y el máximo esperado crece con
+la recarga: el escenario lo calcula con la duración medida.
+
+`[VERIFIED]` Con el stack real (24/11, Docker Desktop, dos réplicas): con el timeout de Redis por defecto (100 ms) el
+gateway no llegaba a resolver `redis` en el DNS de Swarm (`Unable to connect to redis/<unresolved>:6379`), quedaba
+en *fail-open* y fallaban la ráfaga y el cupo compartido. Además, las dos réplicas cayeron por `unhealthy` en medio
+de la prueba. Por eso el override le pone `GATEWAY_REDIS_TIMEOUT=1s` al gateway: con eso las tres demostraciones
+pasan (298 pedidos normales sin `429`, 37 `429` en la ráfaga, 125 de 240 en el cupo compartido) y no hubo caídas.
+`[INFERRED]` Las caídas bajo carga en *fail-open* no se repitieron con Redis conectado; no se investigó si el
+*fail-open* con carga tumba al gateway.
+
+## Prueba del autorestart (K6)
+
+```bash
+scripts/swarm/caos.sh incentivos-service congelar   # docker kill -s STOP: proceso colgado
+scripts/swarm/caos.sh incentivos-service matar      # docker kill: proceso muerto
+```
+
+Requisitos: el stack desplegado y estable (`scripts/swarm/verificar-replicas.sh --sin-desplegar` en verde),
+idealmente con `DONATRACK_REPLICAS=2`, y `curlimages/curl` local (o `HELPER_IMAGEN`). Sirve cualquiera de los seis
+módulos propios. Espera hasta `ESPERA_MAX` segundos (300 por defecto). Sale con 1 si falla alguna comprobación y
+con 2 si los argumentos o el entorno no sirven.
+
+Qué hace y qué comprueba:
+
+1. Antes: el servicio tiene todas sus réplicas en `Running`. Si no, no rompe nada.
+2. Rompe uno de sus contenedores. `congelar` simula un proceso colgado: sigue vivo para Docker, pero no contesta, y
+   lo detecta el `healthcheck` (`/actuator/health/liveness`, K3). `matar` simula una caída: el contenedor termina y
+   Swarm lo reemplaza por su política de reinicio (`condition: any`).
+3. Mide cuándo Swarm sacó la réplica rota y cuándo el servicio volvió a `N/N` con un contenedor nuevo.
+4. Mientras tanto pide `/actuator/health/liveness` por el nombre del servicio (la VIP) una vez por segundo, desde
+   un contenedor auxiliar en la red del stack. Con `congelar`, hasta que el `healthcheck` marca la réplica, la VIP
+   todavía le puede mandar pedidos: esos fallos se informan como aviso, no como falla. Con el servicio recuperado,
+   liveness tiene que contestar 10 de 10.
+
+Si el script se corta con la réplica congelada, la descongela al salir. El informe queda en
+`target/swarm/evidencia-caos-<servicio>-<modo>.md`, sin secretos, y se puede pegar en el PR. El reinicio también
+tiene que aparecer en Grafana, en la alerta M26 (reinicios inesperados de servicios).
+
+`[VERIFIED]` Corrida del 2026-11-24 con `incentivos-service` y 2 réplicas (Docker Desktop 29.7.2, Windows), con el
+override (`interval` 5 s, `retries` 3):
+
+| Modo | Swarm sacó la réplica | Otra vez en 2/2 | Pedidos fallidos durante el caos |
+|---|---|---|---|
+| `congelar` | a los 28 s (`unhealthy container`) | a los 65 s | 5 de 35, todos antes de los 22 s |
+| `matar` | al instante | a los 27 s | 0 de 18 |
+
+Con `congelar`, los fallos son el tiempo en que la réplica colgada todavía figuraba sana y la VIP le mandaba pedidos;
+después del `healthcheck`, la otra réplica atendió todo. En los dos modos, la mayor parte del tiempo es el arranque de
+la JVM nueva hasta pasar su `healthcheck`.
 
 ## Arranque observado
 
