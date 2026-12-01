@@ -20,7 +20,7 @@ La tabla de [`RutasGateway`](src/main/java/grupo5/gateway/RutasGateway.java) es 
 
 - `/api/logistica` es de dos servicios: va por ruta completa. Una ruta nueva bajo ese prefijo hay que sumarla a mano.
 - Afuera: los alias sin `/api` de Notificaciones, que repiten una ruta ya enrutada.
-- `/donaciones-independientes` no lleva `/api` pero no es un alias: es la única ruta del recurso y se enruta tal cual ([ADR del 2026-11-26](../docs/adr/20261126-api-gateway-enruta-donaciones-independientes-sin-prefijo-api.md), `proposed`). Pide token como las demás.
+- `/donaciones-independientes` no lleva `/api` pero no es un alias: es la única ruta del recurso y se enruta tal cual ([ADR del 2026-11-26](../docs/adr/20261126-api-gateway-enruta-donaciones-independientes-sin-prefijo-api.md), `accepted`). Pide token como las demás.
 
 ## Rutas públicas
 
