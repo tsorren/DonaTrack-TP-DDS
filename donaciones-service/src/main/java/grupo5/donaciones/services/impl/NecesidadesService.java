@@ -4,7 +4,9 @@ import grupo5.common.exceptions.BusinessStateException;
 import grupo5.common.exceptions.ErrorCatalog;
 import grupo5.common.exceptions.RecursoNoEncontradoException;
 import grupo5.common.exceptions.ValidationException;
+import grupo5.donaciones.dto.AvanceNecesidadDTO;
 import grupo5.donaciones.dto.NecesidadDTO;
+import grupo5.donaciones.dto.Pagina;
 import grupo5.donaciones.dto.PeriodoNecesidadDTO;
 import grupo5.donaciones.dto.publico.NecesidadPublicaDTO;
 import grupo5.donaciones.models.entities.beneficiarios.EntidadBeneficiaria;
@@ -16,13 +18,18 @@ import grupo5.donaciones.models.entities.necesidades.NecesidadExtraordinaria;
 import grupo5.donaciones.models.entities.necesidades.NecesidadRecurrente;
 import grupo5.donaciones.models.entities.necesidades.PeriodoNecesidad;
 import grupo5.donaciones.models.entities.necesidades.ResultadoPeriodo;
+import grupo5.donaciones.models.entities.necesidades.TipoNecesidad;
 import grupo5.donaciones.models.repositories.ICategoriasRepository;
 import grupo5.donaciones.models.repositories.IEntidadesBeneficiariasRepository;
 import grupo5.donaciones.models.repositories.INecesidadesRepository;
 import grupo5.donaciones.models.repositories.ISubcategoriasRepository;
+import grupo5.donaciones.models.repositories.listados.CriterioNecesidades;
+import grupo5.donaciones.models.repositories.listados.Paginado;
+import grupo5.donaciones.models.repositories.listados.Tramo;
 import grupo5.donaciones.services.INecesidadesService;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -60,11 +67,12 @@ public class NecesidadesService implements INecesidadesService {
         necesidad,
         acumulados.asignadoA(necesidad),
         acumulados.recibidoPor(necesidad),
+        acumulados.sinLlegarA(necesidad),
         unidadesPorSubcategoria());
   }
 
   private static NecesidadDTO toDTO(
-      Necesidad n, int asignado, int recibido, Map<UUID, Unidad> unidades) {
+      Necesidad n, int asignado, int recibido, int sinLlegar, Map<UUID, Unidad> unidades) {
     NecesidadDTO.UltimoCambio ultimoCambio =
         n.muestraUltimoCambio()
             ? new NecesidadDTO.UltimoCambio(n.getCantidadAnterior(), n.getFechaUltimoCambio())
@@ -84,7 +92,8 @@ public class NecesidadesService implements INecesidadesService {
         n instanceof NecesidadExtraordinaria e ? e.getFechaLimite() : null,
         n instanceof NecesidadRecurrente r ? r.getPeriodicidad() : null,
         unidades.get(n.getSubcategoriaId()),
-        ultimoCambio);
+        ultimoCambio,
+        AvanceNecesidadDTO.de(n.getCantidadNecesitada(), asignado, sinLlegar));
   }
 
   /**
@@ -135,6 +144,7 @@ public class NecesidadesService implements INecesidadesService {
             .toList();
     Map<UUID, Integer> asignado = acumulados.asignadoA(necesidades);
     Map<UUID, Integer> recibido = acumulados.recibidoPor(necesidades);
+    Map<UUID, Integer> sinLlegar = acumulados.sinLlegarA(necesidades);
     Map<UUID, Unidad> unidades = unidadesPorSubcategoria();
     return necesidades.stream()
         .map(
@@ -143,6 +153,7 @@ public class NecesidadesService implements INecesidadesService {
                     n,
                     asignado.getOrDefault(n.getId(), 0),
                     recibido.getOrDefault(n.getId(), 0),
+                    sinLlegar.getOrDefault(n.getId(), 0),
                     unidades))
         .filter(dto -> estados == null || estados.isEmpty() || estados.contains(dto.estado()))
         .toList();
@@ -157,19 +168,69 @@ public class NecesidadesService implements INecesidadesService {
             .filter(n -> entidadId == null || entidadId.equals(n.getEntidadId()))
             .toList();
     Map<UUID, Integer> asignado = acumulados.asignadoA(necesidades);
+    Map<UUID, Integer> sinLlegar = acumulados.sinLlegarA(necesidades);
     return necesidades.stream()
         .filter(n -> !n.estaSatisfechaCon(asignado.getOrDefault(n.getId(), 0)))
+        .sorted(CriterioNecesidades.ORDEN)
         .map(
             n ->
-                new NecesidadPublicaDTO(
-                    n.getId(),
-                    n.getEntidadId(),
-                    n.getSubcategoriaId(),
-                    n.getDescripcion(),
-                    n.getCantidadNecesitada(),
-                    n.getTipoNecesidad().name(),
-                    n.finDelPeriodoActual()))
+                publica(
+                    n,
+                    AvanceNecesidadDTO.de(
+                        n.getCantidadNecesitada(),
+                        asignado.getOrDefault(n.getId(), 0),
+                        sinLlegar.getOrDefault(n.getId(), 0))))
         .toList();
+  }
+
+  @Override
+  public Pagina<NecesidadPublicaDTO> buscarPublicas(
+      UUID entidadId,
+      UUID categoriaId,
+      UUID subcategoriaId,
+      TipoNecesidad tipo,
+      int pagina,
+      int tamanio) {
+    if (pagina < 0 || tamanio < 1) {
+      throw new ValidationException(ErrorCatalog.ARGUMENTO_INVALIDO);
+    }
+    Tramo<Necesidad> tramo =
+        necesidadRepository.buscarVigentes(
+            new CriterioNecesidades(
+                entidadId,
+                categoriaId,
+                subcategoriaId,
+                tipo,
+                hoy(),
+                new Paginado(pagina, tamanio)));
+    return new Pagina<>(
+        tramo.elementos().stream().map(NecesidadesService::publica).toList(),
+        Math.toIntExact(tramo.total()));
+  }
+
+  @Override
+  public List<NecesidadPublicaDTO> buscarPublicasPorIds(Collection<UUID> ids) {
+    if (ids.isEmpty()) {
+      return List.of();
+    }
+    return necesidadRepository.findAllById(ids).stream().map(NecesidadesService::publica).toList();
+  }
+
+  private static NecesidadPublicaDTO publica(Necesidad n) {
+    return publica(n, null);
+  }
+
+  // GraphQL usa la de un argumento: su esquema no tiene el avance (D16)
+  private static NecesidadPublicaDTO publica(Necesidad n, AvanceNecesidadDTO avance) {
+    return new NecesidadPublicaDTO(
+        n.getId(),
+        n.getEntidadId(),
+        n.getSubcategoriaId(),
+        n.getDescripcion(),
+        n.getCantidadNecesitada(),
+        n.getTipoNecesidad().name(),
+        n.finDelPeriodoActual(),
+        avance);
   }
 
   @Override
@@ -191,19 +252,22 @@ public class NecesidadesService implements INecesidadesService {
     }
     List<PeriodoNecesidad> periodos = recurrente.getPeriodos();
     PeriodoNecesidad actual = recurrente.obtenerPeriodoActual();
-    // ponytail: dos consultas por período; una agrupada si las historias se alargan
+    // ponytail: tres consultas por período; una agrupada si las historias se alargan
     return periodos.stream()
         .map(
             p -> {
               int recibido = acumulados.recibidoEn(id, p.id());
+              int asignado = acumulados.asignadoEn(id, p.id());
               return new PeriodoNecesidadDTO(
                   p.id(),
                   recurrente.inicioDe(p),
                   p.fechaFin(),
                   p.cantidadObjetivo(),
-                  acumulados.asignadoEn(id, p.id()),
+                  asignado,
                   recibido,
-                  resultado(p, recibido, p.equals(actual)));
+                  resultado(p, recibido, p.equals(actual)),
+                  AvanceNecesidadDTO.de(
+                      p.cantidadObjetivo(), asignado, acumulados.sinLlegarEn(id, p.id())));
             })
         .toList();
   }

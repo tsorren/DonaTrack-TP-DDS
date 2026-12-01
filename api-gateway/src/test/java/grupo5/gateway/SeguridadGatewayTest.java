@@ -96,7 +96,9 @@ class SeguridadGatewayTest {
     "/api/entregas",
     "/api/rutas/5",
     "/api/logistica/planificaciones/9",
-    "/api/contacto/4821"
+    "/api/contacto/4821",
+    "/donaciones-independientes",
+    "/donaciones-independientes/conteos"
   })
   void sinTokenUnaRutaProtegidaDa401(String ruta) throws Exception {
     assertThat(pedir(ruta, null).statusCode()).isEqualTo(401);
@@ -120,7 +122,8 @@ class SeguridadGatewayTest {
     "/api/donaciones, donaciones",
     "/api/notificaciones/persona/7, notificaciones",
     "/api/incentivos/ranking/ultimo, incentivos",
-    "/api/entregas, logistica"
+    "/api/entregas, logistica",
+    "/donaciones-independientes, donaciones"
   })
   void conTokenElPedidoLlegaAlServicioConElBearerIntacto(String ruta, String servicio)
       throws Exception {
@@ -155,13 +158,29 @@ class SeguridadGatewayTest {
     assertThat(pedir("POST", "/api/contacto", null).statusCode()).isEqualTo(200);
     assertThat(pedir("/api/contacto/4821", null).statusCode()).isEqualTo(401);
     assertThat(pedir("POST", "/api/contacto/4821/respuesta", null).statusCode()).isEqualTo(401);
+    assertThat(pedir("POST", "/api/donaciones/graphql", null).statusCode()).isEqualTo(200);
+    assertThat(pedir("POST", "/api/donaciones/graphql/otra", null).statusCode()).isEqualTo(401);
+  }
+
+  @Test
+  void graphqlPasaSinTokenYConTokenLlegaConElBearerIntacto_SPEC11() throws Exception {
+    HttpResponse<String> sinToken = pedir("POST", "/api/donaciones/graphql", null);
+    assertThat(sinToken.statusCode()).isEqualTo(200);
+    assertThat(sinToken.body()).isEqualTo("donaciones /api/donaciones/graphql");
+    assertThat(sinToken.headers().firstValue(AUTH_RECIBIDO)).isEmpty();
+
+    // La consulta donaciones pide rol en el servicio: el gateway no puede perder el token
+    HttpResponse<String> conToken = pedir("POST", "/api/donaciones/graphql", BEARER);
+    assertThat(conToken.statusCode()).isEqualTo(200);
+    assertThat(conToken.headers().firstValue(AUTH_RECIBIDO)).contains(BEARER);
   }
 
   @Test
   void unaRutaFueraDeLaTablaPideTokenYConTokenDa404() throws Exception {
     assertThat(pedir("/api/inexistente", null).statusCode()).isEqualTo(401);
     assertThat(pedir("/api/inexistente", BEARER).statusCode()).isEqualTo(404);
-    assertThat(pedir("/donaciones-independientes", BEARER).statusCode()).isEqualTo(404);
+    // Un alias sin /api que repite una ruta enrutada queda afuera (ADR 20261126).
+    assertThat(pedir("/notificaciones/persona/7", BEARER).statusCode()).isEqualTo(404);
   }
 
   @Test

@@ -8,7 +8,7 @@
   Pendiente de aprobación del grupo en el PR
 - Tags: cliente-liviano, interfaz, accesibilidad, verificacion-visual, entrega-7
 
-> **Origen:** ola C0 de la guía «Huerta y galpón» ([DTI-46](../DEUDA_TECNICA.md#dti-46), ítem 2).
+> **Origen:** ola C0 de la guía «Huerta y galpón» ([DTI-56](../DEUDA_TECNICA.md#dti-56), ítem 2).
 > Complementa el [ADR de la verificación visual](./20261030-verificacion-visual-con-playwright-y-axe.md),
 > que no se edita (`AGENTS.md` §2 y §9.5).
 
@@ -64,4 +64,4 @@ Alternativa 1, elegida por el usuario («Mantenerla», 2026-11-22).
 
 - La alternativa 3 sigue abierta para cuando se quiera limpiar las bandejas. Si se adopta, este
   ADR pasa a `superseded`, con la aprobación humana.
-- Seguimiento en [DTI-46](../DEUDA_TECNICA.md#dti-46), ítems 2 y 3.
+- Seguimiento en [DTI-56](../DEUDA_TECNICA.md#dti-56), ítems 2 y 3.

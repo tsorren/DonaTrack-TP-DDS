@@ -1682,7 +1682,7 @@ lo que queda pendiente. El detalle de valores va en el código y en las capturas
 - **Costo:** los títulos en prosa («Letra», «Color: superficies y texto») salen en monoespaciada,
   porque el fragmento envuelve el nombre en `<code>`.
 - **Quién decidió:** agente (lote `c1-base`), sin consultar.
-- **Evidencia:** `1447644f2`; [DTI-46](../adr/DEUDA_TECNICA.md#dti-46), ítem 1.
+- **Evidencia:** `1447644f2`; [DTI-56](../adr/DEUDA_TECNICA.md#dti-56), ítem 1.
 
 ### 2026-11-23 · símbolos · El ícono es `.icono` y el signo de estado, una variante por atributo
 
@@ -1928,7 +1928,7 @@ lo que queda pendiente. El detalle de valores va en el código y en las capturas
   estaba antes de la oleada C0 (igual en `093aed884`).
 - **Costo:** `/admin-notificaciones`, `/donante-notificaciones` y `/entidad-notificaciones` siguen
   fallando por la misma casilla en la corrida completa. El ADR de la verificación visual
-  (`20261030`) no prevé esta excepción ([DTI-46](../adr/DEUDA_TECNICA.md#dti-46), ítem 2).
+  (`20261030`) no prevé esta excepción ([DTI-56](../adr/DEUDA_TECNICA.md#dti-56), ítem 2).
 - **Quién decidió:** agente (cierre de C0), sin consultar. El agente la tomó como la respuesta
   «Opción B» del usuario, pero esa respuesta es la de la corrección de DA-14a (backlog §2.2, escrita
   en `8a2b0e646`, antes del cierre), que lanzó la segunda corrida. La excepción no tiene decisión del

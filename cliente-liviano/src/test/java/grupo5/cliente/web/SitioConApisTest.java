@@ -26,6 +26,7 @@ import org.springframework.test.web.servlet.MockMvc;
       "cliente.datos.donaciones=rest",
       "cliente.datos.recibidas=rest",
       "cliente.datos.publico=rest",
+      "cliente.datos.publico-entidades=rest",
       "cliente.datos.misiones=rest",
       "cliente.datos.cuenta=parametro",
       "cliente.api.incentivos.url=http://localhost:1",

@@ -86,6 +86,15 @@ class ClientesHttp {
     return cliente(constructores.get(), url, DonacionesApi.class, interceptores(tokenDelUsuario));
   }
 
+  /** El GraphQL de solo lectura de Donaciones: misma URL, mismo token y mismas cabeceras. */
+  @Bean
+  DonacionesGraphQlApi donacionesGraphQlApi(
+      @Value("${cliente.api.donaciones.url}") String url,
+      @Qualifier(TOKEN_DEL_USUARIO) ObjectProvider<ClientHttpRequestInterceptor> tokenDelUsuario) {
+    return cliente(
+        constructores.get(), url, DonacionesGraphQlApi.class, interceptores(tokenDelUsuario));
+  }
+
   @Bean
   LogisticaApi logisticaApi(
       @Value("${cliente.api.logistica.url}") String url,
