@@ -139,6 +139,8 @@ services:
 
   # Stack de observabilidad unificado (ADR observabilidad E7): 1 sola réplica, guarda estado en /data.
   otel-lgtm:
+    # Modo host: con ingress, Loki anuncia la IP de esa red, no se alcanza y sus consultas cuelgan.
+    ports: [{ mode: host, target: 3000, published: 3000 }]
     deploy:
       resources:
         limits:
