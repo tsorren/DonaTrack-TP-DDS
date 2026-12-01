@@ -671,7 +671,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum by (service_name) (jvm_threads_live_threads)",
+          "expr": "sum by (service_name) (jvm_threads_live)",
           "instant": false,
           "legendFormat": "{{service_name}}",
           "range": true,

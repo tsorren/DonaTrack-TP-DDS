@@ -785,18 +785,6 @@
           "legendFormat": "p99",
           "range": true,
           "refId": "D"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "max(http_server_requests_seconds_max{service_name=~\"$service.*\", instance=~\"$instance\"})",
-          "instant": false,
-          "legendFormat": "Máxima",
-          "range": true,
-          "refId": "E"
         }
       ]
     },
@@ -1157,7 +1145,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "jvm_threads_live_threads{service_name=~\"$service.*\", instance=~\"$instance\"}",
+          "expr": "jvm_threads_live{service_name=~\"$service.*\", instance=~\"$instance\"}",
           "instant": false,
           "legendFormat": "Hilos Activos (Live)",
           "range": true,
@@ -1169,7 +1157,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "jvm_threads_peak_threads{service_name=~\"$service.*\", instance=~\"$instance\"}",
+          "expr": "jvm_threads_peak{service_name=~\"$service.*\", instance=~\"$instance\"}",
           "instant": false,
           "legendFormat": "Pico Histórico (Peak)",
           "range": true,
