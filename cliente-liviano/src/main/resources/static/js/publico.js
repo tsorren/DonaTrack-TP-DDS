@@ -109,7 +109,8 @@
           lista.append(item);
         });
         resumen.append(titulo, lista);
-        formulario.querySelector(".resumen:not([data-js])")?.remove();
+        // El resumen del servidor (el .aviso#resumen de los registros) se reemplaza: nunca dos alertas.
+        formulario.querySelector("#resumen, .resumen:not([data-js])")?.remove();
         formulario.prepend(resumen);
         resumen.focus();
       },

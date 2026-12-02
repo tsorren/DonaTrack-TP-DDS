@@ -95,7 +95,7 @@ docs/
 ├── adr/                                   # 🔒 Registros de Decisión de Arquitectura (Log4brains)
 │   ├── README.md                          # ⚖️ Fuente canónica de ADR governance (Two-Gate Rule, lifecycle, MADR)
 │   ├── index.md                           # 🟢 Base de conocimientos local de Log4brains
-│   ├── DEUDA_TECNICA.md                   # Registro de deuda técnica (DTI-01 a DTI-46) con ADRs enlazados
+│   ├── DEUDA_TECNICA.md                   # Registro de deuda técnica (DTI-01 a DTI-56) con ADRs enlazados
 │   └── donaciones, notificaciones, etc.   # Decisiones de arquitectura por microservicio (Log4brains)
 │
 ├── specs/                                 # 📋 Especificaciones técnicas y funcionales (SDD)
@@ -133,6 +133,9 @@ docs/
 │   ├── patrones-y-microcopy.md            # Componentes, estados, avisos, textos y heurísticas
 │   ├── tono-y-comunicacion.md             # Voz, tono, estados, cifras y filtro de tono, comunes a todo el sitio
 │   ├── temas-ab.md · bitacora.md          # Catálogo de temas A/B y decisiones de diseño
+│   ├── guia/                              # E7: la guía «Huerta y galpón» versionada (guia-y-pantallas.html), sus partes y el armado
+│   ├── backlog-guia-al-codigo.md          # E7: la guía al código por olas (C0, C1, ORG, DON, PUB1, ADM1, PUB2, ADM2 y Z), con decisiones e ítems
+│   ├── backlog-guia-al-codigo.*.manifiesto.json # Manifiestos oleada-ui/1 de cada ola (c0, c1, org, don, pub1, adm1, pub2, adm2 y z)
 │   ├── identidad/                         # El brief de la identidad del sitio (Raíces) y sus referencias
 │   ├── flujos/ · evidencia/               # Fichas de flujo aprobadas y capturas de las decisiones
 │   ├── historico/                         # Identidades retiradas el 2026-11-03; no es guía para diseñar
@@ -151,7 +154,8 @@ docs/
 │       └── rabbit/                        # Topología RabbitMQ por flujo (exchanges, colas, DLQ)
 │
 ├── entrega-7/
-│   └── arquitectura/diagramas/            # Borrador de componentes y despliegue en Docker Swarm (PlantUML + PNG)
+│   ├── arquitectura/diagramas/            # Borrador de componentes y despliegue en Docker Swarm (PlantUML + PNG)
+│   └── evidencia/                         # Evidencia de pruebas de E7 (O7: alertas en Swarm)
 │
 └── entregas/                              # 🔒 Enunciados oficiales y diagramas entregados
     ├── README.md                          # 🎓 Matriz curricular e índice de entregas 1 a 7
@@ -202,9 +206,11 @@ docs/
 * 📊 **HG-04, avance de una necesidad en unidades (propuesta):** [SPEC-HG04](specs/active/SPEC-HG04-avance-en-unidades.md) · contrato: `avance` en [`openapi-donaciones.yaml`](arquitectura/contratos/openapi-donaciones.yaml) (1.14.0)
 * 🗺️ **Diagramas de E7 (borrador de componentes y de despliegue en Docker Swarm):** [entrega-7/arquitectura/diagramas/](entrega-7/arquitectura/diagramas/README.md)
 * 🧩 **Diagramas UML del sistema (componentes, despliegue, clases, DER y secuencias, estética Lucid):** [arquitectura/diagramas/](arquitectura/diagramas/README.md)
+* 🚨 **Evidencia de O7 (alertas M26, M24 y M25 verificadas en Swarm):** [entrega-7/evidencia/o7-verificacion-alertas.md](entrega-7/evidencia/o7-verificacion-alertas.md)
 * 🧭 **Plan de trabajo de E6 sin autenticación ni estilos:** [requerimientos/plan-e6-trabajo-sin-auth.md](requerimientos/plan-e6-trabajo-sin-auth.md)
 * 🔌 **Plan del cliente liviano con datos reales y gateway (alternativas y fases):** [requerimientos/plan-e6-cliente-datos-reales-y-gateway.md](requerimientos/plan-e6-cliente-datos-reales-y-gateway.md) · brechas por pantalla: [requerimientos/brechas-de-datos-por-pantalla-e6.md](requerimientos/brechas-de-datos-por-pantalla-e6.md)
 * 🎨 **Proceso de diseño de la interfaz (UX, identidad visual y vistas):** [interfaz/README.md](interfaz/README.md) · reglas del módulo: [../cliente-liviano/AGENTS.md](../cliente-liviano/AGENTS.md)
+* 🌱 **Guía «Huerta y galpón» al código (E7):** [la guía versionada](interfaz/guia/guia-y-pantallas.html) · [backlog por olas](interfaz/backlog-guia-al-codigo.md) · [manifiesto de C0](interfaz/backlog-guia-al-codigo.c0.manifiesto.json) · [manifiesto de C1](interfaz/backlog-guia-al-codigo.c1.manifiesto.json) · [manifiesto de ORG](interfaz/backlog-guia-al-codigo.org.manifiesto.json) y la [ficha del buzón](interfaz/flujos/guia-org-buzon.md) · [manifiesto de DON](interfaz/backlog-guia-al-codigo.don.manifiesto.json) y sus fichas de [Misiones](interfaz/flujos/guia-don-misiones.md) y del [inicio de la persona](interfaz/flujos/guia-don-inicio-persona.md) · [manifiesto de PUB1](interfaz/backlog-guia-al-codigo.pub1.manifiesto.json) · [manifiesto de ADM1](interfaz/backlog-guia-al-codigo.adm1.manifiesto.json) y sus fichas de [Ranking](interfaz/flujos/guia-adm-ranking.md) y de [los gráficos del inicio](interfaz/flujos/guia-adm-inicio-graficos.md) · [manifiesto de PUB2](interfaz/backlog-guia-al-codigo.pub2.manifiesto.json) · [manifiesto de ADM2](interfaz/backlog-guia-al-codigo.adm2.manifiesto.json) · [manifiesto de Z](interfaz/backlog-guia-al-codigo.z.manifiesto.json), el cierre · [ADR `proposed` «Huerta y galpón»](adr/cliente-liviano/20261122-huerta-y-galpon-la-guia-como-sistema-visual-y-un-esqueleto-por-rol.md) · deuda de C0: [DTI-56](adr/DEUDA_TECNICA.md#dti-56), de C1: [DTI-47](adr/DEUDA_TECNICA.md#dti-47), de ORG: [DTI-48](adr/DEUDA_TECNICA.md#dti-48) de DON: [DTI-49](adr/DEUDA_TECNICA.md#dti-49) de PUB1: [DTI-50](adr/DEUDA_TECNICA.md#dti-50) de ADM1: [DTI-51](adr/DEUDA_TECNICA.md#dti-51) de PUB2: [DTI-52](adr/DEUDA_TECNICA.md#dti-52), de ADM2: [DTI-53](adr/DEUDA_TECNICA.md#dti-53) y de Z: [DTI-54](adr/DEUDA_TECNICA.md#dti-54) (los huecos sin conectar y lo que queda fuera de Z)
 * 📚 **Índice de documentación de Entrega 4:** [entrega-4/README.md](entrega-4/README.md)
 * 📜 **Principios Arquitectónicos de Entrega 4:** [entrega-4/arquitectura/principios.md](entrega-4/arquitectura/principios.md)
 * 🏗️ **Documento de Arquitectura del Sistema (Entrega 4, entregable 5):** [entrega-4/arquitectura/entregable-5/](entrega-4/arquitectura/entregable-5/README.md) · respaldo técnico: [arquitectura-sistema.md](entrega-4/arquitectura/arquitectura-sistema.md) · topología RabbitMQ: [diagramas/rabbit/](entrega-4/arquitectura/diagramas/rabbit/README.md)
@@ -255,7 +261,7 @@ docs/
 * 🔒 **Auth Service (Keycloak configurado):** [../auth-service/README.md](../auth-service/README.md) · [ADR del proveedor de identidad](adr/auth-service/20261104-proveedor-de-identidad-keycloak.md) · [ADR del vínculo cuenta-persona (`personaId` en Keycloak)](adr/auth-service/20261110-vinculo-cuenta-persona-personaid-en-keycloak.md) · [SPEC-06, backlog del MVP](specs/active/SPEC-06-auth-mvp-keycloak.md)
 * 🔌 **Conexión de pantallas del cliente liviano a las APIs (E6, propuesta):** [SPEC-08](specs/active/SPEC-08-conexion-de-pantallas.md) · [brechas de datos por pantalla](requerimientos/brechas-de-datos-por-pantalla-e6.md)
 * 🏁 **Cierre de E6, demo punta a punta (propuesta):** [SPEC-09](specs/active/SPEC-09-cierre-e6-demo-punta-a-punta.md) · [ADR del estado `EN_PUERTA` de la entrega (`proposed`)](adr/logistica-service/20261111-estado-en-puerta-de-la-entrega.md) · [DTI-38](adr/DEUDA_TECNICA.md#dti-38)
-* 🚪 **API Gateway (etapa 1: rutas y `X-Trace-Id`, sin JWT):** [../api-gateway/README.md](../api-gateway/README.md) · [SPEC-07](specs/active/SPEC-07-api-gateway-etapa-1.md) · [ADR-E6-02](adr/20261107-api-gateway-validacion-jwt-en-doble-capa-y-rutas-publicas.md) · [ADR de `/donaciones-independientes` en el gateway (`proposed`, E7)](adr/20261126-api-gateway-enruta-donaciones-independientes-sin-prefijo-api.md)
+* 🚪 **API Gateway (etapa 1: rutas y `X-Trace-Id`, sin JWT):** [../api-gateway/README.md](../api-gateway/README.md) · [SPEC-07](specs/active/SPEC-07-api-gateway-etapa-1.md) · [ADR-E6-02](adr/20261107-api-gateway-validacion-jwt-en-doble-capa-y-rutas-publicas.md) · [ADR de `/donaciones-independientes` en el gateway (`accepted`, E7)](adr/20261126-api-gateway-enruta-donaciones-independientes-sin-prefijo-api.md)
 * 🚦 **Rate limiting en el gateway (E7, requerimiento 3):** [ADR por cuenta o por IP (`proposed`, en el PR de los ADR de E7)](adr/20261115-rate-limiting-en-el-api-gateway-por-cuenta-o-por-ip.md) · [../api-gateway/README.md](../api-gateway/README.md#rate-limiting)
 * 💻 **Cliente Liviano (interfaz web de E6):** [../cliente-liviano/README.md](../cliente-liviano/README.md)
 * 🗄️ **Scripts de Inicialización de Base de Datos (PostgreSQL):** [../persistencia/init-db/01-init-schemas-roles.sql](../persistencia/init-db/01-init-schemas-roles.sql) y [../persistencia/init-db/02-set-role-passwords.sh](../persistencia/init-db/02-set-role-passwords.sh) (contraseñas desde `.env`, ver [../.env.example](../.env.example))
