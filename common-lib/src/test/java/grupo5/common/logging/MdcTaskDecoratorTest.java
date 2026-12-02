@@ -2,6 +2,11 @@ package grupo5.common.logging;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.opentelemetry.api.trace.Span;
+import io.opentelemetry.api.trace.SpanContext;
+import io.opentelemetry.api.trace.TraceFlags;
+import io.opentelemetry.api.trace.TraceState;
+import io.opentelemetry.context.Scope;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -124,5 +129,25 @@ class MdcTaskDecoratorTest {
         "parent-trace-id",
         MDC.get("traceId"),
         "El contexto MDC del hilo padre no debe verse afectado por el hilo hijo");
+  }
+
+  @Test
+  void decorate_deberiaPropagarElContextoDeOpenTelemetryAlHiloDeTrabajo()
+      throws ExecutionException, InterruptedException, TimeoutException {
+    String traceId = "0123456789abcdef0123456789abcdef";
+    SpanContext padre =
+        SpanContext.create(
+            traceId, "0123456789abcdef", TraceFlags.getSampled(), TraceState.getDefault());
+    CompletableFuture<String> traceIdEnElHilo = new CompletableFuture<>();
+
+    Runnable decorated;
+    try (Scope scope = Span.wrap(padre).makeCurrent()) {
+      decorated =
+          decorator.decorate(
+              () -> traceIdEnElHilo.complete(Span.current().getSpanContext().getTraceId()));
+    }
+    executor.submit(decorated);
+
+    assertEquals(traceId, traceIdEnElHilo.get(5, TimeUnit.SECONDS));
   }
 }

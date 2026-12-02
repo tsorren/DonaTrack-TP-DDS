@@ -48,7 +48,7 @@ Las siguientes responsabilidades están centralizadas en `common-lib` debido a s
   * `FeignTraceRequestInterceptor`: Propaga automáticamente el contexto de trazabilidad en llamadas síncronas entre microservicios.
   * `ControllerLoggingInterceptor`: Loguea peticiones HTTP entrantes (verbo, URI, handler).
   * `ServiceLoggingAspect` y `ScheduledJobLoggingAspect`: Registra inicio y finalización de servicios y cron jobs con span ID dedicado.
-  * `MdcTaskDecorator`: Propaga el MDC (Mapped Diagnostic Context) a hilos asíncronos (`@Async`).
+  * `MdcTaskDecorator`: Propaga el MDC (Mapped Diagnostic Context) y el contexto de OpenTelemetry a hilos asíncronos (`@Async`).
 * **Justificación:** Garantiza visibilidad end-to-end y correlación de logs a través de todo el ecosistema distribuido.
 
 ### F. Eventos de Dominio y Documentación OpenAPI
