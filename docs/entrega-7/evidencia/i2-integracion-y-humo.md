@@ -69,7 +69,7 @@ réplicas.
 ### Qué queda sin verificar
 
 - `scripts/swarm/humo-jwt.sh` (401, 200 y 403 por servicio, encabezados del gateway). Su última corrida contra el
-  Keycloak real es del 24/11 (25 de 25, `scripts/swarm/README.md`).
+  stack real es del 25/11: 44 de 44 con una réplica y 48 de 48 con dos (`scripts/swarm/README.md`).
 - El tramo por RabbitMQ del PR 1028: la línea de Incentivos `Evento donacion.segmentada recibido` en Loki con el
   `trace_id` del pedido, y el span de consumidor de `incentivos-service` en Tempo (procedimiento en la descripción
   del PR 1028).
