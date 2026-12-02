@@ -81,6 +81,10 @@ kc -[$L_SQL]- db_kc : <U+00AB>JDBC<U+00BB>
 N_SERV -[$L_AMQP]- mq : <U+00AB>AMQP<U+00BB>
 kc -[$L_AMQP]- mq : <U+00AB>AMQP<U+00BB> correos
 N_SERV -[$L_S3]- minio : <U+00AB>S3<U+00BB>
+note on link
+  S3: donaciones, logística e incentivos
+  (notificaciones-service no usa MinIO)
+end note
 
 ince -- n8n : <U+00AB>HTTP<U+00BB> webhooks
 n8n -- red : <U+00AB>HTTPS<U+00BB> httpbin.org
