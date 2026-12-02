@@ -2,7 +2,7 @@
 
 Tarea S5 del plan de E7 (dueña: Anush). Junta los tres puntos que quedaban abiertos: los hallazgos de Trivy,
 el `401` de la Admin API de Keycloak y el ADR del PR 1012. El del PR 1014 ya tiene el visto (opción B, 30/11).
-No cambia código. Cada punto termina con un dictamen y, cuando hace falta, la decisión que queda para la revisora.
+No cambia código. Cada punto termina con un dictamen y, cuando hace falta, la decisión que queda para Anush.
 **El visto final es de Anush:** este informe no acepta ni rechaza ningún ADR (AGENTS.md §9.3).
 
 Preparado el 02/12/2026 sobre `ENTREGA_7` en `8560b0037` (merge del PR 1028).
@@ -11,15 +11,15 @@ Preparado el 02/12/2026 sobre `ENTREGA_7` en `8560b0037` (merge del PR 1028).
 
 | Punto | Resultado | Dictamen |
 |---|---|---|
-| Trivy: dependencias e imágenes | 0 `CRITICAL`; 85 hallazgos `HIGH` en total (contados por imagen), que son 9 problemas distintos; 7 con arreglo publicado | Sin bloqueantes para la defensa; actualizar versiones en un PR aparte (ver tabla) |
+| Trivy: dependencias e imágenes | 0 `CRITICAL`; 85 hallazgos `HIGH` en total (contados por escaneo), que son 9 problemas distintos; 7 con arreglo publicado | Sin bloqueantes para la defensa; actualizar versiones en un PR aparte (ver tabla) |
 | `401` de la Admin API de Keycloak | `RealmTokenContractIT`: 40 de 40 `[VERIFIED]` | Correcto: el scope `kc-admin-api` solo lo pide el token de servicio |
-| ADR del PR 1012 (nombre de quien recibió) | Las cuatro afirmaciones de privacidad se cumplen en el código | Sin bloqueantes; queda una decisión abierta para la revisora |
+| ADR del PR 1012 (nombre de quien recibió) | Las cuatro afirmaciones de privacidad se cumplen en el código | Sin bloqueantes; queda una decisión abierta para Anush |
 
 ## 1. Hallazgos de Trivy
 
 ### De dónde salen
 
-- `[OBSERVED]` Del SARIF que el CI subió a *Security → Code scanning* en el PR 1028 (`refs/pull/1028/merge`,
+- `[OBSERVED en GitHub]` Del SARIF que el CI subió a *Security → Code scanning* en el PR 1028 (`refs/pull/1028/merge`,
   commit `82e11499b`, 02/12 a las 04:38 a 04:42 UTC), descargado con
   `gh api -H "Accept: application/sarif+json" repos/<repo>/code-scanning/analyses/<id>`. No es una corrida local.
 - `[OBSERVED]` Entre ese commit y `8560b0037` solo cambian documentos, `scripts/swarm/README.md` y dos líneas de
@@ -45,6 +45,9 @@ Preparado el 02/12/2026 sobre `ENTREGA_7` en `8560b0037` (merge del PR 1028).
 El corte del CI (`CRITICAL` con arreglo) no encontró nada. Los `HIGH` no cortan por diseño (S2).
 
 ### Los `HIGH`, agrupados
+
+Paquetes y versiones según el SARIF (`[OBSERVED en GitHub]`). Las de `amqp-client` de los servicios, `snappy-java` y
+`commons-fileupload` vienen de los BOM y las dependencias transitivas: no figuran en ningún `pom.xml`.
 
 | # | Paquete | Versión | Dónde | CVE | Arreglo | Recomendación |
 |---|---|---|---|---|---|---|
@@ -82,8 +85,8 @@ Qué se revisó `[OBSERVED]`:
 - El realm le da `kc-admin-api` a `cliente-liviano` como scope **opcional** (`auth-service/realm/donatrack-realm.json`).
   Solo lo pide el registro `servicio` del cliente liviano
   (`spring.security.oauth2.client.registration.servicio.scope=kc-admin-api`, `cliente-liviano/.../application.properties`).
-  Los tokens del inicio de sesión no lo piden y siguen con `aud` = `donatrack-api`.
-- `donatrack-pruebas` (la cuenta ADMIN de las pruebas) no lo tiene asignado y no lo puede pedir.
+  Los tokens del inicio de sesión no lo piden, así que siguen con `aud` = `donatrack-api` (`[INFERRED]` de la configuración).
+- `donatrack-pruebas` (la cuenta ADMIN de las pruebas) no lo tiene asignado; que no lo puede pedir lo comprueba el contrato de abajo.
 - `RealmTokenContractIT` cubre los tres casos: token de servicio con el scope (entra a la Admin API), sin el scope
   (`401`) y `donatrack-pruebas` pidiéndolo (`400 invalid_scope`; sin él, `401` en `/roles` y `/users`).
 
@@ -100,7 +103,7 @@ de inicio de sesión con `scope=kc-admin-api` recibe un token con la audiencia d
 `realm-management` la Admin API le responde `403`, así que no gana nada. Si se quiere cerrar del todo, la
 alternativa es un cliente confidencial aparte para la cuenta de servicio.
 
-**Dictamen:** correcto. A tener en cuenta en un entorno con la base de Keycloak persistente: el realm no se
+**Dictamen:** correcto. A tener en cuenta `[DOCUMENTED]` en un entorno con la base de Keycloak persistente: el realm no se
 reimporta y el scope hay que asignarlo a mano o recrear el realm.
 
 ## 3. ADR del PR 1012: nombre de quien recibió la entrega
@@ -114,7 +117,7 @@ Afirmaciones del ADR contrastadas con el código de `ENTREGA_7`:
 | Afirmación | Evidencia `[OBSERVED]` | ¿Se cumple? |
 |---|---|---|
 | No viaja en el evento `entrega.exitosa` | `dto/eventos/EventoEntregaExitosa.java` no tiene el campo | Sí |
-| No sale por `GET /api/entregas/mapa`, la única ruta pública de Logística | `EntregaMapaPublicoResponseDTO.java` no tiene el campo; el gateway solo abre `GET /api/entregas/mapa` (`api-gateway/.../application.yml`) | Sí |
+| No sale por `GET /api/entregas/mapa`, la única ruta pública de Logística | `EntregaMapaPublicoResponseDTO.java` no tiene el campo; la única ruta de Logística en la lista abierta del gateway es `/api/entregas/mapa`, y el servicio solo la expone por `GET` (`api-gateway/.../application.yml`) | Sí |
 | No va a los logs | Los `log.*` de `EntregasService` y `EntregasController` no reciben el pedido ni la entidad; `Entrega` usa `@Getter`, sin `@ToString` ni `@Data` | Sí |
 | Las lecturas que lo devuelven son autenticadas | `GET /{id}` y los tres seguimientos tienen `@PreAuthorize` (`EntregasController.java`) | Sí |
 
@@ -126,7 +129,7 @@ incluiría, pero no se loguea en ningún lado.
 [ADR de réplicas por evento](../../adr/20261106-replicas-por-evento-fotos-de-recepcion-y-donante-de-la-entrega.md).
 La deuda de supresión ya está registrada ([DTI-55](../../adr/DEUDA_TECNICA.md#dti-55)).
 
-**Decisión abierta para la revisora:** quien dona ve el nombre de quien recibió en su seguimiento. El ADR lo deja
+**Decisión abierta para Anush:** quien dona ve el nombre de quien recibió en su seguimiento. El ADR lo deja
 explícito (Consecuencias negativas) y dice que limitarlo es un filtro en la lectura por donante. Opciones: aceptarlo
 como está, o pedir que el seguimiento del donante muestre solo la organización.
 
