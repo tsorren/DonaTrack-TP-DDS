@@ -221,6 +221,9 @@ public class RabbitMQConfig {
     SimpleRabbitListenerContainerFactory factory = new SimpleRabbitListenerContainerFactory();
     factory.setConnectionFactory(connectionFactory);
     factory.setMessageConverter(messageConverter);
+    // Cada mensaje abre un span que adopta su X-Trace-Id (XTraceIdPropagator de common-lib):
+    // así los logs del listener llegan a Loki con trace_id y el tramo se ve en Tempo.
+    factory.setObservationEnabled(true);
     return factory;
   }
 }

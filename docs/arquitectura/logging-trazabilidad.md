@@ -52,7 +52,7 @@ Configurado en `common-lib/src/main/resources/logback-spring.xml` con formato de
 * **`ServiceLoggingAspect.java`**: Monitorea de forma automática la ejecución exitosa o fallida de todos los beans anotados con `@Service`.
 * **`ScheduledJobLoggingAspect.java`**: Genera un span y `traceId` dedicado para cada ejecución de cron jobs (`@Scheduled`), como la verificación de inactividad o cálculo de rachas.
 * **`FeignTraceRequestInterceptor.java`**: Propaga las cabeceras de trazabilidad en llamadas Feign entre microservicios.
-* **`MdcTaskDecorator.java`**: Propaga el contexto de trazabilidad hacia hilos asíncronos (`@Async`).
+* **`MdcTaskDecorator.java`**: Propaga el contexto de trazabilidad hacia hilos asíncronos (`@Async`): el MDC y, desde E7, el contexto de OpenTelemetry, para que el *appender* `OTEL` mande esos logs a Loki con `trace_id`.
 * **`XTraceIdPropagator.java`**: Hace que OpenTelemetry adopte el `X-Trace-Id` entrante como `traceId` del span del servidor (ADR-E6-02, `proposed`: el cliente liviano lo genera en `TraceIdFiltro` y lo manda en cada llamada a las APIs). `LoggingAutoConfiguration` lo registra con un `BeanPostProcessor` que envuelve el `TextMapPropagator` de Spring Boot, así toda app que use `common-lib` lo toma sin configuración.
 * **`OtlpValoresPorDefecto.java`**: Valores por defecto de OpenTelemetry con la prioridad más baja (ver la sección E).
 
@@ -90,7 +90,11 @@ El muestreo queda en 1.0 por defecto (entorno de demostración); se baja con `MA
 
 El envío usa el emisor con el `HttpClient` de la JDK (`opentelemetry-exporter-sender-jdk`): el de okhttp que trae el starter arrastra okhttp 5 y rompe el cliente de MinIO, que usa okhttp 4. `[VERIFIED]` 2026-11-19: con los dos endpoints apuntando a un receptor de prueba, `api-gateway` mandó `POST /v1/traces` y `POST /v1/logs`.
 
-**Por RabbitMQ** no cambia nada: el `traceId` viaja solo en el header `X-Trace-Id` que ponen a mano los publicadores. `[OBSERVED]` Incentivos no lo manda y el `LogisticaEventListener` de Donaciones no lo restaura; la observación de Spring AMQP (`traceparent` en los mensajes) queda fuera de O2.
+**Por RabbitMQ** el `traceId` viaja solo en el header `X-Trace-Id` que ponen a mano los publicadores; los mensajes no llevan `traceparent`. `[OBSERVED]` Incentivos no lo manda.
+
+`[INFERRED]` hasta repetir en Swarm el tramo asíncrono de O5. Del lado del consumidor, las fábricas de listeners de Donaciones, Incentivos, Logística y Notificaciones encienden la observación de Spring AMQP (`setObservationEnabled(true)` en cada `RabbitMQConfig`). Cada mensaje abre un span de consumidor, y como el mensaje no trae `traceparent`, `XTraceIdPropagator` (paso 2 de la sección D) le da el `traceId` del `X-Trace-Id`. Así el log del listener llega a Loki con `trace_id` y el span aparece en Tempo en la misma traza que el pedido HTTP, con un padre desconocido (el publicador no abre span). Un mensaje sin `X-Trace-Id` arranca una traza nueva.
+
+Se eligió esta forma, y no observar también el `RabbitTemplate`, por tres motivos: no cambia los encabezados de los mensajes; cubre todos los listeners con una línea por servicio; y un publicador que corre en un hilo `@Async` no tiene un span abierto, así que mandaría un `traceparent` con otro id. Hallazgo que lo originó: [evidencia de O5](../entrega-7/evidencia/o5-verificacion-punta-a-punta.md) (PR 1027).
 
 ---
 
