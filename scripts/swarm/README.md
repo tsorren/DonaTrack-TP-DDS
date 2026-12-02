@@ -70,6 +70,9 @@ No se commitea ni se comparte.
 `[PROPOSED]` Solo el cliente liviano (`http://localhost:8090`), Keycloak (`http://localhost:8180`) y Grafana (`http://localhost:3000`).
 `[INFERRED]` Quedan en todas las interfaces: la prueba verificó que Swarm rechaza los puertos atados a
 `127.0.0.1`, no en qué interfaces escucha.
+`[VERIFIED]` Grafana se publica en modo `host` (`docker-stack.override.yml`). En modo `ingress`, el
+`eth0` de otel-lgtm es la red ingress: Loki anuncia esa IP, no se alcanza desde su propio contenedor y
+toda consulta a los logs cuelga.
 
 `[PROPOSED]` El gateway no se publica (opción del ADR). Motivo:
 

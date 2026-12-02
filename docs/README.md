@@ -155,7 +155,7 @@ docs/
 │
 ├── entrega-7/
 │   ├── arquitectura/diagramas/            # Borrador de componentes y despliegue en Docker Swarm (PlantUML + PNG)
-│   └── evidencia/                         # Evidencia de pruebas de E7 (O7: alertas en Swarm)
+│   └── evidencia/                         # Evidencia de pruebas de E7 (O7: alertas; O5: punta a punta)
 │
 └── entregas/                              # 🔒 Enunciados oficiales y diagramas entregados
     ├── README.md                          # 🎓 Matriz curricular e índice de entregas 1 a 7
@@ -207,6 +207,7 @@ docs/
 * 🗺️ **Diagramas de E7 (borrador de componentes y de despliegue en Docker Swarm):** [entrega-7/arquitectura/diagramas/](entrega-7/arquitectura/diagramas/README.md)
 * 🧩 **Diagramas UML del sistema (componentes, despliegue, clases, DER y secuencias, estética Lucid):** [arquitectura/diagramas/](arquitectura/diagramas/README.md)
 * 🚨 **Evidencia de O7 (alertas M26, M24 y M25 verificadas en Swarm):** [entrega-7/evidencia/o7-verificacion-alertas.md](entrega-7/evidencia/o7-verificacion-alertas.md)
+* 🔗 **Evidencia de O5 (pedidos seguidos por trazas, logs y métricas en Swarm):** [entrega-7/evidencia/o5-verificacion-punta-a-punta.md](entrega-7/evidencia/o5-verificacion-punta-a-punta.md)
 * 🧭 **Plan de trabajo de E6 sin autenticación ni estilos:** [requerimientos/plan-e6-trabajo-sin-auth.md](requerimientos/plan-e6-trabajo-sin-auth.md)
 * 🔌 **Plan del cliente liviano con datos reales y gateway (alternativas y fases):** [requerimientos/plan-e6-cliente-datos-reales-y-gateway.md](requerimientos/plan-e6-cliente-datos-reales-y-gateway.md) · brechas por pantalla: [requerimientos/brechas-de-datos-por-pantalla-e6.md](requerimientos/brechas-de-datos-por-pantalla-e6.md)
 * 🎨 **Proceso de diseño de la interfaz (UX, identidad visual y vistas):** [interfaz/README.md](interfaz/README.md) · reglas del módulo: [../cliente-liviano/AGENTS.md](../cliente-liviano/AGENTS.md)
