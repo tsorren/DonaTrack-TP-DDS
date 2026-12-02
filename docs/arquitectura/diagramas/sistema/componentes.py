@@ -247,7 +247,8 @@ ensamble((1450, CY + CH + PS / 2), lado("obs", "R"), "R", L_OTLP, via=[(1450, 16
 ensamble(lado("gw", "B", 0.85), lado("obs", "T", 0.674), "T", L_OTLP, via=[], ancho=2)
 ensamble(lado("cli", "B"), lado("obs", "L"), "L", L_OTLP, via=[(650, 1660)], ancho=2)
 etiqueta(1250, 1500, "OTLP/HTTP :4318", "start")
-etiqueta(1250, 1522, "(métricas, trazas, logs)", "start")
+etiqueta(1250, 1522, "(métricas, trazas, logs;", "start")
+etiqueta(1250, 1544, "cliente liviano: solo métricas)", "start")
 
 # Nota UML anclada al compuesto: qué servicio usa cada puerto
 NX, NY, NW, NH = 2360, 1390, 390, 228

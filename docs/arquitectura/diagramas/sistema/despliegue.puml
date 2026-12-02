@@ -66,10 +66,10 @@ nav -- kc : <U+00AB>HTTPS<U+00BB> túnel :8180 (login OIDC)
 cli -- gw : <U+00AB>HTTP<U+00BB>
 cli -- kc : <U+00AB>HTTP<U+00BB> OIDC
 gw -- redis : <U+00AB>RESP<U+00BB>
-gw ..> kc : <U+00AB>use<U+00BB>
+gw ..> kc : <U+00AB>use<U+00BB> JWKS
 N_SERV ..> kc : «use» JWKS
 
-gw -[$L_HTTP]- N_SERV : <U+00AB>HTTP<U+00BB> REST · GraphQL
+gw -[$L_HTTP]- N_SERV : <U+00AB>HTTP<U+00BB> REST (GraphQL: donaciones)
 
 dona -[$L_SQL]- db_dona : <U+00AB>JDBC<U+00BB>
 ince -[$L_SQL]- db_ince : <U+00AB>JDBC<U+00BB>
@@ -91,7 +91,7 @@ n8n -- red : <U+00AB>HTTPS<U+00BB> httpbin.org
 
 N_SERV -[#8A8F98]- obs : <U+00AB>OTLP<U+00BB>
 gw -[#8A8F98]- obs : <U+00AB>OTLP<U+00BB>
-cli -[#8A8F98]- obs : <U+00AB>OTLP<U+00BB>
+cli -[#8A8F98]- obs : <U+00AB>OTLP<U+00BB> métricas
 
 legend bottom left
 |<#B5F3EC>      | Externo |

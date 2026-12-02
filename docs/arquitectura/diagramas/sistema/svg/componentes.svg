@@ -135,7 +135,8 @@
 <circle cx="954" cy="1660.0" r="11" fill="#fff" stroke="#8A8F98" stroke-width="3"/>
 <path d="M954,1643.0 A17,17 0 0 0 954,1677.0" fill="none" stroke="#8A8F98" stroke-width="3"/>
 <text x="1250" y="1500" class="lbl" text-anchor="start">OTLP/HTTP :4318</text>
-<text x="1250" y="1522" class="lbl" text-anchor="start">(métricas, trazas, logs)</text>
+<text x="1250" y="1522" class="lbl" text-anchor="start">(métricas, trazas, logs;</text>
+<text x="1250" y="1544" class="lbl" text-anchor="start">cliente liviano: solo métricas)</text>
 <path d="M2360,1390 H2726 L2750,1414 V1618 H2360 Z" fill="#FFFDE7" stroke="#111" stroke-width="2"/>
 <path d="M2726,1390 V1414 H2750" fill="none" stroke="#111" stroke-width="2"/>
 <path d="M2360,1430 L2080,1420" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
