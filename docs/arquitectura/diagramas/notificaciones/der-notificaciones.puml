@@ -1,0 +1,91 @@
+@startuml der-notificaciones
+' Fuente: notificaciones-service/src/main/resources/db/migration V1..V6 — rama ENTREGA_7 (a5d3c9e47)
+' PostgreSQL + Flyway, esquema "notificaciones".
+!include ../common/tema-lucid.puml
+skinparam linetype ortho
+left to right direction
+
+$titulo("Servicio de Notificaciones - DER")
+
+' ============================ Personas (réplica) ============================
+entity "Persona" as persona {
+$pk("id", "UUID")
+$col("denominacion", "VARCHAR(150)")
+$col("tipo_persona", "VARCHAR(20)")
+}
+
+entity "Medio_de_contacto" as medio {
+$pk("id", "UUID")
+$col("persona_id", "UUID", "FK, IDX")
+$col("tipo_medio", "VARCHAR(20)")
+$col("es_predeterminado", "BOOLEAN")
+$col("direccion_correo", "VARCHAR(150)")
+$col("tipo_telefono", "VARCHAR(20)")
+$col("caracteristica", "VARCHAR(10)")
+$col("codigo_area", "VARCHAR(10)")
+$col("numero", "VARCHAR(20)")
+}
+
+' ============================ Notificaciones ============================
+entity "Notificacion" as notificacion {
+$pk("id", "UUID")
+$col("persona_id", "UUID", "IDX")
+$col("mensaje", "TEXT")
+$col("fecha_creacion", "TIMESTAMP")
+$col("estado_notificacion", "VARCHAR(20)", "IDX")
+$col("leida", "BOOLEAN")
+$col("fecha_lectura", "TIMESTAMP")
+$col("tipo_evento", "VARCHAR(40)")
+$col("referencia_id", "UUID")
+}
+
+entity "Notificacion_historial_estado" as historial {
+$col("notificacion_id", "UUID", "FK, IDX")
+$col("estado_anterior", "VARCHAR(20)")
+$col("estado_nuevo", "VARCHAR(20)")
+$col("timestamp", "TIMESTAMP")
+}
+
+' ============================ Contacto ============================
+entity "Mensaje_contacto" as mensaje {
+$pk("numero", "BIGINT IDENTITY")
+$col("clave_envio", "UUID", "UQ")
+$col("tema", "VARCHAR(20)")
+$col("texto", "TEXT")
+$col("codigo_error", "VARCHAR(64)")
+$col("correo", "VARCHAR(254)")
+$col("ip_origen", "VARCHAR(45)")
+$col("estado", "VARCHAR(20)", "IDX")
+$col("recibido_en", "TIMESTAMP")
+$col("respuesta", "TEXT")
+$col("respondido_en", "TIMESTAMP")
+}
+
+' ============================ Soporte ============================
+entity "Evento_procesado" as evento {
+$pk("event_id", "UUID")
+$col("fecha_procesamiento", "TIMESTAMP")
+}
+
+' ============================ Relaciones ============================
+persona       ||--o{ medio
+notificacion  ||--o{ historial
+persona       ||..o{ notificacion
+
+legend bottom left
+<font:Menlo><size:12>Línea punteada = referencia por id sin integridad referencial (la fila referida puede no existir): notificacion.persona_id -> persona, sin FOREIGN KEY; solo la respalda idx_notificacion_persona.
+<font:Menlo><size:12>notificacion_historial_estado no tiene PK (colección de elementos de Notificacion). evento_procesado no tiene entidad JPA: se accede por JDBC (inbox).
+<font:Menlo><size:12>Clave: <color:#2F6FDE>PK</color> · <color:#2F6FDE>FK</color> · <color:#2F6FDE>UQ</color> único · <color:#2F6FDE>IDX</color> índice.
+<font:Menlo><size:12>INDEX medio_de_contacto (<color:#1E8E3E>persona_id</color>);  notificacion (<color:#1E8E3E>persona_id</color>);  notificacion (<color:#1E8E3E>estado_notificacion</color>);  notificacion (<color:#1E8E3E>persona_id, leida</color>);
+<font:Menlo><size:12>INDEX notificacion (<color:#1E8E3E>persona_id, fecha_creacion DESC, id DESC</color>);  notificacion_historial_estado (<color:#1E8E3E>notificacion_id</color>);
+<font:Menlo><size:12>INDEX mensaje_contacto (<color:#1E8E3E>correo, recibido_en</color>);  mensaje_contacto (<color:#1E8E3E>ip_origen, recibido_en</color>);  mensaje_contacto (<color:#1E8E3E>estado</color>);
+<font:Menlo><size:12>Valores permitidos (enums de la aplicación; las migraciones no declaran CHECK):
+<font:Menlo><size:12>tipo_persona <color:#2F6FDE>IN</color> (<color:#1E8E3E>'HUMANA', 'JURIDICA'</color>);
+<font:Menlo><size:12>tipo_medio (discriminador SINGLE_TABLE) <color:#2F6FDE>IN</color> (<color:#1E8E3E>'CORREO', 'TELEFONO'</color>);  tipo_telefono <color:#2F6FDE>IN</color> (<color:#1E8E3E>'ESTANDAR', 'WHATSAPP'</color>);
+<font:Menlo><size:12>estado_notificacion / estado_anterior / estado_nuevo <color:#2F6FDE>IN</color> (<color:#1E8E3E>'PENDIENTE', 'ENVIADA', 'FALLIDA'</color>);
+<font:Menlo><size:12>tipo_evento <color:#2F6FDE>IN</color> (<color:#1E8E3E>'DONANTE_REGISTRADO', 'DONANTE_INACTIVO', 'MISION_CUMPLIDA', 'SUBIO_CATEGORIA', 'DONACION_ASIGNADA', 'DONACION_RECIBIDA',</color>
+<font:Menlo><size:12>    <color:#1E8E3E>'DONACION_EN_CAMINO', 'ENTREGA_FALLIDA', 'DONACION_VENCIDA', 'IMPORTACION_TERMINADA', 'IMPORTACION_CORTADA', 'MENSAJE_CONTACTO'</color>) o NULL;
+<font:Menlo><size:12>tema <color:#2F6FDE>IN</color> (<color:#1E8E3E>'ENTREGA', 'DONACION', 'NECESIDAD', 'CUENTA', 'SITIO', 'OTRO'</color>);
+<font:Menlo><size:12>estado (mensaje_contacto) <color:#2F6FDE>IN</color> (<color:#1E8E3E>'RECIBIDO', 'RESPONDIDO', 'ENVIO_FALLIDO'</color>);
+endlegend
+@enduml

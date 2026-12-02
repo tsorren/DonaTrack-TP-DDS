@@ -1,0 +1,41 @@
+@startuml der-cliente-liviano
+' Fuente: cliente-liviano/src/main/java/grupo5/cliente/sesion/SesionesJdbcConfig.java, que corre el script
+' org/springframework/session/jdbc/schema-postgresql.sql de spring-session-jdbc (base propia "cliente").
+' El módulo no tiene migraciones ni entidades propias: estas dos tablas son las de Spring Session.
+!include ../common/tema-lucid.puml
+skinparam linetype ortho
+left to right direction
+
+$titulo("Cliente Liviano - Tablas de sesión (esquema de Spring Session JDBC, no modelo propio)")
+
+entity "SPRING_SESSION" as sesion {
+$pk("PRIMARY_ID", "CHAR(36)")
+$col("SESSION_ID", "CHAR(36)")
+$col("CREATION_TIME", "BIGINT")
+$col("LAST_ACCESS_TIME", "BIGINT")
+$col("MAX_INACTIVE_INTERVAL", "INT")
+$col("EXPIRY_TIME", "BIGINT")
+$col("PRINCIPAL_NAME", "VARCHAR(100)")
+}
+
+entity "SPRING_SESSION_ATTRIBUTES" as atributos {
+$pk("SESSION_PRIMARY_ID", "CHAR(36)", "PK, FK")
+$pk("ATTRIBUTE_NAME", "VARCHAR(200)", "PK")
+$col("ATTRIBUTE_BYTES", "BYTEA")
+}
+
+sesion ||--o{ atributos
+
+legend bottom left
+<font:Menlo><size:12>UNIQUE INDEX SPRING_SESSION_IX1 <color:#2F6FDE>ON</color> SPRING_SESSION (<color:#1E8E3E>SESSION_ID</color>);
+<font:Menlo><size:12>INDEX SPRING_SESSION_IX2 <color:#2F6FDE>ON</color> SPRING_SESSION (<color:#1E8E3E>EXPIRY_TIME</color>);
+<font:Menlo><size:12>INDEX SPRING_SESSION_IX3 <color:#2F6FDE>ON</color> SPRING_SESSION (<color:#1E8E3E>PRINCIPAL_NAME</color>);
+<font:Menlo><size:12>FK SESSION_PRIMARY_ID <color:#2F6FDE>ON DELETE CASCADE</color>
+endlegend
+note as N_SESION
+  Las crea el script schema-postgresql.sql de spring-session-jdbc
+  (SesionesJdbcConfig), no una migración del proyecto.
+  Solo existen con cliente.sesiones.jdbc.habilitado=true;
+  sin esa propiedad la sesión vive en la memoria del proceso.
+end note
+@enduml

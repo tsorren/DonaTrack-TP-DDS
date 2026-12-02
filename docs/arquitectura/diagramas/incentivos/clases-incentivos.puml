@@ -1,0 +1,334 @@
+@startuml clases-incentivos
+' Fuente: incentivos-service/src/main/java/grupo5/incentivos/models — rama ENTREGA_7 (a5d3c9e47)
+' Solo dominio: agregados, entidades, value objects, enums, puertos y patrones. Sin getters ni infraestructura.
+' DonanteIncentivos extiende AgregadoConEventos<EventoDonanteIncentivos>, EventoDonanteIncentivos extiende
+' EventoDeDominio y RankingMensual implementa AggregateRoot: los tres tipos base son de common-lib (no se dibujan).
+!include ../common/tema-lucid.puml
+!include ../common/tema-clases.puml
+
+$titulo("Servicio de Incentivos - Dominio")
+
+' ================================ DONANTE ================================
+package "DONANTE" as P_DONANTE {
+  class DonanteIncentivos <<AggregateRoot>> {
+    - id: UUID {final}
+    - idPersona: UUID {final}
+    - fechaRegistro: LocalDate {final}
+    - nombre: String
+    - categoria: CategoriaDonante
+    - historialCategorias: List<CambioCategoria>
+    - misiones: List<Mision>
+    - insignias: List<InsigniaGanada>
+    - metricas: Metricas
+    - version: Long
+    --
+    + asignarVersion(Long): void
+    + cambiarNombre(String): void
+    + registrarDonacion(EventoDonacion): void
+    + registrarDonacionExitosa(UUID): void
+    + ascender(): void
+    + otorgarInsignia(Insignia): void
+    + otorgarInsignia(Insignia, LocalDate): void
+    + insigniasVisibles(): List<InsigniaGanada>
+    + insigniaGanadaDe(String): InsigniaGanada
+    + configurarVisibilidadInsignia(String, boolean): void
+    + getMisionActiva(): Mision
+    + misionesCompletadasEnMes(int, int): long
+    + verificarRachas(YearMonth): void
+    + misionesCompletadas(): int
+    + tuvoActividadEnMes(YearMonth): boolean
+    + donacionesEnMes(YearMonth): long
+    + fechaUltimaActividad(): LocalDate
+    + donacionesPorPeriodo(): Map<YearMonth, Long>
+  }
+  class CambioCategoria {
+    - anterior: CategoriaDonante {final}
+    - nueva: CategoriaDonante {final}
+    - fecha: LocalDate {final}
+    --
+    + {static} reconstituir(CategoriaDonante, CategoriaDonante, LocalDate): CambioCategoria
+  }
+  class EventoDonacion {
+    - donacionId: UUID {final}
+    - categorias: List<String> {final}
+    - cantidadBienes: Integer {final}
+    - fecha: LocalDate {final}
+  }
+  abstract class EventoDonanteIncentivos <<Abstract>> $ABSTRACTA {
+    - donanteId: UUID {final}
+    - idPersona: UUID {final}
+  }
+  class AscensoDonante {
+    - categoriaAnterior: CategoriaDonante {final}
+    - categoriaNueva: CategoriaDonante {final}
+  }
+  class MisionCompletada {
+    - nombreDonante: String {final}
+    - nombreMision: String {final}
+    - insignia: Insignia {final}
+  }
+  enum CategoriaDonante <<Enum>> $ENUM {
+    COLABORADOR
+    SOSTENEDOR
+    TRANSFORMADOR
+  }
+  DonanteIncentivos *--> "*" CambioCategoria
+  DonanteIncentivos -right-> CategoriaDonante
+  DonanteIncentivos ..> EventoDonacion
+  DonanteIncentivos ..> EventoDonanteIncentivos : registra
+  EventoDonanteIncentivos <|-- AscensoDonante
+  EventoDonanteIncentivos <|-- MisionCompletada
+}
+
+' ================================ MISIONES ================================
+package "MISIONES" as P_MISIONES {
+  abstract class Mision <<Abstract>> $PLANTILLA {
+    - id: UUID {final}
+    - numeroMision: Integer
+    - nombre: String
+    - descripcion: String
+    - categoria: CategoriaDonante
+    - objetivo: Integer
+    - progresoActual: Integer
+    - completada: boolean
+    - fechaCompletada: LocalDate
+    - insignia: Insignia
+    --
+    + setNumeroMision(Integer): void
+    + setInsignia(Insignia): void
+    + evaluarProgreso(DonanteIncentivos, EventoDonacion): void
+    # completar(DonanteIncentivos, LocalDate): void
+    # {abstract} calcularNuevoProgreso(DonanteIncentivos, EventoDonacion): Integer
+    + evaluarProgresoExitoso(DonanteIncentivos): void
+    + verificarVigencia(YearMonth): void
+    + getPorcentajeProgreso(): int
+    + getDistanciaAlObjetivo(): int
+    + fueCompletadaEnMes(int, int): boolean
+  }
+  class MisionRacha {
+    - ultimoMesDonado: YearMonth
+    --
+    + {static} reconstituir(MisionEstado, YearMonth): MisionRacha
+    + verificarVigencia(YearMonth): void
+    # calcularNuevoProgreso(...): Integer
+  }
+  class MisionCompletitud {
+    - categoriasDonadas: Set<String> {final}
+    --
+    + {static} reconstituir(MisionEstado, Set<String>): MisionCompletitud
+    # calcularNuevoProgreso(...): Integer
+  }
+  class MisionHabilDonador {
+    + {static} reconstituir(MisionEstado): MisionHabilDonador
+    # calcularNuevoProgreso(...): Integer
+  }
+  class MisionDonacionesExitosas {
+    - fechaUltimoDonacion: LocalDate
+    --
+    + {static} reconstituir(MisionEstado, LocalDate): MisionDonacionesExitosas
+    + evaluarProgresoExitoso(DonanteIncentivos): void
+    # calcularNuevoProgreso(...): Integer
+  }
+  class MisionEstado <<Record>> {
+    id: UUID
+    numeroMision: Integer
+    nombre: String
+    descripcion: String
+    categoria: CategoriaDonante
+    objetivo: Integer
+    progresoActual: Integer
+    completada: boolean
+    fechaCompletada: LocalDate
+    insignia: Insignia
+  }
+  class MisionFactory {
+    + {static} crearMisionesEstandar(): List<Mision>
+  }
+  Mision <|-- MisionRacha
+  Mision <|-- MisionCompletitud
+  Mision <|-- MisionHabilDonador
+  Mision <|-- MisionDonacionesExitosas
+  Mision ..> MisionEstado : reconstituye
+  MisionFactory ..> Mision : crea
+}
+
+' ================================ INSIGNIAS ================================
+package "INSIGNIAS" as P_INSIGNIAS {
+  class Insignia <<Record>> {
+    nombre: String
+    descripcion: String
+    imagenUrl: String
+  }
+  class InsigniaGanada <<Record>> {
+    nombre: String
+    descripcion: String
+    imagenUrl: String
+    visible: boolean
+    fechaObtenida: LocalDate
+    --
+    + conVisibilidad(boolean): InsigniaGanada
+  }
+}
+
+' ================================ METRICAS ================================
+package "METRICAS" as P_METRICAS {
+  class Metricas {
+    - totalDonacionesHistoricas: Integer
+    - totalDonacionesExitosas: Integer
+    - ultimaDonacion: LocalDate
+    - conteoPorPeriodo: Map<YearMonth, Long> {final}
+    - organizacionesAyudadas: Set<UUID>
+    --
+    + {static} reconstituir(...): Metricas
+    + registrarDonacion(EventoDonacion): void
+    + registrarDonacionExitosa(UUID): void
+    + yaAyudoA(UUID): boolean
+    + registrarOrganizacionAyudada(UUID): void
+    + getTotalOrganizacionesAyudadas(): Integer
+    + donacionesPorPeriodo(): Map<YearMonth, Long>
+    + donacionesEnMes(YearMonth): long
+    + donacionesMesActual(): long
+    + donacionesMesAnterior(): long
+  }
+}
+
+' ================================ RANKING ================================
+package "RANKING" as P_RANKING {
+  class RankingMensual <<AggregateRoot>> {
+    - id: UUID {final}
+    - periodo: YearMonth {final}
+    - entradas: List<EntradaRanking> {final}
+    - calculadoEn: Instant {final}
+    --
+    + {static} reconstituir(UUID, YearMonth, List<EntradaRanking>, Instant): RankingMensual
+    + agregarEntrada(EntradaRanking): void
+    + getPodio(): List<EntradaRanking>
+  }
+  class EntradaRanking {
+    - posicion: int {final}
+    - donanteId: UUID {final}
+    - nombreDonante: String {final}
+    - misionesCompletadas: long {final}
+  }
+  class GestorDeRankings $SERVICIO {
+    + calcular(List<DonanteIncentivos>, YearMonth): RankingMensual
+  }
+  RankingMensual *--> "*" EntradaRanking
+  GestorDeRankings ..> RankingMensual : crea
+}
+
+' =============================== INACTIVIDAD ===============================
+package "INACTIVIDAD" as P_INACTIVIDAD {
+  class GestorDeInactivos $SERVICIO {
+    + procesarInactividad(List<CriterioInactividad>, List<DonanteIncentivos>): List<DonanteInactivo>
+  }
+  abstract class CriterioInactividad <<Abstract>> $ABSTRACTA {
+    + {abstract} detectarInactivos(List<DonanteIncentivos>): List<DonanteInactivo>
+    # crear(DonanteIncentivos, int, LocalDate): DonanteInactivo
+  }
+  class InactividadDonaciones {
+    - diasSinDonar: int {final}
+    - clock: Clock {final}
+    --
+    + detectarInactivos(List<DonanteIncentivos>): List<DonanteInactivo>
+  }
+  class DonanteInactivo <<Record>> {
+    idDonante: UUID
+    idPersona: UUID
+    diasInactivo: Integer
+    fecha: LocalDate
+  }
+  GestorDeInactivos ..> CriterioInactividad : usa
+  CriterioInactividad <|-- InactividadDonaciones
+  CriterioInactividad ..> DonanteInactivo : crea
+}
+
+' ================================= OUTBOX =================================
+package "OUTBOX" as P_OUTBOX {
+  class EntradaOutbox <<Record>> {
+    id: UUID
+    routingKey: String
+    payload: String
+    fechaCreacion: LocalDateTime
+    proximoIntento: LocalDateTime
+    estado: EstadoOutbox
+    intentos: int
+    maxIntentos: int
+    --
+    + {static} nueva(String, String, LocalDateTime, int): EntradaOutbox
+    + publicada(): EntradaOutbox
+    + fallida(LocalDateTime): EntradaOutbox
+  }
+  enum EstadoOutbox <<Enum>> $ENUM {
+    PENDIENTE
+    PUBLICADO
+    FALLIDO
+  }
+  EntradaOutbox -right-> EstadoOutbox
+}
+
+' ================================= PUERTOS =================================
+package "PUERTOS" as P_PUERTOS {
+  interface IDonanteIncentivosRepository $ABSTRACTA {
+    + findByIdPersona(UUID): Optional<DonanteIncentivos>
+    + eliminarPorId(UUID): boolean
+  }
+  interface IRankingRepository $ABSTRACTA {
+    + findByPeriodo(YearMonth): Optional<RankingMensual>
+    + buscarHistorial(int, int): List<RankingMensual>
+  }
+  interface IEventosProcesados $ABSTRACTA {
+    + yaProcesado(UUID): boolean
+    + guardarSiNoProcesado(UUID, DonanteIncentivos): boolean
+  }
+  interface IOutboxIncentivos $ABSTRACTA {
+    + registrarAvisos(List<EventoDonanteIncentivos>): void
+    + registrarInactividad(UUID, int): void
+    + reclamarPendientes(LocalDateTime, Duration, int): List<EntradaOutbox>
+    + actualizar(EntradaOutbox): void
+  }
+  interface IImagenesInsignias $ABSTRACTA {
+    + urlPublica(String): String
+    + referencia(String): String
+  }
+  IDonanteIncentivosRepository -[hidden]-> IEventosProcesados
+  IRankingRepository -[hidden]-> IOutboxIncentivos
+  IEventosProcesados -[hidden]-> IImagenesInsignias
+}
+
+' ========================= Relaciones entre paquetes =========================
+DonanteIncentivos *--> "*" Mision
+DonanteIncentivos *--> "*" InsigniaGanada
+DonanteIncentivos *--> "1" Metricas
+MisionCompletada --> Insignia
+Mision *--> "0..1" Insignia
+GestorDeRankings ..> DonanteIncentivos
+CriterioInactividad ..> DonanteIncentivos
+' Template Method: la plantilla colabora de vuelta con el agregado (completar -> donante.otorgarInsignia)
+Mision ..> DonanteIncentivos
+Mision ..> EventoDonacion
+' Referencia por id (UUID), no al objeto
+EntradaRanking ..> DonanteIncentivos
+IDonanteIncentivosRepository ..> DonanteIncentivos
+IRankingRepository ..> RankingMensual
+IOutboxIncentivos ..> EntradaOutbox
+
+' --- Grilla de paquetes (enlaces ocultos, solo ordenan la lámina) ---
+AscensoDonante -[hidden]-> Metricas
+MisionRacha -[hidden]-> GestorDeRankings
+MisionDonacionesExitosas -[hidden]-> GestorDeInactivos
+Insignia -[hidden]-> EntradaOutbox
+Metricas -[hidden]-> IDonanteIncentivosRepository
+
+legend top right
+|<#FCD5F3>      | Clase concreta |
+|<#C9F2C7>      | Abstracta / Interfaz |
+|<#B5F3EC>      | Template Method |
+|<#FFF2B3>      | Servicio de dominio |
+|<#D6EBFF>      | Enum |
+<<AggregateRoot>>: raíz de agregado (extiende AgregadoConEventos o implementa AggregateRoot, de common-lib).
+No se dibujan las bases de common-lib (AgregadoConEventos, AggregateRoot, EventoDeDominio, CrudRepository).
+EntradaRanking -> DonanteIncentivos (punteada): referencia por id (UUID), no al objeto.
+PUERTOS: interfaces de dominio; sus implementaciones son de infraestructura y no se dibujan.
+endlegend
+@enduml

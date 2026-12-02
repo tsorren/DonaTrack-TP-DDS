@@ -1,0 +1,148 @@
+@startuml sec-donacion-entrega
+' Fuente: código de la rama ENTREGA_7 (a5d3c9e47).
+' donaciones-service (PropuestaDeAsignacionService, LogisticaBroker, LogisticaOutboxRelay,
+' ProveedorLogisticaAmqp/Http, LogisticaEventListener, ProcesadorEventosLogistica,
+' DonacionesEventPublisher, estados de DonacionIndependiente), logistica-service
+' (EntregaSolicitadaEventListener, EntregasService, PlanificacionService, PlanificadorDeEntregas,
+' ProveedorExternoPlanificacionSimulado, RutasController, EntregasController,
+' ActualizadorPosicionCamiones, LogisticaEventPublisher), cliente-liviano (LogisticaApi).
+!include ../common/tema-lucid.puml
+hide footbox
+autonumber
+$titulo("Secuencia - De la propuesta aprobada a la entrega")
+
+skinparam sequenceMessageAlign left
+
+actor "Administrador" as ADM
+actor "Entidad beneficiaria\n(cliente liviano → gateway)" as ENT
+
+box "Servicio de Donaciones" #F1F2F4
+  participant "PropuestaDeAsignacion\nService" as PROP #FCD5F3
+  participant "LogisticaBroker" as BRK #FCD5F3
+  participant "LogisticaOutboxRelay\n+ adapter del proveedor" as REL #FCD5F3
+  participant "LogisticaEventListener\nProcesadorEventosLogistica" as LIS #FCD5F3
+  database "PostgreSQL\ndonaciones" as PG #DC8BFA
+end box
+
+queue "RabbitMQ" as MQ #6DB1FF
+participant "Proveedor externo\n(transporte http)" as EXT #B5F3EC
+
+box "Servicio de Logística" #F1F2F4
+  participant "EntregaSolicitada\nEventListener" as ESL #FCD5F3
+  participant "EntregasService\nPlanificacionService\nRutasService" as LOG #FCD5F3
+  participant "Planificador externo\n«simulado, dentro de\nlogistica-service»" as PL #B5F3EC
+  database "MongoDB\nlogistica" as MONGO #F08BE0
+end box
+
+== Aprobación de la propuesta (una sola transacción) ==
+ADM -> PROP : PUT /api/asignaciones/\npropuestas/{id}/estado (APROBADA)
+PROP -> PROP : propuesta.aceptar(actor)\n→ PropuestaAprobada
+loop por cada fragmentación de la propuesta
+  PROP -> PROP : f.confirmar(necesidad, actor):\ndonación ASIGNACION_REALIZADA
+  PROP -> PG : guarda la donación (y su fragmento)
+  PROP -> BRK : solicitarEntrega(DatosEntregaLogistica)
+  BRK -> BRK : estrategia.ordenar()\n(SeleccionPorPreferenciaConFallback)
+  BRK -> PG : guarda solicitud_entrega +\noutbox_logistica (PENDIENTE)
+end
+PROP -> PG : guarda la propuesta; commit
+PROP -[#2F6FDE]>> MQ : después del commit, por donación:\ndonacion.asignada.v1 (donaciones.exchange)
+PROP --> ADM : 200 OK
+
+== Relay del outbox (@Scheduled cada 10 s + ShedLock) ==
+REL -> PG : pendientesListas(ahora)
+PG --> REL : entradas de outbox_logistica
+loop por cada entrada lista
+  alt proveedor "donatrack" (ProveedorLogisticaAmqp)
+    REL -[#2F6FDE]>> MQ : entrega.solicitada.donatrack.v1\n(donaciones.exchange, mandatory + confirm)
+    MQ --> REL : acuse (ack / return / nack)
+  else proveedor "externo" (ProveedorLogisticaHttp)
+    REL -> EXT : POST /api/entregas
+    EXT --> REL : 2xx o 409 / 503 / 5xx / 4xx
+  end
+  REL -> BRK : registrarResultado(entradaId, ResultadoEnvio)
+  BRK -> PG : PUBLICADO: entrada PUBLICADO,\nsolicitud ENVIADA
+  note right of BRK
+    RECHAZADO: siguiente proveedor
+    INCIERTO: reintento con backoff
+    ERROR_CONTRATO: solicitud FALLIDA
+  end note
+end
+
+== Logística recibe el comando ==
+MQ -[#2F6FDE]>> ESL : cola logistica.donatrack.\nentregas.solicitadas
+ESL -> MONGO : existsByIdDonacion()\n(duplicado: se ignora)
+ESL -> LOG : entregasService.crear()
+LOG -> MONGO : guarda Entrega PENDIENTE
+
+...
+== Más tarde: planificación (cron 0 0 2 * * ? o POST manual del administrador) ==
+alt cron
+  LOG -> LOG : PlanificadorDeEntregas (ShedLock)
+else manual
+  ADM -> LOG : POST /api/logistica/planificaciones/ejecuciones
+end
+LOG -> MONGO : entregas pendientes, camiones\ny choferes disponibles
+note right of LOG
+  Sin camiones o choferes disponibles
+  la planificación se pospone.
+end note
+LOG -> MONGO : guarda una SolicitudPlanificacion\npor lote (con su callbackUrl); commit
+loop por cada lote
+  LOG ->> PL : después del commit, @Async:\npedido de planificación\n(ProveedorExternoPlanificacionSimulado)
+  PL -> LOG : POST /api/logistica/callback/rutas\n(HTTP a logistica.self.base-url)
+  LOG -> MONGO : procesarCallback(): guarda Rutas y Entregas
+  LOG -[#2F6FDE]>> MQ : ruta.asignada (logistica.exchange)\nheaders X-Proveedor-Id y X-Proveedor-Token
+end
+note right of PL
+  El callback sale sin token (RestTemplate simple) y el
+  endpoint exige ADMIN o SERVICIO: la lámina muestra el
+  flujo con la seguridad apagada (Compose preprod). Con
+  la seguridad encendida (Swarm) respondería 401;
+  inferido del código, no verificado en ejecución.
+end note
+
+== Vuelta de eventos a Donaciones ==
+MQ -[#2F6FDE]>> LIS : cola donaciones.ruta.asignada
+LIS -> PG : esOrigenValido(): token-vuelta (configuración)\ny solicitud_entrega de ese proveedor
+LIS -> PG : yaFueConsumido()? (evento_consumido)
+LIS -> PG : misma transacción: LISTA_PARA_ENTREGAR\n+ alta en evento_consumido
+note right of LIS
+  LISTA_PARA_ENTREGAR no
+  publica ningún hecho.
+end note
+ADM -> LOG : PATCH /api/rutas/{id}/estado (EN_TRASLADO)\nsolo ADMIN, por API (seeder o Postman; sin pantalla)
+LOG -[#2F6FDE]>> MQ : ruta.iniciada (logistica.exchange)
+MQ -[#2F6FDE]>> LIS : cola donaciones.ruta.iniciada
+LIS -> PG : verificación + idempotencia; una transacción\npor donación: pasa a EN_TRASLADO
+LIS -[#2F6FDE]>> MQ : después de cada commit, por donación:\ndonacion.en-camino.v1 (DonacionesEventPublisher)
+
+opt simulador de posición (ActualizadorPosicionCamiones): el camión llega a la puerta
+  LOG -[#2F6FDE]>> MQ : entrega.en-puerta (logistica.exchange)
+  MQ -[#2F6FDE]>> LIS : cola donaciones.entrega.en-puerta
+  LIS -> PG : verificación + idempotencia:\nla donación pasa a EN_PUERTA
+end
+
+alt la entidad confirma la recepción
+  ENT -> LOG : POST /api/entregas/{id}/fotos y luego\nPATCH /api/entregas/{id}/estado (ENTREGADA)
+  LOG -[#2F6FDE]>> MQ : entrega.exitosa (logistica.exchange)
+  MQ -[#2F6FDE]>> LIS : cola donaciones.entrega.exitosa
+  LIS -> PG : ENTREGADA + cantidad recibida y fotos\n+ evento_consumido
+  LIS -[#2F6FDE]>> MQ : después del commit: donacion.recibida.v1\n(sigue en la lámina de Incentivos y Notificaciones)
+else no recibida (sin pantalla: ADMIN o la entidad, por API)
+  ADM -> LOG : PATCH /api/entregas/{id}/estado\n(NO_RECIBIDA)
+  LOG -[#2F6FDE]>> MQ : entrega.fallida (logistica.exchange)
+  MQ -[#2F6FDE]>> LIS : cola donaciones.entrega.fallida
+  LIS -> PG : ENTREGA_FALLIDA (justificación) + evento_consumido;\nsi es replanificable, vuelve a ASIGNACION_REALIZADA
+  LIS -[#2F6FDE]>> MQ : después del commit:\ndonacion.entrega-fallida.v1
+end
+
+legend bottom left
+  <b>Notación</b>
+  Flecha negra llena: llamada sincrónica (método o HTTP). Flecha punteada: respuesta.
+  Flecha negra abierta: llamada asíncrona dentro del proceso (@Async).
+  <color:#2F6FDE><b>Flecha azul abierta</b></color>: mensaje asíncrono AMQP (exchange topic → cola).
+  No se dibujan activaciones ni todas las respuestas: solo las que cambian el flujo.
+  Rosa: componente interno · Turquesa: externo o simulado · Violeta: PostgreSQL · Magenta: MongoDB · Azul: RabbitMQ
+  Los hechos donacion.*.v1 salen después del commit y sin outbox persistente (ver la otra lámina).
+endlegend
+@enduml

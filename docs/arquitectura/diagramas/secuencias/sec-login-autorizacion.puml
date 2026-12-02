@@ -1,0 +1,111 @@
+@startuml sec-login-autorizacion
+' Fuente: código de la rama ENTREGA_7 (a5d3c9e47).
+' Ejemplo real: la pantalla /admin-donantes (área ADMIN) y GET /api/donantes de Donaciones.
+' cliente-liviano (SeguridadConfig, SolicitudDeAutorizacion, SesionesJdbcConfig,
+' IntegracionConfig, ClientesHttp, ErroresHttp), api-gateway (RutasGateway, LimiteDeSolicitudes,
+' CubetasEnRedis, application.yml), common-lib (SeguridadAutoConfiguration, Actores,
+' RespuestasDeSeguridad), donaciones-service (DonantesController, Acceso),
+' scripts/swarm/desplegar.sh y docker-compose.preprod.yml (valor de la seguridad).
+!include ../common/tema-lucid.puml
+hide footbox
+autonumber
+$titulo("Secuencia - Login y autorización")
+
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+
+actor "Navegador\n(administrador)" as nav #FFF4A3
+box "DonaTrack" #F1F2F4
+  participant "cliente-liviano\n:8090\n(OAuth2 client)" as cl #FCD5F3
+  database "PostgreSQL\nbase cliente\n(spring_session)" as pg #DC8BFA
+  participant "Keycloak\nrealm donatrack\n(auth-service)" as kc #FCD5F3
+  participant "api-gateway\n:8086\n(resource server)" as gw #FCD5F3
+  database "Redis\n(cubetas)" as redis #FFC9A8
+  participant "donaciones-service\n(resource server)" as ds #FCD5F3
+end box
+
+== Ingreso: OIDC authorization code ==
+
+nav -> cl : GET /admin-donantes\n(sin sesión)
+cl -> cl : SeguridadConfig: /admin-*\npide hasRole('ADMIN')\ny no hay autenticación
+cl --> nav : 302 /oauth2/authorization/keycloak
+nav -> cl : GET /oauth2/authorization/keycloak
+cl -> pg : guarda en la sesión el pedido de autorización\n(state y nonce) «estándar de Spring Security»
+cl --> nav : 302 {issuer}/protocol/openid-connect/auth\n?response_type=code&client_id=cliente-liviano\n&scope=openid&state&nonce&redirect_uri\n(SolicitudDeAutorizacion)
+nav -> kc : GET .../auth
+kc --> nav : pantalla de ingreso
+nav -> kc : POST usuario y contraseña
+kc --> nav : 302 /login/oauth2/code/keycloak\n?code&state
+nav -> cl : GET /login/oauth2/code/keycloak\n?code&state
+cl -> pg : lee el pedido de autorización de la sesión\ny compara state «estándar de Spring Security»
+cl -> kc : POST .../protocol/openid-connect/token\ngrant_type=authorization_code, code,\nclient_id + client_secret
+kc --> cl : access token (JWT, aud donatrack-api)\n+ ID token (roles, permisos, personaId)
+cl -> kc : JWKS para validar el ID token: firma, iss,\naud y nonce «estándar de Spring Security»
+cl -> cl : GrantedAuthoritiesMapper\n(UsuarioActual): roles -> ROLE_*,\npermisos tal cual
+cl -> pg : guarda la sesión autenticada\n(Spring Session JDBC)
+cl --> nav : 302 /admin-donantes\n+ cookie de sesión (solo el id)
+
+note over cl
+  El navegador nunca ve los tokens. La sesión (usuario OIDC
+  y autoridades) vive en spring_session, compartida entre réplicas.
+  El access token queda en la memoria del proceso
+  (tokenDelUsuario usa el OAuth2AuthorizedClientService que inyecta
+  Spring Boot, en memoria por defecto; IntegracionConfig solo crea
+  uno propio, también en memoria, para el token de servicio):
+  no se comparte entre réplicas ni sobrevive a un reinicio.
+end note
+
+== Pedido autenticado: cliente -> gateway -> servicio ==
+
+nav -> cl : GET /admin-donantes\n(cookie de sesión)
+cl -> pg : lee la sesión
+cl -> cl : hasRole('ADMIN') ok\nAdminDonantesController
+cl -> gw : GET /api/donantes\nAuthorization: Bearer <access token>\nX-Trace-Id, X-Forwarded-For\n(DonacionesApi + tokenDelUsuario)
+note right of cl
+  Con más de una réplica, el Bearer solo está
+  en la que atendió el ingreso; en otra, el pedido
+  sale sin token y termina en el 401 de abajo.
+end note
+gw -> kc : GET .../protocol/openid-connect/certs\n(JWKS, en caché)
+kc --> gw : claves públicas
+gw -> gw : valida el JWT: firma,\nissuer y aud donatrack-api
+
+break token ausente o inválido
+  gw --> cl : 401 ERR-CSR-401
+  cl --> nav : 302 /publico-ingresar\n(ErroresHttp)
+end
+
+gw -> redis : LimiteDeSolicitudes: 1 ficha de\nrate-limit:usuario:<sub>|lectura\n(Bucket4j, 300 lecturas/min)
+redis --> gw : fichas restantes
+
+break sin fichas
+  gw --> cl : 429 ERR-CSR-429\n+ Retry-After
+  cl --> nav : página error/429
+end
+
+gw -> ds : GET /api/donantes\n(mismo Bearer, X-Trace-Id)\nruta "donaciones"
+ds -> ds : vuelve a validar el JWT\n(SeguridadAutoConfiguration);\nActores: roles -> ROLE_*
+ds -> ds : DonantesController\n@PreAuthorize("hasRole('ADMIN')")
+
+break el token no tiene el rol
+  ds --> gw : 403 ERR-CSR-403
+  gw --> cl : 403
+  cl --> nav : página error/403
+end
+
+ds --> gw : 200 donantes
+gw --> cl : 200 + X-RateLimit-Remaining
+cl --> nav : 200 HTML (admin-donantes)
+
+legend bottom left
+  <b>Notación</b>
+  Flecha llena: llamada sincrónica HTTP (o paso interno si vuelve al mismo participante).
+  Flecha punteada: respuesta. 302: redirección que sigue el navegador.
+  break: camino de error que termina el pedido (401, 429, 403); los tres existen en el código.
+  «estándar de Spring Security»: lo hace oauth2Login del framework, no código del repo.
+  No se dibujan activaciones ni todas las respuestas: solo las que cambian el flujo.
+  Representa el despliegue en Swarm (donatrack.seguridad.habilitada=true por defecto, scripts/swarm/desplegar.sh).
+  En Compose preprod y CI está apagada salvo --auth: no hay validación del JWT ni 403, y la cubeta es la de la IP.
+  Si Redis no responde, el pedido pasa sin límite (fail-open).
+end legend
+@enduml

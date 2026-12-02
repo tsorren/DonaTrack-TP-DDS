@@ -1,0 +1,465 @@
+@startuml clases-logistica
+' Fuente: logistica-service/src/main/java/grupo5/logistica/models/entities — rama ENTREGA_7 (a5d3c9e47)
+' Solo dominio: agregados, value objects, enums, servicios de dominio, estrategias y eventos. Sin getters ni infraestructura.
+' Las bases del shared kernel (common-lib) no se dibujan: Entrega y Ruta extienden AgregadoConEventos<E>;
+' Camion, Chofer y SolicitudPlanificacion implementan AggregateRoot; EventoEntrega y EventoRuta extienden EventoDeDominio.
+' Tampoco se dibujan los puertos de repositorio (models/repositories).
+!include ../common/tema-lucid.puml
+!include ../common/tema-clases.puml
+
+$titulo("Servicio de Logística - Dominio")
+
+' ================================ ENTREGAS ================================
+package "ENTREGAS" as P_ENT {
+  class Entrega <<AggregateRoot>> {
+    - id: UUID {final}
+    - idRuta: UUID
+    - idDonacion: UUID {final}
+    - idBeneficiaria: UUID {final}
+    - donanteId: UUID
+    - destino: Direccion {final}
+    - estadoActual: EstadoEntrega
+    - historialEstado: List<CambioEstadoEntrega> {final}
+    - horaArribo: LocalDateTime
+    - horaSalida: LocalDateTime
+    - fotosRecepcion: List<String> {final}
+    - numeroRemito: String
+    - reporteRecepcion: ReporteRecepcion
+    - recibidoPor: String
+    - pesoTotalKG: float {final}
+    - volumenTotalM3: float {final}
+    - version: Long
+    --
+    + registrarDonante(UUID): void
+    + asignarRuta(UUID): void
+    + iniciarRuta(String): void
+    + llegarAPuerta(String): void
+    + confirmarEntrega(String, List<String>, String, ReporteRecepcion, String): void
+    + adjuntarFotosRecepcion(List<String>): void
+    + negarEntrega(String, String, boolean): void
+    + mandarARevision(String): void
+    + regresarAlDeposito(String): void
+    + cancelar(String, String): void
+    + reconstituirRecepcion(String, ReporteRecepcion, String): void
+  }
+  class CambioEstadoEntrega <<Record>> {
+    estadoAnterior: EstadoEntrega
+    estadoNuevo: EstadoEntrega
+    timeStamp: LocalDateTime
+    actor: String
+  }
+  class ReporteRecepcion <<Record>> {
+    motivo: MotivoReporte
+    detalle: String
+    cantidadRecibida: Double
+  }
+  class GestorDeEntregas $SERVICIO {
+    + {static} cambiarEstado(SolicitudTransicionEntrega): void
+  }
+  interface SolicitudTransicionEntrega <<sealed>> $ABSTRACTA {
+    + entrega(): Entrega
+    + actor(): String
+  }
+  class ConfirmacionRecepcion <<Record>> {
+    entrega: Entrega
+    actor: String
+    fotosRecepcion: List<String>
+    numeroRemito: String
+    reporte: ReporteRecepcion
+    recibidoPor: String
+    --
+    + fotoRecepcionUrl(): String
+  }
+  class NoRecepcion <<Record>> {
+    entrega: Entrega
+    actor: String
+    justificacion: String
+    replanificable: boolean
+  }
+  class RevisionEntrega <<Record>> {
+    entrega: Entrega
+    actor: String
+  }
+  class RegresoDeposito <<Record>> {
+    entrega: Entrega
+    actor: String
+  }
+  abstract class EventoEntrega <<Abstract>> <<sealed>> $ABSTRACTA
+  class EntregaConfirmada {
+    - entregaId: UUID {final}
+    - donacionId: UUID {final}
+    - idRuta: UUID {final}
+    - reporte: ReporteRecepcion {final}
+    - fotosRecepcion: List<String> {final}
+  }
+  class EntregaEnPuerta {
+    - entregaId: UUID {final}
+    - donacionId: UUID {final}
+  }
+  class EntregaFallida {
+    - entregaId: UUID {final}
+    - donacionId: UUID {final}
+    - justificacion: String {final}
+    - replanificable: boolean {final}
+  }
+  class EntregaCancelada {
+    - entregaId: UUID {final}
+    - donacionId: UUID {final}
+    - motivo: String {final}
+  }
+  enum EstadoEntrega <<Enum>> $ENUM {
+    PENDIENTE
+    EN_TRASLADO
+    EN_PUERTA
+    ENTREGADA
+    NO_RECIBIDA
+    REVISION
+    CANCELADA
+  }
+  enum MotivoReporte <<Enum>> $ENUM {
+    INCOMPLETA
+    DANADA
+    OTRO
+  }
+
+  Entrega *--> "*" CambioEstadoEntrega
+  Entrega *--> "0..1" ReporteRecepcion
+  Entrega -right-> EstadoEntrega
+  ReporteRecepcion -right-> MotivoReporte
+  Entrega ..> EventoEntrega : registra
+  EventoEntrega <|-- EntregaConfirmada
+  EventoEntrega <|-- EntregaEnPuerta
+  EventoEntrega <|-- EntregaFallida
+  EventoEntrega <|-- EntregaCancelada
+  GestorDeEntregas ..> SolicitudTransicionEntrega
+  SolicitudTransicionEntrega <|.. ConfirmacionRecepcion
+  SolicitudTransicionEntrega <|.. NoRecepcion
+  SolicitudTransicionEntrega <|.. RevisionEntrega
+  SolicitudTransicionEntrega <|.. RegresoDeposito
+  SolicitudTransicionEntrega --> "1" Entrega : entrega
+}
+
+' ================================ DIRECCION ================================
+package "DIRECCION" as P_DIR {
+  class Direccion {
+    - calle: String
+    - altura: Integer
+    - piso: Integer
+    - departamento: String
+    - codigoPostal: String
+    - localidad: Localidad {final}
+    - coordenadas: CoordenadasGeograficas
+    --
+    + tieneCoordenadas(): boolean
+    + actualizarCoordenadas(CoordenadasGeograficas): void
+    + anonimizar(): void
+  }
+  class Localidad {
+    - nombre: String
+    - provincia: Provincia {final}
+    --
+    + anonimizar(): void
+  }
+  class Provincia {
+    - nombre: String
+    - pais: Pais {final}
+    --
+    + anonimizar(): void
+  }
+  class Pais {
+    - nombre: String
+    --
+    + anonimizar(): void
+  }
+  class CoordenadasGeograficas <<Record>> {
+    latitud: double
+    longitud: double
+    --
+    + {static} validar(double, double): void
+    + toGeoJsonCoordinates(): List<Double>
+  }
+  Direccion *--> Localidad
+  Localidad *-right-> Provincia
+  Provincia *-right-> Pais
+  Direccion *--> "0..1" CoordenadasGeograficas
+}
+
+' ================================== RUTAS ==================================
+package "RUTAS" as P_RUT {
+  class Ruta <<AggregateRoot>> {
+    - id: UUID {final}
+    - fecha: LocalDate {final}
+    - entregas: List<UUID> {final}
+    - choferId: UUID {final}
+    - camionId: UUID {final}
+    - estado: EstadoRuta
+    - historialEstado: List<CambioEstadoRuta> {final}
+    - horaInicioReal: LocalDateTime
+    - horaFinReal: LocalDateTime
+    - version: Long
+    --
+    + iniciarRuta(): void
+    + completarRuta(): void
+    + agregarEntrega(UUID): void
+    + quitarEntrega(UUID): void
+    + tieneSeguimientoDisponible(): boolean
+  }
+  class CambioEstadoRuta <<Record>> {
+    estadoAnterior: EstadoRuta
+    estadoNuevo: EstadoRuta
+    timestamp: LocalDateTime
+  }
+  class GestorDeRutas $SERVICIO {
+    + {static} agregarEntrega(Ruta, Entrega): void
+    + {static} iniciarRuta(Ruta, Camion, Chofer, List<Entrega>, String): void
+    + {static} completarRuta(Ruta, Camion, Chofer, List<Entrega>): void
+  }
+  class EstimadorDeLlegada $SERVICIO {
+    + {static} estimar(PosicionCamion, List<CoordenadasGeograficas>, int): Instant
+  }
+  abstract class EventoRuta <<Abstract>> <<sealed>> $ABSTRACTA
+  class EventoRutaAsignada {
+    - rutaId: UUID {final}
+    - entregaId: UUID {final}
+  }
+  class EventoRutaIniciada {
+    - rutaId: UUID {final}
+    - camionId: UUID {final}
+    - entregaIds: List<UUID> {final}
+    - fechaInicio: LocalDateTime {final}
+  }
+  enum EstadoRuta <<Enum>> $ENUM {
+    PENDIENTE
+    EN_TRASLADO
+    COMPLETADA
+  }
+  class GeneradorDeRutas $SERVICIO {
+    - generadorLotes: GeneradorLotes {final}
+    --
+    + planificar(List<Entrega>, List<Camion>, List<Chofer>, LocalDate, int): List<PlanificacionSolicitada>
+    + calcularRutas(RespuestaPlanificacion): List<Ruta>
+  }
+  interface GeneradorLotes $ABSTRACTA {
+    + particionarEnLotes(List<Entrega>, int): List<List<Entrega>>
+  }
+  class GeneradorLotesSimple
+  class PlanificacionSolicitada <<Record>> {
+    id: UUID
+    fecha: LocalDate
+    maximoPorLote: Integer
+    lotesEntregas: List<List<Entrega>>
+    camionesDisponibles: List<Camion>
+    choferesDisponibles: List<Chofer>
+    --
+    + entregas(): List<Entrega>
+  }
+  class RespuestaPlanificacion <<Record>> {
+    id: UUID
+    idPlanificacionSolicitada: UUID
+    fecha: LocalDate
+    datos: Map<Camion, List<Entrega>>
+    choferesPorCamion: Map<Camion, Chofer>
+  }
+  Ruta *--> "*" CambioEstadoRuta
+  Ruta -right-> EstadoRuta
+  Ruta ..> EventoRuta : registra
+  EventoRuta <|-- EventoRutaAsignada
+  EventoRuta <|-- EventoRutaIniciada
+  GestorDeRutas ..> Ruta
+  GeneradorDeRutas --> "1" GeneradorLotes : generadorLotes
+  GeneradorLotes <|.. GeneradorLotesSimple
+  GeneradorDeRutas ..> PlanificacionSolicitada : crea
+  GeneradorDeRutas ..> RespuestaPlanificacion
+  GeneradorDeRutas ..> Ruta : crea
+  GeneradorDeRutas ..> GestorDeRutas
+}
+
+' ============================== PLANIFICACION ==============================
+package "PLANIFICACION" as P_PLAN {
+  class PlanificadorDeRutas $SERVICIO {
+    - ordenadorEntregas: AlgoritmoOrdenadorDeEntregas {final}
+    - asignadorDeEntregas: AlgoritmoAsignadorDeEntregas {final}
+    --
+    + procesarSolicitud(PlanificacionSolicitada): RespuestaPlanificacion
+  }
+  interface AlgoritmoOrdenadorDeEntregas $ABSTRACTA {
+    + obtenerEntregasOrdenadas(List<Entrega>): List<Entrega>
+  }
+  class AlgoritmoOrdenadorSimple
+  interface AlgoritmoAsignadorDeEntregas $ABSTRACTA {
+    + asignar(List<Entrega>, List<Camion>): Map<Camion, List<Entrega>>
+  }
+  class AsignadorDeEntregasPorDimension
+  PlanificadorDeRutas --> "1" AlgoritmoOrdenadorDeEntregas : ordenadorEntregas
+  PlanificadorDeRutas --> "1" AlgoritmoAsignadorDeEntregas : asignadorDeEntregas
+  AlgoritmoOrdenadorDeEntregas <|.. AlgoritmoOrdenadorSimple
+  AlgoritmoAsignadorDeEntregas <|.. AsignadorDeEntregasPorDimension
+}
+
+' =============================== SOLICITUDES ===============================
+package "SOLICITUDES" as P_SOL {
+  class SolicitudPlanificacion <<AggregateRoot>> {
+    - id: UUID {final}
+    - fecha: LocalDate {final}
+    - estado: EstadoSolicitud
+    - cantidadDonaciones: Integer {final}
+    - callbackUrl: String {final}
+    - rutasGeneradas: List<UUID> {final}
+    - intentosFallidos: Integer
+    - motivoError: String
+    - version: Long
+    --
+    + procesarResultados(List<UUID>): void
+    + marcarError(String): void
+    + reintentar(): void
+  }
+  enum EstadoSolicitud <<Enum>> $ENUM {
+    PENDIENTE
+    PROCESADA
+    ERROR
+  }
+  SolicitudPlanificacion -right-> EstadoSolicitud
+}
+
+' ================================ CAMIONES ================================
+package "CAMIONES" as P_CAM {
+  class Camion <<AggregateRoot>> {
+    - id: UUID {final}
+    - rutaId: UUID
+    - patente: String {final}
+    - capacidadVolumen: Float {final}
+    - altura: Float {final}
+    - capacidadKG: Float {final}
+    - estado: EstadoCamion
+    - posicion: PosicionCamion
+    - historialEstado: List<CambioEstadoCamion> {final}
+    - version: Long
+    --
+    + registrarPosicion(PosicionCamion): boolean
+    + asignarARuta(UUID): void
+    + completarRuta(): void
+    + habilitar(): void
+    + deshabilitar(): void
+    + estaDisponibleParaAsignar(): boolean
+  }
+  class CambioEstadoCamion <<Record>> {
+    estadoAnterior: EstadoCamion
+    estadoNuevo: EstadoCamion
+    timestamp: LocalDateTime
+  }
+  class PosicionCamion <<Record>> {
+    latitud: double
+    longitud: double
+    registradaEn: Instant
+    --
+    + esPosteriorA(PosicionCamion): boolean
+  }
+  class SolicitudNuevoCamion <<Record>> {
+    patente: String
+    capacidadVolumen: Float
+    altura: Float
+    capacidadKG: Float
+    patentesExistentes: List<String>
+  }
+  class GestorDeCamiones $SERVICIO {
+    + {static} procesarSolicitudNuevoCamion(SolicitudNuevoCamion): Optional<Camion>
+    + {static} cambiarEstado(Camion, EstadoCamion): void
+  }
+  class ValidadorPatentes $SERVICIO {
+    - camionRepository: ICamionRepository {final}
+    --
+    + validar(String): void
+    + {static} validar(String, List<String>): boolean
+    + {static} normalizar(String): String
+  }
+  enum EstadoCamion <<Enum>> $ENUM {
+    DISPONIBLE
+    EN_RUTA
+    DESHABILITADO
+  }
+  Camion *--> "*" CambioEstadoCamion
+  Camion *--> "0..1" PosicionCamion
+  Camion -right-> EstadoCamion
+  GestorDeCamiones ..> SolicitudNuevoCamion
+  GestorDeCamiones ..> Camion : crea
+  GestorDeCamiones ..> ValidadorPatentes
+}
+
+' ================================ CHOFERES ================================
+package "CHOFERES" as P_CHO {
+  class Chofer <<AggregateRoot>> {
+    - id: UUID {final}
+    - nombre: String {final}
+    - apellido: String {final}
+    - licencia: String
+    - telefonoContacto: String
+    - estado: EstadoChofer
+    - rutaId: UUID
+    - historialEstados: List<CambioEstadoChofer> {final}
+    - version: Long
+    --
+    + actualizarLicencia(String): void
+    + actualizarTelefonoContacto(String): void
+    + asignarARuta(UUID): void
+    + completarRuta(): void
+    + habilitar(): void
+    + deshabilitar(): void
+    + estaDisponibleParaAsignar(): boolean
+    + cambiarEstado(EstadoChofer): void
+  }
+  class CambioEstadoChofer <<Record>> {
+    estadoAnterior: EstadoChofer
+    estadoNuevo: EstadoChofer
+    timestamp: LocalDateTime
+  }
+  enum EstadoChofer <<Enum>> $ENUM {
+    DISPONIBLE
+    EN_RUTA
+    DESHABILITADO
+  }
+  Chofer *--> "*" CambioEstadoChofer
+  Chofer -right-> EstadoChofer
+}
+
+' ========================= Relaciones entre paquetes =========================
+' (sin etiqueta: Graphviz no resuelve el layout con etiquetas entre paquetes)
+Entrega *--> Direccion
+' Referencias por id (UUID), no al objeto: dependencia punteada
+Entrega ..> Ruta
+Ruta ..> Entrega
+Ruta ..> Camion
+Ruta ..> Chofer
+Camion ..> Ruta
+Chofer ..> Ruta
+SolicitudPlanificacion ..> Ruta
+' Dependencias de uso
+GestorDeRutas ..> Entrega
+GestorDeRutas ..> Camion
+GestorDeRutas ..> Chofer
+EstimadorDeLlegada ..> PosicionCamion
+EstimadorDeLlegada ..> CoordenadasGeograficas
+PosicionCamion ..> CoordenadasGeograficas
+PlanificadorDeRutas ..> PlanificacionSolicitada
+PlanificadorDeRutas ..> RespuestaPlanificacion
+AlgoritmoAsignadorDeEntregas ..> Entrega
+AlgoritmoAsignadorDeEntregas ..> Camion
+AlgoritmoOrdenadorDeEntregas ..> Entrega
+
+' --- Grilla de paquetes (enlaces ocultos, solo ordenan la lámina) ---
+EntregaConfirmada -[hidden]-> Ruta
+CoordenadasGeograficas -[hidden]-> Camion
+AlgoritmoOrdenadorSimple -[hidden]-> Chofer
+EstadoCamion -[hidden]-> SolicitudPlanificacion
+
+legend top right
+|<#FCD5F3>      | Clase concreta |
+|<#C9F2C7>      | Abstracta / Interfaz |
+|<#FFF2B3>      | Servicio de dominio |
+|<#D6EBFF>      | Enum |
+<<AggregateRoot>>: raíz de agregado (extiende AgregadoConEventos o implementa AggregateRoot, de common-lib).
+<<sealed>>: jerarquía cerrada (permits). GestorDeEntregas despacha SolicitudTransicionEntrega con un switch exhaustivo.
+Punteada entre paquetes: dependencia de uso (recibe o crea el objeto), salvo estas siete, que son referencias por id (UUID):
+Entrega→Ruta, Ruta→Entrega, Ruta→Camion, Ruta→Chofer, Camion→Ruta, Chofer→Ruta y SolicitudPlanificacion→Ruta.
+No se dibujan las bases de common-lib ni los puertos de repositorio (p. ej. ICamionRepository).
+endlegend
+@enduml
