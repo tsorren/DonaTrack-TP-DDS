@@ -94,7 +94,7 @@ El envío usa el emisor con el `HttpClient` de la JDK (`opentelemetry-exporter-s
 
 `[INFERRED]` hasta repetir en Swarm el tramo asíncrono de O5. Del lado del consumidor, las fábricas de listeners de Donaciones, Incentivos, Logística y Notificaciones encienden la observación de Spring AMQP (`setObservationEnabled(true)` en cada `RabbitMQConfig`). Cada mensaje abre un span de consumidor, y como el mensaje no trae `traceparent`, `XTraceIdPropagator` (paso 2 de la sección D) le da el `traceId` del `X-Trace-Id`. Así el log del listener llega a Loki con `trace_id` y el span aparece en Tempo en la misma traza que el pedido HTTP, con un padre desconocido (el publicador no abre span). Un mensaje sin `X-Trace-Id` arranca una traza nueva.
 
-Se eligió esta forma, y no observar también el `RabbitTemplate`, por tres motivos: no cambia los encabezados de los mensajes; cubre todos los listeners con una línea por servicio; y un publicador que corre en un hilo `@Async` no tiene un span abierto, así que mandaría un `traceparent` con otro id. Hallazgo que lo originó: [evidencia de O5](../entrega-7/evidencia/o5-verificacion-punta-a-punta.md) (PR 1027).
+Se eligió esta forma, y no observar también el `RabbitTemplate`, por dos motivos: no cambia los encabezados de los mensajes (sin `traceparent`, el contrato AMQP queda igual) y cubre todos los listeners con una línea por servicio. Hallazgo que lo originó: [evidencia de O5](../entrega-7/evidencia/o5-verificacion-punta-a-punta.md) (PR 1027).
 
 ---
 
