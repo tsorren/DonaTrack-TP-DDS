@@ -57,6 +57,11 @@ cliente liviano, que se muestran por ser la infraestructura que permite replicar
   paquete del módulo.
 - **DER:** las claves únicas se marcan `UQ` y los índices van en la leyenda. Las referencias sin
   integridad referencial se dibujan con línea punteada.
+- **Componentes:** los cuatro servicios de negocio van dentro del componente compuesto «Servicios de
+  negocio». Cada protocolo hacia afuera sale por un único puerto del compuesto, con su interfaz
+  dibujada una sola vez. Hacia la infraestructura compartida (JDBC, AMQP, S3, OTLP) no se dibujan
+  delegaciones; la nota anclada al compuesto dice qué servicio usa cada puerto. La validación del JWT
+  contra Keycloak es una dependencia `«use» JWKS`.
 - **Secuencias:** `break` para los caminos de error que terminan el pedido; flecha azul abierta para
   los mensajes AMQP y las llamadas asíncronas. No se dibujan activaciones.
 
