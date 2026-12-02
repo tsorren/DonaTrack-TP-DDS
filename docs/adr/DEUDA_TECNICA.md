@@ -1096,3 +1096,23 @@ Complementa el ADR aceptado de [privacidad de usuarios](./20260519-privacidad-de
 6. **El commit vacío de `c0-adr` no se integró.** `[OBSERVED]` `5b0eb78b4` está solo en la rama del worktree del lote; la regla de la segunda corrida pide traerlo con `git cherry-pick --allow-empty`. Es el bloqueante de la revisión de `c0-adr`; el contenido del lote (`34cf87ae7`) está en la rama.
 7. **Menores de `/estilos` que quedan.** `[OBSERVED]` `--medida-grilla: 22rem` en `muestra.css` es una medida literal que el cerco no cuenta. Algunos nombres de color bajan de renglón en un guion (a 1280 px, `--color-accion-secundaria-activa`). Número y unidad se separan a 360 px en Espaciado, Radio y Borde. La ficha Letra muestra los nombres en DM Sans y las demás en monoespaciada. Las fichas `data-movimiento=...` parten el nombre a 1280 px (de antes).
 8. **Deuda documental vista de paso.** `[OBSERVED]` `validate_docs_links.py` marca 75 enlaces rotos en otros documentos (por ejemplo `brief-raices.md` y `estructura-cozy-medieval.md`). La relación `superseded` del ADR de la piel Huerta (nota en `ESTADO_DOCUMENTACION.md`) espera la aprobación del grupo.
+
+---
+
+## DTI-57 — Vulnerabilidades `HIGH` con arreglo en las imágenes y las dependencias (Trivy, S5)
+<a id="dti-57"></a>
+
+| Campo | Valor |
+|---|---|
+| ADR | Sin ADR: el escaneo sigue el [ADR del pipeline unificado](./20260426-pipeline-unificado-de-cicd-y-automatizacion-de-calidad.md) por la decisión D4 del plan de W1 ([`escaneo-seguridad-ci.md`](../testing/escaneo-seguridad-ci.md)) |
+| Decision status | `proposed` |
+| Implementation status | `[OBSERVED] deferred` — 0 `CRITICAL`; 85 hallazgos `HIGH` (contados por imagen) en 9 grupos, 7 con arreglo publicado (SARIF del CI del PR 1028, 2026-12-02) |
+| Target | `pom.xml` raíz · `auth-service/spi` · imágenes Java · `demo/seeder` (prioridad media) |
+| Cuándo se saldará | En un PR aparte después de la defensa del 04/12, con el CI como validación; lo decide el equipo |
+
+Detalle y recomendación por grupo en la [revisión de seguridad de S5](../entrega-7/evidencia/s5-revision-seguridad.md), §1.
+
+1. **Base Alpine de los módulos Java.** `[OBSERVED]` `openssl` 3.5.9-r1 (CVE-2026-107494 y CVE-2026-124709); arreglo en 3.5.10-r0, con una imagen base al día.
+2. **Dependencias Java.** `[OBSERVED]` `amqp-client` 5.27.1 y 5.25.0 (SPI), `minio` 8.5.17, `snappy-java` 1.1.10.7 y `commons-fileupload` 1.5; arreglos en 5.34.0, 8.6.0, 1.1.10.9 y 1.6.0.
+3. **Sembrador de la demo.** `[OBSERVED]` `pymongo` 4.10.1; arreglo en 4.18.3.
+4. **Base de Keycloak (UBI 9).** `[OBSERVED]` `sqlite-libs` con arreglo publicado; `glibc` y OpenJDK sin arreglo. Se salda con una imagen nueva de Keycloak.
