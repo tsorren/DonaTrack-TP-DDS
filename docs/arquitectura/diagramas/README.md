@@ -62,6 +62,10 @@ cliente liviano, que se muestran por ser la infraestructura que permite replicar
   dibujada una sola vez. Hacia la infraestructura compartida (JDBC, AMQP, S3, OTLP) no se dibujan
   delegaciones; la nota anclada al compuesto dice qué servicio usa cada puerto. La validación del JWT
   contra Keycloak es una dependencia `«use» JWKS`.
+- **Despliegue:** rutas de comunicación sin flecha, con el protocolo como estereotipo (`«JDBC»`,
+  `«AMQP»`, `«HTTP»`…). Cada base es un artefacto `«database»` dentro del nodo de su motor y se une
+  a su servicio. Las rutas que comparten los cuatro servicios (REST desde el gateway, AMQP, S3, OTLP)
+  salen una sola vez del nodo «Servicios de negocio»; la validación del JWT es `«use» JWKS`.
 - **Secuencias:** `break` para los caminos de error que terminan el pedido; flecha azul abierta para
   los mensajes AMQP y las llamadas asíncronas. No se dibujan activaciones.
 

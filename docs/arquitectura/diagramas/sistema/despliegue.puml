@@ -36,65 +36,58 @@ node "Servidor — Docker Swarm (1 nodo manager) · red overlay donatrack_prepro
   }
 
   node "Servicios de negocio" as N_SERV {
-    component "donaciones-service\n:8080 · réplicas N · 640M" as dona $INTERNO
-    component "logistica-service\n:8083 · réplicas N · 640M" as logi $INTERNO
     component "incentivos-service\n:8082 · réplicas N · 640M" as ince $INTERNO
+    component "donaciones-service\n:8080 · réplicas N · 640M" as dona $INTERNO
     component "notificaciones-service\n:8081 · réplicas N · 640M" as noti $INTERNO
+    component "logistica-service\n:8083 · réplicas N · 640M" as logi $INTERNO
   }
 
-  node "Datos y mensajería" as N_DATOS {
-    database "postgres:16-alpine\n:5432 · 384M\nuna base por servicio: donaciones,\nincentivos, notificaciones, cliente, keycloak" as pg $POSTGRES
-    database "mongo 7.0\n:27017 · 512M\nbase: logistica" as mongo #F08BE0
-    queue "rabbitmq:3.13-alpine\n:5672 (AMQP) · :15692 (métricas) · 768M" as mq $RABBIT
-    component "minio\n:9000 · consola :9001 · 256M" as minio $MINIO
+  node "n8n 2.37.7\n:5678 · 640M" as n8n #D7DBFF
+  node "minio\n:9000 · consola :9001 · 256M" as minio $MINIO
+
+  node "postgres:16-alpine · :5432 · 384M" as N_PG {
+    artifact "incentivos" <<database>> as db_ince $POSTGRES
+    artifact "donaciones" <<database>> as db_dona $POSTGRES
+    artifact "notificaciones" <<database>> as db_noti $POSTGRES
+    artifact "keycloak" <<database>> as db_kc $POSTGRES
+    artifact "cliente" <<database>> as db_cli $POSTGRES
   }
 
-  node "Automatización y observabilidad" as N_OPS {
-    component "n8n 2.37.7\n:5678 · 640M" as n8n #D7DBFF
-    component "grafana/otel-lgtm 0.8.2\n(colector OTel + Prometheus + Loki + Tempo + Grafana)\nOTLP :4318 · Grafana :3000 (publicado) · 1024M" as obs #E3E5E8
+  node "mongo 7.0 · :27017 · 512M" as N_MONGO {
+    artifact "logistica" <<database>> as db_logi #F08BE0
   }
+
+  node "rabbitmq:3.13-alpine\n:5672 (AMQP) · :15692 (métricas) · 768M" as mq $RABBIT
+  node "grafana/otel-lgtm 0.8.2\n(colector OTel + Prometheus + Loki + Tempo + Grafana)\nOTLP :4318 · Grafana :3000 (publicado) · 1024M" as obs #E3E5E8
 }
 
-nav --> cli : HTTPS vía túnel (:8090)
-nav --> kc : HTTPS vía túnel (login OIDC, :8180)
-cli --> gw : HTTP
-cli --> kc : OIDC
-gw --> redis : RESP
-gw ..> kc : JWKS
+nav -- cli : <U+00AB>HTTPS<U+00BB> túnel :8090
+nav -- kc : <U+00AB>HTTPS<U+00BB> túnel :8180 (login OIDC)
+cli -- gw : <U+00AB>HTTP<U+00BB>
+cli -- kc : <U+00AB>HTTP<U+00BB> OIDC
+gw -- redis : <U+00AB>RESP<U+00BB>
+gw ..> kc : <U+00AB>use<U+00BB>
+N_SERV ..> kc : «use» JWKS
 
-gw -[$L_HTTP]-> dona : HTTP/REST · GraphQL
-gw -[$L_HTTP]-> logi : HTTP/REST
-gw -[$L_HTTP]-> ince : HTTP/REST
-gw -[$L_HTTP]-> noti : HTTP/REST
+gw -[$L_HTTP]- N_SERV : <U+00AB>HTTP<U+00BB> REST · GraphQL
 
-dona ..> kc : JWKS
-logi ..> kc : JWKS
-ince ..> kc : JWKS
-noti ..> kc : JWKS
+dona -[$L_SQL]- db_dona : <U+00AB>JDBC<U+00BB>
+ince -[$L_SQL]- db_ince : <U+00AB>JDBC<U+00BB>
+noti -[$L_SQL]- db_noti : <U+00AB>JDBC<U+00BB>
+logi -[$L_SQL]- db_logi : <U+00AB>TCP<U+00BB>
+cli -[$L_SQL]- db_cli : <U+00AB>JDBC<U+00BB> sesiones
+kc -[$L_SQL]- db_kc : <U+00AB>JDBC<U+00BB>
 
-dona -[$L_SQL]-> pg : JDBC
-ince -[$L_SQL]-> pg : JDBC
-noti -[$L_SQL]-> pg : JDBC
-cli -[$L_SQL]-> pg : JDBC (sesiones)
-kc -[$L_SQL]-> pg : JDBC
-logi -[$L_SQL]-> mongo : TCP/IP
+N_SERV -[$L_AMQP]- mq : <U+00AB>AMQP<U+00BB>
+kc -[$L_AMQP]- mq : <U+00AB>AMQP<U+00BB> correos
+N_SERV -[$L_S3]- minio : <U+00AB>S3<U+00BB>
 
-dona -[$L_AMQP]-> mq : AMQP
-logi -[$L_AMQP]-> mq : AMQP
-ince -[$L_AMQP]-> mq : AMQP
-noti -[$L_AMQP]-> mq : AMQP
-kc -[$L_AMQP]-> mq : AMQP (correos)
+ince -- n8n : <U+00AB>HTTP<U+00BB> webhooks
+n8n -- red : <U+00AB>HTTPS<U+00BB> httpbin.org
 
-dona -[$L_S3]-> minio : S3
-logi -[$L_S3]-> minio : S3
-ince -[$L_S3]-> minio : S3
-
-ince --> n8n : HTTP (webhooks)
-n8n --> red : HTTPS (httpbin.org)
-
-N_SERV ..> obs : OTLP/HTTP :4318 (métricas, trazas, logs)
-gw ..> obs : OTLP/HTTP :4318 (métricas, trazas, logs)
-cli ..> obs : OTLP/HTTP :4318 (métricas)
+N_SERV -[#8A8F98]- obs : <U+00AB>OTLP<U+00BB>
+gw -[#8A8F98]- obs : <U+00AB>OTLP<U+00BB>
+cli -[#8A8F98]- obs : <U+00AB>OTLP<U+00BB>
 
 legend bottom left
 |<#B5F3EC>      | Externo |
