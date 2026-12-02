@@ -316,15 +316,15 @@ package "JAVA / SPRING / OPENTELEMETRY (externo)" as P_EXT #E3E5E8 {
 }
 
 ' ========================= Relaciones entre paquetes =========================
-AggregateRoot <|.[norank]. AgregadoConEventos
-CrudRepositoryEnMemoria .[norank].> ValidationException
-GlobalExceptionHandler .[norank].> DonaTrackException
-ErrorResponse .[norank].> DonaTrackException
-RespuestasDeSeguridad .[norank].> ErrorResponse
-RuntimeException <|-[norank]- DonaTrackException
-TextMapPropagator <|.[norank]. XTraceIdPropagator
-XTraceIdPropagator -[norank]-> TextMapPropagator
-TaskDecorator <|.[norank]. MdcTaskDecorator
+AggregateRoot <|.. AgregadoConEventos
+CrudRepositoryEnMemoria ..> ValidationException
+GlobalExceptionHandler ..> DonaTrackException
+ErrorResponse ..> DonaTrackException
+RespuestasDeSeguridad ..> ErrorResponse
+RuntimeException <|-- DonaTrackException
+TextMapPropagator <|.. XTraceIdPropagator
+XTraceIdPropagator --> TextMapPropagator
+TaskDecorator <|.. MdcTaskDecorator
 
 ' --- Grilla de paquetes (enlaces ocultos, solo ordenan la lámina) ---
 CrudRepositoryEnMemoria -[hidden]-> DonaTrackException

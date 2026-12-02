@@ -126,9 +126,9 @@ package "JAVA (externo)" as P_JAVA #E3E5E8 {
 }
 
 ' ========================= Relaciones entre paquetes =========================
-EmailTemplateProviderFactory <|.[norank]. CorreoPorAmqpProviderFactory
-FreeMarkerEmailTemplateProvider <|-[norank]- CorreoPorAmqpProvider
-Exception <|-[norank]- PublicacionFallida
+EmailTemplateProviderFactory <|.. CorreoPorAmqpProviderFactory
+FreeMarkerEmailTemplateProvider <|-- CorreoPorAmqpProvider
+Exception <|-- PublicacionFallida
 
 ' --- Grilla de paquetes (enlaces ocultos, solo ordenan la lámina) ---
 EmailTemplateProviderFactory -[hidden]-> CorreoPorAmqpProviderFactory

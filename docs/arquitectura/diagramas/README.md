@@ -90,6 +90,8 @@ python3 sistema/componentes.py && rsvg-convert -o sistema/png/componentes.png si
 - [common/tema-clases.puml](common/tema-clases.puml): colores de clases y paquetes
   (`$ABSTRACTA`, `$ENUM`, `$PLANTILLA`, `$SERVICIO`).
 
-Notas de layout para Graphviz: las relaciones entre paquetes van al final, sin etiqueta y con
-`[norank]`; los enums se ubican al costado de su clase con `-right->`; los paquetes se ordenan en
+Notas de layout para Graphviz: las relaciones entre paquetes van al final y sin etiqueta. Llevan
+`[norank]` solo en Donaciones, Notificaciones y el cliente liviano, donde quitarlo empeora la lámina;
+en Logística, Incentivos, Auth, Gateway y `common-lib` se quitó porque reduce los cruces a la mitad
+y el largo de las líneas en un tercio, medido sobre el SVG. Los enums se ubican al costado de su clase con `-right->`; los paquetes se ordenan en
 grilla con enlaces `-[hidden]->`.

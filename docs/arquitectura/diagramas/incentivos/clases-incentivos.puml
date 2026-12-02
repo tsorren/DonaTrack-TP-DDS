@@ -297,21 +297,21 @@ package "PUERTOS" as P_PUERTOS {
 }
 
 ' ========================= Relaciones entre paquetes =========================
-DonanteIncentivos *-[norank]-> "*" Mision
-DonanteIncentivos *-[norank]-> "*" InsigniaGanada
-DonanteIncentivos *-[norank]-> "1" Metricas
-MisionCompletada -[norank]-> Insignia
-Mision *-[norank]-> "0..1" Insignia
-GestorDeRankings .[norank].> DonanteIncentivos
-CriterioInactividad .[norank].> DonanteIncentivos
+DonanteIncentivos *--> "*" Mision
+DonanteIncentivos *--> "*" InsigniaGanada
+DonanteIncentivos *--> "1" Metricas
+MisionCompletada --> Insignia
+Mision *--> "0..1" Insignia
+GestorDeRankings ..> DonanteIncentivos
+CriterioInactividad ..> DonanteIncentivos
 ' Template Method: la plantilla colabora de vuelta con el agregado (completar -> donante.otorgarInsignia)
-Mision .[norank].> DonanteIncentivos
-Mision .[norank].> EventoDonacion
+Mision ..> DonanteIncentivos
+Mision ..> EventoDonacion
 ' Referencia por id (UUID), no al objeto
-EntradaRanking .[norank].> DonanteIncentivos
-IDonanteIncentivosRepository .[norank].> DonanteIncentivos
-IRankingRepository .[norank].> RankingMensual
-IOutboxIncentivos .[norank].> EntradaOutbox
+EntradaRanking ..> DonanteIncentivos
+IDonanteIncentivosRepository ..> DonanteIncentivos
+IRankingRepository ..> RankingMensual
+IOutboxIncentivos ..> EntradaOutbox
 
 ' --- Grilla de paquetes (enlaces ocultos, solo ordenan la lámina) ---
 AscensoDonante -[hidden]-> Metricas

@@ -156,13 +156,13 @@ package "SPRING / JAKARTA (externo)" as P_FW #E3E5E8 {
 }
 
 ' ========================= Relaciones entre paquetes =========================
-RutasGateway .[norank].> LimiteDeSolicitudes
-ReglasDeAccesoGateway .[norank].> GatewayProperties
-ReglasDeAcceso <|.[norank]. ReglasDeAccesoGateway
-HandlerFilterFunction <|.[norank]. LimiteDeSolicitudes
-DisposableBean <|.[norank]. CubetasEnRedis
-OncePerRequestFilter <|-[norank]- EncabezadosDeSeguridad
-HttpServletResponseWrapper <|-[norank]- SinPisarLosFijos
+RutasGateway ..> LimiteDeSolicitudes
+ReglasDeAccesoGateway ..> GatewayProperties
+ReglasDeAcceso <|.. ReglasDeAccesoGateway
+HandlerFilterFunction <|.. LimiteDeSolicitudes
+DisposableBean <|.. CubetasEnRedis
+OncePerRequestFilter <|-- EncabezadosDeSeguridad
+HttpServletResponseWrapper <|-- SinPisarLosFijos
 
 note bottom of SinPisarLosFijos
   <<Decorator>> de la respuesta HTTP: extiende

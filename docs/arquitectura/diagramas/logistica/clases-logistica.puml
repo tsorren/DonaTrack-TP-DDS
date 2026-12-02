@@ -422,28 +422,28 @@ package "CHOFERES" as P_CHO {
 }
 
 ' ========================= Relaciones entre paquetes =========================
-' (sin etiqueta y con [norank]: Graphviz no resuelve el layout con etiquetas entre paquetes)
-Entrega *-[norank]-> Direccion
+' (sin etiqueta: Graphviz no resuelve el layout con etiquetas entre paquetes)
+Entrega *--> Direccion
 ' Referencias por id (UUID), no al objeto: dependencia punteada
-Entrega .[norank].> Ruta
-Ruta .[norank].> Entrega
-Ruta .[norank].> Camion
-Ruta .[norank].> Chofer
-Camion .[norank].> Ruta
-Chofer .[norank].> Ruta
-SolicitudPlanificacion .[norank].> Ruta
+Entrega ..> Ruta
+Ruta ..> Entrega
+Ruta ..> Camion
+Ruta ..> Chofer
+Camion ..> Ruta
+Chofer ..> Ruta
+SolicitudPlanificacion ..> Ruta
 ' Dependencias de uso
-GestorDeRutas .[norank].> Entrega
-GestorDeRutas .[norank].> Camion
-GestorDeRutas .[norank].> Chofer
-EstimadorDeLlegada .[norank].> PosicionCamion
-EstimadorDeLlegada .[norank].> CoordenadasGeograficas
-PosicionCamion .[norank].> CoordenadasGeograficas
-PlanificadorDeRutas .[norank].> PlanificacionSolicitada
-PlanificadorDeRutas .[norank].> RespuestaPlanificacion
-AlgoritmoAsignadorDeEntregas .[norank].> Entrega
-AlgoritmoAsignadorDeEntregas .[norank].> Camion
-AlgoritmoOrdenadorDeEntregas .[norank].> Entrega
+GestorDeRutas ..> Entrega
+GestorDeRutas ..> Camion
+GestorDeRutas ..> Chofer
+EstimadorDeLlegada ..> PosicionCamion
+EstimadorDeLlegada ..> CoordenadasGeograficas
+PosicionCamion ..> CoordenadasGeograficas
+PlanificadorDeRutas ..> PlanificacionSolicitada
+PlanificadorDeRutas ..> RespuestaPlanificacion
+AlgoritmoAsignadorDeEntregas ..> Entrega
+AlgoritmoAsignadorDeEntregas ..> Camion
+AlgoritmoOrdenadorDeEntregas ..> Entrega
 
 ' --- Grilla de paquetes (enlaces ocultos, solo ordenan la lámina) ---
 EntregaConfirmada -[hidden]-> Ruta
