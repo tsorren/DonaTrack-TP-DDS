@@ -1,7 +1,7 @@
 # I2: integración final en `ENTREGA_7` y prueba de humo
 
 Tarea I2 del plan de E7 (dueño: Tadeo). Comprueba que `ENTREGA_7` está integrada y hace una prueba de humo del
-stack de Swarm. No cambia código.
+stack de Swarm. El único cambio de código es el ajuste de Postgres en el stack de Swarm (03/12, al final).
 
 Fecha: 02/12/2026, sobre `ENTREGA_7` en `8560b0037` (merge del PR 1028).
 
