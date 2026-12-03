@@ -12,7 +12,7 @@ Compose sigue siendo el entorno de desarrollo, del CI y de la demo pública.
 | `probar-rate-limit.sh` | R4: corre el escenario de k6 del rate limiting contra el stack desplegado y deja `target/swarm/evidencia-rate-limit.md` |
 | `humo-jwt.sh` | S3 y S4: prueba de humo de la cadena JWT con el Keycloak real (401, 200 y 403) y de los encabezados de seguridad del gateway en cada réplica; evidencia en `target/swarm/evidencia-humo-jwt.md` |
 | `caos.sh` | K6: rompe una réplica (congelada o muerta), espera a que Swarm la reemplace y deja la evidencia en `target/swarm/` |
-| `../../docker-stack.override.yml` | Réplicas, límites de memoria, `hostname` de mongodb, healthchecks y `minio-init` |
+| `../../docker-stack.override.yml` | Réplicas, límites de memoria, `hostname` de mongodb, healthchecks, arranque de Postgres y `minio-init` |
 
 ## Por qué hay una transformación
 
@@ -22,6 +22,8 @@ misma validación es `[INFERRED]` (ADR). `generar-stack.js`, en todos los servic
 
 - borra `name` de primer nivel y pone `version: "3.9"`;
 - borra `build`, `depends_on`, `container_name`, `pull_policy`, los campos en `null` y `healthcheck.start_interval`;
+- borra `healthcheck.test` de los servicios de `TEST_EN_OVERRIDE` (hoy, postgres): al juntar archivos, `docker stack`
+  suma las listas del compose y del override en lugar de reemplazarlas (`[VERIFIED]` 02/12);
 - deja afuera los servicios con `profiles` (k6);
 - pasa `published` a número y borra `host_ip` (Swarm no publica solo en `127.0.0.1`);
 - deja publicados solo los puertos de `PUERTOS_PUBLICADOS`: el cliente liviano (8090), Keycloak (8180, el
@@ -301,5 +303,25 @@ después del arreglo no se midió.
 - Los replicados usan `interval: 5s`, `timeout: 3s`, `retries: 3` y `start_period: 120s`: una réplica
   colgada saldría en unos 15 a 25 s (`[INFERRED]`, sin medir; con `retries: 20` tardaba 160 s y la mitad de los pedidos caía en *timeout*).
   El `start_period` es largo porque con tres reintentos un arranque lento contaría como falla.
+- Postgres usa un arranque tolerante (I2, probado en caliente el 02/12 y en frío el 03/12): `PGCTLTIMEOUT=600`, `pg_isready -h 127.0.0.1` y
+  `start_period: 600s` con `retries: 30`. Con disco lento la inicialización pasa el minuto, el healthcheck del
+  compose (unos 40 s) lo mataba y el entrypoint cortaba el apagado del servidor temporal a los 60 s.
+  Detalle: `docs/entrega-7/evidencia/i2-integracion-y-humo.md`.
 - Los límites de memoria son techos, sin reservas. Con 2 réplicas suman más que los 8,7 GiB de la VM, pero
   lo medido con el gateway ×2 fue 3,6 GiB.
+
+## Máquina para la prueba
+
+`[INFERRED]` El stack depende del disco más que de la memoria (I2: con 4 GB libres, Postgres no terminaba de
+inicializar). Antes de desplegar en una máquina nueva:
+
+```bash
+docker run --rm --entrypoint sh postgres:16-alpine -c 'pg_test_fsync -s 2 -f /var/lib/postgresql/data/f | head -12'
+```
+
+`[VERIFIED]` En la PC de la prueba de I2 (02/12) dio unas 30 escrituras por segundo. Ahí, con una réplica y el
+arranque tolerante de Postgres, un despliegue en frío convergió en 956 s, con Postgres sano a los 660 s (03/12).
+`[VERIFIED]` Con dos réplicas (02/12) convergió solo escalando de a un servicio por vez
+(`docker service scale donatrack_<servicio>=2`), y `[OBSERVED]` se cayó bajo la carga de las pruebas.
+Falta el valor de una máquina donde dos réplicas convergen de una vez: sin él todavía no hay un umbral mínimo,
+solo esta referencia.

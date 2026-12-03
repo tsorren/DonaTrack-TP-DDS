@@ -12,7 +12,7 @@ Fecha: 02/12/2026, sobre `ENTREGA_7` en `8560b0037` (merge del PR 1028).
 | Integración | `[OBSERVED en GitHub]` Sin PRs abiertos contra `ENTREGA_7`; el último merge es el PR 1028 |
 | Compilación, tests e imágenes | `[OBSERVED en GitHub]` *DonaTrack Merge Pipeline* en verde sobre `8560b0037` (run 46814242493), incluido el preprod de Compose |
 | Contrato del realm de Keycloak | `[VERIFIED]` `RealmTokenContractIT` 40 de 40 en local (ver [S5](s5-revision-seguridad.md) §2) |
-| Prueba de humo en Swarm, una réplica | `[VERIFIED]` 44 de 44 en `humo-jwt.sh`, con Postgres ajustado en caliente (ver "Segundo intento") |
+| Prueba de humo en Swarm, una réplica | `[VERIFIED]` 44 de 44 en `humo-jwt.sh`, con Postgres ajustado en caliente (ver "Segundo intento"); el ajuste quedó en el stack el 03/12 |
 | Tramo por RabbitMQ del PR 1028 en Swarm | `[VERIFIED]` span de consumidor de Incentivos en la traza del pedido y su línea en Loki con el mismo `trace_id` |
 | Prueba con dos réplicas (la de la defensa) | Parcial: `verificar-replicas.sh` pasó una vez y `humo-jwt.sh` dio como máximo 46 de 48; el stack no se sostuvo estable en esta máquina |
 
@@ -87,7 +87,8 @@ fila 4 (que las JVM juntas superan la ventana del healthcheck) es `[INFERRED]` d
 | 4 | `generar-stack.js` quita, entre otros campos, los `depends_on`. En el compose son 8 servicios con 17 condiciones `service_healthy`. Sin ellos, Swarm arranca todo a la vez. Con varias JVM nuevas juntas, cada réplica tarda más que la ventana de su healthcheck (`start_period` 120 s y 3 reintentos de 5 s). Swarm la mata (`exit 137`, sin `OOMKilled`) y las reemplazantes vuelven a arrancar juntas | Al pedir dos réplicas de golpe, las cuatro segundas réplicas de los servicios murieron dos veces; escalando de a una, cada una llegó a 2/2 en 43 a 69 s |
 
 Con `PGCTLTIMEOUT=600`, el healthcheck `pg_isready -h 127.0.0.1 -U admin -d donatrack` y `--health-start-period
-300s --health-interval 10s --health-timeout 10s --health-retries 30`, Postgres terminó la inicialización en un
+300s --health-interval 10s --health-timeout 10s --health-retries 30` (en el stack quedó `start_period: 600s`, ver
+"Ajuste de Postgres en el stack"), Postgres terminó la inicialización en un
 solo intento las dos veces que arrancó (unos 3 y 8 minutos desde que se creó la tarea, sin reinicios). `POSTGRES_INITDB_ARGS=--no-sync` no
 hizo falta.
 
@@ -165,15 +166,28 @@ Para comparar el disco, antes del despliegue:
 docker run --rm --entrypoint sh postgres:16-alpine -c 'pg_test_fsync -s 2 -f /var/lib/postgresql/data/f | head -12'
 ```
 
-En una máquina más lenta, el mismo ajuste en caliente que hizo converger a Postgres en el segundo intento:
+En una máquina más lenta, las segundas réplicas, de a un servicio por vez (`docker service scale donatrack_<servicio>=2`).
 
-```bash
-docker service update --env-add PGCTLTIMEOUT=600 \
-  --health-cmd 'pg_isready -h 127.0.0.1 -U admin -d donatrack' \
-  --health-start-period 300s --health-interval 10s --health-timeout 10s --health-retries 30 donatrack_postgres
-```
+### Ajuste de Postgres en el stack (03/12)
 
-Y las segundas réplicas, de a un servicio por vez (`docker service scale donatrack_<servicio>=2`).
+El ajuste en caliente del segundo intento quedó en `docker-stack.override.yml`, solo para Swarm (Compose y el CI
+no cambian): `PGCTLTIMEOUT=600` y el healthcheck `pg_isready -h 127.0.0.1 -U admin -d donatrack` con `interval`
+y `timeout` de 10 s, `retries: 30` y `start_period: 600s`.
 
-`[PROPOSED]` Llevar el ajuste de Postgres a `docker-stack.override.yml` y escalonar el arranque en
-`scripts/swarm/desplegar.sh`. Son cambios del stack que no se hacen en esta tarea.
+- `[VERIFIED]` Al juntar archivos, `docker stack config` suma las listas `test` del compose y del override (quedaban
+  dos `CMD-SHELL`). Por eso `scripts/swarm/generar-stack.js` borra el `healthcheck.test` de Postgres del compose
+  (`TEST_EN_OVERRIDE`), con un test en `generar-stack.test.js` (16 de 16).
+- `[VERIFIED]` Primer despliegue en frío con `start_period: 300s` (una réplica): Postgres llegó a 1/1 a los 615 s,
+  en una sola tarea. `[INFERRED]` Quedó justo en el límite en que Swarm lo habría matado: unos 600 s (300 s más
+  30 reintentos de 10 s).
+- `[VERIFIED]` Con `start_period: 600s`, segundo despliegue en frío: Postgres 1/1 a los 660 s, en una sola tarea, y
+  el stack entero con una réplica a los 956 s. El apagado del servidor temporal tardó 3 min 46 s
+  (`shutting down` a las 03:59:22 y `database system is shut down` a las 04:03:08 UTC). `[INFERRED]` Sin
+  `PGCTLTIMEOUT` habría salido con `exit 1` (el entrypoint espera 60 s), y con el `start_period` anterior Swarm lo
+  habría matado antes de los 660 s.
+- `[DOCUMENTED]` `start_period` solo cuenta hasta el primer chequeo sano (referencia de `HEALTHCHECK` de Docker): no
+  cambia cuánto tarda en detectarse una caída después. `[INFERRED]` Esa detección tarda hasta unos 5 min (30
+  reintentos de 10 s). Sin volumen, reiniciar Postgres igual borra sus datos.
+
+`[PROPOSED]` Escalonar el arranque en `scripts/swarm/desplegar.sh` (infraestructura, Keycloak y los módulos de a
+uno). No se hace en esta tarea: en la máquina de O5 el stack convergió sin eso.

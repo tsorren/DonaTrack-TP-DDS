@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { generarStack } = require('./generar-stack.js');
+const { generarStack, TEST_EN_OVERRIDE } = require('./generar-stack.js');
 
 const ejemplo = JSON.parse(fs.readFileSync(path.join(__dirname, 'ejemplo-compose.json'), 'utf8'));
 const copiaEntrada = structuredClone(ejemplo);
@@ -93,6 +93,22 @@ test('no cambia la entrada', () => {
 test('el override fija hostname de mongodb y la restart_policy de minio-init', () => {
   assert.match(override, /\n {2}mongodb:\n {4}hostname: mongodb\n/);
   assert.match(override, /\n {2}minio-init:\n {4}deploy:\n {6}restart_policy:\n {8}condition: on-failure\n/);
+});
+
+test('el override le da a postgres un arranque tolerante para disco lento (I2)', () => {
+  assert.match(override, /\n {2}postgres:\n {4}environment:\n {6}PGCTLTIMEOUT: "600"\n/);
+  assert.match(override, /pg_isready -h 127\.0\.0\.1 -U admin -d donatrack/);
+  assert.match(override, /\n {6}retries: 30\n {6}start_period: 600s\n/);
+});
+
+test('borra el healthcheck.test que pone el override, y solo ese', () => {
+  const salud = { test: ['CMD-SHELL', 'pg_isready -U admin -d donatrack'], interval: '3s' };
+  const { stack: st } = generarStack({ services: { postgres: { healthcheck: { ...salud } }, otro: { healthcheck: { ...salud } } } });
+  assert.deepEqual(st.services.postgres.healthcheck, { interval: '3s' });
+  assert.deepEqual(st.services.otro.healthcheck, salud);
+  for (const n of TEST_EN_OVERRIDE) {
+    assert.match(override, new RegExp(String.raw`\n {2}${n}:\n(?: {4}.*\n)*? {6}test: `), `${n} sin test en el override`);
+  }
 });
 
 test('el override pone el healthcheck corto en los seis replicados', () => {
