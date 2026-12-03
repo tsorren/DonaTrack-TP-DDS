@@ -14,6 +14,11 @@ const PUERTOS_RABBITMQ = { rabbitmq: [5672] };
 
 const CAMPOS_QUE_SWARM_RECHAZA = ['build', 'depends_on', 'container_name', 'pull_policy'];
 
+// Servicios cuyo healthcheck.test pone docker-stack.override.yml. Al juntar archivos, `docker stack` suma las
+// listas en lugar de reemplazarlas ([VERIFIED] 02/12, Docker 29.8.2): sin borrar la del compose, el test queda
+// con dos CMD-SHELL. El resto del healthcheck (interval, retries...) sí lo reemplaza el override.
+const TEST_EN_OVERRIDE = ['postgres'];
+
 function generarStack(compose, { publicarRabbitmq = false } = {}) {
   const c = structuredClone(compose);
   const quitados = [];
@@ -26,6 +31,10 @@ function generarStack(compose, { publicarRabbitmq = false } = {}) {
     if (s.healthcheck && 'start_interval' in s.healthcheck) {
       delete s.healthcheck.start_interval;
       quitados.push(`${n}: healthcheck.start_interval`);
+    }
+    if (TEST_EN_OVERRIDE.includes(n) && s.healthcheck?.test) {
+      delete s.healthcheck.test;
+      quitados.push(`${n}: healthcheck.test (lo pone el override)`);
     }
     if (s.ports) {
       const quedan = [];
@@ -42,7 +51,7 @@ function generarStack(compose, { publicarRabbitmq = false } = {}) {
   return { stack: c, quitados };
 }
 
-module.exports = { generarStack, PUERTOS_PUBLICADOS };
+module.exports = { generarStack, PUERTOS_PUBLICADOS, TEST_EN_OVERRIDE };
 
 if (require.main === module) {
   const entrada = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));

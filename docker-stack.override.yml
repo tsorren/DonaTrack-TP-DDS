@@ -111,11 +111,26 @@ services:
         limits:
           memory: 1024M
 
+  # [VERIFIED] I2 (02/12, en caliente): con disco lento la inicialización tarda más de lo que el compose tolera
+  # y Swarm la mata a mitad de camino; sin volumen, cada reintento vuelve a empezar de cero.
+  # PGCTLTIMEOUT: el entrypoint espera 60 s a que se apague el servidor temporal y salía con exit 1.
+  # -h 127.0.0.1: sin -h, pg_isready usa el socket y da sano durante la inicialización (escucha solo ahí).
+  # El test del compose lo borra generar-stack.js (TEST_EN_OVERRIDE): docker stack suma las listas.
+  # start_period solo cuenta hasta el primer chequeo sano: en frío, en la PC de I2, Postgres tardó 660 s ([VERIFIED] 03/12).
+  # Costo: después, una caída real tarda hasta unos 5 min en detectarse ([INFERRED], 30 × 10 s); sin volumen, reiniciarlo igual borra los datos.
   postgres:
+    environment:
+      PGCTLTIMEOUT: "600"
     deploy:
       resources:
         limits:
           memory: 384M
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U admin -d donatrack"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 600s
 
   # [INFERRED] RabbitMQ toma el límite como su memoria: con 768M su marca de 40 % (~300 MiB) queda
   # lejos de los 160 MiB medidos; si la pasa, bloquea a los que publican.
