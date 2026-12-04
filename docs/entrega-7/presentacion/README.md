@@ -1,0 +1,22 @@
+# Defensa oral de la entrega 7
+
+Material para la defensa del viernes 04/12/2026: 45 min de exposición con la demo repartida por bloque y 10 a 20 min
+de preguntas. Las diapositivas viven en un Artifact de Claude aparte (privado; lo comparte Tade).
+
+| Archivo | Para qué | Quién lo usa |
+|---|---|---|
+| [`01-resumen-entrega-7.md`](01-resumen-entrega-7.md) | Qué pedía la entrega, qué hicimos, qué decidimos y qué quedó afuera, en una página | Todo el grupo |
+| [`02-mapa-de-aportes.md`](02-mapa-de-aportes.md) | Quién hizo cada parte, con los PRs que lo respaldan | Interno |
+| [`03-reparto.md`](03-reparto.md) | Bloques, minutos, dueño y qué se muestra en vivo | Todo el grupo |
+| [`04-guiones.md`](04-guiones.md) | Ideas clave, preguntas probables y a quién pasar una pregunta, por integrante | Cada integrante |
+| [`05-limites-conocidos.md`](05-limites-conocidos.md) | Hallazgos de nuestras pruebas con respuesta preparada; no se muestra | Interno |
+| [`06-hojas-de-repaso.md`](06-hojas-de-repaso.md) | Una hoja por persona para leer antes de entrar | Cada integrante |
+| [`07-guia-del-ensayo.md`](07-guia-del-ensayo.md) | Ensayo cronometrado y plan B de la demo | Todo el grupo |
+| [`08-capturas-para-nico.md`](08-capturas-para-nico.md) | Capturas que faltan para las diapositivas, con sus comandos | Nico |
+
+## Estado
+
+- Revisado con `qa-gatekeeper` contra `ENTREGA_7` y los PRs 986 a 1029: PASS en la ronda 2 (03/12).
+- Faltan las capturas reales de las diapositivas y el video de respaldo de la demo.
+- Fuentes: [`requerimientos-e7.md`](../../requerimientos/requerimientos-e7.md), los ADR de E7 en [`docs/adr/`](../../adr/),
+  la [evidencia de E7](../evidencia/) y los [diagramas](../arquitectura/diagramas/README.md).
