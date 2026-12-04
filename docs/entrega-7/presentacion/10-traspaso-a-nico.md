@@ -23,6 +23,10 @@ Ya están publicados en el Artifact de Tade. Las cinco diapositivas con recuadro
   acortaron tres renglones de la tarjeta elegida.
 - **`metricas`:** la tabla pasó de siete filas a cuatro, agrupada por módulo; las automáticas quedaron en una línea.
 - **`limites`:** tres ítems por columna, sin repetidos.
+- **`pedido`:** la línea de entregables nombra los tres (antes, dos).
+- **`seguridad` (no se tocó, es tuya):** dice "siete encabezados a cada respuesta". Lo exacto es seis en todas las
+  respuestas y `Cache-Control` solo en las de `/api/`. Si la editás al cargar la captura, cambiá "a cada respuesta" por
+  "a las respuestas de la API". Las hojas ya lo dicen así.
 - **Notas del orador:** sin códigos internos en `antes-despues`, `swarm-decision`, `replicas-decision`,
   `otel-decision`, `metricas`, `traza` y `limites`.
 - **`deck.css`:** una clase nueva, `.problema`. No cambia nada de lo que ya había.

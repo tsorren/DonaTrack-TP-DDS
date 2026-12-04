@@ -19,7 +19,9 @@ de preguntas. Las diapositivas se publican en un Artifact de Claude (privado; lo
 
 ## Estado
 
-- Revisado con `qa-gatekeeper` contra `ENTREGA_7` y los PRs 986 a 1029: PASS en la ronda 2 (03/12).
+- El 03/12 a la noche se reescribieron el documento común, las hojas de repaso y parte de las diapositivas.
+- Revisión independiente de esa versión con `qa-gatekeeper`: la ronda 1 pidió cambios y están aplicados. La versión
+  anterior había pasado en su ronda 2 contra `ENTREGA_7` y los PRs 986 a 1029.
 - Faltan las capturas reales de las diapositivas y el video de respaldo de la demo.
 - Fuentes: [`requerimientos-e7.md`](../../requerimientos/requerimientos-e7.md), los ADR de E7 en [`docs/adr/`](../../adr/),
   la [evidencia de E7](../evidencia/) y los [diagramas](../arquitectura/diagramas/README.md).

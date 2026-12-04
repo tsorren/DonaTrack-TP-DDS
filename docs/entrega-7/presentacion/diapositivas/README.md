@@ -29,5 +29,7 @@ El Artifact publicado es privado de Tade; estas fuentes permiten rehacerlo o edi
 - **Diseño decidido:** banda superior con bloque y dueño, avance por requisito abajo, decisiones como "elegida contra
   descartada" con una cifra, antes/después en dos columnas, traza como cascada. Las dos de diagramas no llevan el avance
   de abajo, para darle todo el alto al diagrama.
-- **Revisión:** texto de 24 px o más en el lienzo de 1920, contraste de 5,8:1 a 13,9:1, y `qa-gatekeeper` con PASS (03/12).
+- **Revisión:** texto de 24 px o más en el lienzo de 1920 (las etiquetas de adentro de los dos diagramas son parte de
+  la imagen y quedan más chicas) y contraste de 5,8:1 a 13,9:1. El estado de la revisión con `qa-gatekeeper` está en
+  [`../README.md`](../README.md).
 - **Exportar:** desde el Artifact, Share › Export a PDF (para compartir pantalla) y a .pptx (para editar).

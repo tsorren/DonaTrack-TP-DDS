@@ -12,8 +12,8 @@ Todo lo que está escrito acá se puede decir tal cual en la defensa.
 ### La entrega en cuatro oraciones
 
 - La entrega 7 se llama "Observabilidad y Seguridad".
-- No agrega funciones para el usuario. Agrega lo que hace falta para **operar** el sistema.
-- Operar quiere decir tres cosas: ver qué pasa adentro, que se recupere solo si algo se cae y protegerlo del abuso.
+- El enunciado no pide funciones nuevas para el usuario. Pide lo que hace falta para **operar** el sistema.
+- Lo resumimos en tres cosas: ver qué pasa adentro, que se recupere solo si algo se cae y protegerlo del abuso.
 - Además pide una forma nueva de consultar datos: GraphQL o gRPC. Son dos formas de pedirle datos a un servicio; están explicadas más abajo.
 
 ### Qué pedía la cátedra y quién lo cuenta
@@ -24,6 +24,8 @@ Todo lo que está escrito acá se puede decir tal cual en la defensa.
 | Vigilar la salud de los servicios y reiniciarlos solos | Docker Swarm, con dos copias de cada módulo | Ber y Belén |
 | Limitar los pedidos que entran (*rate limiting*) | Un tope por minuto en la puerta de entrada | Miri |
 | gRPC **o** GraphQL | GraphQL para consultar, en Donaciones | Nico y Sofi |
+
+Si algún nombre de la tabla no te suena (Grafana, Docker Swarm, GraphQL), no importa: cada uno se explica más abajo, en su tema.
 
 El enunciado pide tres entregables:
 
@@ -67,7 +69,7 @@ Hasta la entrega 6 usábamos Docker Compose: un archivo que levanta todos los co
 - **Mensajes que tienen que ir en orden:** en esas colas, RabbitMQ le entrega los mensajes a una sola copia. La otra espera y toma su lugar si la primera se cae. Eso se llama **consumidor único activo**.
 
 **Cómo se ve en la demo.** Un comando muestra "2/2" en cada módulo: dos copias pedidas, dos corriendo.
-Después un script mata una copia a propósito y se ve cómo vuelve sola en menos de 30 segundos.
+Después un script mata una copia a propósito y se ve cómo vuelve sola. En la prueba que registramos tardó menos de 30 segundos.
 
 ### Tema 2 · Observabilidad · Aylén y Martín
 
@@ -118,7 +120,7 @@ Por eso el contador vive en Redis, y las dos copias miran el mismo número.
 **Las tres medidas de seguridad que sumamos.**
 
 - **Validación de tokens.** En Swarm, las rutas protegidas revisan el token. Sin token responden 401 ("no sé quién sos"). Con token pero sin permiso, 403 ("sé quién sos, pero no podés").
-- **Encabezados de seguridad.** Son instrucciones que el gateway agrega a cada respuesta para que el navegador se proteja. Son siete. Por ejemplo, una obliga a usar conexión segura.
+- **Encabezados de seguridad.** Son instrucciones que el gateway agrega a las respuestas para que el navegador se proteja. Son siete: seis van en todas las respuestas y una más en las de la API. Por ejemplo, una obliga a usar conexión segura.
 - **Escaneo con Trivy.** Trivy es una herramienta que busca fallas de seguridad conocidas en las librerías y en las imágenes que usamos. Corre sola en GitHub. Al 02/12 no encontró ninguna falla crítica.
 
 **Cómo se ve en la demo.** Una ráfaga de pedidos seguidos que recibe el 429, y capturas de los encabezados y del escaneo.
@@ -184,9 +186,14 @@ Las decisiones quedaron escritas en cuatro ADR.
 | ShedLock y consumidor único | Partir cada servicio en dos programas | Partir duplicaba la cantidad de servicios y de imágenes | Una tabla de candados por servicio |
 | OpenTelemetry con otel-lgtm | Las herramientas anteriores (Brave y Zipkin) más un recolector de logs | Un solo formato para las tres señales y una imagen en lugar de cuatro | La imagen está pensada para desarrollo y demos, no para producción |
 | Contador en Redis, con *fail-open* | Contador en la memoria de cada copia | Con dos copias, el tope en memoria se duplica | Un contenedor más |
-| GraphQL de solo lectura | gRPC | gRPC servía para la posición del camión en tiempo real, pero nuestro gateway no lo enruta por sí solo y era más riesgo para el plazo | No hay cambios de datos ni tiempo real por GraphQL |
+| GraphQL de solo lectura | gRPC | gRPC servía para la posición del camión en tiempo real, pero pasarlo por nuestro gateway tenía un costo extra y era más riesgo para el plazo | No hay cambios de datos ni tiempo real por GraphQL |
 
 Puntajes de las dos matrices que se muestran: Swarm 3,95 contra 3,45 de Kubernetes; OpenTelemetry 4,15 contra 2,65.
+
+Dos nombres de la tabla que no aparecen antes:
+
+- **Kubernetes:** otra herramienta para correr contenedores con varias copias. Es la más usada en la industria y tiene más piezas que Swarm.
+- **Brave y Zipkin:** las herramientas de trazas que usábamos antes. Brave es la librería y Zipkin, donde se veían.
 
 ### Qué mejora cada cosa
 
@@ -200,8 +207,8 @@ Es nuestra lectura, por si preguntan "¿qué atributo de calidad mejora?":
 ### Qué dejamos afuera a propósito
 
 - **Kubernetes:** Swarm alcanza para lo que pide la entrega.
-- **Key Broker y borrado criptográfico:** no los pide esta entrega. Quedaron anotados como deuda técnica.
-- **Keycloak real en el entorno de pruebas previo:** lo reemplaza la validación de tokens encendida en Swarm, con su prueba.
+- **Key Broker y borrado criptográfico:** no los pide esta entrega. Quedaron anotados como deuda técnica. El borrado criptográfico es borrar los datos de una persona destruyendo la clave con la que están cifrados. El Key Broker es el servicio que guardaría esas claves.
+- **Keycloak real en el entorno de pruebas previo** (el entorno con Docker donde corren las pruebas de integración antes de entregar)**:** lo reemplaza la validación de tokens encendida en Swarm, con su prueba.
 
 **Trabajo futuro:** poder buscar en Loki los logs de todos los tramos que van por RabbitMQ, una carga inicial de datos que tolere dos copias y Swarm de varias máquinas (hoy la demo corre en una sola).
 

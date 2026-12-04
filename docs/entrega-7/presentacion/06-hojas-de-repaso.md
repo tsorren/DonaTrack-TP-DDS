@@ -10,6 +10,7 @@ Cómo usar tu hoja:
 - Las frases entre comillas se pueden decir tal cual. No hace falta memorizarlas: sirven de guía.
 - Los bloques palabra por palabra duran menos que el tiempo que tenés asignado. Es a propósito: dejan margen para la demo, los pases y las pausas. Si en el ensayo te sobra tiempo, sumá un dato de "Más preguntas".
 - Nico maneja la demo. Cuando te toca mostrar algo, se lo pedís en voz alta.
+- Algunas frases nombran una captura de la diapositiva. Las capturas las carga Nico antes de la defensa: si la tuya no está, saltá esa frase.
 
 ---
 
@@ -38,7 +39,7 @@ Cómo usar tu hoja:
 5. **Antes y después.** "En la entrega 6 todo corría con Docker Compose: una copia de cada servicio y sin reinicio automático. Ahora corre en Docker Swarm: los seis módulos propios tienen dos copias y se reinician solos."
 6. **Componentes.** "Este es el diagrama de componentes, parte del primer entregable. Lo nuevo de esta entrega es Redis, junto al gateway; el componente de observabilidad, que recibe las señales de todos los módulos; y GraphQL en Donaciones."
 7. **Pase.** "Empieza Ber, con el despliegue."
-8. **Cierre: lo que quedó afuera.** "Para cerrar: lo que quedó afuera fue una decisión. Kubernetes, porque Swarm cumple lo que pide el enunciado. Y el Key Broker, porque no lo pide esta entrega y quedó anotado como deuda."
+8. **Cierre: lo que quedó afuera.** "Para cerrar: lo que quedó afuera fue una decisión. Kubernetes, porque Swarm cumple lo que pide el enunciado. Y el Key Broker, porque no lo pide esta entrega y quedó anotado como deuda." (El Key Broker es un servicio que guardaría claves de cifrado; está explicado en "Más preguntas".)
 9. **Cierre: lo que sigue.** "Como trabajo futuro quedan los logs de todos los tramos por RabbitMQ, una carga de datos que tolere dos copias y Swarm en varias máquinas."
 10. **Final.** "Eso es todo. Quedamos para las preguntas."
 
@@ -56,7 +57,7 @@ Cómo usar tu hoja:
 
 #### Tu bloque, palabra por palabra
 
-Unas 550 palabras entre la apertura y el cierre: cerca de 4,5 min hablando sin apuro. Tenés 7 min en total: el resto es margen, no hace falta llenarlo. Lo que está en cursiva son acciones: no se dice.
+Unas 510 palabras entre la apertura y el cierre: cerca de 4 min hablando sin apuro. Tenés 7 min en total: el resto es margen, no hace falta llenarlo. Lo que está en cursiva son acciones: no se dice.
 
 > *(Diapositiva: portada.)*
 >
@@ -71,8 +72,6 @@ Unas 550 palabras entre la apertura y el cierre: cerca de 4,5 min hablando sin a
 > Las vamos a recorrer en ese orden, y cada una tiene su demostración en vivo.
 >
 > Además agregamos tres medidas de seguridad que el enunciado no nombra: validación de tokens, encabezados de seguridad y un escaneo de vulnerabilidades.
->
-> Una aclaración sobre cómo decidimos. Cada decisión grande la tomamos con una matriz: criterios con peso y un puntaje por opción. Quedaron escritas en cuatro ADR, que son los registros de decisión de arquitectura. En cada tema vamos a contar qué elegimos, qué descartamos y por qué.
 >
 > *(Diapositiva: cambios en el despliegue entre la entrega 6 y la 7.)*
 >
@@ -96,7 +95,7 @@ Unas 550 palabras entre la apertura y el cierre: cerca de 4,5 min hablando sin a
 >
 > Para cerrar: lo que quedó afuera fue una decisión.
 >
-> Dejamos afuera Kubernetes, porque Swarm ya cumple lo que pide el enunciado: "Docker o similar" y reinicio automático. Dejamos afuera el Key Broker y el borrado criptográfico, porque esta entrega no los pide; quedaron anotados como deuda técnica. Y en el entorno de pruebas previo no usamos el Keycloak real: la validación de tokens se prueba en Swarm.
+> Dejamos afuera Kubernetes, porque Swarm ya cumple lo que pide el enunciado: "Docker o similar" y reinicio automático. Dejamos afuera el Key Broker y el borrado criptográfico. Son dos mecanismos para proteger datos personales con cifrado. Esta entrega no los pide; quedaron anotados como deuda técnica. Y en el entorno de pruebas previo, donde corren las pruebas de integración, no usamos el Keycloak real: la validación de tokens se prueba en Swarm.
 >
 > Como trabajo futuro quedan tres cosas. Ver los logs de todos los tramos que van por RabbitMQ: hoy está verificado el de Donaciones a Incentivos. Una carga inicial de datos que tolere dos copias. Y Swarm en varias máquinas, porque hoy es un solo nodo.
 >
@@ -109,7 +108,8 @@ Unas 550 palabras entre la apertura y el cierre: cerca de 4,5 min hablando sin a
 - **¿Cómo se integró todo?** "Un cambio por tarea contra la rama de la entrega, con las pruebas automáticas en verde. Al final, una prueba de humo en Swarm."
 - **¿Cuánto dio la matriz de Swarm?** "3,95 contra 3,45 de Kubernetes."
 - **¿Cuánto trabajo ahorró Swarm?** "Unos 6 días de trabajo de una persona."
-- **¿Qué pasa con el Key Broker?** "No lo pide esta entrega. Está anotado como deuda técnica, para después."
+- **¿Qué es el Key Broker?** "Es un servicio que guardaría las claves con las que se cifran los datos personales. El borrado criptográfico es borrar los datos de una persona destruyendo su clave. Esta entrega no los pide; están anotados como deuda técnica, para después."
+- **¿Qué es el entorno de pruebas previo?** "Es el entorno con Docker donde corren las pruebas de integración de punta a punta, antes de entregar."
 
 #### La pregunta incómoda
 
@@ -235,7 +235,7 @@ El archivo del stack lo escribió el workflow de agentes, con vos como dueño. S
 1. **Arranque.** "Ber mostró dos copias de cada módulo. Yo muestro qué pasa cuando una se cae."
 2. **Cómo funciona.** "Cada módulo tiene un chequeo de salud. Si el chequeo falla o el programa se muere, Swarm crea una copia nueva. Mientras tanto, la otra copia sigue atendiendo."
 3. **Demo.** "Nico, ¿podés correr el script de caos sobre Incentivos?"
-4. **Mientras vuelve.** "El script mata una copia de Incentivos y sigue mandando pedidos. En nuestras pruebas volvió a dos de dos en menos de 30 segundos, sin ningún pedido fallido."
+4. **Mientras vuelve.** "El script mata una copia de Incentivos y sigue mandando pedidos. En la prueba que registramos volvió a dos de dos en menos de 30 segundos, sin ningún pedido fallido."
 5. **El problema nuevo.** "Tener dos copias trae un problema: las tareas programadas correrían dos veces y los mensajes se podrían procesar desordenados."
 6. **La solución.** "Para las tareas usamos ShedLock, que funciona como un candado: la copia que lo toma corre la tarea y la otra no. Para los mensajes, en las colas donde importa el orden recibe una sola copia."
 7. **Lo descartado.** "La alternativa era partir cada servicio en dos programas. La descartamos porque duplicaba la cantidad de servicios."
@@ -268,7 +268,7 @@ Unas 270 palabras: cerca de 2,5 min hablando sin apuro, sin contar la demo. Lo q
 >
 > *(Nico corre el script. Mientras la copia vuelve, seguís hablando.)*
 >
-> El script mata una copia de Incentivos y, mientras tanto, sigue mandando pedidos. En nuestras pruebas, que están en la tabla, volvió a tener dos copias en 27 y 28 segundos. Y no falló ningún pedido: cero de diecinueve.
+> El script mata una copia de Incentivos y, mientras tanto, sigue mandando pedidos. En la prueba que registramos, que está en la tabla, volvió a tener dos copias en 27 y 28 segundos. Y no falló ningún pedido: cero de diecinueve.
 >
 > *(Cuando vuelve a 2/2.)*
 >
@@ -294,8 +294,9 @@ Unas 270 palabras: cerca de 2,5 min hablando sin apuro, sin contar la demo. Lo q
 - **¿En cuántas colas recibe una sola copia?** "En 7: las que llevan mensajes donde importa el orden."
 - **Datos de la prueba de caos:** volvió a dos de dos en 27 y 28 segundos, con 0 de 19 pedidos fallidos.
 
-#### La pregunta incómoda
+#### Las preguntas incómodas
 
+- **¿Siempre vuelve en menos de 30 segundos?** "Depende de la máquina y de la carga. En la prueba registrada tardó 27 y 28 segundos. En una máquina más chica, y con una ráfaga de pedidos al mismo tiempo, tardó mucho más. Por eso la demo corre en la máquina de Nico y no mezclamos la ráfaga con el caos."
 - **¿La alerta de pedidos rechazados salta siempre?** "Después de un arranque, salta recién con la segunda ráfaga. Creemos que es por cómo se cuenta el primer dato; no lo terminamos de probar."
 
 #### Tu aporte
@@ -424,7 +425,7 @@ El paso de los servicios a OpenTelemetry lo hizo Tade. Si preguntan, decilo así
 4. **La traza.** "Lo segundo es la traza. Cada pedido lleva un número único, el traceId, y lo conserva en todo el recorrido."
 5. **Los cuatro tramos.** "En este ejemplo son cuatro tramos: el gateway recibe el pedido, Donaciones lo registra, publica un evento en RabbitMQ e Incentivos lo consume."
 6. **Demo.** "Nico, ¿podés abrir una traza en Tempo?" Señalás los cuatro tramos. "¿Y ahora sus logs en Loki?" Cuando aparecen: "Son los logs de ese mismo pedido, encontrados por el traceId."
-7. **Verificación.** "Esto lo verificamos de punta a punta en Swarm, con dos copias."
+7. **Verificación.** "Este recorrido completo lo verificamos en Swarm."
 8. **Pase.** "Hasta acá, observabilidad. Miri sigue con el tope de pedidos."
 
 **Cifras para decir:** 7 métricas de negocio · 4 tramos.
@@ -472,7 +473,7 @@ Unas 260 palabras: cerca de 2 min hablando sin apuro, sin contar la demo. Lo que
 >
 > Son los logs de ese mismo pedido, encontrados por el traceId.
 >
-> Esto lo verificamos de punta a punta en Swarm, con dos copias.
+> Este recorrido completo lo verificamos en Swarm.
 >
 > Hasta acá, observabilidad. Miri sigue con el tope de pedidos.
 
@@ -487,6 +488,7 @@ Unas 260 palabras: cerca de 2 min hablando sin apuro, sin contar la demo. Lo que
 #### Las preguntas incómodas
 
 - **¿Se ve todo el recorrido de cualquier pedido?** "El tramo de Donaciones a Incentivos está verificado. Los tramos hacia Logística y Notificaciones todavía no; es trabajo futuro."
+- **¿Con dos copias se ven los cuatro tramos?** "El recorrido completo, con el tramo por RabbitMQ, lo verificamos en Swarm con una copia de cada servicio. Con dos copias verificamos las métricas, las trazas y los logs de los tramos por HTTP." No digas que los cuatro tramos están verificados con dos copias: no lo están.
 - **¿Qué pasa con los datos de prueba con dos copias?** "Las dos copias de Notificaciones cargan datos al arrancar y una choca. Swarm la reinicia y se recupera sola. Es la carga de datos de prueba, no el sistema."
 
 #### Tu aporte
@@ -601,7 +603,7 @@ El contador en Redis y el *fail-open* los agregó Tade dentro de tu cambio. Si p
 ### Lo que tenés que entender
 
 - **Encabezado:** un dato extra que viaja con cada respuesta del servidor.
-- **Encabezados de seguridad:** instrucciones para que el navegador se proteja. El gateway agrega siete a cada respuesta.
+- **Encabezados de seguridad:** instrucciones para que el navegador se proteja. El gateway agrega siete: seis en todas las respuestas y uno más en las de la API.
 - **Vulnerabilidad conocida:** una falla de seguridad ya publicada en una librería o en una imagen.
 - **Trivy:** una herramienta que compara lo que usamos contra la lista de vulnerabilidades conocidas.
 - El escaneo corre solo en GitHub, con cada cambio que subimos.
@@ -610,7 +612,7 @@ El contador en Redis y el *fail-open* los agregó Tade dentro de tu cambio. Si p
 ### Qué decir, una frase por idea
 
 1. **Arranque.** "El enunciado solo nombra el tope de pedidos. Como la entrega se llama 'seguridad', sumamos tres medidas más. Miri contó los tokens; yo cuento las otras."
-2. **Encabezados.** "Primero, los encabezados de seguridad. El gateway agrega siete a cada respuesta. Son instrucciones para el navegador."
+2. **Encabezados.** "Primero, los encabezados de seguridad. El gateway agrega siete a las respuestas de la API. Son instrucciones para el navegador."
 3. **Ejemplos.** "Por ejemplo, uno obliga a usar siempre conexión segura. Otro impide que otra página muestre la nuestra adentro."
 4. **Escaneo.** "Segundo, el escaneo. Trivy revisa nuestras librerías y nuestras imágenes buscando fallas de seguridad conocidas. Corre solo con cada cambio."
 5. **Resultado.** "Al 2 de diciembre no hay ninguna falla crítica. Quedan nueve de nivel alto, y siete ya tienen arreglo publicado."
@@ -639,7 +641,7 @@ Unas 300 palabras: cerca de 2,5 min hablando sin apuro. No tenés demo en vivo, 
 >
 > El enunciado solo nombra el tope de pedidos. Como la entrega se llama "seguridad", sumamos tres medidas más. Miri contó la validación de tokens. Yo cuento las otras: los encabezados, el escaneo y una revisión.
 >
-> Primero, los encabezados de seguridad. Un encabezado es un dato extra que viaja con cada respuesta del servidor. Los de seguridad son instrucciones para que el navegador se proteja. El gateway agrega siete a cada respuesta, y están en la diapositiva.
+> Primero, los encabezados de seguridad. Un encabezado es un dato extra que viaja con cada respuesta del servidor. Los de seguridad son instrucciones para que el navegador se proteja. El gateway agrega siete a las respuestas de la API, y están en la diapositiva.
 >
 > Doy tres ejemplos. Uno obliga a usar siempre conexión segura. Otro impide que otra página muestre la nuestra adentro. Y otro evita que el navegador adivine el tipo de un archivo.
 >
@@ -661,7 +663,7 @@ Unas 300 palabras: cerca de 2,5 min hablando sin apuro. No tenés demo en vivo, 
 
 #### Más preguntas y cifras de respaldo
 
-- **¿Cuáles son los siete encabezados?** Están en la diapositiva: HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy y Cache-Control.
+- **¿Cuáles son los siete encabezados?** Están en la diapositiva: HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy y Cache-Control. Los seis primeros van en todas las respuestas; Cache-Control se suma en las de la API.
 - **¿Dónde se ven los resultados del escaneo?** "En la pestaña de seguridad del repositorio, en GitHub."
 - **¿Por qué la API de administración de Keycloak responde 401?** "Porque los usuarios comunes no tienen el permiso que pide esa API. Solo lo tiene la cuenta de servicio. Está probado con 40 de 40 pruebas."
 - **¿Por qué hay tantas alertas en el escaneo?** "Las 85 alertas altas son 9 problemas distintos."
@@ -698,7 +700,7 @@ Revisaste el escaneo y el 401 de Keycloak, y aprobaste la decisión de la ruta `
 
 1. **Arranque: el problema.** "El último requisito daba a elegir: gRPC entre servicios, o una interfaz GraphQL con filtros y selección de campos."
 2. **La decisión.** "Elegimos GraphQL, de solo lectura, en el servicio de Donaciones."
-3. **Lo descartado.** "gRPC nos servía para la posición del camión en tiempo real. Pero nuestro gateway no lo enruta por sí solo y era más riesgo para el plazo."
+3. **Lo descartado.** "gRPC nos servía para la posición del camión en tiempo real. Pero pasarlo por nuestro gateway tenía un costo extra, y era más riesgo para el plazo."
 4. **Qué se consulta.** "Se pueden consultar donaciones, necesidades y entidades. No se expone ningún dato del donante. Las altas y los cambios siguen por REST."
 5. **Demo.** "Esta consulta pide necesidades de tipo recurrente, de a cinco, y elige tres campos: la descripción, la cantidad y el nombre de la entidad. La respuesta trae solo eso."
 6. **Topes.** "Como el que consulta arma el pedido, pusimos topes: 50 elementos por página y 5 segundos como máximo, entre otros."
@@ -709,7 +711,7 @@ Revisaste el escaneo y el 401 de Keycloak, y aprobaste la decisión de la ruta `
 ### Si te preguntan
 
 - **¿Qué es GraphQL y en qué se diferencia de REST?** "En REST, el servidor decide qué devuelve cada dirección. En GraphQL, el que pide elige los campos y recibe solo eso, en un solo pedido."
-- **¿Por qué no gRPC?** "Servía para tiempo real, pero el gateway no lo enruta por sí solo y era más riesgo para el plazo."
+- **¿Por qué no gRPC?** "Servía para tiempo real, pero pasarlo por el gateway tenía un costo extra y era más riesgo para el plazo."
 - **¿Cómo evitan que una consulta enorme tumbe el servicio?** "Con topes: profundidad 6, 100 campos, 5 consultas raíz y 5 segundos."
 - **¿Por qué no se puede escribir por GraphQL?** "Las escrituras siguen por REST, que ya tiene sus validaciones. La entrega pide filtros y selección de campos."
 - **¿Me cambiás la consulta?** "Sí." Sacás o agregás un campo y la corrés de nuevo.
@@ -729,7 +731,7 @@ Unas 230 palabras: cerca de 2 min hablando sin apuro, sin contar la demo. Lo que
 >
 > En GraphQL, el que pide escribe una consulta con los campos exactos que quiere, y recibe solo eso. En REST, en cambio, el servidor decide qué devuelve cada dirección.
 >
-> gRPC nos servía para la posición del camión en tiempo real. Pero nuestro gateway no lo enruta por sí solo, y era más riesgo para el plazo.
+> gRPC nos servía para la posición del camión en tiempo real. Pero pasarlo por nuestro gateway tenía un costo extra, y era más riesgo para el plazo.
 >
 > Por GraphQL se pueden consultar donaciones, necesidades y entidades. No se expone ningún dato del donante. Y es solo lectura: las altas y los cambios siguen por REST, como estaban.
 >
