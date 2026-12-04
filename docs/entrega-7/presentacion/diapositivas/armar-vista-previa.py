@@ -1,9 +1,9 @@
-"""Arma vista-previa.html con las 19 diapositivas a 1280 x 720, para revisarlas o capturarlas.
+"""Arma vista-previa.html con las 21 diapositivas a 1280 x 720, para revisarlas o capturarlas.
 
 Uso, desde esta carpeta:  python armar-vista-previa.py
 Captura de todas (Edge sin interfaz; si sale vacía, repetir con otro --user-data-dir):
   msedge --headless=new --disable-gpu --hide-scrollbars --user-data-dir=<carpeta temporal> \
-         --window-size=1280,13900 --virtual-time-budget=8000 --screenshot=todas.png file:///<ruta>/vista-previa.html
+         --window-size=1280,15400 --virtual-time-budget=8000 --screenshot=todas.png file:///<ruta>/vista-previa.html
 Cada diapositiva ocupa 720 px más 12 de separación: ffmpeg -i todas.png -vf "crop=1280:720:0:<n*732>" sNN.png
 """
 import json
@@ -12,8 +12,12 @@ from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 AQUI = Path(__file__).parent
-LOGO_EN_ARTIFACT = "/_blob/ffde2014562a2a85c65d8a3adcf3a213"
-LOGO_EN_REPO = "../../../../cliente-liviano/src/main/resources/static/img/logo.svg"
+DIAGRAMAS = "../../../arquitectura/diagramas/sistema/png/"
+EN_REPO = {  # asset del Artifact -> archivo del repo
+    "/_blob/ffde2014562a2a85c65d8a3adcf3a213": "../../../../cliente-liviano/src/main/resources/static/img/logo.svg",
+    "/_blob/2223a01e4671383f2f1799ba3d87fb6b": DIAGRAMAS + "componentes.png",
+    "/_blob/b3a4dcd3161c79b098e66883d0a8671c": DIAGRAMAS + "despliegue.png",
+}
 
 indice = json.loads((AQUI / "deck.json").read_text(encoding="utf-8"))
 css = (AQUI / "deck.css").read_text(encoding="utf-8")
@@ -28,6 +32,8 @@ partes = [
 ]
 for ident in indice["order"]:
     html = (AQUI / "slides" / f"{ident}.html").read_text(encoding="utf-8")
-    partes.append(f'<div class="w">{html.replace(LOGO_EN_ARTIFACT, LOGO_EN_REPO)}</div>')
+    for asset, archivo in EN_REPO.items():
+        html = html.replace(asset, archivo)
+    partes.append(f'<div class="w">{html}</div>')
 (AQUI / "vista-previa.html").write_text("\n".join(partes), encoding="utf-8")
 print("vista-previa.html armada con", len(indice["order"]), "diapositivas")

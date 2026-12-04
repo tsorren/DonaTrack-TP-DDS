@@ -5,11 +5,31 @@ otra cuenta: no depende de memorias ni de archivos locales de Tade.
 
 ## Hecho
 
-- Resumen, mapa de aportes, reparto a 45 min, guiones, límites conocidos, hojas de repaso y guía del ensayo (archivos
-  01 a 07 de esta carpeta), revisados con `qa-gatekeeper` (PASS en la ronda 2).
-- 19 diapositivas: fuentes en [`diapositivas/`](diapositivas/README.md); el Artifact publicado es privado de Tade.
+- Resumen, mapa de aportes, reparto a 45 min, límites conocidos, hojas de repaso y guía del ensayo (archivos
+  01 a 07 de esta carpeta). Los guiones del archivo 04 se unieron con las hojas de repaso (archivo 06).
+- 21 diapositivas: fuentes en [`diapositivas/`](diapositivas/README.md); el Artifact publicado es privado de Tade.
 - Lista de capturas con comandos ([`08-capturas-para-nico.md`](08-capturas-para-nico.md)) y guía del video
   ([`09-video-de-respaldo.md`](09-video-de-respaldo.md)).
+
+## Cambios del 03/12 a la noche en las diapositivas
+
+Ya están publicados en el Artifact de Tade. Las cinco diapositivas con recuadro de captura (`swarm-stack`,
+`tableros-alertas`, `rl-429`, `seguridad` y `graphql-pantalla`) no se tocaron.
+
+- **Dos diapositivas nuevas**, con los diagramas UML tal cual: `componentes` (Tade, después de `antes-despues`) y
+  `despliegue` (Ber, después de `swarm-stack`). El deck pasa de 19 a 21 y los números de las siguientes se corren.
+- **Línea "Problema:"** debajo del título en las cinco de decisión (`swarm-decision`, `replicas-decision`,
+  `otel-decision`, `rl-decision` y `graphql-decision`). Para que entre, en `replicas-decision` y `otel-decision` se
+  acortaron tres renglones de la tarjeta elegida.
+- **`metricas`:** la tabla pasó de siete filas a cuatro, agrupada por módulo; las automáticas quedaron en una línea.
+- **`limites`:** tres ítems por columna, sin repetidos.
+- **Notas del orador:** sin códigos internos en `antes-despues`, `swarm-decision`, `replicas-decision`,
+  `otel-decision`, `metricas`, `traza` y `limites`.
+- **`deck.css`:** una clase nueva, `.problema`. No cambia nada de lo que ya había.
+- **Si ya exportaste a PDF o a .pptx:** hay que exportar de nuevo. Si trabajás en un Artifact propio, traé estos
+  archivos desde `diapositivas/` y subí los dos PNG de los diagramas (ver [`diapositivas/README.md`](diapositivas/README.md)).
+- **Para la demo:** dejá abiertos `componentes.png` y `despliegue.png`
+  ([`docs/arquitectura/diagramas/sistema/png/`](../../arquitectura/diagramas/sistema/png/)) para ampliarlos si los piden.
 
 ## Falta, en este orden
 

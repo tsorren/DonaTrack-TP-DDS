@@ -1,6 +1,7 @@
 <section id="swarm-decision">
 <div class="banda"><p>2 · Despliegue</p><p>Ber</p></div>
 <h2>Elegimos Docker Swarm en lugar de Kubernetes</h2>
+<p class="problema"><b>Problema:</b> los servicios tenían chequeo de salud, pero nada los reiniciaba si se caían.</p>
 <div class="duelo">
 <div class="carta elegida">
 <p class="etiqueta">ELEGIDA · DOCKER SWARM</p>
@@ -19,5 +20,5 @@
 </div>
 <div class="cifra"><h3>3,95 contra 3,45</h3><p class="suave">puntaje ponderado · plazo 35 %, cátedra 25 %, piezas 20 %, aprendizaje 20 %</p></div>
 <div class="avance"><p>Contexto</p><p class="on">Despliegue</p><p>Observabilidad</p><p>Tráfico y seguridad</p><p>GraphQL</p></div>
-<aside>Ber. El grupo había elegido Kubernetes y en la revisión del 18/11 volvió a Docker. Matriz: Swarm 3,95; Kubernetes recortado 3,45; Kubernetes completo 2,55. Con Swarm se liberaron unos 6 días-persona. Después de elegirlo y antes de implementarlo, una prueba de media jornada mostró que Swarm reinicia las tareas que fallan el chequeo de salud y reparte el tráfico entre réplicas. Fuente: ADR de despliegue en Docker Swarm y requerimientos-e7, ronda S1.</aside>
+<aside>Ber. El grupo había elegido Kubernetes y en la revisión del 18/11 volvió a Docker. Matriz: Swarm 3,95; Kubernetes recortado 3,45; Kubernetes completo 2,55. Con Swarm se liberaron unos 6 días-persona. Solo si preguntan: después de elegirlo y antes de implementarlo, una prueba de media jornada mostró que Swarm reinicia las tareas que fallan el chequeo de salud y reparte el tráfico entre réplicas. Fuente: ADR de despliegue en Docker Swarm y la revisión de simplificación en requerimientos-e7.</aside>
 </section>

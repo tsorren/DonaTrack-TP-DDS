@@ -5,17 +5,17 @@ de preguntas. Las diapositivas se publican en un Artifact de Claude (privado; lo
 
 | Archivo | Para qué | Quién lo usa |
 |---|---|---|
-| [`01-resumen-entrega-7.md`](01-resumen-entrega-7.md) | Qué pedía la entrega, qué hicimos, qué decidimos y qué quedó afuera, en una página | Todo el grupo |
+| [`01-resumen-entrega-7.md`](01-resumen-entrega-7.md) | La entrega explicada desde cero: qué pedía, los cuatro temas con sus palabras clave, cómo decidimos y qué quedó afuera | Todo el grupo, antes que nada |
 | [`02-mapa-de-aportes.md`](02-mapa-de-aportes.md) | Quién hizo cada parte, con los PRs que lo respaldan | Interno |
 | [`03-reparto.md`](03-reparto.md) | Bloques, minutos, dueño y qué se muestra en vivo | Todo el grupo |
-| [`04-guiones.md`](04-guiones.md) | Ideas clave, preguntas probables y a quién pasar una pregunta, por integrante | Cada integrante |
+| [`04-guiones.md`](04-guiones.md) | Puntero: los guiones se unieron con las hojas de repaso (archivo 06) | — |
 | [`05-limites-conocidos.md`](05-limites-conocidos.md) | Hallazgos de nuestras pruebas con respuesta preparada; no se muestra | Interno |
-| [`06-hojas-de-repaso.md`](06-hojas-de-repaso.md) | Una hoja por persona para leer antes de entrar | Cada integrante |
+| [`06-hojas-de-repaso.md`](06-hojas-de-repaso.md) | Una hoja por persona con todo: qué entender, qué decir (una frase por idea y el bloque palabra por palabra), qué contestar y a quién pasar una pregunta | Cada integrante |
 | [`07-guia-del-ensayo.md`](07-guia-del-ensayo.md) | Ensayo cronometrado y plan B de la demo | Todo el grupo |
 | [`08-capturas-para-nico.md`](08-capturas-para-nico.md) | Capturas que faltan para las diapositivas, con sus comandos | Nico |
 | [`09-video-de-respaldo.md`](09-video-de-respaldo.md) | Escenas, grabación y armado del video de respaldo de la demo | Nico |
 | [`10-traspaso-a-nico.md`](10-traspaso-a-nico.md) | Qué falta y el texto para seguir en una sesión nueva de Claude | Nico |
-| [`diapositivas/`](diapositivas/README.md) | Fuentes de las 19 diapositivas (formato Slides de Claude) | Quien edite las diapositivas |
+| [`diapositivas/`](diapositivas/README.md) | Fuentes de las 21 diapositivas (formato Slides de Claude) | Quien edite las diapositivas |
 
 ## Estado
 

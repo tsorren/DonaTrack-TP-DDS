@@ -24,6 +24,8 @@ h1 { font-family: 'Archivo', 'Arial Narrow', sans-serif; font-size: 120px; font-
 h2 { font-family: 'Archivo', 'Arial Narrow', sans-serif; font-size: 64px; font-weight: 700; line-height: 1.08; color: #2a2a22; margin-bottom: 48px; }
 h3 { font-family: 'Archivo', 'Arial Narrow', sans-serif; font-size: 44px; font-weight: 700; line-height: 1.1; }
 p, li { font-size: 32px; line-height: 1.35; }
+.problema { margin: -24px 0 32px; }
+.problema b { color: #23602c; }
 .suave { color: #5d5c4c; }
 .chico { font-size: 24px; }
 
