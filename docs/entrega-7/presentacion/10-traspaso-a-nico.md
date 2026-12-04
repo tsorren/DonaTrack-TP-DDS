@@ -15,9 +15,11 @@ otra cuenta: no depende de memorias ni de archivos locales de Tade.
 
 1. **Levantar el stack** en la máquina de Nico (la de la demo) y cargar datos de demo con el seeder.
 2. **Sacar las 6 capturas** de `08-capturas-para-nico.md`.
-3. **Cargar las capturas en las diapositivas.** Dos caminos:
-   - si Tade le compartió a Nico el Artifact con permiso de edición, se actualiza ese mismo Artifact;
-   - si no, se crea un Artifact nuevo de tipo Slides desde [`diapositivas/`](diapositivas/README.md), en la cuenta de Nico.
+3. **Cargar las capturas en las diapositivas.** Tade le comparte a Nico su Artifact con permiso de edición, y Nico elige:
+   - actualizar ese mismo Artifact (pedirle a Tade el enlace y leerlo antes de publicar);
+   - o crear uno propio de tipo Slides desde [`diapositivas/`](diapositivas/README.md), en su cuenta.
+   Si crea uno propio, avisar al grupo cuál es el que se proyecta en la defensa, y llevar a `diapositivas/` los cambios
+   que haga, para que las fuentes del repo sigan siendo las de la versión final.
 4. **Exportar** a PDF y a .pptx (Share › Export) y pasarlos al grupo.
 5. **Grabar el video de respaldo** según `09-video-de-respaldo.md`.
 
