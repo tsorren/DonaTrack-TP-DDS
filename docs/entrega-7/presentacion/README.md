@@ -20,8 +20,10 @@ de preguntas. Las diapositivas se publican en un Artifact de Claude (privado; lo
 ## Estado
 
 - El 03/12 a la noche se reescribieron el documento común, las hojas de repaso y parte de las diapositivas.
-- Revisión independiente de esa versión con `qa-gatekeeper`: la ronda 1 pidió cambios y están aplicados. La versión
-  anterior había pasado en su ronda 2 contra `ENTREGA_7` y los PRs 986 a 1029.
+- Revisión independiente de esa versión con `qa-gatekeeper` (03/12): la ronda 1 pidió cambios y se aplicaron; en la
+  ronda 2 no quedaron hallazgos importantes abiertos en el contenido. Quedó pendiente el chequeo automático de
+  accesibilidad (axe) de la página de estudio del grupo, que no está en el repo. La versión anterior había pasado en su
+  ronda 2 contra `ENTREGA_7` y los PRs 986 a 1029.
 - Faltan las capturas reales de las diapositivas y el video de respaldo de la demo.
 - Fuentes: [`requerimientos-e7.md`](../../requerimientos/requerimientos-e7.md), los ADR de E7 en [`docs/adr/`](../../adr/),
   la [evidencia de E7](../evidencia/) y los [diagramas](../arquitectura/diagramas/README.md).
