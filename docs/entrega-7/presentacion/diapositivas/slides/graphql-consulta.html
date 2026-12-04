@@ -1,0 +1,19 @@
+<section id="graphql-consulta">
+<div class="banda"><p>5 · GraphQL</p><p>Nico</p></div>
+<h2>Cada consulta elige filtros y campos, dentro de límites fijos</h2>
+<div class="dos" style="grid-template-columns:7fr 5fr;">
+<div style="background:#3b3527; border-radius:16px; padding:36px 40px;">
+<p style="font-family:'Courier New', monospace; font-size:28px; line-height:1.45; color:#fbf2d3;">query {<br>&#160;&#160;necesidades(filtro: { tipo: RECURRENTE },<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;tamanio: 5) {<br>&#160;&#160;&#160;&#160;elementos {<br>&#160;&#160;&#160;&#160;&#160;&#160;descripcion<br>&#160;&#160;&#160;&#160;&#160;&#160;cantidadNecesitada<br>&#160;&#160;&#160;&#160;&#160;&#160;entidad { razonSocial }<br>&#160;&#160;&#160;&#160;}<br>&#160;&#160;&#160;&#160;total<br>&#160;&#160;}<br>}</p>
+</div>
+<table style="font-size:30px;">
+<tr><th>Límite</th><th>Valor</th></tr>
+<tr><td>Elementos por página</td><td>50</td></tr>
+<tr><td>Profundidad</td><td>6</td></tr>
+<tr><td>Complejidad</td><td>100 campos</td></tr>
+<tr><td>Consultas raíz</td><td>5</td></tr>
+<tr><td>Tiempo máximo</td><td>5 s</td></tr>
+</table>
+</div>
+<div class="avance"><p>Contexto</p><p>Despliegue</p><p>Observabilidad</p><p>Tráfico y seguridad</p><p class="on">GraphQL</p></div>
+<aside>Nico. Mostrar en vivo una consulta con filtros y campos elegidos. Las relaciones anidadas se cargan por lotes (@BatchMapping) para evitar consultas N+1. Introspección y GraphiQL solo encendidos en el preprod. La ruta pasa por el gateway y cuenta en el cupo de lecturas. Necesidades y entidades son públicas; donaciones pide rol, con la misma regla que GET /donaciones-independientes.</aside>
+</section>

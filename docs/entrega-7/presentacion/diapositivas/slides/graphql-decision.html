@@ -1,0 +1,23 @@
+<section id="graphql-decision">
+<div class="banda"><p>5 · GraphQL</p><p>Nico</p></div>
+<h2>Elegimos GraphQL de solo lectura en Donaciones en lugar de gRPC</h2>
+<p class="problema"><b>Problema:</b> el enunciado pide un servicio con gRPC o con GraphQL; había que elegir cuál y dónde.</p>
+<div class="duelo">
+<div class="carta elegida">
+<p class="etiqueta">ELEGIDA · GRAPHQL EN DONACIONES</p>
+<p>+ Filtros y selección de campos, como pide el enunciado</p>
+<p>+ Una pantalla del cliente lo usa</p>
+<p>+ Las escrituras siguen por REST, sin cambios</p>
+<p>− Sin mutaciones ni tiempo real</p>
+</div>
+<div class="carta descartada">
+<p class="etiqueta">DESCARTADA · GRPC CON STREAMING</p>
+<p>+ Serviría para la posición del camión en tiempo real</p>
+<p>− El gateway no lo enruta de forma nativa</p>
+<p>− Más riesgo para el plazo</p>
+</div>
+</div>
+<p class="suave" style="margin-top:40px;">Se consulta: donaciones, necesidades y entidades. No se expone ningún dato del donante.</p>
+<div class="avance"><p>Contexto</p><p>Despliegue</p><p>Observabilidad</p><p>Tráfico y seguridad</p><p class="on">GraphQL</p></div>
+<aside>Nico. Opción 2 del requisito 4. Alternativas del ADR: GraphQL en Donaciones (elegida), GraphQL en Logística (abierta para más adelante), gRPC con streaming de la posición del camión (descartada por plazo y porque el gateway en su variante WebMVC no enruta gRPC de forma nativa) y las dos juntas. Librería: Spring for GraphQL. Los resolvers usan los servicios de aplicación, con la misma regla de acceso que el REST. Fuente: ADR de GraphQL de solo lectura en Donaciones.</aside>
+</section>

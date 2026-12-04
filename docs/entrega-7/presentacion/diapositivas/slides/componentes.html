@@ -1,0 +1,16 @@
+<section id="componentes" style="padding:128px 40px 0 64px;">
+<div class="banda"><p>1 · Contexto</p><p>Tade</p></div>
+<div style="display:grid; grid-template-columns:1fr 1340px; gap:40px; align-items:start;">
+<div style="padding-top:24px;">
+<h2 style="font-size:52px; margin-bottom:32px;">Componentes: lo nuevo de la entrega 7</h2>
+<div class="lista">
+<p>Redis, junto al API Gateway</p>
+<p>Observabilidad: recibe las señales de todos los módulos</p>
+<p>GraphQL en el Servicio de Donaciones</p>
+</div>
+<p class="chico suave" style="margin-top:32px;">Primer entregable, junto con el diagrama de despliegue.</p>
+</div>
+<img src="/_blob/2223a01e4671383f2f1799ba3d87fb6b" alt="Diagrama UML de componentes de DonaTrack: navegador, cliente liviano, API Gateway con Redis, Keycloak, los cuatro servicios de negocio, sus bases de datos, RabbitMQ, MinIO, n8n y el componente de observabilidad" width="1340" height="916" style="display:block; width:1340px; height:916px; object-fit:contain;">
+</div>
+<aside>Tade. Es el diagrama de componentes, parte del primer entregable. Señalar lo nuevo: Redis debajo del gateway (lleva la cuenta de los pedidos del límite), el componente de observabilidad abajo (recibe las señales por OTLP; el cliente liviano manda solo métricas) y GraphQL en Donaciones (está en la nota de la derecha). Si piden verlo más grande: "Nico, ¿podés abrir el diagrama y ampliarlo?". El archivo está en docs/arquitectura/diagramas/sistema/.</aside>
+</section>
