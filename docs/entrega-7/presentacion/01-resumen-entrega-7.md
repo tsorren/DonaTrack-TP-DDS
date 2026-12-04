@@ -14,13 +14,13 @@ Todo lo que está escrito acá se puede decir tal cual en la defensa.
 - La entrega 7 se llama "Observabilidad y Seguridad".
 - No agrega funciones para el usuario. Agrega lo que hace falta para **operar** el sistema.
 - Operar quiere decir tres cosas: ver qué pasa adentro, que se recupere solo si algo se cae y protegerlo del abuso.
-- Además pide una forma nueva de consultar datos: GraphQL o gRPC.
+- Además pide una forma nueva de consultar datos: GraphQL o gRPC. Son dos formas de pedirle datos a un servicio; están explicadas más abajo.
 
 ### Qué pedía la cátedra y quién lo cuenta
 
 | Lo que pide el enunciado | Lo que hicimos | Quién lo cuenta |
 |---|---|---|
-| Ver métricas, trazas y logs de todos los servicios | Los servicios mandan todo a Grafana | Aylén y Martín |
+| Ver métricas, trazas y logs de todos los servicios | Los servicios mandan todo a un panel, Grafana | Aylén y Martín |
 | Vigilar la salud de los servicios y reiniciarlos solos | Docker Swarm, con dos copias de cada módulo | Ber y Belén |
 | Limitar los pedidos que entran (*rate limiting*) | Un tope por minuto en la puerta de entrada | Miri |
 | gRPC **o** GraphQL | GraphQL para consultar, en Donaciones | Nico y Sofi |
@@ -202,9 +202,8 @@ Es nuestra lectura, por si preguntan "¿qué atributo de calidad mejora?":
 - **Kubernetes:** Swarm alcanza para lo que pide la entrega.
 - **Key Broker y borrado criptográfico:** no los pide esta entrega. Quedaron anotados como deuda técnica.
 - **Keycloak real en el entorno de pruebas previo:** lo reemplaza la validación de tokens encendida en Swarm, con su prueba.
-- **Swarm de varias máquinas:** la demo corre en una sola.
 
-**Trabajo futuro:** poder buscar en Loki los logs de todos los tramos que van por RabbitMQ, una carga inicial de datos que tolere dos copias, el Key Broker y Swarm de varias máquinas.
+**Trabajo futuro:** poder buscar en Loki los logs de todos los tramos que van por RabbitMQ, una carga inicial de datos que tolere dos copias y Swarm de varias máquinas (hoy la demo corre en una sola).
 
 ### Si preguntan algo incómodo
 

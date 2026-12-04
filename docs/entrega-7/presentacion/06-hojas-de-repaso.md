@@ -8,7 +8,7 @@ Cómo usar tu hoja:
 - **Arriba está lo básico.** Con eso alcanza para exponer.
 - **Abajo, "Para profundizar",** está tu bloque palabra por palabra y más preguntas.
 - Las frases entre comillas se pueden decir tal cual. No hace falta memorizarlas: sirven de guía.
-- Los bloques palabra por palabra son cortos a propósito: la demo y los pases llevan tiempo. Si en el ensayo te sobra, sumá un dato de "Más preguntas".
+- Los bloques palabra por palabra duran menos que el tiempo que tenés asignado. Es a propósito: dejan margen para la demo, los pases y las pausas. Si en el ensayo te sobra tiempo, sumá un dato de "Más preguntas".
 - Nico maneja la demo. Cuando te toca mostrar algo, se lo pedís en voz alta.
 
 ---
@@ -19,14 +19,14 @@ Cómo usar tu hoja:
 
 **Orden:** abrís vos y le pasás a Ber. Al final recibís de Sofi y cerrás.
 
-**Tus diapositivas:** portada · qué pedía la entrega · antes y después · diagrama de componentes · (al final) límites y trabajo futuro · preguntas.
+**Tus diapositivas:** portada · qué pedía la entrega y qué implementamos · cambios en el despliegue entre la entrega 6 y la 7 · componentes: lo nuevo de la entrega 7 · (al final) qué dejamos afuera y qué sigue · preguntas.
 
 ### Lo que tenés que entender
 
-- La entrega pide cuatro cosas: ver métricas, trazas y logs; reiniciar solos los servicios; limitar los pedidos; y GraphQL o gRPC.
+- La entrega pide cuatro cosas: ver métricas, trazas y logs; reiniciar solos los servicios; limitar los pedidos; y GraphQL o gRPC (dos formas de pedirle datos a un servicio).
 - Pide tres entregables: los diagramas de componentes y despliegue, la implementación y un servicio web con GraphQL o gRPC.
 - Antes todo corría con Docker Compose: una copia de cada cosa, sin reinicio automático y sin un panel para ver los logs.
-- Ahora corre en Docker Swarm: dos copias de los seis módulos propios, reinicio automático y dos piezas nuevas, Redis y otel-lgtm.
+- Ahora corre en Docker Swarm: dos copias de los seis módulos propios, reinicio automático y dos piezas nuevas: Redis, que lleva la cuenta de los pedidos, y otel-lgtm, donde se ven las métricas, las trazas y los logs.
 - El diagrama de componentes muestra qué piezas hay y cómo se hablan. El de despliegue muestra dónde corre cada una.
 
 ### Qué decir, una frase por idea
@@ -56,13 +56,13 @@ Cómo usar tu hoja:
 
 #### Tu bloque, palabra por palabra
 
-Unas 500 palabras entre la apertura y el cierre: cerca de 4 min hablando sin apuro. Lo que está en cursiva son acciones: no se dice.
+Unas 550 palabras entre la apertura y el cierre: cerca de 4,5 min hablando sin apuro. Tenés 7 min en total: el resto es margen, no hace falta llenarlo. Lo que está en cursiva son acciones: no se dice.
 
 > *(Diapositiva: portada.)*
 >
 > Buenos días. Somos el grupo 5 y presentamos la entrega 7 de DonaTrack: observabilidad y seguridad.
 >
-> *(Diapositiva: qué pedía la entrega.)*
+> *(Diapositiva: qué pedía la entrega y qué implementamos.)*
 >
 > El enunciado pedía cuatro cosas. La primera, poder ver métricas, trazas y logs del sistema. La segunda, vigilar la salud de los servicios y reiniciar solos los que se caen. La tercera, limitar los pedidos que entran. Y la cuarta, una interfaz con GraphQL o gRPC.
 >
@@ -72,7 +72,9 @@ Unas 500 palabras entre la apertura y el cierre: cerca de 4 min hablando sin apu
 >
 > Además agregamos tres medidas de seguridad que el enunciado no nombra: validación de tokens, encabezados de seguridad y un escaneo de vulnerabilidades.
 >
-> *(Diapositiva: antes y después.)*
+> Una aclaración sobre cómo decidimos. Cada decisión grande la tomamos con una matriz: criterios con peso y un puntaje por opción. Quedaron escritas en cuatro ADR, que son los registros de decisión de arquitectura. En cada tema vamos a contar qué elegimos, qué descartamos y por qué.
+>
+> *(Diapositiva: cambios en el despliegue entre la entrega 6 y la 7.)*
 >
 > Antes de entrar en cada tema, cómo cambió el sistema. En la entrega 6 todo corría con Docker Compose. Había una sola copia de cada servicio. Si un servicio se caía, nada lo volvía a levantar. Y los logs no tenían un panel donde verlos.
 >
@@ -80,7 +82,7 @@ Unas 500 palabras entre la apertura y el cierre: cerca de 4 min hablando sin apu
 >
 > Y aparecen dos piezas nuevas. Redis, que lleva la cuenta de los pedidos. Y otel-lgtm, que es donde vemos las métricas, las trazas y los logs.
 >
-> *(Diapositiva: diagrama de componentes.)*
+> *(Diapositiva: componentes.)*
 >
 > Este es el diagrama de componentes, parte del primer entregable. Muestra qué piezas hay y cómo se comunican.
 >
@@ -125,7 +127,7 @@ Si la demo falla, compartís la demo vos y Nico pasa las diapositivas.
 
 **Orden:** recibís de Tade. Le pasás a Belén.
 
-**Tus diapositivas:** elegimos Docker Swarm en lugar de Kubernetes · un nodo de Swarm con dos réplicas · diagrama de despliegue.
+**Tus diapositivas:** elegimos Docker Swarm en lugar de Kubernetes · un nodo de Swarm con dos réplicas por módulo propio · despliegue: una máquina con un nodo de Swarm.
 
 ### Lo que tenés que entender
 
@@ -142,7 +144,7 @@ Si la demo falla, compartís la demo vos y Nico pasa las diapositivas.
 2. **La decisión.** "Comparamos Docker Swarm con Kubernetes y elegimos Swarm. Cumple 'Docker o similar', reinicia solo lo que se cae y parte de los archivos que ya teníamos."
 3. **Lo descartado.** "Kubernetes es lo más usado en la industria, pero nos sumaba piezas que mantener y no entraba en el plazo."
 4. **Cómo quedó.** "Un script arma el archivo del stack a partir de los archivos de Compose. Los seis módulos propios corren con dos copias; lo que guarda datos, con una."
-5. **Despliegue.** "Este es el diagrama de despliegue, la otra parte del primer entregable. Es una sola máquina con un nodo de Swarm. Adentro están el cliente y el gateway, los cuatro servicios, y la infraestructura: bases, RabbitMQ, Redis y la observabilidad."
+5. **Despliegue.** "Este es el diagrama de despliegue, la otra parte del primer entregable. Es una sola máquina con un nodo de Swarm. Abajo están el cliente y el gateway, con Redis y Keycloak. En el centro, los cuatro servicios. A la derecha, la infraestructura: las bases, RabbitMQ y la observabilidad."
 6. **Demo.** "Nico, ¿podés mostrar los servicios de Swarm?" Cuando aparece: "Acá dice 2/2 en cada módulo propio: dos copias pedidas y dos corriendo."
 7. **Pase.** "Belén muestra qué pasa cuando una de esas copias se cae."
 
@@ -154,7 +156,7 @@ Si la demo falla, compartís la demo vos y Nico pasa las diapositivas.
 - **¿Qué diferencia hay con Compose?** "Compose levanta los contenedores. Swarm además los vigila, los repone si se caen y reparte los pedidos entre las copias."
 - **¿Por qué Swarm y no Kubernetes?** "Swarm viene con Docker y parte de los archivos de Compose que ya teníamos. Kubernetes pedía más piezas y no entraba en el plazo."
 - **¿Por qué las bases tienen una sola copia?** "Porque guardan datos. Replicarlas pide otra estrategia y la entrega no la pide."
-- **¿Me lo mostrás?** "Sí. Nico, ¿podés correr `docker service ls`?"
+- **¿Me lo mostrás?** "Sí. Nico, ¿podés correr `docker service ls`?" (Ese comando lista los servicios de Swarm y cuántas copias tiene cada uno.)
 - **Si no sabés:** "Eso lo vio Belén, le paso." Para lo demás, Tade.
 
 ### Para profundizar
@@ -173,7 +175,7 @@ Unas 300 palabras: cerca de 2,5 min hablando sin apuro, sin contar la demo. Lo q
 >
 > Lo decidimos con una matriz con pesos: Swarm sacó 3,95 y Kubernetes 3,45. El costo que aceptamos es que lo probamos en un solo nodo, es decir, en una sola máquina.
 >
-> *(Diapositiva: un nodo de Swarm con dos réplicas.)*
+> *(Diapositiva: un nodo de Swarm con dos réplicas por módulo propio.)*
 >
 > Así quedó. Swarm no usa los archivos de Compose tal cual, así que un script arma el archivo del stack a partir de ellos. El stack es el conjunto de servicios que Swarm levanta junto.
 >
@@ -181,7 +183,7 @@ Unas 300 palabras: cerca de 2,5 min hablando sin apuro, sin contar la demo. Lo q
 >
 > Para que el cliente liviano pueda tener dos copias, la sesión del usuario se guarda en la base. Así cualquiera de las dos copias lo puede atender.
 >
-> *(Diapositiva: diagrama de despliegue.)*
+> *(Diapositiva: despliegue.)*
 >
 > Este es el diagrama de despliegue, la otra parte del primer entregable. Muestra dónde corre cada pieza.
 >
@@ -243,7 +245,7 @@ El archivo del stack lo escribió el workflow de agentes, con vos como dueño. S
 
 ### Si te preguntan
 
-- **¿Qué es un chequeo de salud?** "Es una consulta que Docker le hace cada tanto a cada copia para saber si está viva. Usamos el que trae Spring Boot."
+- **¿Qué es un chequeo de salud?** "Es una consulta que Docker le hace cada tanto a cada copia para saber si está viva. Usamos el que trae Spring Boot." (Spring Boot es el framework con el que están hechos los servicios.)
 - **¿Qué pasa si un servicio se cae una y otra vez?** "Swarm lo sigue reiniciando, sin tope. Y la alerta de reinicios repetidos avisa en Grafana."
 - **¿Qué es ShedLock?** "Una librería que hace de candado para las tareas programadas. Guarda el candado en una tabla de la base."
 - **¿Por qué no separaron cada servicio en dos?** "Porque duplicaba la cantidad de servicios y de imágenes."
@@ -338,7 +340,7 @@ ShedLock y el consumidor único los escribió el workflow de agentes y los revis
 
 - **¿Qué es observabilidad?** "Es poder ver desde afuera qué pasa adentro del sistema, con tres señales: métricas, trazas y logs."
 - **¿Qué hace cada herramienta?** "Prometheus guarda las métricas, Tempo las trazas, Loki los logs, y Grafana muestra todo."
-- **¿Por qué no Zipkin, si ya usaban Brave?** "Hacía falta un formato por señal y un recolector de logs aparte. Con OpenTelemetry es un solo formato para todo." (Brave es la librería de trazas que usábamos antes.)
+- **¿Por qué no Zipkin, si ya usaban Brave?** "Hacía falta un formato por señal y un recolector de logs aparte. Con OpenTelemetry es un solo formato para todo." (Zipkin es otra herramienta para ver trazas. Brave es la librería de trazas que usábamos antes.)
 - **¿Cómo sabe la alerta que hubo un reinicio?** "Mira la hora de arranque de cada copia. Si cambia, es que se reinició."
 - **¿Me mostrás otra alerta?** "Sí. Nico, ¿podés abrir la lista de alertas?"
 - **Si no sabés:** "Eso lo vio Martín, le paso." Para lo demás, Tade.
@@ -579,7 +581,7 @@ Unas 260 palabras: cerca de 2 min hablando sin apuro, sin contar la demo. Lo que
 
 #### Para la demo
 
-La ráfaga es con `curl` a `/api/donaciones/contadores`. No usar `probar-rate-limit.sh`: con los tokens encendidos recibe 401.
+La ráfaga es con `curl` a `/api/donaciones/contadores`. No usar `probar-rate-limit.sh`: no sirve con la validación de tokens encendida.
 
 #### Tu aporte
 
@@ -631,7 +633,7 @@ El contador en Redis y el *fail-open* los agregó Tade dentro de tu cambio. Si p
 
 #### Tu bloque, palabra por palabra
 
-Unas 230 palabras: cerca de 2 min hablando sin apuro. No tenés demo en vivo, así que te sobra tiempo: hablá despacio y señalá la captura. Lo que está en cursiva son acciones: no se dice.
+Unas 300 palabras: cerca de 2,5 min hablando sin apuro. No tenés demo en vivo, así que te sobra tiempo: hablá despacio y señalá la captura. Lo que está en cursiva son acciones: no se dice.
 
 > *(Diapositiva: encabezados, escaneo con Trivy y revisión de seguridad.)*
 >
@@ -639,13 +641,17 @@ Unas 230 palabras: cerca de 2 min hablando sin apuro. No tenés demo en vivo, as
 >
 > Primero, los encabezados de seguridad. Un encabezado es un dato extra que viaja con cada respuesta del servidor. Los de seguridad son instrucciones para que el navegador se proteja. El gateway agrega siete a cada respuesta, y están en la diapositiva.
 >
-> Doy dos ejemplos. Uno obliga a usar siempre conexión segura. Otro impide que otra página muestre la nuestra adentro.
+> Doy tres ejemplos. Uno obliga a usar siempre conexión segura. Otro impide que otra página muestre la nuestra adentro. Y otro evita que el navegador adivine el tipo de un archivo.
 >
 > Segundo, el escaneo. Usamos Trivy, una herramienta que revisa nuestras librerías y nuestras imágenes buscando fallas de seguridad conocidas. Corre sola en GitHub, con cada cambio que subimos. Los resultados quedan en la pestaña de seguridad del repositorio.
 >
 > Las fallas se ordenan por gravedad. Al 2 de diciembre no hay ninguna crítica, que es el nivel más grave. Quedan nueve de nivel alto, y siete de esas ya tienen arreglo publicado. Las versiones se actualizan en un cambio aparte.
 >
+> Una aclaración, por si miran GitHub: ahí aparecen 85 alertas de nivel alto. Son esos mismos nueve problemas, contados más de una vez.
+>
 > Tercero, hicimos una revisión de seguridad. Miró tres cosas: el resultado del escaneo, el acceso a Keycloak y la privacidad de un dato nuevo. No encontró nada que bloquee la entrega.
+>
+> Sobre Keycloak, lo que revisamos es su API de administración. A los usuarios comunes les responde con un rechazo, porque no tienen el permiso que pide. Solo lo tiene la cuenta de servicio. Está probado con 40 de 40 pruebas.
 >
 > *(Señalás la captura.)*
 >
