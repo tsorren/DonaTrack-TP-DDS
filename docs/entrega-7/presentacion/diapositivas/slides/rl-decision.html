@@ -1,0 +1,20 @@
+<section id="rl-decision">
+<div class="banda"><p>4 · Tráfico y seguridad</p><p>Miri</p></div>
+<h2>El límite se cuenta en el gateway, con Redis y fail-open</h2>
+<div class="duelo">
+<div class="carta elegida">
+<p class="etiqueta">ELEGIDA · CONTADOR EN REDIS</p>
+<p>+ Un solo cupo para las dos réplicas del gateway</p>
+<p>+ Si Redis falla, deja pasar y salta una alerta</p>
+<p>− Un contenedor más que mantener</p>
+</div>
+<div class="carta descartada">
+<p class="etiqueta">DESCARTADAS · MEMORIA O POSTGRES</p>
+<p>− En memoria: cada réplica cuenta aparte y el cupo se duplica</p>
+<p>− En Postgres: una escritura en cada pedido sobre una base de otro servicio</p>
+</div>
+</div>
+<div class="cifra"><h3>300 · 60 · 120 · 30</h3><p class="suave">pedidos por minuto: lecturas y escrituras por cuenta, lecturas y escrituras por IP</p></div>
+<div class="avance"><p>Contexto</p><p>Despliegue</p><p>Observabilidad</p><p class="on">Tráfico y seguridad</p><p>GraphQL</p></div>
+<aside>Miri. Bucket4j en el API Gateway. La clave es la cuenta (sub del token) o, sin cuenta, la IP. Fail-open: si Redis no responde, el gateway deja pasar en lugar de bloquear a todos, y la alerta de Redis caído avisa. Se probó con Redis en 0 réplicas: 60 pedidos dieron 200 y la alerta se disparó. Los valores se cambian por variables de entorno. Fuente: ADR de rate limiting en el API Gateway.</aside>
+</section>

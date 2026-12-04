@@ -1,0 +1,13 @@
+<section id="traza">
+<div class="banda"><p>3 · Observabilidad</p><p>Martín</p></div>
+<h2>Un pedido conserva el mismo traceId en cuatro tramos</h2>
+<div style="display:grid; grid-template-columns:420px 1fr; row-gap:36px; column-gap:32px; align-items:center;">
+<p>① api-gateway</p><div style="height:48px; background:#2a7035; width:96%;"></div>
+<p>② donaciones-service</p><div style="height:48px; background:#2a7035; width:72%; margin-left:10%;"></div>
+<p>③ evento en RabbitMQ</p><div style="height:48px; background:#8fcb4a; width:18%; margin-left:58%;"></div>
+<p>④ incentivos-service</p><div style="height:48px; background:#8fcb4a; width:26%; margin-left:68%;"></div>
+</div>
+<p class="chico suave" style="margin-top:40px;">Verde oscuro: tramo síncrono (HTTP). Verde claro: tramo asíncrono (RabbitMQ). Esquema de la vista de Tempo; en vivo se muestra la traza real y sus logs en Loki.</p>
+<div class="avance"><p>Contexto</p><p>Despliegue</p><p class="on">Observabilidad</p><p>Tráfico y seguridad</p><p>GraphQL</p></div>
+<aside>Martín. Ejemplo: alta de una donación por el gateway. El gateway recibe el pedido, Donaciones lo registra y publica un evento; Incentivos lo consume. Desde el PR 1028 el consumidor de RabbitMQ abre su propio tramo, así que el recorrido completo aparece en Tempo y su línea en Loki con el mismo trace_id (verificado en Swarm el 02/12). Los tramos hacia Logística y Notificaciones no se verificaron todavía. En la verificación de punta a punta se siguieron métricas, trazas y logs de los módulos con dos réplicas.</aside>
+</section>

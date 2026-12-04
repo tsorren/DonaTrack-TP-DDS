@@ -1,0 +1,25 @@
+<section id="metricas">
+<div class="banda"><p>3 · Observabilidad</p><p>Martín</p></div>
+<h2>Siete métricas de negocio además de las automáticas</h2>
+<div class="dos" style="grid-template-columns:7fr 5fr;">
+<table style="font-size:30px;">
+<tr><th>Métrica propia</th><th>Módulo</th></tr>
+<tr><td>Donaciones registradas, por tipo</td><td>Donaciones</td></tr>
+<tr><td>Entregas fallidas y replanificadas</td><td>Donaciones</td></tr>
+<tr><td>Avisos de proveedores descartados</td><td>Donaciones</td></tr>
+<tr><td>Planificaciones de rutas, por resultado</td><td>Logística</td></tr>
+<tr><td>Notificaciones por canal y estado</td><td>Notificaciones</td></tr>
+<tr><td>Pedidos rechazados por el límite</td><td>Gateway</td></tr>
+<tr><td>Errores de Redis</td><td>Gateway</td></tr>
+</table>
+<div class="lista">
+<p class="suave">Automáticas</p>
+<p>Pedidos HTTP: cantidad, errores y latencia</p>
+<p>JVM de cada réplica</p>
+<p>Colas de RabbitMQ</p>
+<p>Consultas GraphQL</p>
+</div>
+</div>
+<div class="avance"><p>Contexto</p><p>Despliegue</p><p class="on">Observabilidad</p><p>Tráfico y seguridad</p><p>GraphQL</p></div>
+<aside>Martín. De 16 métricas propias planeadas quedaron 6 en la revisión de simplificación (ronda S3): M01, M04, M13, M16, M24 y M25. En el PR 998 se sumó M10r, planificaciones de Logística (metricas-de-negocio.md). Las dos del gateway son de Ber. Los módulos mandan las métricas por OTLP cada 15 s; también el cliente liviano. Las cubetas de latencia son fijas para calcular percentiles en los tableros.</aside>
+</section>

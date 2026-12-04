@@ -1,7 +1,7 @@
 # Defensa oral de la entrega 7
 
 Material para la defensa del viernes 04/12/2026: 45 min de exposición con la demo repartida por bloque y 10 a 20 min
-de preguntas. Las diapositivas viven en un Artifact de Claude aparte (privado; lo comparte Tade).
+de preguntas. Las diapositivas se publican en un Artifact de Claude (privado; lo comparte Tade); sus fuentes están en [`diapositivas/`](diapositivas/README.md).
 
 | Archivo | Para qué | Quién lo usa |
 |---|---|---|
@@ -13,6 +13,9 @@ de preguntas. Las diapositivas viven en un Artifact de Claude aparte (privado; l
 | [`06-hojas-de-repaso.md`](06-hojas-de-repaso.md) | Una hoja por persona para leer antes de entrar | Cada integrante |
 | [`07-guia-del-ensayo.md`](07-guia-del-ensayo.md) | Ensayo cronometrado y plan B de la demo | Todo el grupo |
 | [`08-capturas-para-nico.md`](08-capturas-para-nico.md) | Capturas que faltan para las diapositivas, con sus comandos | Nico |
+| [`09-video-de-respaldo.md`](09-video-de-respaldo.md) | Escenas, grabación y armado del video de respaldo de la demo | Nico |
+| [`10-traspaso-a-nico.md`](10-traspaso-a-nico.md) | Qué falta y el texto para seguir en una sesión nueva de Claude | Nico |
+| [`diapositivas/`](diapositivas/README.md) | Fuentes de las 19 diapositivas (formato Slides de Claude) | Quien edite las diapositivas |
 
 ## Estado
 

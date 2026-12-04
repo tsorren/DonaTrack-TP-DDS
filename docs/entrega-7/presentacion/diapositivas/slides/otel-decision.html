@@ -1,0 +1,23 @@
+<section id="otel-decision">
+<div class="banda"><p>3 · Observabilidad</p><p>Aylén</p></div>
+<h2>Elegimos OpenTelemetry con la imagen otel-lgtm</h2>
+<div class="duelo">
+<div class="carta elegida">
+<p class="etiqueta">ELEGIDA · OPENTELEMETRY + OTEL-LGTM</p>
+<p>+ Métricas, trazas y logs por un solo protocolo (OTLP)</p>
+<p>+ Una imagen con Grafana, Prometheus, Tempo y Loki</p>
+<p>+ Sin leer los logs de Docker desde el host</p>
+<p>− Imagen pensada para demos, no para producción</p>
+</div>
+<div class="carta descartada">
+<p class="etiqueta">DESCARTADA · BRAVE, ZIPKIN Y RECOLECTOR DE LOGS</p>
+<p>+ Lo que ya tenía common-lib (Brave)</p>
+<p>− Un formato por señal</p>
+<p>− Un recolector de logs con el socket de Docker</p>
+<p>− Más piezas que configurar</p>
+</div>
+</div>
+<div class="cifra"><h3>4,15 contra 2,65</h3><p class="suave">puntaje ponderado · plazo 35 %, riesgo técnico 25 %, piezas 20 %, seguridad 20 %</p></div>
+<div class="avance"><p>Contexto</p><p>Despliegue</p><p class="on">Observabilidad</p><p>Tráfico y seguridad</p><p>GraphQL</p></div>
+<aside>Aylén. Dos decisiones de la ronda S3. Cómo salen las señales: todo por OTLP (4,15) contra mixto sin socket (3,45) y mixto clásico con Brave, Zipkin y Alloy (2,65). Cuántas piezas: la imagen todo en uno (4,15) contra cuatro contenedores (3,1). La configuración está en common-lib: los servicios dejaron Brave. Grafana publica la imagen para desarrollo y demos; el ADR lo justifica como entorno académico.</aside>
+</section>

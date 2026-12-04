@@ -1,0 +1,21 @@
+<section id="autorestart">
+<div class="banda"><p>2 · Despliegue</p><p>Belén</p></div>
+<h2>Swarm reemplaza una réplica muerta en menos de 30 segundos</h2>
+<div class="dos-texto">
+<div class="lista">
+<p>Cada módulo expone un chequeo de salud (<i>liveness</i>)</p>
+<p>Si el chequeo falla o el proceso muere, Swarm crea otra réplica</p>
+<p>La otra réplica sigue atendiendo mientras tanto</p>
+<p>La alerta de reinicios lo registra en Grafana</p>
+</div>
+<table style="font-size:30px;">
+<tr><th>Prueba de caos</th><th>Corrida 1</th><th>Corrida 2</th></tr>
+<tr><td>Réplica eliminada</td><td>al segundo</td><td>al instante</td></tr>
+<tr><td>Otra vez 2 de 2</td><td>28 s</td><td>27 s</td></tr>
+<tr><td>Pedidos fallidos</td><td>0 de 19</td><td>0 de 19</td></tr>
+</table>
+</div>
+<p class="chico suave" style="margin-top:36px;">En vivo: <b>caos.sh incentivos-service matar</b> y la réplica vuelve sola.</p>
+<div class="avance"><p>Contexto</p><p class="on">Despliegue</p><p>Observabilidad</p><p>Tráfico y seguridad</p><p>GraphQL</p></div>
+<aside>Belén. El chequeo de salud usa el grupo liveness de Spring Boot Actuator. El script de caos mata una réplica de un servicio y espera a que Swarm vuelva a 2 de 2 mientras manda pedidos. Datos de la verificación de alertas del 30/11 (o7-verificacion-alertas.md). Si la réplica queda congelada (no muerta), Swarm la saca cuando falla el chequeo: en la prueba del ADR volvió a 2/2 a los 65 s, con 5 de 35 pedidos fallidos. El reinicio no tiene tope: la alerta de reinicios repetidos avisa si un servicio entra en bucle.</aside>
+</section>

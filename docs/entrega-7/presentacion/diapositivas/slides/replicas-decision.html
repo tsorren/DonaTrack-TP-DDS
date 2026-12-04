@@ -1,0 +1,22 @@
+<section id="replicas-decision">
+<div class="banda"><p>2 · Despliegue</p><p>Belén</p></div>
+<h2>Con dos réplicas, ShedLock y un consumidor activo por cola</h2>
+<div class="duelo">
+<div class="carta elegida">
+<p class="etiqueta">ELEGIDA · SHEDLOCK Y CONSUMIDOR ÚNICO</p>
+<p>+ Cada tarea programada corre en una sola réplica</p>
+<p>+ En las colas con orden consume una réplica y la otra espera</p>
+<p>+ No cambia la forma de los servicios</p>
+<p>− Una tabla de bloqueo por servicio</p>
+</div>
+<div class="carta descartada">
+<p class="etiqueta">DESCARTADA · SEPARAR API Y WORKER</p>
+<p>+ Separa por completo las dos cargas</p>
+<p>− Duplica la cantidad de servicios</p>
+<p>− Más imágenes y más despliegue</p>
+</div>
+</div>
+<div class="cifra"><h3>10 de 11 tareas · 7 colas</h3><p class="suave">tareas programadas con bloqueo · colas con un solo consumidor activo</p></div>
+<div class="avance"><p>Contexto</p><p class="on">Despliegue</p><p>Observabilidad</p><p>Tráfico y seguridad</p><p>GraphQL</p></div>
+<aside>Belén. Problema: con dos réplicas, cada tarea programada correría dos veces y los eventos con orden se podrían procesar desordenados. ShedLock lleva el bloqueo en 10 de los 11 métodos programados (el reintento del outbox no lo necesita). Lo guarda en una tabla de Postgres creada con Flyway en Donaciones e Incentivos, y en una colección de Mongo en Logística. Single active consumer es una opción de RabbitMQ. También se descartó un bloqueo propio con pg_advisory_lock. Fuente: requerimientos-e7, decisión S01d, y ADR de despliegue en Docker Swarm.</aside>
+</section>

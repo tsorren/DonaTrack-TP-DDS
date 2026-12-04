@@ -1,0 +1,25 @@
+<section id="antes-despues">
+<div class="banda"><p>1 · Contexto</p><p>Tade</p></div>
+<h2>Cambios en el despliegue entre la entrega 6 y la 7</h2>
+<div class="dos" style="gap:48px;">
+<div class="nodo">
+<p class="estereotipo">«execution environment»</p>
+<p class="nombre">Entrega 6 · Docker Compose</p>
+<div class="artefactos">
+<p class="artefacto">api-gateway</p><p class="artefacto">cliente-liviano</p><p class="artefacto">donaciones</p><p class="artefacto">incentivos</p><p class="artefacto">logística</p><p class="artefacto">notificaciones</p><p class="artefacto">Postgres y Mongo</p><p class="artefacto">RabbitMQ</p><p class="artefacto">Keycloak</p><p class="artefacto">MinIO</p>
+</div>
+<p class="chico suave">Una instancia por servicio · sin reinicio automático · logs sin panel</p>
+</div>
+<div class="nodo" style="border:4px solid #2a7035;">
+<p class="estereotipo">«execution environment»</p>
+<p class="nombre">Entrega 7 · Docker Swarm (un nodo)</p>
+<div class="artefactos">
+<p class="artefacto nuevo">api-gateway ×2</p><p class="artefacto nuevo">cliente-liviano ×2</p><p class="artefacto nuevo">donaciones ×2</p><p class="artefacto nuevo">incentivos ×2</p><p class="artefacto nuevo">logística ×2</p><p class="artefacto nuevo">notificaciones ×2</p><p class="artefacto">Postgres y Mongo</p><p class="artefacto">RabbitMQ</p><p class="artefacto">Keycloak</p><p class="artefacto">MinIO</p><p class="artefacto nuevo">Redis (nuevo)</p><p class="artefacto nuevo">otel-lgtm (nuevo)</p>
+</div>
+<p class="chico suave">Reinicio automático · cupos compartidos · señales en Grafana</p>
+</div>
+</div>
+<p class="chico suave" style="margin-top:28px;">Recuadro con borde verde: réplicas y componentes que se agregan en la entrega 7.</p>
+<div class="avance"><p class="on">Contexto</p><p>Despliegue</p><p>Observabilidad</p><p>Tráfico y seguridad</p><p>GraphQL</p></div>
+<aside>Tade. Izquierda: cómo estaba en la entrega 6. Derecha: lo que cambia. Los seis módulos propios pasan a dos réplicas; los que guardan estado quedan en una. Aparecen Redis (contador del rate limiting) y otel-lgtm (observabilidad). Los diagramas UML completos (componentes y despliegue) están en docs/arquitectura/diagramas/sistema/ (PR 1026).</aside>
+</section>

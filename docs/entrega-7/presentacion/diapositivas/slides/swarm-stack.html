@@ -1,0 +1,28 @@
+<section id="swarm-stack">
+<div class="banda"><p>2 · Despliegue</p><p>Ber</p></div>
+<h2>Un nodo de Swarm con dos réplicas por módulo propio</h2>
+<div class="dos-texto">
+<div class="lista">
+<p>Un archivo de stack generado desde los Compose</p>
+<p>Gateway, cliente y cuatro servicios: dos réplicas</p>
+<p>Bases, RabbitMQ, Keycloak, MinIO y Redis: una, porque guardan estado</p>
+<p>La sesión del cliente vive en la base, así que cualquier réplica atiende</p>
+</div>
+<div class="nodo" style="border:4px solid #2a2a22;">
+<p class="estereotipo">«device» Máquina con Docker</p>
+<div class="nodo" style="border:4px solid #2a7035;">
+<p class="estereotipo">«execution environment»</p>
+<p class="nombre">Nodo de Swarm · routing mesh</p>
+<div class="artefactos">
+<p class="artefacto nuevo">api-gateway ×2</p><p class="artefacto nuevo">cliente-liviano ×2</p><p class="artefacto nuevo">donaciones ×2</p><p class="artefacto nuevo">incentivos ×2</p><p class="artefacto nuevo">logística ×2</p><p class="artefacto nuevo">notificaciones ×2</p>
+</div>
+<div class="artefactos">
+<p class="artefacto">postgres</p><p class="artefacto">mongodb</p><p class="artefacto">rabbitmq</p><p class="artefacto">keycloak</p><p class="artefacto">minio</p><p class="artefacto">redis</p><p class="artefacto">otel-lgtm</p>
+</div>
+</div>
+</div>
+</div>
+<p class="chico suave" style="margin-top:28px;">En vivo: <b>docker service ls</b> muestra 2/2 en cada módulo propio.</p>
+<div class="avance"><p>Contexto</p><p class="on">Despliegue</p><p>Observabilidad</p><p>Tráfico y seguridad</p><p>GraphQL</p></div>
+<aside>Ber. docker stack no acepta el Compose tal cual: un script (scripts/swarm/generar-stack.js) arma el archivo del stack y desplegar.sh lo despliega. La cantidad de réplicas sale de una variable: 1 en desarrollo y 2 en la defensa. Cada servicio tiene límite de memoria. Para replicar el cliente se encendió la sesión en la base (spring-session-jdbc). Mostrar docker service ls en la máquina de Nico.</aside>
+</section>

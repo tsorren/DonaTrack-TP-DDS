@@ -1,0 +1,24 @@
+<section id="seguridad">
+<div class="banda"><p>4 · Tráfico y seguridad</p><p>Anush</p></div>
+<h2>Encabezados, escaneo con Trivy y revisión de seguridad</h2>
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:40px;">
+<div class="carta elegida">
+<h3>Encabezados</h3>
+<p>El gateway agrega siete encabezados de seguridad a cada respuesta</p>
+<p class="chico suave">HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, Cache-Control</p>
+</div>
+<div class="carta elegida">
+<h3>Escaneo</h3>
+<p>Trivy revisa dependencias e imágenes en cada corrida del CI</p>
+<p class="chico suave">Al 02/12: 0 críticos · 9 problemas altos distintos, 7 con arreglo publicado</p>
+</div>
+<div class="carta elegida">
+<h3>Revisión</h3>
+<p>Informe sobre el escaneo, el acceso a la API de Keycloak y la privacidad de un dato nuevo</p>
+<p class="chico suave">No encontró bloqueantes para la entrega</p>
+</div>
+</div>
+<p class="chico suave" style="margin-top:28px;">[captura: encabezados de una respuesta del gateway y resultado del escaneo en GitHub]</p>
+<div class="avance"><p>Contexto</p><p>Despliegue</p><p>Observabilidad</p><p class="on">Tráfico y seguridad</p><p>GraphQL</p></div>
+<aside>Anush. El enunciado solo nombra el rate limiting; el grupo sumó estas medidas. Los resultados de Trivy se suben como SARIF a la pestaña Security de GitHub. Revisión posterior al merge del 30/11: el 401 de la Admin API de Keycloak es correcto (la cuenta de servicio pide un scope que los usuarios no tienen; test RealmTokenContractIT 40 de 40) y las actualizaciones dejaron el corte en 0 críticos. Las 85 alertas altas de los escaneos son 9 problemas distintos; las versiones se actualizan en un PR aparte. Fuente: s5-revision-seguridad.md.</aside>
+</section>
