@@ -25,7 +25,7 @@
 
 | Pide | Hay | Falta | Estado |
 |---|---|---|---|
-| Enlace a Git | El repositorio. | Definir qué rama se entrega: `ENTREGA_7` tiene 404 commits que `main` no tiene. El `Readme.md` de la raíz marca el cliente liviano como carpeta reservada y no nombra PostgreSQL, MongoDB, Keycloak, Redis ni GraphQL. | Ajustar |
+| Enlace a Git | El repositorio. | Definir qué rama se entrega: `ENTREGA_7` tiene 404 commits que `main` no tiene. El `Readme.md` de la raíz marca el cliente liviano como carpeta reservada y su lista de tecnologías no incluye PostgreSQL, MongoDB, Keycloak, Redis ni GraphQL. | Ajustar |
 | Script de la base con datos de prueba | Migraciones por servicio (Donaciones 27, Logística 12, Notificaciones 6, Incentivos 5), script de esquemas y roles en `persistencia/init-db/` y un cargador de datos de demo en `demo/seeder/`. | Un script único con estructura y datos. Logística usa MongoDB, así que son dos formatos. | Armar |
 
 ### 3. Software desplegado
@@ -58,7 +58,7 @@ para el caso en que tres o cuatro personas lleven el armado y el resto solo grab
 ## Preguntas al profesor
 
 1. ¿Qué duración espera para el video? ¿Hay un máximo? El grupo estima 30 minutos.
-2. ¿Tienen que hablar los nueve en el video? ¿Hace falta que se los vea en cámara?
+2. ¿Tienen que hablar los nueve en el video? ¿Hace falta que se nos vea en cámara?
 3. Las 48 horas hábiles para la defensa, ¿se cuentan desde que se manda el correo?
 4. Si el sitio no queda accesible todo el tiempo, ¿alcanza con la demo grabada sobre el despliegue y
    mostrarlo en la defensa?
@@ -75,3 +75,5 @@ para el caso en que tres o cuatro personas lleven el armado y el resto solo grab
 4. ¿Alguien editó video antes?
 5. ¿Cada uno está de acuerdo con su fila del reparto?
 6. ¿Qué días de la semana que viene puede cada uno ir a la defensa?
+7. ¿Se rehacen todas las láminas (entre 55 y 60 con el criterio nuevo) o solo las que salen en el video,
+   y las demás se entregan como están con la letra y los cruces revisados?

@@ -7,8 +7,8 @@ Material de planificación de la entrega final del TP. Reúne lo que pide la con
 grabar el video y rehacer los diagramas, el estado de cada entregable y un calendario hacia atrás.
 
 Las maquetas de baja fidelidad (guion visual de cada opción, recursos animados y la lámina UML de
-muestra) están en una página aparte: <https://claude.ai/artifact/Nz1eef5fdYi1W44YRJcFhg>. La página es
-privada hasta que su dueño la comparta con el grupo.
+muestra) están en una página aparte: <https://claude.ai/artifact/Nz1eef5fdYi1W44YRJcFhg>. La página se
+abre con el enlace.
 
 ## Contenido
 

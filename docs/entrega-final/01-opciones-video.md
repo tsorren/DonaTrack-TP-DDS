@@ -12,12 +12,12 @@ orden. Cada tabla trae los tiempos por escena para un video de 30, 20 y 15 minut
 ### A. Recorrido de una donación
 
 El video sigue una sola donación desde que se carga hasta que llega a la entidad. En cada parada se ven
-juntos el requisito, el diseño, la pantalla y el código de ese tramo.
+juntos el requisito, el diseño y su decisión, la pantalla y el código de ese tramo.
 
 | Escena | Qué se muestra | 30 | 20 | 15 |
 |---|---|---:|---:|---:|
 | Apertura | Qué es DonaTrack, quiénes somos y el recorrido | 0:45 | 0:30 | 0:30 |
-| Requerimientos y stack | Casos de uso por actor y una placa con las tecnologías | 2:15 | 1:30 | 1:00 |
+| Requerimientos, decisiones y stack | Casos de uso por actor, las decisiones de arquitectura con sus alternativas y una placa con las tecnologías | 2:15 | 1:30 | 1:00 |
 | Parada 1 · Cargar la donación | Caso de uso de carga; agregado Donación; pantalla del donante; controlador, servicio, repositorio y su tabla | 4:00 | 3:00 | 2:00 |
 | Parada 2 · Normalizar y segmentar | Regla de normalización; ítems normalizados y segmentadores; la donación ya partida en administración | 3:00 | 2:00 | 1:30 |
 | Parada 3 · Proponer la asignación | Necesidades de las entidades; algoritmos de asignación; aprobar una propuesta en pantalla | 4:30 | 3:00 | 2:30 |
@@ -74,7 +74,7 @@ mapa. Cada capítulo abre con un material distinto.
 
 | Escena | Qué se muestra | 30 | 20 | 15 |
 |---|---|---:|---:|---:|
-| Apertura sobre el mapa | Producto, requerimientos por actor y stack, señalados sobre el diagrama de componentes | 2:30 | 1:45 | 1:15 |
+| Apertura sobre el mapa | Producto, requerimientos por actor, decisiones de arquitectura con sus alternativas y stack, señalados sobre el diagrama de componentes | 2:30 | 1:45 | 1:15 |
 | Zoom a Donaciones | Manda el modelo de objetos: agregados, estados de la donación y cómo se guardan | 5:00 | 3:15 | 2:30 |
 | Zoom a Logística | Manda la secuencia: de la aprobación a la entrega, con documentos en MongoDB | 4:30 | 3:00 | 2:15 |
 | Zoom a Incentivos | Manda la demo: misiones y ranking | 3:00 | 2:00 | 1:30 |
@@ -87,8 +87,8 @@ mapa. Cada capítulo abre con un material distinto.
 
 - **A favor:** cada integrante habla del servicio que más conoce. El mapa orienta todo el tiempo y el
   zoom tiene un motivo. Sirve de índice: los capítulos se pueden marcar con tiempos.
-- **En contra:** lo que cruza servicios se parte, por eso lleva un capítulo propio de integración. Seis
-  capítulos con la misma forma cansan: cada uno tiene que abrir con otro material. La demo queda
+- **En contra:** lo que cruza servicios se parte, por eso lleva un capítulo propio de integración. Cinco
+  capítulos de servicio con la misma forma cansan: cada uno tiene que abrir con otro material. La demo queda
   repartida entre capítulos.
 
 ## 2. Qué se ve en pantalla

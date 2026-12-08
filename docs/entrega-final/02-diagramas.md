@@ -7,20 +7,28 @@
 
 `[OBSERVED]` Hoy hay 20 láminas en [`docs/arquitectura/diagramas/`](../arquitectura/diagramas/README.md):
 ocho de clases, cinco de datos, cuatro de secuencia, dos de componentes y una de despliegue. Los conteos
-de la tabla salen de contar las declaraciones y las relaciones en la fuente de cada lámina, en la rama
-`ENTREGA_7`. `[PROPOSED]` La columna «Qué hacer» es la propuesta de partición.
+de la tabla salen de contar las declaraciones en la fuente de cada lámina, en la rama `ENTREGA_7`; los
+mensajes de las otras tres secuencias son un conteo aproximado. `[PROPOSED]` La columna «Qué hacer»
+aplica el criterio de más abajo: es una estimación, no un plan cerrado.
 
-| Lámina | Elementos | Relaciones | Qué hacer |
-|---|---:|---:|---|
-| Clases de Donaciones | 104 en 14 paquetes | 104 | Un mapa de paquetes y seis láminas de detalle |
-| Clases del cliente liviano | 68 | 90 | Una de capas y dos de detalle |
-| Clases de Logística | 51 | 67 | Un mapa y tres de detalle |
-| Clases de la biblioteca común | 47 | 51 | Dos láminas |
-| Entidad-relación de Donaciones | 35 | 41 | Tres láminas por tema |
-| Clases de Notificaciones | 32 | 29 | Dos láminas |
-| Clases de Incentivos | 31 | 41 | Dos láminas |
-| Secuencia de la aprobación a la entrega | 13 participantes | 52 mensajes | Tres secuencias encadenadas |
-| Las otras 12 | 32 o menos | | Revisar letra y cruces; no se parten |
+| Lámina | Elementos | Qué hacer |
+|---|---:|---|
+| Clases de Donaciones | 104 en 14 paquetes | Un mapa de paquetes y unas nueve láminas de detalle |
+| Clases del cliente liviano | 68 | Una de capas y unas seis de detalle |
+| Clases de Logística | 51 | Un mapa y unas cinco de detalle |
+| Clases de la biblioteca común | 47 | Cuatro láminas |
+| Entidad-relación de Donaciones | 35 tablas | Tres láminas por tema |
+| Clases de Notificaciones | 32 | Tres láminas |
+| Clases de Incentivos | 31 | Tres láminas |
+| Clases del gateway | 20 | Dos láminas |
+| Secuencia de la aprobación a la entrega | 52 mensajes, 13 participantes | Cuatro secuencias encadenadas |
+| Las otras tres secuencias | Entre 25 y 40 mensajes | Dos o tres secuencias encadenadas cada una |
+| Las otras 8 | 13 o menos en clases y datos; 32 en componentes y 27 en despliegue | Revisar letra y cruces; no se parten |
+
+`[INFERRED]` Aplicar el criterio a las 20 láminas da entre 55 y 60. Rehacerlas todas no entra en una
+semana. El grupo decide si se rehacen solo las que salen en el video y las demás se entregan como
+están, con la letra y los cruces revisados (ver
+[preguntas al grupo](03-entregables-calendario-preguntas.md#preguntas-al-grupo)).
 
 El problema principal es la cantidad de cosas por lámina. La de clases de Donaciones mide 6941 × 4325
 píxeles. `[INFERRED]` Llevada a un cuadro de video de 1920 × 1080, la letra queda de unos dos píxeles de alto.
@@ -36,7 +44,7 @@ Esto se cruza con las tres críticas de la entrega 7:
 ## Criterio para rehacerlas
 
 1. Cada lámina responde una pregunta. Si responde dos, son dos láminas.
-2. Hasta 12 clases propias por lámina y hasta 15 mensajes por secuencia. Las secuencias largas se
+2. Alrededor de 12 clases o tablas propias por lámina y de 15 mensajes por secuencia. Las secuencias largas se
    encadenan con marcos de referencia (`ref`).
 3. Proporción de pantalla (16:9), para que entren enteras en el video sin achicarse.
 4. El color marca una sola cosa por lámina (la raíz del agregado, los participantes de un patrón). El
@@ -63,7 +71,8 @@ dibuja las dos primeras con el contenido real de la lámina actual.
   paquetes en gris y la raíz del agregado con borde grueso. Responde qué guarda una donación.
 
 Láminas de detalle que seguirían para Donaciones: personas y donantes; normalización y segmentación;
-donación independiente y sus estados; necesidades; propuestas y algoritmos de asignación.
+donación independiente y sus estados; necesidades; propuestas y algoritmos de asignación. Los temas
+que pasen de 12 clases se vuelven a partir; por eso la tabla estima unas nueve.
 
 ## Herramientas
 
