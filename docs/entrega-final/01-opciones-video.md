@@ -1,6 +1,6 @@
 # Opciones para el video de la entrega final
 
-> **Estado:** `[PROPOSED]` — opciones para votar. Los tiempos son una propuesta: la duración la define
+> **Estado:** `[PROPOSED]`: opciones para votar. Los tiempos son una propuesta: la duración la define
 > el profesor (ver [preguntas](03-entregables-calendario-preguntas.md#preguntas-al-profesor)).
 > Las maquetas de cada opción están en <https://claude.ai/artifact/Nz1eef5fdYi1W44YRJcFhg>.
 
@@ -18,7 +18,7 @@ juntos el requisito, el diseño, la pantalla y el código de ese tramo.
 |---|---|---:|---:|---:|
 | Apertura | Qué es DonaTrack, quiénes somos y el recorrido | 0:45 | 0:30 | 0:30 |
 | Requerimientos y stack | Casos de uso por actor y una placa con las tecnologías | 2:15 | 1:30 | 1:00 |
-| Parada 1 · Cargar la donación | Caso de uso de carga; agregado Donación; pantalla del donante; controlador, servicio y repositorio | 4:00 | 3:00 | 2:00 |
+| Parada 1 · Cargar la donación | Caso de uso de carga; agregado Donación; pantalla del donante; controlador, servicio, repositorio y su tabla | 4:00 | 3:00 | 2:00 |
 | Parada 2 · Normalizar y segmentar | Regla de normalización; ítems normalizados y segmentadores; la donación ya partida en administración | 3:00 | 2:00 | 1:30 |
 | Parada 3 · Proponer la asignación | Necesidades de las entidades; algoritmos de asignación; aprobar una propuesta en pantalla | 4:30 | 3:00 | 2:30 |
 | Parada 4 · Entregar | Secuencia de la aprobación a la entrega; proveedores de logística, outbox y RabbitMQ; ruta y recepción; documentos en MongoDB | 5:30 | 3:30 | 2:30 |
@@ -63,40 +63,40 @@ código.
 
 - **A favor:** calza uno a uno con la consigna. Se produce en tres frentes en paralelo y la demo se graba
   de una sola vez. Es el más fácil de recortar.
-- **En contra:** el primer acto son once minutos seguidos de documentos, que es donde más riesgo hay de
+- **En contra:** el primer acto son unos diez minutos seguidos de documentos, que es donde más riesgo hay de
   repetir la crítica de la entrega 7. El mismo tema se ve tres veces, separado por varios minutos. Con
   nueve voces en tres actos, a varios les toca hablar de algo que no hicieron.
 
 ### C. Mapa y zoom
 
-El diagrama de componentes es el menú. El video entra por zoom a cada servicio, lo recorre y vuelve al
+El diagrama de componentes es la pantalla de inicio. El video entra por zoom a cada servicio, lo recorre y vuelve al
 mapa. Cada capítulo abre con un material distinto.
 
 | Escena | Qué se muestra | 30 | 20 | 15 |
 |---|---|---:|---:|---:|
 | Apertura sobre el mapa | Producto, requerimientos por actor y stack, señalados sobre el diagrama de componentes | 2:30 | 1:45 | 1:15 |
-| Zoom a Donaciones | Manda el modelo de objetos: agregados y estados de la donación | 5:00 | 3:15 | 2:30 |
+| Zoom a Donaciones | Manda el modelo de objetos: agregados, estados de la donación y cómo se guardan | 5:00 | 3:15 | 2:30 |
 | Zoom a Logística | Manda la secuencia: de la aprobación a la entrega, con documentos en MongoDB | 4:30 | 3:00 | 2:15 |
 | Zoom a Incentivos | Manda la demo: misiones y ranking | 3:00 | 2:00 | 1:30 |
 | Zoom a Notificaciones | Manda el código: canales y adaptadores | 3:00 | 2:00 | 1:30 |
 | Zoom a la entrada | Cliente liviano, gateway y autenticación: ingreso, pantallas y controladores | 4:30 | 3:00 | 2:15 |
 | Un pedido que cruza el mapa | Integración: eventos, outbox y la traza de un pedido de punta a punta | 3:30 | 2:15 | 1:45 |
 | Debajo del mapa | Despliegue y observabilidad | 3:00 | 2:00 | 1:30 |
-| Cierre | Qué quedó afuera y los cuatro enlaces | 1:00 | 0:45 | 0:30 |
+| Cierre | Organización del repositorio, qué quedó afuera y los cuatro enlaces | 1:00 | 0:45 | 0:30 |
 | **Total** | | **30:00** | **20:00** | **15:00** |
 
 - **A favor:** cada integrante habla del servicio que más conoce. El mapa orienta todo el tiempo y el
   zoom tiene un motivo. Sirve de índice: los capítulos se pueden marcar con tiempos.
 - **En contra:** lo que cruza servicios se parte, por eso lleva un capítulo propio de integración. Seis
-  capítulos con la misma forma cansan: cada uno tiene que abrir con otro material. La demo queda en
-  pedazos.
+  capítulos con la misma forma cansan: cada uno tiene que abrir con otro material. La demo queda
+  repartida entre capítulos.
 
 ## 2. Qué se ve en pantalla
 
 | Opción | Idea | A favor | En contra |
 |---|---|---|---|
 | 1. Material real con marcas | No hay diapositivas. Se graba el documento de Drive, el diagrama y el editor de código tal como son; encima van solo las marcas (zoom, recuadro, foco). Las placas quedan para abrir cada bloque. | Es lo que pide la consigna. No hay nada que pueda verse armado con plantilla. Es el que menos horas de diseño lleva. | Los documentos y diagramas tienen que estar prolijos antes de grabar. Un documento con mucho texto se lee mal en pantalla. Menos control del ritmo. |
-| 2. Láminas con la marca del producto | Entre la demo y el código van láminas con el verde y el crema del cliente liviano. Cada tipo de contenido tiene su propia composición. | El video y el producto se ven como una sola cosa. Control total de lo que aparece. Resume mejor una decisión. | Es el formato que el profesor criticó. Lleva horas de diseño por lámina. Aleja la documentación real. |
+| 2. Láminas con la marca del producto | Entre la demo y el código van láminas con el verde y el crema del cliente liviano. Cada tipo de contenido tiene su propia composición. | El video y el producto se ven como una sola cosa. Se decide todo lo que aparece. Resume mejor una decisión. | Es el formato que el profesor criticó. Lleva horas de diseño por lámina. Aleja la documentación real. |
 | 3. Pizarra que se arma | Cada diagrama aparece de a una pieza, al ritmo de la voz; lo que falta se ve en gris. El código entra al lado de la pieza que implementa. | Responde a la crítica de que un diagrama no se entiende de un vistazo. Obliga a explicarlo en orden. | Es el más caro de editar. Pide diagramas exportados en capas. Rinde para cinco o seis diagramas. |
 
 Se pueden combinar: una base para todo el video y la pizarra solo para los diagramas más cargados.
@@ -160,22 +160,23 @@ integrante corrige su fila.
 | Aylén | Logística, tableros y alertas | Observabilidad: tableros y alertas | 2:15 | Observabilidad, pruebas y cierre | 3:20 |
 | **Total** | | | **30:00** | | **30:00** |
 
-- **Por aporte:** nadie explica algo que no conoce y aguanta mejor las preguntas de la defensa; los
-  tiempos quedan desparejos y depende de que el historial refleje bien quién hizo qué.
-- **Equitativo:** todos participan lo mismo y es más simple de ensayar y de recortar; a algunos les toca
-  estudiar un tema ajeno.
+| Opción | A favor | En contra |
+|---|---|---|
+| 1. Por aporte | Nadie explica algo que no conoce. Responde mejor las preguntas de la defensa. | Los tiempos quedan desparejos. Depende de que el historial refleje bien quién hizo qué. |
+| 2. Equitativo | Todos participan lo mismo, a la vista. Es más simple de ensayar y de recortar. | A algunos les toca estudiar un tema ajeno. Los temas chicos se estiran y los grandes se aprietan. |
 
 `[INFERRED]` Para el guion: a unas 140 palabras por minuto, 3:20 son unas 470 palabras. No hay fuente
 para ese ritmo; conviene que cada uno se cronometre leyendo un minuto.
 
 ## 6. Quién edita y con qué
 
-`[OBSERVED]` Precios y límites según la página de cada herramienta al 2026-12-08.
+`[OBSERVED]` Precios y límites según la página de cada herramienta al 2026-12-08. `[PROPOSED]` La
+valoración a favor y en contra es del grupo.
 
 | Opción | Idea | A favor | En contra |
 |---|---|---|---|
 | 1. Por código | Una hoja de marcas dice, escena por escena, qué archivo va, de qué segundo a cuál, dónde se hace zoom y qué recuadro entra. El video se arma con ffmpeg a partir de esa hoja. | Si alguien regraba su voz, se vuelve a generar. Zooms y rótulos salen iguales. No depende de que alguien sepa editar. | No hay vista previa en vivo. Las zonas de zoom se miden en píxeles. |
-| 2. Editor a mano | Una o dos personas montan todo en un editor. [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve) es gratis hasta 3840 × 2160. | Se ajusta mirando y escuchando. | Una sola persona es cuello de botella. Si nadie editó antes, hay que aprender esta semana. |
+| 2. Editor a mano | Una o dos personas montan todo en un editor. [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve) es gratis hasta 3840 × 2160. | Se ajusta mirando y escuchando. | Si edita una sola persona, todo depende de su tiempo. Si nadie editó antes, hay que aprender esta semana. |
 | 3. Grabador con zoom automático | La demo se graba con una extensión del navegador que hace zoom donde se hace clic. [Cursorful](https://cursorful.com/) es gratis, sin marca de agua y para uso no comercial. Después se pegan los tramos. | La demo sale con zoom sin editar. Cada uno puede grabar su tramo. | Como extensión, no sigue lo que pasa fuera del navegador. El zoom va adonde se hizo clic. |
 
 Otras herramientas vistas:

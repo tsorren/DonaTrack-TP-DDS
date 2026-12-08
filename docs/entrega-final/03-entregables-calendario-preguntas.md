@@ -1,17 +1,18 @@
 # Entregables, calendario y preguntas pendientes
 
-> **Estado:** `[PROPOSED]` — el inventario es lo observado en la rama `ENTREGA_7` el 2026-12-08; el
+> **Estado:** `[PROPOSED]`: el inventario es lo observado en la rama `ENTREGA_7` el 2026-12-08; el
 > calendario y las preguntas son propuestas.
 
 ## Estado de los cuatro enlaces
 
-`[OBSERVED]` Lo que existe en el repositorio frente a lo que pide la consigna.
+`[OBSERVED]` Lo que existe en el repositorio frente a lo que pide la consigna. `[PROPOSED]` Las columnas
+«Falta» y «Estado» son la lectura del grupo.
 
 ### 1. Carpeta de Drive con la documentación
 
 | Pide | Hay | Falta | Estado |
 |---|---|---|---|
-| Modelo de casos de uso | El diagrama de la entrega 1, en PDF ([`docs/entregas/1/diagramas/`](../entregas/README.md)). | Ponerlo al día con lo que se construyó después. No hay fuente editable. | Rehacer |
+| Modelo de casos de uso | El diagrama de la entrega 1, en PDF ([`docs/entregas/1/diagramas/`](../entregas/1/diagramas/)). | Ponerlo al día con lo que se construyó después. No hay fuente editable. | Rehacer |
 | Modelo de objetos | Ocho láminas de clases ([índice](../arquitectura/diagramas/README.md)). | Partirlas ([02](02-diagramas.md)). | Rehacer |
 | Modelo de datos | Cinco láminas: tres relacionales, los documentos de Logística y las sesiones del cliente. | Partir la de Donaciones. | Ajustar |
 | Secuencia, componentes y despliegue | Cuatro secuencias, componentes y despliegue. | Partir las secuencias largas. | Ajustar |
@@ -31,7 +32,7 @@
 
 | Pide | Hay | Falta | Estado |
 |---|---|---|---|
-| Enlace al sitio | Despliegue en Docker Swarm (`scripts/swarm/`) y una [demo pública por túnel](../testing/demo-publica-tunel.md) que depende de una PC encendida. | Decidir cuál se usa y quién lo sostiene. Si no queda prendido, la consigna permite verlo en la defensa. | Decidir |
+| Enlace al sitio | Despliegue en Docker Swarm (`scripts/swarm/`), usado en la defensa de la entrega 7, y una [demo pública por túnel](../testing/demo-publica-tunel.md) que depende de una PC encendida. | Decidir cuál se usa y quién lo sostiene. Si no queda prendido, la consigna permite verlo en la defensa. | Decidir |
 
 ### 4. Video
 
@@ -39,7 +40,7 @@ Nada grabado. Las opciones están en [01-opciones-video.md](01-opciones-video.md
 
 ## Calendario hacia atrás
 
-`[PROPOSED]` Apunta a enviar el lunes 14 a la mañana, con el martes 15 de margen. La tercera columna es
+`[PROPOSED]` Apunta a enviar el lunes 14 a la mañana, con el martes 15 de margen. La última columna es
 para el caso en que tres o cuatro personas lleven el armado y el resto solo grabe su voz.
 
 | Día | Si los nueve ponen horas | Si lo lleva un núcleo |
@@ -51,7 +52,7 @@ para el caso en que tres o cuatro personas lleven el armado y el resto solo grab
 | sáb 12 | El grupo mira el montaje y anota correcciones. Resto de las láminas. | Igual. |
 | dom 13 | Versión final. Subir el video. Abrir los cuatro enlaces desde una cuenta que no sea del grupo. | Igual. |
 | lun 14 | Enviar el correo a la mañana. | Igual. |
-| mar 15 | Margen. Cierra la ventana. | |
+| mar 15 | Margen. Último día para enviar. | |
 | mié 16, jue 17 | Defensa presencial, los nueve. | |
 
 ## Preguntas al profesor
