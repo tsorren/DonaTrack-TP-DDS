@@ -33,6 +33,7 @@ juntos el requisito, el diseño y su decisión, la pantalla y el código de ese 
 - **En contra:** las tres partes de la consigna quedan mezcladas; hace falta una marca fija en pantalla
   que diga qué parte se está viendo y un índice con tiempos. Quien narra una parada tiene que preparar
   diagrama, demo y código. Lo que no está en el camino de la donación entra aparte o queda afuera.
+  Las decisiones de arquitectura comparten escena con requerimientos y stack: tienen menos tiempo que en B.
 
 ### B. Tres actos
 
@@ -89,7 +90,8 @@ mapa. Cada capítulo abre con un material distinto.
   zoom tiene un motivo. Sirve de índice: los capítulos se pueden marcar con tiempos.
 - **En contra:** lo que cruza servicios se parte, por eso lleva un capítulo propio de integración. Cinco
   capítulos de servicio con la misma forma cansan: cada uno tiene que abrir con otro material. La demo queda
-  repartida entre capítulos.
+  repartida entre capítulos. Las decisiones de arquitectura van dentro de la apertura: tienen menos
+  tiempo que en B.
 
 ## 2. Qué se ve en pantalla
 

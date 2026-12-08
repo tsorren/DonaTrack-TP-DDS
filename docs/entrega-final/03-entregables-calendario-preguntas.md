@@ -49,7 +49,7 @@ para el caso en que tres o cuatro personas lleven el armado y el resto solo grab
 | mié 9 | Cada uno escribe el guion de su bloque. Se rehacen las láminas que salen en el video. Se decide dónde corre la demo. | El núcleo escribe todos los guiones; cada uno corrige el suyo. |
 | jue 10 | Se graba la pantalla sin audio: demo, código y documentos. Cada uno graba su voz. | El núcleo graba toda la pantalla; el resto graba solo la voz. |
 | vie 11 | Primer montaje. Carpeta de Drive armada. Script de la base. | La carpeta de Drive la arma alguien de fuera del núcleo. |
-| sáb 12 | El grupo mira el montaje y anota correcciones. Resto de las láminas. | Igual. |
+| sáb 12 | El grupo mira el montaje y anota correcciones. Resto de las láminas, según lo que decida el grupo (pregunta 7). | Igual. |
 | dom 13 | Versión final. Subir el video. Abrir los cuatro enlaces desde una cuenta que no sea del grupo. | Igual. |
 | lun 14 | Enviar el correo a la mañana. | Igual. |
 | mar 15 | Margen. Último día para enviar. | |
