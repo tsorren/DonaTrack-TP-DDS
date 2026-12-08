@@ -1,0 +1,76 @@
+# Entregables, calendario y preguntas pendientes
+
+> **Estado:** `[PROPOSED]` — el inventario es lo observado en la rama `ENTREGA_7` el 2026-12-08; el
+> calendario y las preguntas son propuestas.
+
+## Estado de los cuatro enlaces
+
+`[OBSERVED]` Lo que existe en el repositorio frente a lo que pide la consigna.
+
+### 1. Carpeta de Drive con la documentación
+
+| Pide | Hay | Falta | Estado |
+|---|---|---|---|
+| Modelo de casos de uso | El diagrama de la entrega 1, en PDF ([`docs/entregas/1/diagramas/`](../entregas/README.md)). | Ponerlo al día con lo que se construyó después. No hay fuente editable. | Rehacer |
+| Modelo de objetos | Ocho láminas de clases ([índice](../arquitectura/diagramas/README.md)). | Partirlas ([02](02-diagramas.md)). | Rehacer |
+| Modelo de datos | Cinco láminas: tres relacionales, los documentos de Logística y las sesiones del cliente. | Partir la de Donaciones. | Ajustar |
+| Secuencia, componentes y despliegue | Cuatro secuencias, componentes y despliegue. | Partir las secuencias largas. | Ajustar |
+| Documentación de API | Contratos OpenAPI de los cuatro servicios, esquema de GraphQL ([`docs/arquitectura/contratos/`](../arquitectura/contratos/)), [catálogo de endpoints](../generated/endpoints-catalog.md) y nueve flujos de Postman. | Exportarla a un formato que se lea sin abrir el repositorio. | Exportar |
+| Justificaciones de diseño | Unos 180 registros de decisión ([`docs/adr/`](../adr/README.md)), el documento de arquitectura de la entrega 4 y las justificaciones de la entrega 1. | Un documento corto con las diez o quince decisiones principales. | Resumir |
+| Bocetos de interfaz | Bocetos y mapa del sitio de la entrega 1, [mapa del sitio actual](../interfaz/mapa-del-sitio.md) y guía de pantallas. | Decidir si se suma el rediseño y juntarlo. | Juntar |
+| Casos de prueba | Pruebas automatizadas de integración, de punta a punta, de contrato y de carga ([portal](../testing/README.md)). | Un catálogo de casos escrito para leer. No existe. | Escribir |
+
+### 2. Código
+
+| Pide | Hay | Falta | Estado |
+|---|---|---|---|
+| Enlace a Git | El repositorio. | Definir qué rama se entrega: `ENTREGA_7` tiene 404 commits que `main` no tiene. El `Readme.md` de la raíz marca el cliente liviano como carpeta reservada y no nombra PostgreSQL, MongoDB, Keycloak, Redis ni GraphQL. | Ajustar |
+| Script de la base con datos de prueba | Migraciones por servicio (Donaciones 27, Logística 12, Notificaciones 6, Incentivos 5), script de esquemas y roles en `persistencia/init-db/` y un cargador de datos de demo en `demo/seeder/`. | Un script único con estructura y datos. Logística usa MongoDB, así que son dos formatos. | Armar |
+
+### 3. Software desplegado
+
+| Pide | Hay | Falta | Estado |
+|---|---|---|---|
+| Enlace al sitio | Despliegue en Docker Swarm (`scripts/swarm/`) y una [demo pública por túnel](../testing/demo-publica-tunel.md) que depende de una PC encendida. | Decidir cuál se usa y quién lo sostiene. Si no queda prendido, la consigna permite verlo en la defensa. | Decidir |
+
+### 4. Video
+
+Nada grabado. Las opciones están en [01-opciones-video.md](01-opciones-video.md). Falta definir dónde se sube.
+
+## Calendario hacia atrás
+
+`[PROPOSED]` Apunta a enviar el lunes 14 a la mañana, con el martes 15 de margen. La tercera columna es
+para el caso en que tres o cuatro personas lleven el armado y el resto solo grabe su voz.
+
+| Día | Si los nueve ponen horas | Si lo lleva un núcleo |
+|---|---|---|
+| mar 8 | Votar las opciones. Mandar las preguntas al profesor. | Igual. |
+| mié 9 | Cada uno escribe el guion de su bloque. Se rehacen las láminas que salen en el video. Se decide dónde corre la demo. | El núcleo escribe todos los guiones; cada uno corrige el suyo. |
+| jue 10 | Se graba la pantalla sin audio: demo, código y documentos. Cada uno graba su voz. | El núcleo graba toda la pantalla; el resto graba solo la voz. |
+| vie 11 | Primer montaje. Carpeta de Drive armada. Script de la base. | La carpeta de Drive la arma alguien de fuera del núcleo. |
+| sáb 12 | El grupo mira el montaje y anota correcciones. Resto de las láminas. | Igual. |
+| dom 13 | Versión final. Subir el video. Abrir los cuatro enlaces desde una cuenta que no sea del grupo. | Igual. |
+| lun 14 | Enviar el correo a la mañana. | Igual. |
+| mar 15 | Margen. Cierra la ventana. | |
+| mié 16, jue 17 | Defensa presencial, los nueve. | |
+
+## Preguntas al profesor
+
+1. ¿Qué duración espera para el video? ¿Hay un máximo? El grupo estima 30 minutos.
+2. ¿Tienen que hablar los nueve en el video? ¿Hace falta que se los vea en cámara?
+3. Las 48 horas hábiles para la defensa, ¿se cuentan desde que se manda el correo?
+4. Si el sitio no queda accesible todo el tiempo, ¿alcanza con la demo grabada sobre el despliegue y
+   mostrarlo en la defensa?
+5. ¿En qué formato prefiere la documentación en Drive: PDF, o también vale el enlace al repositorio?
+6. El script de la base, ¿puede ser uno por servicio? Tres servicios usan PostgreSQL y uno MongoDB.
+7. ¿Dónde prefiere que se suba el video: YouTube sin listar o Drive?
+8. De la devolución de la entrega 7, ¿qué diagramas le resultaron más difíciles de leer?
+
+## Preguntas al grupo
+
+1. ¿Cuántas horas puede poner cada uno entre el miércoles 9 y el domingo 13, y qué días?
+2. ¿Quién tiene un micrófono decente o auriculares con micrófono?
+3. ¿Quién puede dejar el producto corriendo para grabar la demo, y en qué máquina?
+4. ¿Alguien editó video antes?
+5. ¿Cada uno está de acuerdo con su fila del reparto?
+6. ¿Qué días de la semana que viene puede cada uno ir a la defensa?
