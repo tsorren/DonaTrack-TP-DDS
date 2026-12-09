@@ -15,7 +15,7 @@ abre con el enlace.
 | Documento | Qué tiene |
 |---|---|
 | [01-opciones-video.md](01-opciones-video.md) | Estructura del video (tres opciones con tiempos por escena), qué se ve en pantalla, recursos y transiciones, voces, reparto y edición. |
-| [02-diagramas.md](02-diagramas.md) | Diagnóstico de las 20 láminas, criterio para rehacerlas, plan de partición y herramientas comparadas. |
+| [02-diagramas.md](02-diagramas.md) | Diagnóstico de las 20 láminas, criterio para rehacerlas, plan de partición, herramientas comparadas y las 16 láminas hechas para el video. |
 | [03-entregables-calendario-preguntas.md](03-entregables-calendario-preguntas.md) | Estado de los cuatro enlaces, calendario hacia atrás y preguntas para el profesor y para el grupo. |
 
 ## Qué pide la consigna

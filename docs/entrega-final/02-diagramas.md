@@ -1,6 +1,8 @@
 # Diagramas de la entrega final: diagnóstico y opciones
 
-> **Estado:** `[PROPOSED]`: criterio y opciones para votar; ninguna lámina se rehízo todavía.
+> **Estado:** el diagnóstico, la muestra y la comparación de herramientas quedan como se votaron el
+> 2026-12-08 (`[PROPOSED]`). El 2026-12-09 se eligió cómo dibujar y se hicieron las 16 láminas del
+> video: ver [Lo que se decidió y lo que se hizo](#lo-que-se-decidió-y-lo-que-se-hizo).
 > La lámina de muestra (antes y después) está dibujada en <https://claude.ai/artifact/Nz1eef5fdYi1W44YRJcFhg>.
 
 ## Diagnóstico
@@ -44,14 +46,22 @@ Esto se cruza con las tres críticas de la entrega 7:
 ## Criterio para rehacerlas
 
 1. Cada lámina responde una pregunta. Si responde dos, son dos láminas.
-2. Alrededor de 12 clases o tablas propias por lámina y de 15 mensajes por secuencia. Las secuencias largas se
-   encadenan con marcos de referencia (`ref`).
+2. Alrededor de 12 clases o tablas propias por lámina y de 10 mensajes por secuencia (con la letra a
+   16 píxeles no entran más). Una secuencia larga se parte por sus secciones: cada lámina lleva el
+   nombre de la sección en el marco `sd` y conserva la numeración de la fuente, así se ve dónde sigue.
 3. Proporción de pantalla (16:9), para que entren enteras en el video sin achicarse.
-4. El color marca una sola cosa por lámina (la raíz del agregado, los participantes de un patrón). El
-   resto va en blanco y negro.
-5. Solo notación UML. Las clases de otros paquetes entran con nombre calificado
-   (`PERSONAS::Direccion`) y las referencias por identificador, como dependencia.
+4. El color dice qué tipo de elemento es, con la paleta que el equipo ya usa en Lucid: rosa, clase
+   concreta o componente propio; verde, abstracta o interfaz; celeste, enumerado o subdocumento;
+   amarillo, servicio de dominio (y el navegador en componentes y despliegue); gris, lo que es de otro paquete o de infraestructura. Ningún dato
+   depende solo del color: también va en el estereotipo o en el nombre calificado. Hasta el
+   2026-12-09 este punto decía «el color marca una sola cosa por lámina y el resto va en blanco y
+   negro»; cambió al elegirse la variante «Paleta del equipo».
+5. Solo notación UML en clases, paquetes, componentes, secuencias y despliegue. Las clases de otros
+   paquetes entran con nombre calificado (`PERSONAS::Direccion`) y las referencias por identificador,
+   como dependencia. Las láminas de datos son DER y usan la notación del DER (pata de gallo), como la
+   fuente.
 6. Las notas las escribe quien presenta la lámina, con sus palabras, y dicen algo del diseño.
+7. Arriba a la derecha queda libre un cuadrado de 284 píxeles para la cámara de quien presenta.
 
 ## Lámina de muestra
 
@@ -91,3 +101,53 @@ con puertos ni despliegue. Excalidraw sirve para croquis, no para UML formal.
 
 `[PROPOSED]` Paso siguiente: dibujar la misma lámina de muestra con PlantUML y con D2 (la opción 3 parte de lo que genere cualquiera de las dos) y comparar el
 resultado real antes de rehacer el resto. Instalar D2 necesita el visto bueno del grupo.
+
+## Lo que se decidió y lo que se hizo
+
+`[OBSERVED]` Decisiones de Tade del 2026-12-09, con los votos del grupo a la vista:
+
+- Se rehacen solo las láminas que entran en el video. Las demás se entregan como están.
+- Variante «Paleta del equipo»: los colores que el equipo ya usa en Lucid, con relleno claro y borde
+  del mismo tono.
+- Las láminas se dibujan por coordenadas, sin acomodo automático. Las hace un generador propio en
+  Node, sin dependencias, que no usa PlantUML ni D2: ninguna de las tres opciones de la tabla de
+  arriba. De cada archivo de datos salen un SVG y, salvo en las secuencias, un `.drawio` editable.
+- Cada lámina deja libre el cuadrado de la cámara.
+
+`[VERIFIED]` Hay 16 láminas de 1920 × 1080. `node generar.mjs --capturar` las genera sin avisos:
+revisa márgenes, el cuadrado de la cámara, líneas que cruzan cajas y el ancho de cada texto, medido en
+el navegador. `node cotejar.mjs` compara cada una con su fuente PlantUML y las 16 coinciden. Lo que
+una lámina deja afuera a propósito sale listado; es la última columna.
+
+| Lámina | Fuente | Qué muestra | Qué deja afuera |
+|---|---|---|---|
+| `donacion` | `donaciones/clases-donaciones.puml` | Clases del paquete `DONACIONES`: 15 clases, 14 relaciones | La agregación de `AgregadoConEventos` a `EventoDeDominio`. Agrega el rótulo «por id» a una dependencia |
+| `donaciones-paquetes` | la misma | Los 13 paquetes del dominio y sus 20 dependencias | El paquete externo de la biblioteca común |
+| `donaciones-tablas` | `donaciones/der-donaciones.puml` | 6 de las 35 tablas: la donación, sus ítems, la normalización y la donación independiente | Las 12 tablas vecinas (donante, depósito, necesidad y otras) |
+| `incentivos-misiones` | `incentivos/clases-incentivos.puml` | La jerarquía de misiones y su fábrica: 9 clases | Los cuatro `reconstituir(...)`, con la marca `...` |
+| `incentivos-ranking` | la misma | El ranking mensual: 4 clases | `IRankingRepository` |
+| `notificaciones-medios` | `notificaciones/clases-notificaciones.puml` | Persona y sus medios de contacto: 6 clases | Cinco clases vecinas |
+| `componentes-entrada` | `sistema/componentes.puml` | Navegador, cliente liviano, gateway, Redis, Keycloak y los cuatro servicios | Bases, broker, archivos y observabilidad |
+| `componentes-datos` | la misma | Qué servicio usa PostgreSQL, MongoDB, RabbitMQ y MinIO | Entre las dos cubren 39 de las 50 conexiones; faltan observabilidad, N8N, la red social, el proveedor externo y el planificador |
+| `sec-entrega-1-aprobacion` | `secuencias/sec-donacion-entrega.puml` | Mensajes 1 a 10: la aprobación de la propuesta | |
+| `sec-entrega-2-relay` | la misma | Mensajes 11 a 18: el relay del outbox | |
+| `sec-entrega-3-logistica` | la misma | Mensajes 19 a 22: Logística recibe el comando | |
+| `sec-entrega-4-recepcion` | la misma | Mensajes 43 a 52: entrega recibida o no recibida | Los mensajes 23 a 42 (planificación, ruta asignada, en traslado y en puerta) no están en ninguna lámina |
+| `sec-ingreso-1` | `secuencias/sec-login-autorizacion.puml` | Mensajes 1 a 10: del pedido sin sesión al código de Keycloak | |
+| `sec-ingreso-2` | la misma | Mensajes 11 a 18: del código a la sesión | La nota sobre dónde viven la sesión y el token. Los mensajes 19 a 40 (el pedido autenticado) no están en ninguna lámina |
+| `logistica-documentos` | `logistica/der-logistica.puml` | Las colecciones `entregas` y `rutas` con sus cinco subdocumentos | Siete filas de `entregas`, con la marca `...`, y las otras cinco colecciones |
+| `despliegue` | `sistema/despliegue.puml` | Los nodos del Swarm y 16 de las 22 rutas | Seis rutas: cliente liviano a Keycloak (OIDC), el JWKS de los servicios y las del borde hacia sus bases, el broker y la observabilidad |
+
+`[OBSERVED]` El generador, los datos y las salidas todavía no están en el repositorio: están en la
+carpeta de trabajo `.claude/entrega-final/laminas/`.
+
+Queda abierto:
+
+- **El pedido autenticado** (22 mensajes, del navegador al servicio pasando por el gateway) no tiene
+  lámina. Dibujarlo lleva dos o tres más. La alternativa es contarlo sobre `componentes-entrada`.
+- **Los `.drawio`** están bien formados como XML, pero nadie los abrió en draw.io.
+- **`MisionFactory`** sale rosa porque en la fuente es una clase concreta; en Lucid el equipo pinta las
+  fábricas de amarillo.
+- **Servicio de dominio y Template Method** no tienen estereotipo en la fuente: hoy los distingue el
+  color y, en el caso del servicio, nada más.
+- En las secuencias, la caja de servicio de la fuente pasó a ser el estereotipo de cada participante.
