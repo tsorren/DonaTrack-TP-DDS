@@ -106,13 +106,23 @@ resultado real antes de rehacer el resto. Instalar D2 necesita el visto bueno de
 
 `[OBSERVED]` Decisiones de Tade del 2026-12-09, con los votos del grupo a la vista:
 
-- Se rehacen solo las láminas que entran en el video. Las demás se entregan como están.
+- Por ahora se rehacen solo las láminas que entran en el video. Qué pasa con las demás no está decidido.
 - Variante «Paleta del equipo»: los colores que el equipo ya usa en Lucid, con relleno claro y borde
   del mismo tono.
 - Las láminas se dibujan por coordenadas, sin acomodo automático. Las hace un generador propio en
   Node, sin dependencias, que no usa PlantUML ni D2: ninguna de las tres opciones de la tabla de
   arriba. De cada archivo de datos salen un SVG y, salvo en las secuencias, un `.drawio` editable.
 - Cada lámina deja libre el cuadrado de la cámara.
+
+`[PROPOSED]` Lo que sigue lo eligió quien armó las láminas y falta que Tade o el grupo lo confirmen:
+
+- **Las láminas de datos son DER con pata de gallo, no UML.** La regla del equipo es «solo notación
+  UML»; un DER no tiene notación UML propia y la fuente ya usa pata de gallo. La alternativa es
+  dibujarlas como clases con estereotipo «table»: son dos láminas para rehacer.
+- **Celeste para los subdocumentos** de MongoDB, además del estereotipo «subdocumento».
+- **Tope de 10 mensajes por secuencia** y partir por sección, en lugar de los 15 mensajes y los marcos
+  `ref` del criterio votado.
+- **Qué secuencias entran:** de la aprobación a la entrega (cuatro láminas) y el ingreso (dos).
 
 `[VERIFIED]` Hay 16 láminas de 1920 × 1080. `node generar.mjs --capturar` las genera sin avisos:
 revisa márgenes, el cuadrado de la cámara, líneas que cruzan cajas y el ancho de cada texto, medido en
@@ -143,8 +153,15 @@ carpeta de trabajo `.claude/entrega-final/laminas/`.
 
 Queda abierto:
 
-- **El pedido autenticado** (22 mensajes, del navegador al servicio pasando por el gateway) no tiene
-  lámina. Dibujarlo lleva dos o tres más. La alternativa es contarlo sobre `componentes-entrada`.
+- **El tercer recorrido del video no tiene lámina.** El bloque «un pedido que cruza el mapa» habla de
+  eventos, outbox y la traza de un pedido. Hay dos fuentes candidatas y ninguna se dibujó:
+  `sec-incentivos-notificaciones.puml` (28 mensajes; el mensaje 47 de `sec-entrega-4-recepcion` dice
+  «sigue en la lámina de Incentivos y Notificaciones») y la sección del pedido autenticado de
+  `sec-login-autorizacion.puml` (22 mensajes). Cada una lleva dos o tres láminas más.
+- **`sec-consulta-graphql.puml`** (35 mensajes) tampoco tiene lámina.
+- **Los estereotipos de los participantes** de las secuencias («Servicio de Donaciones», «base de
+  datos», «message broker») no salen de la fuente y el cotejo no los revisa. PostgreSQL lleva «base
+  de datos» en las láminas de la entrega y no en las del ingreso.
 - **Los `.drawio`** están bien formados como XML, pero nadie los abrió en draw.io.
 - **`MisionFactory`** sale rosa porque en la fuente es una clase concreta; en Lucid el equipo pinta las
   fábricas de amarillo.
