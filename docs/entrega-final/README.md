@@ -1,6 +1,8 @@
 # Entrega final: opciones para votar
 
-> **Estado:** `[PROPOSED]`: opciones para que el grupo vote; nada de esto está decidido.
+> **Estado:** `[PROPOSED]`: opciones para que el grupo vote. Lo único resuelto es cómo se dibujan los
+> diagramas: el 2026-12-09 se eligió la variante y se hicieron las 16 láminas del video
+> ([02](02-diagramas.md#lo-que-se-decidió-y-lo-que-se-hizo)).
 > **Fecha:** 2026-12-08 · **Ventana de entrega:** lunes 07/12 a martes 15/12 de 2026.
 
 Material de planificación de la entrega final del TP. Reúne lo que pide la consigna, las opciones para
