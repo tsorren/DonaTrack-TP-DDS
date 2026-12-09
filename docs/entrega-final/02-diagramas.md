@@ -168,6 +168,11 @@ Queda abierto:
 - **Los estereotipos de los participantes** de las secuencias («Servicio de Donaciones», «base de
   datos», «message broker») no salen de la fuente y el cotejo no los revisa. PostgreSQL lleva «base
   de datos» en las láminas de la entrega y no en las del ingreso.
+- **Lo que el cotejo no mira.** Compara nombres, miembros, relaciones con su sentido, multiplicidades
+  con su extremo, rótulos, y en las secuencias el número, origen, destino, tipo, texto, fragmento y
+  sección de cada mensaje. No mira la posición de las cajas ni los colores. El nombre de un componente
+  se compara por sus palabras, sin orden, porque la lámina pasa el rol al estereotipo. Las notas de
+  las secuencias se emparejan por texto, no por lugar.
 - **Los `.drawio`** están bien formados como XML, pero nadie los abrió en draw.io.
 - **`MisionFactory`** sale rosa porque en la fuente es una clase concreta; en Lucid el equipo pinta las
   fábricas de amarillo.
