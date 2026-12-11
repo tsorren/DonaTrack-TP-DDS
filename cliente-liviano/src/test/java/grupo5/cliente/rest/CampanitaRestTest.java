@@ -139,6 +139,23 @@ class CampanitaRestTest {
   }
 
   /** Sin cuenta del área, nada que pedir: la campanita queda vacía sin llamar al servicio. */
+  /**
+   * La entrega fallida y la vencida le llegan a la administración con el título de los otros roles.
+   */
+  @Test
+  void laEntregaFallidaYLaVencidaTienenSuTituloTambienParaLaAdministracion() {
+    assertThat(CampanitaRest.titulo(CampanitaRest.ADMIN, "ENTREGA_FALLIDA"))
+        .isEqualTo("La entrega tuvo un problema")
+        .isEqualTo(DonanteNotificacionesRest.titulo("ENTREGA_FALLIDA"))
+        .isEqualTo(EntidadNotificacionesRest.titulo("ENTREGA_FALLIDA"));
+    assertThat(CampanitaRest.titulo(CampanitaRest.ADMIN, "DONACION_VENCIDA"))
+        .isEqualTo("Donación vencida")
+        .isEqualTo(DonanteNotificacionesRest.titulo("DONACION_VENCIDA"));
+    assertThat(CampanitaRest.titulo(CampanitaRest.ADMIN, "DONANTE_REGISTRADO"))
+        .isEqualTo("Novedad");
+    assertThat(CampanitaRest.titulo(CampanitaRest.ADMIN, null)).isEqualTo("Novedad");
+  }
+
   @Test
   void sinCuentaDelAreaNoSePide() {
     CampanitaVista vista = adaptador.recientes("entidad", pedido);
