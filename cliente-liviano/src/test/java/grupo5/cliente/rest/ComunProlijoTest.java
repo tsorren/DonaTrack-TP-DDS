@@ -32,6 +32,11 @@ class ComunProlijoTest {
   }
 
   @Test
+  void elSignoSeguidoDeUnSaltoDeLineaTambienCierra() {
+    assertEquals("Llegó todo.\nGracias, vecinos", Comun.prolijo("Llegó todo .\nGracias , vecinos"));
+  }
+
+  @Test
   void sinTextoNoInventaNada() {
     assertNull(Comun.prolijo(null));
     assertEquals("", Comun.prolijo("   "));

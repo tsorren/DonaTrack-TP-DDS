@@ -147,7 +147,7 @@
               sello='Entrega confirmada', costado=false)}"></article>
         </li>
       </ul>
-      <p th:if="${conDatos and #lists.size(entregas) == 1}">Por ahora, la última es la única entrega confirmada del mes.</p>
+      <p th:if="${conDatos and #lists.size(entregas) == 1 and cuantas == 1}">Por ahora, la última es la única entrega confirmada del mes.</p>
       <p th:if="${sinEntregas}">Cuando una organización confirme una entrega, aparece acá con su foto.</p>
       <!--/* El error de la carga ya lo avisa el banner de «La última entrega confirmada»; acá se dice qué
              falta, sin repetir el banner ni su alerta. */-->
