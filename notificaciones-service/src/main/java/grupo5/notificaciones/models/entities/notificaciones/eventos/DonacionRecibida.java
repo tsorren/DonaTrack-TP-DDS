@@ -45,7 +45,8 @@ public class DonacionRecibida extends EventoDeDonacion {
   }
 
   /**
-   * La fecha del evento viaja en UTC, sin zona: el comprobante la pasa a la hora de Buenos Aires.
+   * La fecha del evento viaja sin zona y en la hora del servicio que la emite, que en los
+   * contenedores es UTC: el comprobante la pasa a la hora de Buenos Aires.
    */
   private String armarComprobante() {
     return "Comprobante de entrega: "

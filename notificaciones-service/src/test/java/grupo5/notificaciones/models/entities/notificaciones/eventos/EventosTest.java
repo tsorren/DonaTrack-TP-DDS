@@ -234,6 +234,25 @@ class EventosNotificablesTest {
   }
 
   @Test
+  void eventoDeDonacion_conDetalleQueTerminaEnEspacio_noDejaElEspacioAntesDelPunto() {
+    Persona donante = new Persona(UUID.randomUUID(), new ArrayList<>(), "Juan", TipoPersona.HUMANA);
+    Persona beneficiario =
+        new Persona(
+            UUID.randomUUID(), new ArrayList<>(), "Comedor Esperanza", TipoPersona.JURIDICA);
+
+    List<Notificacion> notificaciones =
+        new DonacionAsignada(donante, beneficiario, "10 cajas de leche ", TEST_DATE_TIME)
+            .generarNotificaciones();
+
+    assertEquals(
+        "Tu donación de 10 cajas de leche fue asignada a Comedor Esperanza.",
+        notificaciones.get(0).getMensaje());
+    assertEquals(
+        "Te asignamos una donación de Juan: 10 cajas de leche.",
+        notificaciones.get(1).getMensaje());
+  }
+
+  @Test
   void constructorEventoDeDonacion_conDetalleDonacionNulo_deberiaLanzarValidationException() {
     Persona donante = new Persona(UUID.randomUUID(), new ArrayList<>(), "Juan", TipoPersona.HUMANA);
     Persona beneficiario =

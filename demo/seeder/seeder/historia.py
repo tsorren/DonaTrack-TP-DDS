@@ -406,8 +406,8 @@ def _avisos(config: Config, mundo: Mundo) -> list[tuple]:
         if not ind.entidad:
             continue
         entidad = mundo.entidad(ind.entidad)
-        # Los avisos llevan solo la descripción (con su espacio final, como la manda Donaciones)
-        corto = f"{ind.descripcion} "
+        # Los avisos llevan solo la descripción (Notificaciones le saca el espacio final)
+        corto = ind.descripcion
         don, ent = donante.persona_id, entidad.persona_id
         asignada = ind.paso("ASIGNACION_REALIZADA").momento
         avisos.append((don, f"Tu donación de {corto} fue asignada a {entidad.razon_social}.",

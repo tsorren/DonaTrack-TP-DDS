@@ -185,7 +185,7 @@ public class AccesoController {
    * seguimiento del área de quien entra (Administración no tiene uno: va a su inicio). Sin sesión,
    * la cadena de seguridad pide ingresar y vuelve acá.
    */
-  @GetMapping("/seguimiento/{ruta}")
+  @GetMapping("/seguimiento/*")
   String seguimiento(@AuthenticationPrincipal OidcUser usuario) {
     return "redirect:"
         + UsuarioActual.desde(usuario.getClaims())
