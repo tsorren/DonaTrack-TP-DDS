@@ -31,6 +31,30 @@ lo que queda pendiente. El detalle de valores va en el código y en las capturas
 
 ## Decisiones
 
+### 2026-12-11 · portada · La portada vuelve a la composición de K, con los datos de verdad
+
+- **Decisión:** la portada lleva, de arriba abajo, el encabezado con las tres láminas y las abejas,
+  «Bajo tierra» con el texto a la izquierda, las raíces a la derecha y un árbol a medio crecer que
+  asoma sobre el borde de la tierra, las cifras en árboles, las entregas confirmadas del último mes
+  (su cuenta en frutos y las 3 últimas con foto) y el cierre. Salen «La última entrega confirmada»,
+  la frase «Cómo sabemos que llega» y la raíz numerada de «Cómo funciona». Revierte DA-22 del
+  [backlog de la guía](backlog-guia-al-codigo.md), que se había tomado sin respuesta del usuario.
+- **Alternativas:** seguir con A01 (la portada de la guía); K tal cual, con sus datos de ejemplo;
+  el híbrido largo, con «Cómo funciona», «Quién participa» y las preguntas. Para el árbol: uno
+  entero y grande en un hueco entre el encabezado y la tierra, uno intermedio, o ninguno.
+- **Por qué:** en el muestreo en prototipos sueltos (`explorar-ui`, para la demo de la entrega
+  final) el usuario prefirió la portada de K a la de A01 y eligió la versión corta («B2»), con el
+  brote chico; pidió que no fuera un árbol entero sino uno que todavía no lo es.
+- **Costo:** la portada deja de ser fiel a su arquetipo A01; el
+  [ADR «Huerta y galpón»](../adr/cliente-liviano/20261122-huerta-y-galpon-la-guia-como-sistema-visual-y-un-esqueleto-por-rol.md)
+  había dejado abierto qué pasaba con las piezas de K que la guía no dibuja. Lleva dos acciones
+  llenas (arriba y en el cierre) y vuelve a cargar `abejas.js`. El dibujo del brote es propio, no
+  de la diseñadora. Los 5 pasos de toda donación ya no están en la portada: quedan en Cómo funciona.
+- **Evidencia:** [360](evidencia/portada-b2/despues-publico-portada-360.jpg),
+  [1280](evidencia/portada-b2/despues-publico-portada-1280.jpg) y
+  [1920](evidencia/portada-b2/despues-publico-portada-1920.jpg) px.
+- **Quién decidió:** usuario.
+
 ### 2026-12-11 · armazón · La barra de filtros queda fija solo si es chica
 
 - **Decisión:** del componente listado queda fija, desde la tableta, solo la barra sin pliegue (la

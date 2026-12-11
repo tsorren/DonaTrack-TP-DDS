@@ -559,13 +559,6 @@
   color: var(--color-texto-suelo);
 }
 
-/* La tierra de la portada lleva los estratos del dibujo de la diseñadora: líneas finas y claras. */
-.huerta-tierra:not(.huerta-tierra--caja) {
-  background:
-    url("../../img/tierra-textura.svg") 0 0 / 260px,
-    var(--color-suelo);
-}
-
 .huerta-tierra-grilla {
   display: grid;
   gap: 1.5rem 3rem;
@@ -675,7 +668,8 @@
   order: 1;
 }
 
-.huerta-bajo-dibujo {
+.huerta-bajo-dibujo,
+.huerta-bajo-brote {
   display: none;
 }
 
@@ -1701,6 +1695,21 @@
   }
 }
 
+@media (min-width: 37.5em) {
+  /* El brote: un árbol a medio crecer que asoma sobre el borde de la tierra, justo donde nace el
+     tallo del dibujo (su x, 50,4 % del ancho). Decorativo. */
+  .huerta-bajo-brote {
+    position: absolute;
+    bottom: 100%;
+    left: 50.4%;
+    display: block;
+    width: calc(var(--espacio-6) - var(--espacio-0));
+    height: auto;
+    translate: -50% 0;
+    pointer-events: none;
+  }
+}
+
 @media (min-width: 53.75em) {
   .huerta-hero {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
@@ -1708,6 +1717,15 @@
 
   .huerta-tierra-grilla {
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+  }
+
+  /* La variante de la portada: el texto a la izquierda y el dibujo a la derecha. */
+  .huerta-tierra[data-lado="derecha"] .huerta-tierra-grilla {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
+  }
+
+  .huerta-tierra[data-lado="derecha"] .huerta-tierra-texto {
+    order: -1;
   }
 
   .huerta-tierra-texto {

@@ -177,19 +177,21 @@ class PublicoPaginasControllerTest {
     for (String ruta : List.of("/", "/publico-portada")) {
       mvc.perform(get(ruta))
           .andExpect(status().isOk())
-          .andExpect(content().string(containsString("<strong>7</strong> entregas confirmadas")))
+          .andExpect(content().string(containsString("<b>7</b> <span>Entregas confirmadas</span>")))
           .andExpect(
               content()
                   .string(
-                      containsString("y <strong>5</strong> donantes con al menos una donación.")))
+                      containsString("<b>5</b> <span>Donantes con al menos una donación</span>")))
+          // «Bajo tierra» cuenta las organizaciones con la cifra del mapa que da el puerto.
+          .andExpect(content().string(containsString("organizaciones: hoy son 3 en el mapa.")))
           .andExpect(content().string(not(containsString("1.284"))));
     }
   }
 
   /**
-   * A01 con las entregas del puerto: la última con su foto real (sin «Foto de ejemplo») y quien
-   * recibió es la organización (HG-03, DA-10); un fruto por entrega de la lista, con el período y
-   * la fecha que trae el puerto. Sin entregas, el vacío.
+   * La portada con las entregas del puerto: cada una con su foto real (sin «Foto de ejemplo») y
+   * quien recibió es la organización (HG-03, DA-10); un fruto por entrega de la lista, con el
+   * período y la fecha que trae el puerto. Sin entregas, el vacío.
    */
   @Test
   void laPortadaMuestraLasEntregasDelPuertoConUnFrutoPorCada() throws Exception {
@@ -248,7 +250,7 @@ class PublicoPaginasControllerTest {
         .andExpect(
             content().string(containsString("Todavía no hay entregas confirmadas este mes.")))
         .andExpect(content().string(not(containsString("class=\"etiqueta-entrega"))))
-        .andExpect(content().string(containsString("<strong>7</strong> entregas confirmadas")));
+        .andExpect(content().string(containsString("<b>7</b> <span>Entregas confirmadas</span>")));
   }
 
   @Test

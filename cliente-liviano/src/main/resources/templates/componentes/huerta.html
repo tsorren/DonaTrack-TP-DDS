@@ -92,10 +92,10 @@
       <em th:text="${resaltado}">en tu comunidad.</em></h1>
     <p class="huerta-bajada" th:text="${bajada}">Bajada.</p>
     <div class="huerta-acciones">
-      <a href="/publico-registro-donante" th:href="@{/publico-registro-donante}"
-         class="boton" data-tono="principal">Quiero donar</a>
-      <a href="/publico-registro-entidad" th:href="@{/publico-registro-entidad}"
-         class="boton" data-tono="secundario">Soy una organización</a>
+      <a class="boton" data-tono="principal" href="/publico-registro-donante"
+         th:href="@{/publico-registro-donante}">Quiero donar</a>
+      <a class="boton" data-tono="secundario" href="/publico-registro-entidad"
+         th:href="@{/publico-registro-entidad}">Soy una organización</a>
     </div>
   </div>
   <label th:replace="~{componentes/huerta :: pausa}"></label>
@@ -216,8 +216,14 @@
 </section>
 
 <!--/* Bajo tierra: lo donado se ramifica por categoría hasta cada tipo de entidad. El dibujo es una
-       muestra de los tipos, no datos: el texto lo dice. */-->
-<section th:fragment="raices" class="huerta-tierra" aria-labelledby="raices-titulo">
+       muestra de los tipos, no datos: el texto lo dice. Sin parámetros, el dibujo va a la izquierda,
+       como en K. Con nombre (la portada, 2026-12-11): lado='derecha' pone el texto a la izquierda y el
+       dibujo a la derecha cuando entran las dos columnas; brote=true asoma un árbol a medio crecer
+       sobre el borde de la tierra, donde nace el tallo; enElMapa es cuántas organizaciones hay en el
+       mapa, ya escrito (sin él, la frase no da número); titulo es el id del título, por si la página
+       muestra dos (por defecto, raices-titulo). */-->
+<section th:fragment="raices" class="huerta-tierra" aria-labelledby="raices-titulo"
+         th:aria-labelledby="${titulo ?: 'raices-titulo'}" th:data-lado="${lado}">
   <div class="huerta-tierra-grilla">
     <!--/* Cuarta ronda (2026-11-10): el dibujo de la diseñadora ("Bajo tierra.svg"). Un tallo que baja
            hasta el nudo grande y tres raíces gruesas, una por categoría, que se ramifican hasta cada tipo
@@ -248,6 +254,8 @@
            en HTML, puesta encima con porcentajes del dibujo. En el celular, la misma lista se ve como
            tres raíces apiladas, una debajo de la otra. */-->
     <div class="huerta-bajo">
+      <img th:if="${brote}" class="huerta-bajo-brote" src="/img/ilustraciones/brote-arbol.svg"
+           th:src="@{/img/ilustraciones/brote-arbol.svg}" alt="" width="64" height="96">
       <svg class="huerta-bajo-dibujo" viewBox="60 14 1650 1146" aria-hidden="true" focusable="false">
       <path class="huerta-bajo-raiz" d="M287.5 520.8c1.4 4.1 2.7 8.4 3.9 12.6c.6 2.5 1.1 5.2 1.6 7.7c.6 3 1.2 7.5 1.5 10.6c.4 3.3 .7 7.5 .7 10.8c-.3 3.5-1.7 6.9-2.5 10.3c-.9 3.1-2 7.3-3 10.2c-1.1 3-2.5 7.1-3.7 10c-1.3 2.9-2.9 6.9-4.3 9.7c-22.5 48.7-68.8 81.2-91.6 129.1c-5.2 11.1-8.8 22.8-10.7 34.9c-2 4-3.8 9.3-5.3 13.5c0 0-.5 1.1-.5 1.1l-.3 1.2s-.7 2.4-.7 2.4c-.5 1.8-2.4 7.5-2.9 9.6c-.8 3.3-1.6 6.6-2.6 10c-1.5-4-3.1-8.1-4.4-12.3c-2.7-9.4-4.6-19.2-5.1-29c4.2-28 17.6-54.4 34.4-76.5c30.8-40.8 72.3-76.1 81.4-128.5c1.3-2.7 2.8-6.1 3.9-8.8c1.9-4.2 3.7-9.6 5.3-13.9c1.8-4.8 3.1-9.8 4.9-14.7l0 0z"/>
       <path class="huerta-bajo-trazo" d="M565.7 341.6c-190.8-6-272.2 107.8-281.6 197.7"/>
@@ -304,32 +312,42 @@
     </div>
     <div class="huerta-tierra-texto">
       <p class="huerta-rotulo">Bajo tierra</p>
-      <h2 id="raices-titulo">Cada entrega <em>echa raíces.</em></h2>
+      <h2 id="raices-titulo" th:id="${titulo ?: 'raices-titulo'}">Cada entrega <em>echa raíces.</em></h2>
       <p>Lo que donás se ramifica por categoría y termina en comedores, merenderos, escuelas, clubes,
-        hogares y otras organizaciones: hoy son 46 en el mapa. Cada una pide lo que necesita y confirma lo que
-        recibe.</p>
+        hogares y otras organizaciones<th:block th:if="${enElMapa}" th:text="|: hoy son ${enElMapa} en el mapa|"></th:block>.
+        Cada una pide lo que necesita y confirma lo que recibe.</p>
       <p><a href="/publico-entidades" th:href="@{/publico-entidades}">Ver las organizaciones y lo que piden</a></p>
     </div>
   </div>
 </section>
 
 <!--/* Lo que ya dio frutos: una cifra por árbol, todos plantados en la misma línea de suelo. Con
-       ?escenario=vacio, lento o error, el aviso ocupa el lugar de las cifras. */-->
-<section th:fragment="cifras(estado, valores)" class="huerta-impacto" id="impacto" aria-labelledby="impacto-titulo">
+       estado vacio, lento o error, el aviso ocupa el lugar de las cifras; el error es el banner con
+       código de las públicas (U1), con su propio id. actualizado: la fecha del dato, ya escrita, o
+       null. volver: la ruta de la pantalla, para «Volver a cargar» y para el contacto. */-->
+<section th:fragment="cifras(estado, valores, actualizado, volver)" class="huerta-impacto" id="impacto"
+         aria-labelledby="impacto-titulo" th:aria-busy="${estado == 'lento'} ? 'true' : null">
   <header class="huerta-cabeza">
     <p class="huerta-rotulo">Impacto</p>
     <h2 id="impacto-titulo">Lo que ya <em>dio frutos.</em></h2>
-    <p class="huerta-bajada">Se cuenta con la confirmación de cada organización.<th:block th:if="${estado == ''}">
+    <p class="huerta-bajada">Se cuenta con la confirmación de cada organización.<th:block
+        th:if="${estado == '' and actualizado != null}" th:text="| Actualizado el ${actualizado}.|">
       Actualizado el 15 de octubre de 2026, 14:30.</th:block></p>
   </header>
   <p class="vacio" data-forma="filetes" th:if="${estado == 'vacio'}">Todavía no hay entregas confirmadas. Se
     cuentan cuando cada organización confirma lo que recibe.</p>
   <p class="cargando" role="status" th:if="${estado == 'lento'}">Cargando las cifras…</p>
-  <div class="vacio" data-forma="filetes" th:if="${estado == 'error'}" role="alert">
-    <p>No pudimos cargar las cifras. Probá de nuevo en unos minutos.</p>
-    <a href="" class="boton" data-tamano="chico">Volver a cargar</a>
-  </div>
-  <ul class="huerta-cifras" role="list" th:if="${estado == ''}">
+  <section th:if="${estado == 'error'}" class="banner" data-estado="error" role="alert"
+           aria-labelledby="cifras-error-titulo">
+    <h2 id="cifras-error-titulo">No pudimos cargar las cifras.</h2>
+    <p>Es un problema nuestro. Probá de nuevo en unos minutos; si sigue,
+      <a href="/publico-contacto?codigo=a1b2c3d4e5f6"
+         th:href="@{/publico-contacto(codigo='a1b2c3d4e5f6',volver=${volver})}">escribinos</a>
+      con este código.</p>
+    <p class="aviso-codigo">Código: <code>a1b2c3d4e5f6</code></p>
+    <a class="boton" data-tono="secundario" href="/publico-portada" th:href="@{${volver}}">Volver a cargar</a>
+  </section>
+  <ul class="huerta-cifras" role="list" th:if="${estado == '' and !#lists.isEmpty(valores)}">
     <!--/* Los tres árboles a la misma escala (el pino, el más alto, mide 10 rem) y apoyados en la línea
            de suelo: el ancho y el alto de cada uno salen de su viewBox (redondo 231,87 × 260,42,
            triangular 133,84 × 278,42, ovalado 101,24 × 230,98). */-->
@@ -540,10 +558,10 @@
        width="97" height="176">
   <h2 id="cierre-titulo">Mirá hasta dónde llega <em>lo que donás.</em></h2>
   <div class="huerta-acciones">
-    <a href="/publico-registro-donante" th:href="@{/publico-registro-donante}" class="boton"
-       data-tono="principal">Quiero donar</a>
-    <a href="/publico-registro-entidad" th:href="@{/publico-registro-entidad}" class="boton"
-       data-tono="secundario">Soy una organización</a>
+    <a class="boton" data-tono="principal" href="/publico-registro-donante"
+       th:href="@{/publico-registro-donante}">Quiero donar</a>
+    <a class="boton" data-tono="secundario" href="/publico-registro-entidad"
+       th:href="@{/publico-registro-entidad}">Soy una organización</a>
   </div>
 </section>
 
