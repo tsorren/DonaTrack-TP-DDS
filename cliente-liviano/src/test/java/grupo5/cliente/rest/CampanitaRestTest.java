@@ -138,7 +138,6 @@ class CampanitaRestTest {
     assertThat(vista.sinLeer()).isEqualTo(2);
   }
 
-  /** Sin cuenta del área, nada que pedir: la campanita queda vacía sin llamar al servicio. */
   /**
    * La entrega fallida y la vencida le llegan a la administración con el título de los otros roles.
    */
@@ -156,6 +155,7 @@ class CampanitaRestTest {
     assertThat(CampanitaRest.titulo(CampanitaRest.ADMIN, null)).isEqualTo("Novedad");
   }
 
+  /** Sin cuenta del área, nada que pedir: la campanita queda vacía sin llamar al servicio. */
   @Test
   void sinCuentaDelAreaNoSePide() {
     CampanitaVista vista = adaptador.recientes("entidad", pedido);

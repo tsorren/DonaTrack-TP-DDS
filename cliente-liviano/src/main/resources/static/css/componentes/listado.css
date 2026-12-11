@@ -218,8 +218,8 @@
    usuario del 2026-12-11, que acota R11-33): la que no tiene pliegue (solo la búsqueda, o la
    búsqueda y un campo), desde la tableta y con al menos 45 em de alto, sobre papel y con el filete
    abajo; el papel sube un poco para que entre la cabecera y la barra no se vea la lista. La barra
-   con dos campos o más no queda fija en ningún ancho: abierta llegaba a tapar un tercio de la
-   pantalla. En el celular no queda fija ninguna. Dentro de una tarjeta (Registrar donación)
+   con dos campos o más no queda fija en ningún ancho: abierta llegaba a ocupar hasta 387 px de
+   alto. En el celular no queda fija ninguna. Dentro de una tarjeta (Registrar donación)
    tampoco: lo fijo terminaría con la tarjeta. */
 @media (min-width: 37.5em) and (min-height: 45em) {
   .listado[data-pliegue="no"] {

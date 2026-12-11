@@ -221,7 +221,7 @@ class ArmazonFijoTest {
         false,
         pagina -> {
           // La barra del listado con pliegue no queda fija ni plegada ni abierta con «Filtros y
-          // orden»: se desplaza con la página (decisión del 2026-12-11, que acota R11-B04)
+          // orden»: se desplaza con la página (decisión del 2026-12-11, que acota R11-33)
           pagina.navigate(url("/admin-donantes"));
           assertThat(posicion(pagina, BARRA)).isNotEqualTo("sticky");
           pagina.locator(".listado-alternar").click();
@@ -230,7 +230,7 @@ class ArmazonFijoTest {
   }
 
   /**
-   * Decisión del usuario del 2026-12-11, que acota R11-B04: desde la tableta solo queda fija la
+   * Decisión del usuario del 2026-12-11, que acota R11-33: desde la tableta solo queda fija la
    * barra chica del componente listado, la que no tiene pliegue (la búsqueda sola o con un campo),
    * y entra en --medida-filtros-fijos (lo que deja libre el scroll-padding para que el foco no
    * quede debajo). La barra con dos campos o más se desplaza con la página en todos los anchos.
