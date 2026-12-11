@@ -265,9 +265,16 @@
   display: none;
 }
 
+/* Desde 56 em, la celda con un segundo renglón (`small`: qué pide la organización, la nota del
+   algoritmo) tiene un ancho mínimo: sin él, la tabla le deja el ancho de su palabra más larga y el
+   renglón baja palabra por palabra. */
 @media (min-width: 56em) {
   .tabla[data-forma="seleccion"] [data-columna="ancha"] {
     display: table-cell;
+  }
+
+  .tabla[data-forma="seleccion"] td:has(> small) {
+    min-width: calc(var(--medida-toque-minimo) * 4);
   }
 }
 
