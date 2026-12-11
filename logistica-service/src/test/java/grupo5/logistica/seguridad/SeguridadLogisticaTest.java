@@ -227,6 +227,18 @@ class SeguridadLogisticaTest {
   }
 
   @Test
+  void laFotoPublicaDeUnaEntregaNoPideToken() throws Exception {
+    when(fotosRecepcionService.urlFirmadaPublica(ENTREGA_AJENA, FOTO))
+        .thenReturn("http://minio.test/f");
+
+    pedir(get(ENTREGAS + "/" + ENTREGA_AJENA + "/fotos/" + FOTO + "/publica"), null)
+        .andExpect(status().isFound());
+    // La de siempre sigue pidiendo sesión
+    pedir(get(ENTREGAS + "/" + ENTREGA_AJENA + "/fotos/" + FOTO), null)
+        .andExpect(status().isUnauthorized());
+  }
+
+  @Test
   void laEntidadVeSuEntregaYSuHistorial() throws Exception {
     pedir(get(ENTREGAS + "/" + ENTREGA_PROPIA), "entidad").andExpect(status().isOk());
     pedir(get(ENTREGAS + "/" + ENTREGA_PROPIA + "/historial"), "entidad")

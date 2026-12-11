@@ -10,6 +10,8 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.ResponseEntity;
@@ -32,6 +34,10 @@ class PublicoRest implements PublicoPuerto {
   private static final String ENTREGAS = "Entregas confirmadas";
   private static final String ENTIDADES = "Organizaciones en el mapa";
   private static final String DONANTES = "Donantes con al menos una donación";
+
+  private static final String UUID = "([0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})";
+  private static final Pattern FOTO_DE_ENTREGA =
+      Pattern.compile("/api/entregas/" + UUID + "/fotos/" + UUID + "$");
 
   private static final int DIAS_DEL_MES = 30;
   private static final int DIAS_DE_LA_SEMANA = 7;
@@ -114,8 +120,18 @@ class PublicoRest implements PublicoPuerto {
         ANIO.format(dia),
         dia.toString(),
         semana,
-        d.fotos().getFirst(),
+        fotoPublica(d.fotos().getFirst()),
         "Foto de " + que + " que subió " + d.entidad() + " al confirmar la entrega");
+  }
+
+  /**
+   * La foto de una entrega llega con la dirección de Logística detrás del gateway, que el navegador
+   * no alcanza: se cambia por la ruta propia que la sirve ({@code FotosController}). Cualquier otra
+   * dirección queda como vino.
+   */
+  static String fotoPublica(String url) {
+    Matcher foto = FOTO_DE_ENTREGA.matcher(url == null ? "" : url);
+    return foto.find() ? "/fotos/" + foto.group(1) + "/" + foto.group(2) : url;
   }
 
   /** "del 8 al 15 de octubre de 2026", "del 16 de septiembre al 15 de octubre de 2026". */

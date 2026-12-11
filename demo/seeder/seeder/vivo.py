@@ -13,6 +13,7 @@ from __future__ import annotations
 import logging
 import time
 import uuid
+import zlib
 from datetime import date, datetime, timedelta, timezone
 
 from bson import Int64
@@ -181,7 +182,7 @@ class EnVivo:
                   reporte: dict | None = None) -> None:
         entidad = self.mundo.entidad(entidad_clave)
         api = self.como(self.logistica, entidad.correo)
-        foto = foto_de_recepcion(hash(id_entrega) & 0xFFFF, etiqueta,
+        foto = foto_de_recepcion(zlib.crc32(str(id_entrega).encode()), etiqueta,
                                  (datetime.now(timezone.utc) - timedelta(hours=3))
                                  .strftime("%d/%m/%Y %H:%M"))
         subidas = api.pedir("POST", f"/api/entregas/{id_entrega}/fotos",

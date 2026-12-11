@@ -89,6 +89,7 @@ class RutasGatewayTest {
     "POST, /api/contacto/4821/respuesta, notificaciones",
     "GET, /api/incentivos/ranking/ultimo, incentivos",
     "GET, /api/entregas/mapa, logistica",
+    "GET, /api/entregas/0b6f2c1e-4d1a-4c8e-9f3a-2b7d5e6a1c90/fotos/7/publica, logistica",
     "PATCH, /api/camiones/1/estado, logistica",
     "GET, /api/rutas/5/entregas, logistica",
     "POST, /api/logistica/resultados, logistica",

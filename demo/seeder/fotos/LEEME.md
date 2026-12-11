@@ -1,12 +1,8 @@
 # Fotos de recepción de la demo
 
-> **Pendiente (2026-12-11):** el seeder todavía no usa esta carpeta; sigue dibujando las cajas de
-> `seeder/imagenes.py`. Queda en pausa hasta decidir cómo se leen las fotos de recepción desde el
-> navegador (hoy Logística pide sesión para servirlas).
-
-La idea: que el seeder use estas fotos como «foto de recepción» de cada entrega confirmada. Son
-imágenes generadas, sin personas reales. Si una subcategoría no tiene fotos, el seeder dibuja las
-cajas de siempre.
+El seeder usa estas fotos como «foto de recepción» de cada entrega confirmada
+(`seeder/imagenes.py`). Son imágenes generadas, sin personas reales. Si una subcategoría no tiene
+fotos, el seeder dibuja las cajas de siempre.
 
 ## Dónde va cada una
 
@@ -21,8 +17,9 @@ demo/seeder/fotos/
 
 ## Formato
 
-- Apaisada, 4:3, de 960 × 720 o más (el tamaño de las fotos que dibuja el seeder).
-- JPG.
+- Apaisada, 4:3. El seeder la recorta al centro y la lleva a 960 × 720, así que cualquier tamaño
+  mayor sirve.
+- JPG o PNG. El seeder las guarda como JPG con calidad 82.
 - Sin caras ni personas reconocibles, sin marcas ni logos legibles, sin texto.
 
 ## Prompt base

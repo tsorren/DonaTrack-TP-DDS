@@ -19,6 +19,7 @@ import grupo5.cliente.cuentas.PerfilService;
 import grupo5.cliente.puertos.PublicoPuerto;
 import grupo5.cliente.puertos.SolicitudEntidadPuerto;
 import grupo5.cliente.web.AccesoController;
+import grupo5.cliente.web.FotosController;
 import grupo5.cliente.web.Pantallas;
 import grupo5.cliente.web.PantallasController;
 import grupo5.cliente.web.PublicoPortadaController;
@@ -50,7 +51,12 @@ import org.springframework.test.web.servlet.MockMvc;
  * (conexión de pantallas, SPEC-08). Las necesidades y las solicitudes de entidad, con ingreso,
  * están en {@link NecesidadesConIngresoTest} y {@link SolicitudesConIngresoTest}.
  */
-@WebMvcTest({PantallasController.class, AccesoController.class, PublicoPortadaController.class})
+@WebMvcTest({
+  PantallasController.class,
+  AccesoController.class,
+  PublicoPortadaController.class,
+  FotosController.class
+})
 @Import({SeguridadConfig.class, Pantallas.class})
 @TestPropertySource(
     properties = {
@@ -185,6 +191,16 @@ class SeguridadTest {
     mvc.perform(get("/inicio").with(como("ENTIDAD", "ADMIN", "DONANTE")))
         .andExpect(redirectedUrl("/admin-inicio"));
     mvc.perform(get("/inicio").with(como())).andExpect(redirectedUrl("/"));
+  }
+
+  /** Las fotos de las páginas públicas no piden sesión (sin adaptador en este test: 404). */
+  @Test
+  void lasFotosPublicasNoPidenSesion() throws Exception {
+    mvc.perform(
+            get(
+                "/fotos/00000000-0000-4000-8000-000000000001/"
+                    + "00000000-0000-4000-8000-000000000002"))
+        .andExpect(status().isNotFound());
   }
 
   /** El enlace de los avisos: cada área va a su seguimiento; sin sesión, a ingresar. */

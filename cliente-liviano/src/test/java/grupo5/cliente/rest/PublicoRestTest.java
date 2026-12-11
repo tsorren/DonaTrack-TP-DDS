@@ -72,6 +72,15 @@ class PublicoRestTest {
     assertThat(arroz.anio()).isEqualTo("2026");
     assertThat(arroz.semana()).isTrue();
     assertThat(arroz.foto()).isEqualTo("https://fotos/2.jpg");
+    // La foto que sirve Logística detrás del gateway pasa a la ruta propia del cliente
+    assertThat(
+            PublicoRest.fotoPublica(
+                "http://gateway:8086/api/entregas/00000000-0000-4000-8000-000000000001/fotos/"
+                    + "00000000-0000-4000-8000-000000000002"))
+        .isEqualTo(
+            "/fotos/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000002");
+    assertThat(PublicoRest.fotoPublica("https://otro/api/entregas/x/fotos/y"))
+        .isEqualTo("https://otro/api/entregas/x/fotos/y");
     assertThat(entregas.lista().get(1).semana()).isFalse();
     assertThat(entregas.rangoMes()).isEqualTo("del 11 de octubre al 10 de noviembre de 2026");
     assertThat(entregas.rangoSemana()).isEqualTo("del 3 al 10 de noviembre de 2026");

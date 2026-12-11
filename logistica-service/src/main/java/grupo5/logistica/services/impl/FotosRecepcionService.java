@@ -81,6 +81,23 @@ public class FotosRecepcionService {
     throw new RecursoNoEncontradoException(fotoId);
   }
 
+  /**
+   * La misma URL firmada, para quien no tiene sesión: solo de una entrega confirmada sin reporte
+   * (una entrega con problema no aporta fotos a lo público). En cualquier otro caso responde como
+   * si la foto no existiera, sin decir por qué.
+   */
+  public String urlFirmadaPublica(UUID idEntrega, UUID fotoId) {
+    Entrega entrega =
+        entregasRepository
+            .findById(idEntrega)
+            .orElseThrow(() -> new RecursoNoEncontradoException(fotoId));
+    if (entrega.getEstadoActual() != EstadoEntrega.ENTREGADA
+        || entrega.getReporteRecepcion() != null) {
+      throw new RecursoNoEncontradoException(fotoId);
+    }
+    return urlFirmada(idEntrega, fotoId);
+  }
+
   /** {@code entregas/<idEntrega>/<fotoId>.<ext>}: los dos ids son UUID, sin datos del cliente. */
   static String clave(UUID idEntrega, UUID fotoId, Formato formato) {
     return "entregas/" + idEntrega + "/" + fotoId + "." + formato.extension;

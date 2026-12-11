@@ -18,6 +18,7 @@ import grupo5.logistica.controllers.impl.FotosRecepcionController;
 import grupo5.logistica.infrastructure.almacenamiento.AlmacenFotosEnMemoria;
 import grupo5.logistica.models.entities.entregas.Entrega;
 import grupo5.logistica.models.entities.entregas.EstadoEntrega;
+import grupo5.logistica.models.entities.entregas.ReporteRecepcion;
 import grupo5.logistica.models.repositories.IEntregasRepository;
 import grupo5.logistica.services.impl.FotosRecepcionService;
 import java.awt.image.BufferedImage;
@@ -185,6 +186,51 @@ class FotosRecepcionControllerTest {
   @Test
   void leer_unaFotoQueNoExiste_da404() throws Exception {
     mockMvc.perform(get(RUTA + "/" + UUID.randomUUID())).andExpect(status().isNotFound());
+  }
+
+  @Test
+  void leerPublica_deUnaEntregaConfirmadaSinReporte_redirigeALaUrlFirmada() throws Exception {
+    entregaEnEstado(EstadoEntrega.ENTREGADA);
+    UUID fotoId = UUID.randomUUID();
+    almacen.guardar("entregas/" + ID + "/" + fotoId + ".jpg", new byte[] {1}, "image/jpeg");
+
+    mockMvc
+        .perform(get(RUTA + "/" + fotoId + "/publica"))
+        .andExpect(status().isFound())
+        .andExpect(
+            header()
+                .string(
+                    "Location",
+                    "memoria://logistica-fotos-recepcion/entregas/" + ID + "/" + fotoId + ".jpg"));
+  }
+
+  @Test
+  void leerPublica_deUnaEntregaSinConfirmar_da404() throws Exception {
+    UUID fotoId = UUID.randomUUID();
+    almacen.guardar("entregas/" + ID + "/" + fotoId + ".jpg", new byte[] {1}, "image/jpeg");
+
+    mockMvc.perform(get(RUTA + "/" + fotoId + "/publica")).andExpect(status().isNotFound());
+  }
+
+  @Test
+  void leerPublica_deUnaEntregaConReporte_da404() throws Exception {
+    Entrega entrega = mock(Entrega.class);
+    when(entrega.getEstadoActual()).thenReturn(EstadoEntrega.ENTREGADA);
+    when(entrega.getReporteRecepcion()).thenReturn(mock(ReporteRecepcion.class));
+    when(entregasRepository.findById(ID)).thenReturn(Optional.of(entrega));
+    UUID fotoId = UUID.randomUUID();
+    almacen.guardar("entregas/" + ID + "/" + fotoId + ".jpg", new byte[] {1}, "image/jpeg");
+
+    mockMvc.perform(get(RUTA + "/" + fotoId + "/publica")).andExpect(status().isNotFound());
+  }
+
+  @Test
+  void leerPublica_deUnaEntregaQueNoExiste_da404() throws Exception {
+    when(entregasRepository.findById(ID)).thenReturn(Optional.empty());
+
+    mockMvc
+        .perform(get(RUTA + "/" + UUID.randomUUID() + "/publica"))
+        .andExpect(status().isNotFound());
   }
 
   private void entregaEnEstado(EstadoEntrega estado) {

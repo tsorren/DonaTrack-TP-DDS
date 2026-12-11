@@ -14,6 +14,7 @@ import io
 import logging
 import random
 import uuid
+import zlib
 from datetime import date, datetime, timedelta, timezone
 
 import psycopg
@@ -152,7 +153,9 @@ def subir_fotos(config: Config, mundo: Mundo) -> int:
         etiqueta = ind.subcategoria
         for n, (clave, _) in enumerate(urls_de_fotos(config, ind)):
             leyenda = _ba(ind.fecha_entrega).strftime("%d/%m/%Y %H:%M")
-            contenido = foto_de_recepcion(hash((ind.id, n)) & 0xFFFFFFFF, etiqueta, leyenda)
+            # crc32 y no hash(): el de un texto cambia en cada corrida
+            semilla = zlib.crc32(f"{ind.id}-{n}".encode())
+            contenido = foto_de_recepcion(semilla, etiqueta, leyenda)
             cliente.put_object(BUCKET_FOTOS, clave, io.BytesIO(contenido), len(contenido),
                                content_type="image/jpeg")
             subidas += 1
