@@ -323,7 +323,11 @@ interface DonacionesApi {
       UUID donacionOriginalId,
       UUID necesidadId,
       Boolean cancelacionPedida,
-      QuienDono quienDono) {}
+      QuienDono quienDono) {
+    public Donacion {
+      descripcion = Comun.prolijo(descripcion);
+    }
+  }
 
   record Cambio(
       String estadoNuevo,
@@ -336,7 +340,11 @@ interface DonacionesApi {
 
   record BienNormalizado(Categoria categoria, Bien bien, Subcategoria subcategoria) {}
 
-  record Bien(String descripcion, String fotoUrl, LocalDate fechaVencimiento, String estado) {}
+  record Bien(String descripcion, String fotoUrl, LocalDate fechaVencimiento, String estado) {
+    public Bien {
+      descripcion = Comun.prolijo(descripcion);
+    }
+  }
 
   /** {@code tipo}: HUMANA o JURIDICA; {@code nombreVisible}, null si el donante lo ocultó. */
   record QuienDono(String tipo, String nombreVisible, UUID donanteId) {}

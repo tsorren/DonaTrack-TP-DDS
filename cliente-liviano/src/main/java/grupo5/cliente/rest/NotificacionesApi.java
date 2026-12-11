@@ -67,7 +67,11 @@ interface NotificacionesApi {
       LocalDateTime fechaCreacion,
       LocalDateTime fechaLectura,
       String tipoEvento,
-      UUID referenciaId) {}
+      UUID referenciaId) {
+    public Notificacion {
+      mensaje = Comun.prolijo(mensaje);
+    }
+  }
 
   record Conteo(Long noLeidas) {}
 
