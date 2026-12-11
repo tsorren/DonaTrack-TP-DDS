@@ -83,7 +83,7 @@
             <ul th:if="${enLaPuerta}" class="pila" data-espacio="4" role="list">
               <li th:each="d : ${puerta}" class="pila" data-espacio="2">
                 <p><strong th:text="|${d.nombre}, ${d.cuanto}|">Lentejas secas, 15 kg</strong><th:block
-                    th:text="|, de ${d.dono}.|">, de Distribuidora Ejemplo SA.</th:block></p>
+                    th:text="|, de ${d.dono}${#strings.endsWith(d.dono, '.') ? '' : '.'}|">, de Distribuidora Ejemplo SA.</th:block></p>
                 <div class="racimo">
                   <a class="boton" data-tono="principal" href="/entidad-seguimiento-confirmar?entrega=lentejas"
                      th:href="@{/entidad-seguimiento-confirmar(entrega=${d.clave})}">Confirmar
@@ -101,7 +101,7 @@
             <th:block th:unless="${enLaPuerta}" th:with="ultima=${#lists.isEmpty(confirmadas)} ? null : ${confirmadas[0]}">
               <th:block th:if="${ultima != null}">
                 <p>La última que confirmaste: <strong th:text="|${ultima.nombre}, ${ultima.cuanto}|">Lentejas
-                  secas, 10 kg</strong><th:block th:text="|, de ${ultima.dono}.|">, de Almacén
+                  secas, 10 kg</strong><th:block th:text="|, de ${ultima.dono}${#strings.endsWith(ultima.dono, '.') ? '' : '.'}|">, de Almacén
                   Ejemplo.</th:block></p>
                 <div class="racimo"><span class="estado" data-estado="confirmada"><th:block
                     th:replace="~{componentes/sello :: sello('confirmada')}"></th:block>Entrega confirmada</span></div>
@@ -184,7 +184,7 @@
                       th:replace="~{componentes/sello :: sello(${d.grupo})}"></th:block><th:block
                       th:text="${estado.estado}">En camino</th:block></span>
                   <span data-tono="suave" class="texto-chico"
-                        th:text="|${d.paso} De ${d.dono}.|">Salió del depósito hoy a las 9:15. Llega
+                        th:text="|${d.paso} De ${d.dono}${#strings.endsWith(d.dono, '.') ? '' : '.'}|">Salió del depósito hoy a las 9:15. Llega
                     mañana. De Almacén Ejemplo.</span>
                 </div>
               </li>
