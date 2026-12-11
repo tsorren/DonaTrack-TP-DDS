@@ -1,5 +1,7 @@
 package grupo5.cliente.rest;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -71,7 +73,35 @@ interface NotificacionesApi {
     public Notificacion {
       mensaje = Comun.prolijo(mensaje);
     }
+
+    /**
+     * Como llega de la API, con las fechas en hora de Buenos Aires. Notificaciones sella la lectura
+     * con el reloj del contenedor (UTC) y crea cada aviso con la fecha de su evento, que los
+     * emisores mandan en UTC; el de mensaje de contacto no nace de un evento y ya lleva la hora de
+     * Buenos Aires.
+     */
+    @JsonCreator
+    public static Notificacion deLaApi(
+        @JsonProperty("id") UUID id,
+        @JsonProperty("mensaje") String mensaje,
+        @JsonProperty("estado") String estado,
+        @JsonProperty("fechaCreacion") LocalDateTime fechaCreacion,
+        @JsonProperty("fechaLectura") LocalDateTime fechaLectura,
+        @JsonProperty("tipoEvento") String tipoEvento,
+        @JsonProperty("referenciaId") UUID referenciaId) {
+      return new Notificacion(
+          id,
+          mensaje,
+          estado,
+          CON_HORA_LOCAL.equals(tipoEvento) ? fechaCreacion : HoraUtc.aBuenosAires(fechaCreacion),
+          HoraUtc.aBuenosAires(fechaLectura),
+          tipoEvento,
+          referenciaId);
+    }
   }
+
+  /** El único aviso que Notificaciones crea con la hora de Buenos Aires. */
+  String CON_HORA_LOCAL = "MENSAJE_CONTACTO";
 
   record Conteo(Long noLeidas) {}
 

@@ -20,6 +20,7 @@ import org.springframework.web.service.annotation.GetExchange;
 import org.springframework.web.service.annotation.PatchExchange;
 import org.springframework.web.service.annotation.PostExchange;
 import org.springframework.web.service.annotation.PutExchange;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 /**
  * Lo que el cliente usa de Donaciones (docs/arquitectura/contratos/openapi-donaciones.yaml). Los
@@ -318,7 +319,7 @@ interface DonacionesApi {
       UUID id,
       String descripcion,
       String estadoActual,
-      LocalDateTime fechaRegistro,
+      @JsonDeserialize(using = HoraUtc.class) LocalDateTime fechaRegistro,
       List<Cambio> historial,
       List<Item> items,
       int cantidad,
@@ -334,7 +335,7 @@ interface DonacionesApi {
 
   record Cambio(
       String estadoNuevo,
-      LocalDateTime timestamp,
+      @JsonDeserialize(using = HoraUtc.class) LocalDateTime timestamp,
       String justificacion,
       String estadoAnterior,
       String actor) {}
@@ -376,7 +377,7 @@ interface DonacionesApi {
       Donante donante,
       List<ItemOriginal> items,
       String descripcion,
-      LocalDateTime fecha,
+      @JsonDeserialize(using = HoraUtc.class) LocalDateTime fecha,
       Direccion deposito,
       String estadoActual,
       List<Cambio> historialEstados) {}
@@ -400,7 +401,7 @@ interface DonacionesApi {
       Persona persona,
       Boolean activo,
       Boolean mostrarNombre,
-      LocalDateTime fechaAlta) {}
+      @JsonDeserialize(using = HoraUtc.class) LocalDateTime fechaAlta) {}
 
   /**
    * El cuerpo del alta: {@code idDonante} es su persona; {@code descripcion} e ítems, obligatorios.
@@ -438,7 +439,7 @@ interface DonacionesApi {
       String unidad,
       UUID entidadId,
       String entidad,
-      LocalDateTime fechaEntrega,
+      @JsonDeserialize(using = HoraUtc.class) LocalDateTime fechaEntrega,
       List<String> fotos) {}
 
   record PedidoDeSubida(String tipoContenido) {}
@@ -534,7 +535,7 @@ interface DonacionesApi {
 
   record Legales(
       Integer versionAceptada,
-      LocalDateTime aceptadaEn,
+      @JsonDeserialize(using = HoraUtc.class) LocalDateTime aceptadaEn,
       Integer versionVigente,
       Boolean vigenteAceptada) {}
 
@@ -647,14 +648,14 @@ interface DonacionesApi {
   record Propuesta(
       UUID id,
       String estado,
-      LocalDateTime fechaCreacion,
+      @JsonDeserialize(using = HoraUtc.class) LocalDateTime fechaCreacion,
       NecesidadResumen necesidad,
       List<Fragmento> fragmentaciones,
       List<Sugerencia> sugeridaPor,
       String situacion,
       Integer otrasPendientesMismaNecesidad,
       String decididaPor,
-      LocalDateTime fechaDecision,
+      @JsonDeserialize(using = HoraUtc.class) LocalDateTime fechaDecision,
       String motivoDescarte) {}
 
   /** {@code entidadId}, {@code entidadNombre} y {@code unidad}, desde R11-24. */
@@ -694,7 +695,10 @@ interface DonacionesApi {
       Integer propuestasPendientes,
       Boolean alcanza) {}
 
-  record Ejecucion(UUID id, LocalDateTime fechaEjecucion, Integer cantidadPropuestasGeneradas) {}
+  record Ejecucion(
+      UUID id,
+      @JsonDeserialize(using = HoraUtc.class) LocalDateTime fechaEjecucion,
+      Integer cantidadPropuestasGeneradas) {}
 
   record Decision(String estado, String justificacion) {}
 

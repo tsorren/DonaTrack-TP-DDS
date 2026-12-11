@@ -73,15 +73,15 @@ class AdminNotificacionesRestTest {
             withSuccess(
                     """
                     [{"id": "%s", "mensaje": "La importación de donantes terminó.",
-                      "fechaCreacion": "2026-11-12T18:40:30", "fechaLectura": null,
+                      "fechaCreacion": "2026-11-12T21:40:30", "fechaLectura": null,
                       "tipoEvento": "IMPORTACION_TERMINADA", "referenciaId": "%s"},
                      {"id": "%s", "mensaje": "La importación de donantes se cortó.",
-                      "fechaCreacion": "2026-11-11T10:00:00", "fechaLectura": null,
+                      "fechaCreacion": "2026-11-11T13:00:00", "fechaLectura": null,
                       "tipoEvento": "IMPORTACION_CORTADA", "referenciaId": "%s"},
                      {"id": "%s", "mensaje": "Nuevo mensaje de contacto Nº 12, sobre el sitio.",
-                      "fechaCreacion": "2026-11-10T09:00:00", "fechaLectura": "2026-11-10T10:00:00",
+                      "fechaCreacion": "2026-11-10T09:00:00", "fechaLectura": "2026-11-10T13:00:00",
                       "tipoEvento": "MENSAJE_CONTACTO"},
-                     {"id": null, "mensaje": "Sin id", "fechaCreacion": "2026-11-01T10:00:00"}]
+                     {"id": null, "mensaje": "Sin id", "fechaCreacion": "2026-11-01T13:00:00"}]
                     """
                         .formatted(IMPORTACION, ARCHIVO, CORTADA, ARCHIVO, CONTACTO),
                     MediaType.APPLICATION_JSON)
@@ -116,6 +116,8 @@ class AdminNotificacionesRestTest {
     Aviso contacto = vista.pagina().filas().get(2);
     assertEquals("contacto", contacto.tema());
     assertEquals("Nuevo mensaje de contacto", contacto.titulo());
+    // El aviso de contacto ya llega en hora de Buenos Aires: no se corre. Los demás llegan en UTC.
+    assertEquals("2026-11-10T09:00", contacto.fecha());
     assertTrue(contacto.leida());
     // No hay pantalla de mensajes de contacto: el aviso no tiene vínculo.
     assertNull(contacto.destino());

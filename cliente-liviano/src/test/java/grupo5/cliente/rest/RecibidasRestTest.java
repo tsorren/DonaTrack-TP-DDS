@@ -44,37 +44,37 @@ class RecibidasRestTest {
       """
       [
         {"id": "6f1c2c1e-0000-4000-8000-000000000001", "descripcion": "Fideos secos",
-         "estadoActual": "Entregada", "fechaRegistro": "2026-10-01T10:00:00",
-         "historial": [{"estadoNuevo": "Entregada", "timestamp": "2026-11-05T17:20:00"}],
+         "estadoActual": "Entregada", "fechaRegistro": "2026-10-01T13:00:00",
+         "historial": [{"estadoNuevo": "Entregada", "timestamp": "2026-11-05T20:20:00"}],
          "items": [{"bien": {"categoria": {"id": "%1$s", "nombre": "Alimentos", "unidad": "KILOGRAMO"}}}],
          "cantidad": 8, "quienDono": {"tipo": "JURIDICA", "nombreVisible": "Distribuidora Ejemplo SA"}},
         {"id": "6f1c2c1e-0000-4000-8000-000000000002", "descripcion": "Arroz",
-         "estadoActual": "Entregada", "fechaRegistro": "2026-10-01T10:00:00",
-         "historial": [{"estadoNuevo": "Entregada", "timestamp": "2026-10-20T10:00:00"}],
+         "estadoActual": "Entregada", "fechaRegistro": "2026-10-01T13:00:00",
+         "historial": [{"estadoNuevo": "Entregada", "timestamp": "2026-10-20T13:00:00"}],
          "cantidad": 5, "quienDono": {"tipo": "JURIDICA", "nombreVisible": "Distribuidora Ejemplo SA"}},
         {"id": "6f1c2c1e-0000-4000-8000-000000000003", "descripcion": "Lentejas secas",
-         "estadoActual": "EnTraslado", "fechaRegistro": "2026-11-01T10:00:00",
-         "historial": [{"estadoNuevo": "EnTraslado", "timestamp": "2026-11-08T09:15:00"}],
+         "estadoActual": "EnTraslado", "fechaRegistro": "2026-11-01T13:00:00",
+         "historial": [{"estadoNuevo": "EnTraslado", "timestamp": "2026-11-08T12:15:00"}],
          "items": [{"bien": {"categoria": {"id": "%1$s", "nombre": "Alimentos", "unidad": "KILOGRAMO"}}}],
          "cantidad": 15, "quienDono": {"tipo": "JURIDICA", "nombreVisible": "Distribuidora Ejemplo SA"}},
         {"id": "6f1c2c1e-0000-4000-8000-000000000004", "descripcion": "Leche en polvo",
-         "estadoActual": "LISTA_PARA_ENTREGAR", "fechaRegistro": "2026-11-01T10:00:00",
-         "historial": [{"estadoNuevo": "ListaParaEntregar", "timestamp": "2026-11-06T10:00:00"}],
+         "estadoActual": "LISTA_PARA_ENTREGAR", "fechaRegistro": "2026-11-01T13:00:00",
+         "historial": [{"estadoNuevo": "ListaParaEntregar", "timestamp": "2026-11-06T13:00:00"}],
          "cantidad": 12, "quienDono": {"tipo": "HUMANA", "nombreVisible": "Martina Ruiz"}},
         {"id": "6f1c2c1e-0000-4000-8000-000000000005", "descripcion": "Aceite",
-         "estadoActual": "Vencida", "fechaRegistro": "2026-11-01T10:00:00",
-         "historial": [{"estadoNuevo": "Vencida", "timestamp": "2026-11-07T08:00:00"}],
+         "estadoActual": "Vencida", "fechaRegistro": "2026-11-01T13:00:00",
+         "historial": [{"estadoNuevo": "Vencida", "timestamp": "2026-11-07T11:00:00"}],
          "cantidad": 10, "quienDono": {"tipo": "HUMANA", "nombreVisible": null}},
         {"id": "6f1c2c1e-0000-4000-8000-000000000006", "descripcion": "Silla",
-         "estadoActual": "AsignacionRealizada", "fechaRegistro": "2026-11-02T10:00:00",
-         "historial": [{"estadoNuevo": "AsignacionRealizada", "timestamp": "2026-11-03T11:00:00"}],
+         "estadoActual": "AsignacionRealizada", "fechaRegistro": "2026-11-02T13:00:00",
+         "historial": [{"estadoNuevo": "AsignacionRealizada", "timestamp": "2026-11-03T14:00:00"}],
          "cantidad": 1, "quienDono": null},
         {"id": "6f1c2c1e-0000-4000-8000-000000000007", "descripcion": "Yerba",
-         "estadoActual": "EntregaFallida", "fechaRegistro": "2026-11-01T10:00:00",
-         "historial": [{"estadoNuevo": "EntregaFallida", "timestamp": "2026-11-04T16:10:00"}],
+         "estadoActual": "EntregaFallida", "fechaRegistro": "2026-11-01T13:00:00",
+         "historial": [{"estadoNuevo": "EntregaFallida", "timestamp": "2026-11-04T19:10:00"}],
          "cantidad": 2},
         {"id": "6f1c2c1e-0000-4000-8000-000000000008", "descripcion": "Mesa",
-         "estadoActual": "EN_DEPOSITO", "fechaRegistro": "2026-11-01T10:00:00",
+         "estadoActual": "EN_DEPOSITO", "fechaRegistro": "2026-11-01T13:00:00",
          "cantidad": 1, "quienDono": {"tipo": "HUMANA", "nombreVisible": " "}}
       ]
       """
@@ -163,13 +163,13 @@ class RecibidasRestTest {
             withSuccess(
                 """
                 [{"id": "6f1c2c1e-0000-4000-8000-000000000003", "descripcion": "Arroz",
-                  "estadoActual": "EN_TRASLADO", "fechaRegistro": "2026-11-01T10:00:00",
-                  "historial": [{"estadoNuevo": "EnTraslado", "timestamp": "2026-11-08T09:15:00"}],
+                  "estadoActual": "EN_TRASLADO", "fechaRegistro": "2026-11-01T13:00:00",
+                  "historial": [{"estadoNuevo": "EnTraslado", "timestamp": "2026-11-08T12:15:00"}],
                   "cantidad": 5},
                  {"id": "6f1c2c1e-0000-4000-8000-000000000009", "descripcion": "Lentejas secas",
-                  "estadoActual": "EN_PUERTA", "fechaRegistro": "2026-11-01T10:00:00",
-                  "historial": [{"estadoNuevo": "EnTraslado", "timestamp": "2026-11-08T09:15:00"},
-                                {"estadoNuevo": "EN_PUERTA", "timestamp": "2026-11-08T18:20:00"}],
+                  "estadoActual": "EN_PUERTA", "fechaRegistro": "2026-11-01T13:00:00",
+                  "historial": [{"estadoNuevo": "EnTraslado", "timestamp": "2026-11-08T12:15:00"},
+                                {"estadoNuevo": "EN_PUERTA", "timestamp": "2026-11-08T21:20:00"}],
                   "cantidad": 15}]
                 """,
                 MediaType.APPLICATION_JSON));
@@ -219,8 +219,8 @@ class RecibidasRestTest {
             withSuccess(
                     """
                     [{"id": "6f1c2c1e-0000-4000-8000-000000000002", "descripcion": "Arroz",
-                      "estadoActual": "ENTREGADA", "fechaRegistro": "2026-09-01T10:00:00",
-                      "historial": [{"estadoNuevo": "ENTREGADA", "timestamp": "2026-09-20T10:00:00"}],
+                      "estadoActual": "ENTREGADA", "fechaRegistro": "2026-09-01T13:00:00",
+                      "historial": [{"estadoNuevo": "ENTREGADA", "timestamp": "2026-09-20T13:00:00"}],
                       "cantidad": 5}]
                     """,
                     MediaType.APPLICATION_JSON)
