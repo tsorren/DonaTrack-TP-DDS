@@ -135,6 +135,27 @@ class PublicoRestTest {
     assertThat(entregas.total()).isEqualTo(1);
   }
 
+  /** La entrega llega en UTC: la de la 1:00 del 10 se confirmó el 9 a la noche en Buenos Aires. */
+  @Test
+  void laEntregaDeLaMadrugadaEnUtcEsDelDiaAnteriorEnBuenosAires() {
+    servidor
+        .expect(requestTo(DONACIONES + "/api/donaciones/destacadas?periodo=MES&limite=50"))
+        .andRespond(
+            withSuccess(
+                """
+                [{"id": "00000000-0000-4000-8000-000000000001", "categoria": "Muebles",
+                  "subcategoria": "Sillas", "cantidad": 4, "unidad": "UNIDADES",
+                  "entidad": "Biblioteca Popular Ejemplo",
+                  "fechaEntrega": "2026-11-10T01:00:00", "fotos": ["https://fotos/1.jpg"]}]
+                """,
+                MediaType.APPLICATION_JSON));
+
+    PublicoEntregas.Entrega entrega = adaptador.entregasConfirmadas().lista().getFirst();
+
+    assertThat(entrega.dia()).isEqualTo("9 de noviembre");
+    assertThat(entrega.fecha()).isEqualTo("2026-11-09");
+  }
+
   @Test
   void lasCifrasSalenDeLosContadoresEscritasComoEnLaArgentina() {
     servidor

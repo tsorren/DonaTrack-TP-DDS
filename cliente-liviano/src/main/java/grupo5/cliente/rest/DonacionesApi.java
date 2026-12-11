@@ -377,7 +377,8 @@ interface DonacionesApi {
       Donante donante,
       List<ItemOriginal> items,
       String descripcion,
-      @JsonDeserialize(using = HoraUtc.class) LocalDateTime fecha,
+      // Sin HoraUtc: mezcla la recepción cargada a mano (día de Buenos Aires) con now() en UTC.
+      LocalDateTime fecha,
       Direccion deposito,
       String estadoActual,
       List<Cambio> historialEstados) {}

@@ -15,7 +15,9 @@ import tools.jackson.databind.ValueDeserializer;
  * horas adelantadas. Se anota campo por campo ({@code @JsonDeserialize(using = HoraUtc.class)}),
  * solo en los que se comprobó que llegan en UTC; los que ya llegan en hora de Buenos Aires (la
  * actividad de la administración, los archivos, los mensajes de contacto) no lo llevan. Si el
- * servicio pasa a mandar la zona ("…Z", "…-03:00"), se respeta.
+ * servicio pasa a mandar la zona ("…Z", "…-03:00"), se respeta. Supone los servicios con el reloj
+ * en UTC, como corren en sus contenedores: levantados a mano en una máquina con la hora de Buenos
+ * Aires, sus fechas ya salen locales y acá se correrían de más.
  */
 final class HoraUtc extends ValueDeserializer<LocalDateTime> {
 
