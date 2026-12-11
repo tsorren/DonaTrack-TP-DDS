@@ -12,6 +12,7 @@ import java.util.Comparator;
 import java.util.List;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Primary;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -52,7 +53,6 @@ class PublicoRest implements PublicoPuerto {
    * destacada no trae el barrio ni el texto de la foto: el lugar es la entidad y el texto
    * alternativo se arma con lo entregado.
    */
-  // ponytail: cuenta las que trae (hasta 50); si hacen falta más, el total está en X-Total-Count.
   @Override
   public PublicoEntregas entregasConfirmadas() {
     MultiValueMap<String, String> filtros = new LinkedMultiValueMap<>();
@@ -61,8 +61,11 @@ class PublicoRest implements PublicoPuerto {
     LocalDateTime ahora = LocalDateTime.now(reloj);
     LocalDate hoy = ahora.toLocalDate();
     LocalDate semana = hoy.minusDays(DIAS_DE_LA_SEMANA);
+    ResponseEntity<List<DonacionesApi.Destacada>> respuesta = donaciones.destacadas(filtros);
+    List<DonacionesApi.Destacada> destacadas =
+        respuesta.getBody() == null ? List.of() : respuesta.getBody();
     List<PublicoEntregas.Entrega> lista =
-        donaciones.destacadas(filtros).stream()
+        destacadas.stream()
             .filter(d -> d.fechaEntrega() != null && d.fotos() != null && !d.fotos().isEmpty())
             .sorted(Comparator.comparing(DonacionesApi.Destacada::fechaEntrega).reversed())
             .map(d -> entrega(d, !d.fechaEntrega().toLocalDate().isBefore(semana)))
@@ -71,7 +74,21 @@ class PublicoRest implements PublicoPuerto {
         lista,
         rango(hoy.minusDays(DIAS_DEL_MES), hoy),
         rango(semana, hoy),
-        ACTUALIZADO.format(ahora));
+        ACTUALIZADO.format(ahora),
+        total(respuesta, lista.size()));
+  }
+
+  /**
+   * Cuántas se confirmaron en el mes: {@code X-Total-Count}, que cuenta también las que no entran
+   * en la página de 50. Sin la cabecera, o si dice menos que las que se muestran, las de la lista.
+   */
+  private static int total(ResponseEntity<?> respuesta, int enLaLista) {
+    String total = respuesta.getHeaders().getFirst("X-Total-Count");
+    try {
+      return total == null ? enLaLista : Math.max(enLaLista, Integer.parseInt(total));
+    } catch (NumberFormatException malEscrito) {
+      return enLaLista;
+    }
   }
 
   private static PublicoEntregas.Entrega entrega(DonacionesApi.Destacada d, boolean semana) {

@@ -28,6 +28,7 @@
              escenario=${param.escenario != null ? param.escenario[0] : (entregas.isEmpty() ? 'vacio' : '')},
              semana=${param.periodo != null and param.periodo[0] == 'semana'},
              lista=${semana ? entregas.?[semana] : entregas},
+             cuantas=${semana ? #lists.size(lista) : entregasConfirmadas.total},
              conDatos=${escenario == '' or escenario == 'sin-foto'},
              periodo=${semana ? 'la última semana' : 'el último mes'},
              rango=${semana ? entregasConfirmadas.rangoSemana : entregasConfirmadas.rangoMes}">
@@ -61,7 +62,7 @@
     </th:block>
 
     <!--/* Las confirmadas: los frutos del período (D4) y la etiqueta de cada entrega (D3), de la última
-           a la primera. Con los datos reales llegan hasta 50: los frutos bajan de renglón. */-->
+           a la primera. Con los datos reales la lista llega hasta 50 y los frutos cuentan todas las del mes: bajan de renglón. */-->
     <section th:if="${conDatos}" class="pila" data-espacio="3" aria-labelledby="confirmadas-titulo">
       <div class="racimo" data-alinea="entre">
         <h2 id="confirmadas-titulo" th:text="|Confirmadas en ${periodo}|">Confirmadas en el último mes</h2>
@@ -69,7 +70,7 @@
            th:href="@{/publico-mapa}">Ver dónde llegaron, en el mapa</a>
       </div>
       <div aria-live="polite" class="pila" data-espacio="1">
-        <div th:replace="~{componentes/huerta :: frutos(${#lists.size(lista)}, ${rango}, false)}"></div>
+        <div th:replace="~{componentes/huerta :: frutos(${cuantas}, ${rango}, false)}"></div>
         <p data-tono="suave" class="texto-chico"
            th:text="|Actualizado el ${entregasConfirmadas.actualizado}.|">Actualizado el 15 de octubre de 2026,
           14:30.</p>
@@ -91,7 +92,9 @@
         </li>
       </ol>
       <p th:unless="${#lists.isEmpty(lista)}" data-tono="suave" class="texto-chico"
-         th:text="${#lists.size(lista) == 1} ? 'Mostrando 1 entrega confirmada.' : |Mostrando ${#lists.size(lista)} entregas confirmadas, de la última a la primera.|">Mostrando
+         th:text="${#lists.size(lista) == 1} ? 'Mostrando 1 entrega confirmada.'
+                  : (${cuantas > #lists.size(lista)} ? |Mostrando las últimas ${#lists.size(lista)} de ${cuantas} entregas confirmadas, de la última a la primera.|
+                  : |Mostrando ${#lists.size(lista)} entregas confirmadas, de la última a la primera.|)">Mostrando
         10 entregas confirmadas, de la última a la primera.</p>
     </section>
 

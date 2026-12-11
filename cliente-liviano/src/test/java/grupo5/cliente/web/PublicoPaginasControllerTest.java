@@ -101,6 +101,65 @@ class PublicoPaginasControllerTest {
         .andExpect(content().string(containsString("del 3 al 10 de noviembre de 2026")));
   }
 
+  /**
+   * La fuente da de a 50: si en el mes hubo más, los frutos y la portada cuentan todas y la lista
+   * dice cuántas muestra. La semana cuenta las suyas.
+   */
+  @Test
+  void conMasEntregasQueLasDeLaListaLaCuentaEsElTotalDelMes() throws Exception {
+    PublicoEntregas.Entrega arroz =
+        new PublicoEntregas.Entrega(
+            "Arroz, 5 kg",
+            null,
+            "Alimentos",
+            "Comedor Barrio Ejemplo",
+            "Comedor Barrio Ejemplo",
+            "9 de noviembre",
+            "2026",
+            "2026-11-09",
+            true,
+            "https://fotos/2.jpg",
+            "Foto de Arroz, 5 kg");
+    PublicoEntregas.Entrega fideos =
+        new PublicoEntregas.Entrega(
+            "Fideos secos, 8 kg",
+            null,
+            "Alimentos",
+            "Merendero Ejemplo Sur",
+            "Merendero Ejemplo Sur",
+            "2 de noviembre",
+            "2026",
+            "2026-11-02",
+            false,
+            "https://fotos/1.jpg",
+            "Foto de Fideos secos, 8 kg");
+    entregas =
+        new PublicoEntregas(
+            List.of(arroz, fideos),
+            "del 11 de octubre al 10 de noviembre de 2026",
+            "del 3 al 10 de noviembre de 2026",
+            "10 de noviembre de 2026, 14:30",
+            59);
+
+    mvc.perform(get("/publico-donaciones"))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("59 entregas confirmadas</strong>")))
+        .andExpect(
+            content()
+                .string(
+                    containsString(
+                        "Mostrando las últimas 2 de 59 entregas confirmadas, de la última a la"
+                            + " primera.")));
+    mvc.perform(get("/publico-donaciones?periodo=semana"))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("1 entrega confirmada</strong>")))
+        .andExpect(content().string(containsString("Mostrando 1 entrega confirmada.")))
+        .andExpect(content().string(not(containsString("59 entregas"))));
+    mvc.perform(get("/publico-portada"))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("59 entregas confirmadas</strong>")));
+  }
+
   @Test
   void sinEntregasConfirmadasMuestraElEstadoVacio() throws Exception {
     entregas = conEntregas();

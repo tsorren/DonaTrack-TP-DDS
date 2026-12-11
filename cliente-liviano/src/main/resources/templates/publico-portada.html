@@ -28,7 +28,7 @@
              sinEntregas=${estado == 'vacio' or (estado == '' and entregas.isEmpty())},
              conDatos=${estado == '' and !entregas.isEmpty()},
              ultima=${conDatos ? entregas[0] : null},
-             cuantas=${#lists.size(entregas)}">
+             cuantas=${entregasConfirmadas?.total ?: 0}">
   <div class="centro pila" data-espacio="5" id="portada">
 
     <!--/* Arriba: qué es DonaTrack, con el dibujo del recorrido y los frutos del mes. */-->

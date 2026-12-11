@@ -13,6 +13,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
@@ -75,6 +76,35 @@ class PublicoRestTest {
     assertThat(entregas.rangoMes()).isEqualTo("del 11 de octubre al 10 de noviembre de 2026");
     assertThat(entregas.rangoSemana()).isEqualTo("del 3 al 10 de noviembre de 2026");
     assertThat(entregas.actualizado()).isEqualTo("10 de noviembre de 2026, 14:30");
+  }
+
+  /** Donaciones da de a 50 y dice cuántas hay en X-Total-Count: ese es el total del mes. */
+  @Test
+  void elTotalDelMesSaleDeLaCabeceraYNoDeLasQueEntranEnLaPagina() {
+    String unaEntrega =
+        """
+        [{"id": "00000000-0000-4000-8000-000000000001", "categoria": "Muebles",
+          "subcategoria": "Sillas", "cantidad": 4, "unidad": "UNIDADES",
+          "entidad": "Biblioteca Popular Ejemplo",
+          "fechaEntrega": "2026-10-20T10:00:00", "fotos": ["https://fotos/1.jpg"]}]
+        """;
+    HttpHeaders conTotal = new HttpHeaders();
+    conTotal.add("X-Total-Count", "59");
+    servidor
+        .expect(requestTo(DONACIONES + "/api/donaciones/destacadas?periodo=MES&limite=50"))
+        .andRespond(withSuccess(unaEntrega, MediaType.APPLICATION_JSON).headers(conTotal));
+    HttpHeaders malEscrita = new HttpHeaders();
+    malEscrita.add("X-Total-Count", "muchas");
+    servidor
+        .expect(requestTo(DONACIONES + "/api/donaciones/destacadas?periodo=MES&limite=50"))
+        .andRespond(withSuccess(unaEntrega, MediaType.APPLICATION_JSON).headers(malEscrita));
+    servidor
+        .expect(requestTo(DONACIONES + "/api/donaciones/destacadas?periodo=MES&limite=50"))
+        .andRespond(withSuccess(unaEntrega, MediaType.APPLICATION_JSON));
+
+    assertThat(adaptador.entregasConfirmadas().total()).isEqualTo(59);
+    assertThat(adaptador.entregasConfirmadas().total()).isEqualTo(1);
+    assertThat(adaptador.entregasConfirmadas().total()).isEqualTo(1);
   }
 
   @Test

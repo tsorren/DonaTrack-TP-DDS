@@ -105,9 +105,12 @@ interface DonacionesApi {
   @GetExchange("/api/donaciones/contadores")
   Contadores contadores();
 
-  /** Público; {@code periodo} y {@code limite}, opcionales. */
+  /**
+   * Público; {@code periodo} y {@code limite}, opcionales. Da hasta 50; cuántas hay en el período,
+   * en {@code X-Total-Count}.
+   */
   @GetExchange("/api/donaciones/destacadas")
-  List<Destacada> destacadas(@RequestParam MultiValueMap<String, String> filtros);
+  ResponseEntity<List<Destacada>> destacadas(@RequestParam MultiValueMap<String, String> filtros);
 
   /** La dirección firmada para subir la foto de un bien: el donante o ADMIN. */
   @PostExchange("/api/donaciones/fotos")
