@@ -37,7 +37,8 @@ lo que queda pendiente. El detalle de valores va en el código y en las capturas
   renglón de lado a lado en vez de una tarjeta en dos columnas: el nombre con sus categorías, la
   primera necesidad (las emergencias primero) y, a la derecha, lo cubierto del mes con el enlace
   al mapa (en la de quien dona, las categorías en texto). Debajo, un plegable del catálogo con un
-  solo rótulo («Ver 4 necesidades más»; «Ver su misión» si no hay más necesidades) trae el resto:
+  solo rótulo («Ver 4 necesidades más»; «Ver su misión» si no hay más necesidades, o «Ver más»
+  si solo queda la emergencia) trae el resto:
   en la pública, la misión entera y la emergencia en palabras, además de las demás necesidades.
   En el celular las partes van una debajo de la otra.
 - **Alternativas:** dejar las tarjetas (hasta 3 necesidades a la vista y la misión recortada con
