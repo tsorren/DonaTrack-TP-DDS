@@ -179,6 +179,10 @@ menú marca Mis donaciones.
 
 ### donante-entidades (nivel 2)
 
+> **Actualización del 2026-12-11 (decisión del usuario, [bitácora](../bitacora.md)):** cada
+> organización va en un renglón de lado a lado, con una necesidad a la vista y el resto plegado
+> («Ver 4 necesidades más»). Lo que sigue describe la tarjeta anterior y queda como historia.
+>
 > **Actualización R11-27 y R11-28 (2026-11-12, aprobada):** una tarjeta por organización, de
 > alto igual, con lo que pide adentro, y "Cómo llega tu donación" como franja de ayuda arriba de la
 > lista. Lo que dice la [sección 10](#10-organizaciones-una-tarjeta-por-organización-y-la-franja-de-ayuda-r11-27-y-r11-28)

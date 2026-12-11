@@ -48,7 +48,8 @@ lo que queda pendiente. El detalle de valores va en el código y en las capturas
   vez, pidió que el despliegue de necesidades fuera real y que la misión quedara dentro del
   plegable, en las dos pantallas.
 - **Costo:** a la vista queda una necesidad por organización en vez de tres, y la misión pide un
-  toque. La pantalla se aparta de su arquetipo A02 (tarjetas). El bloque `.recorte` ya no se usa
+  toque. Con datos reales la pública no recibe la misión, la emergencia, lo cubierto ni el mapa:
+  el renglón va en dos columnas, sin pie. La pantalla se aparta de su arquetipo A02 (tarjetas). El bloque `.recorte` ya no se usa
   en estas pantallas.
 - **Evidencia:** [`evidencia/organizaciones-renglones/`](evidencia/organizaciones-renglones/)
   (la pública con un plegable abierto a 1280 px y en el celular, y la de quien dona a 1280 px).

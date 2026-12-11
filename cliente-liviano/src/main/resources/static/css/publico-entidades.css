@@ -21,7 +21,8 @@
 
 /* Un renglón por organización (2026-12-11), de lado a lado. En el celular, sus partes van una
    debajo de la otra; desde el quiebre medio, en tres columnas (el nombre, la primera necesidad y
-   lo cubierto del mes con el mapa) y el plegable con el resto ocupa todo el ancho, debajo. */
+   lo cubierto del mes con el mapa) y el plegable con el resto ocupa todo el ancho, debajo. Sin pie
+   (con datos reales no llega lo cubierto ni el mapa), en dos columnas. */
 [data-v="organizaciones"] {
   gap: var(--espacio-2);
 }
@@ -40,13 +41,16 @@
 }
 
 /* En el renglón, la necesidad a la vista va en una columna; las del plegable, como en el catálogo. */
-[data-v="organizacion"] > .necesidades,
-[data-v="pide"] > .necesidades {
+[data-v="organizacion"] > .necesidades {
   grid-template-columns: minmax(0, 1fr);
 }
 
 @media (min-width: 53.75em) {
   [data-v="organizacion"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  }
+
+  [data-v="organizacion"]:has(> [data-v="pie"]) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 0.9fr);
   }
 

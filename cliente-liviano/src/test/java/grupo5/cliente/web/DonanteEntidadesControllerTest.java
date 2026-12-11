@@ -214,6 +214,30 @@ class DonanteEntidadesControllerTest {
     verify(entidades).entidades(DONANTE, new Consulta("", HIGIENE, false, 1));
   }
 
+  /**
+   * Con una categoría elegida que la organización ya no pide, a la vista va el primero de los otros
+   * pedidos y el resto queda plegado: ninguno se pierde ni se repite.
+   */
+  @Test
+  void conLaCategoriaCubiertaVaALaVistaElPrimeroDeLosOtros() throws Exception {
+    when(cuentas.donante(any())).thenReturn(Optional.of(DONANTE));
+    when(entidades.entidades(eq(DONANTE), any()))
+        .thenReturn(vista(List.of(new Entidad("Hogar Ejemplo", false, pedidos(3))), 1, 1, 1));
+
+    String pagina =
+        mvc.perform(get("/donante-entidades?categoria=" + HIGIENE))
+            .andExpect(
+                content().string(containsString("Lo que pedía de Higiene ya está cubierto.")))
+            .andExpect(content().string(containsString("Ver 2 necesidades más")))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    int plegable = pagina.indexOf("<details class=\"plegable\" data-v=\"mas\"");
+    assertThat(pagina.indexOf("Pedido 1")).isLessThan(plegable);
+    assertThat(pagina.indexOf("Pedido 2")).isGreaterThan(plegable);
+    assertThat(veces(pagina, "<li class=\"necesidad\">")).isEqualTo(3);
+  }
+
   /** I6: un pedido sin categoría conocida no se pierde: va con el ícono de respaldo y "Otras". */
   @Test
   void losPedidosSinCategoriaVanConOtras() throws Exception {

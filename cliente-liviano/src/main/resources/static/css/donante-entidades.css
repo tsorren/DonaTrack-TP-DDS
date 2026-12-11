@@ -33,7 +33,6 @@
 }
 
 /* En el renglón, la necesidad a la vista va en una columna; las del plegable, como en el catálogo. */
-[data-v="organizacion"] > .necesidades,
 [data-v="pide"] > .necesidades {
   grid-template-columns: minmax(0, 1fr);
 }

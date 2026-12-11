@@ -18,7 +18,7 @@
        La búsqueda (?buscar=; ?q= sigue valiendo), los filtros (?categoria=, ?pedido=, ?emergencia=si)
        y las páginas (?pagina=, de a 6) los resuelve PublicoEntidadesController sobre todas las
        organizaciones. Estados: ?escenario=vacio, lento y error; sin resultados, qué no se encontró y
-       «Ver todas»; ?abrir=<clave> abre el plegable de una tarjeta.
+       «Ver todas»; ?abrir=<clave> abre el plegable de un renglón.
        Fragmentos:
        - pantalla: la pantalla entera (sin parámetros, con los atributos del controller). Con
          yaDonadas (las claves de las organizaciones a las que ya donó quien mira), suma la pista y
@@ -181,7 +181,8 @@
     </th:block>
   </ul>
 
-  <div class="pila" data-espacio="1" data-v="pie">
+  <!--/* Con datos reales no llegan ni lo cubierto ni el número del mapa: sin nada que decir, sin pie. */-->
+  <div th:if="${e.cubiertas != null or e.numero != null or ya}" class="pila" data-espacio="1" data-v="pie">
     <p th:if="${e.cubiertas != null}" class="texto-chico" data-tono="suave"
        th:text="|Necesidades satisfechas en ${#strings.substringBefore(v.periodo, ' de ')}: ${e.cubiertas} de ${delMes}.|">Necesidades
       satisfechas en octubre: 3 de 8.</p>
