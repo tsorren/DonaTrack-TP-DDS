@@ -48,7 +48,10 @@
         <h2 id="portada-mes">Entregas confirmadas del último mes</h2>
         <p><a href="/publico-donaciones" th:href="@{/publico-donaciones}">Ver todas</a></p>
       </div>
-      <div th:if="${conDatos}" th:replace="~{componentes/huerta :: frutos(${cuantas}, ${rango}, false)}"></div>
+      <!--/* En un bloque aparte: th:replace corre antes que un th:if del mismo elemento. */-->
+      <th:block th:if="${conDatos}">
+        <div th:replace="~{componentes/huerta :: frutos(${cuantas}, ${rango}, false)}"></div>
+      </th:block>
       <ul th:if="${conDatos}" class="grilla" data-espacio="4" role="list">
         <li th:each="e, vuelta : ${entregas}" th:if="${vuelta.index < 3}"
             th:with="barrio=${#strings.contains(e.lugar, ' · ')} ? ${#strings.substringAfter(e.lugar, ' · ')} : null,

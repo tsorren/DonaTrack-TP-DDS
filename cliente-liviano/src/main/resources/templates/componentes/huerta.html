@@ -220,10 +220,11 @@
        como en K. Con nombre (la portada, 2026-12-11): lado='derecha' pone el texto a la izquierda y el
        dibujo a la derecha cuando entran las dos columnas; brote=true asoma un árbol a medio crecer
        sobre el borde de la tierra, donde nace el tallo; enElMapa es cuántas organizaciones hay en el
-       mapa, ya escrito (sin él, la frase no da número); titulo es el id del título, por si la página
-       muestra dos (por defecto, raices-titulo). */-->
+       mapa, ya escrito (sin él, la frase no da número); idTitulo es el id del título, por si la página
+       muestra dos (por defecto, raices-titulo). Los nombres no pueden repetir los de un layout: el
+       fragmento, sin firma, ve sus variables (titulo, hoja y contenido). */-->
 <section th:fragment="raices" class="huerta-tierra" aria-labelledby="raices-titulo"
-         th:aria-labelledby="${titulo ?: 'raices-titulo'}" th:data-lado="${lado}">
+         th:aria-labelledby="${idTitulo ?: 'raices-titulo'}" th:data-lado="${lado}">
   <div class="huerta-tierra-grilla">
     <!--/* Cuarta ronda (2026-11-10): el dibujo de la diseñadora ("Bajo tierra.svg"). Un tallo que baja
            hasta el nudo grande y tres raíces gruesas, una por categoría, que se ramifican hasta cada tipo
@@ -312,7 +313,7 @@
     </div>
     <div class="huerta-tierra-texto">
       <p class="huerta-rotulo">Bajo tierra</p>
-      <h2 id="raices-titulo" th:id="${titulo ?: 'raices-titulo'}">Cada entrega <em>echa raíces.</em></h2>
+      <h2 id="raices-titulo" th:id="${idTitulo ?: 'raices-titulo'}">Cada entrega <em>echa raíces.</em></h2>
       <p>Lo que donás se ramifica por categoría y termina en comedores, merenderos, escuelas, clubes,
         hogares y otras organizaciones<th:block th:if="${enElMapa}" th:text="|: hoy son ${enElMapa} en el mapa|"></th:block>.
         Cada una pide lo que necesita y confirma lo que recibe.</p>

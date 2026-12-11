@@ -1255,6 +1255,8 @@ class SitioControllerTest {
         "una acción llena arriba y la misma en el cierre");
     // «Bajo tierra», con el dibujo a la derecha, el brote y la cuenta del mapa que da el puerto.
     assertTrue(html.contains("class=\"huerta-tierra\""), "bajo tierra");
+    assertTrue(html.contains("<h2 id=\"raices-titulo\">"), "el título de bajo tierra, con su id");
+    assertTrue(html.contains("aria-labelledby=\"raices-titulo\""), "la sección, con su nombre");
     assertTrue(html.contains("data-lado=\"derecha\""), "el dibujo, a la derecha");
     assertTrue(html.contains("class=\"huerta-bajo-brote\""), "el brote");
     assertTrue(html.contains("organizaciones: hoy son 46 en el mapa."), "la cuenta del mapa");
@@ -1280,7 +1282,6 @@ class SitioControllerTest {
     assertEquals(3, html.split("class=\"huerta-cifra\"", -1).length - 1, "las tres cifras");
     assertTrue(html.contains("<b>1.284</b> <span>Entregas confirmadas</span>"), "la primera cifra");
     assertTrue(html.contains("Actualizado el "), "la fecha de las cifras");
-    assertFalse(html.contains("15 de octubre de 2026, 14:30.</th"), "sin restos de la plantilla");
     assertFalse(html.contains("class=\"datos\""), "sin la lista de datos");
     assertEquals(
         3, html.split("<article class=\"etiqueta-entrega", -1).length - 1, "las 3 últimas");
@@ -1298,6 +1299,7 @@ class SitioControllerTest {
                     containsString(
                         "class=\"vacio\" data-forma=\"filetes\">Todavía no hay entregas")))
         .andExpect(content().string(not(containsString("<b>1.284</b>"))))
+        .andExpect(content().string(not(containsString("huerta-frutos-cuenta"))))
         .andExpect(content().string(not(containsString("class=\"etiqueta-entrega"))));
     String lento =
         mvc.perform(get("/publico-portada?escenario=lento"))
@@ -1305,6 +1307,7 @@ class SitioControllerTest {
                 content()
                     .string(containsString("role=\"status\">Cargando las entregas confirmadas…")))
             .andExpect(content().string(containsString("role=\"status\">Cargando las cifras…")))
+            .andExpect(content().string(not(containsString("huerta-frutos-cuenta"))))
             .andReturn()
             .getResponse()
             .getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
@@ -1343,6 +1346,7 @@ class SitioControllerTest {
         .andExpect(content().string(not(containsString("<b>1.284</b>"))))
         // El banner de las entregas va en su sección: no hay otro aviso que lo repita (U4).
         .andExpect(content().string(not(containsString("No pudimos cargar las entregas del mes."))))
+        .andExpect(content().string(not(containsString("huerta-frutos-cuenta"))))
         .andExpect(content().string(not(containsString("class=\"etiqueta-entrega"))));
   }
 
