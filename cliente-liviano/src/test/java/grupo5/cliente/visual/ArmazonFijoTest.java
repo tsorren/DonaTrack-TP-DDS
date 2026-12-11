@@ -8,7 +8,9 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.ReducedMotion;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -123,7 +125,8 @@ class ArmazonFijoTest {
     List<String> fallas = new ArrayList<>();
     // 960 px: entre los dos últimos puntos de quiebre, donde la cabecera pública ya va en una fila.
     for (int ancho : List.of(768, 960, 1280, 1920)) {
-      for (String ruta : List.of("/admin-donantes", "/donante-entidades", "/publico-donaciones")) {
+      // Las barras chicas, sin pliegue: las únicas que quedan fijas (decisión del 2026-12-11).
+      for (String ruta : List.of("/admin-camiones", "/admin-asignaciones", "/publico-donaciones")) {
         conPagina(
             ancho,
             900,
@@ -147,34 +150,22 @@ class ArmazonFijoTest {
         .isEmpty();
   }
 
+  /** En el celular arriba no queda nada fijo: ni la cabecera ni la barra, tampoco plegada. */
   @Test
-  void enElCelularArribaNoQuedaNadaFijoYLaBarraSoloEnVentanasAltas() {
-    conPagina(
-        360,
-        640,
-        false,
-        pagina -> {
-          pagina.navigate(url("/donante-entidades"));
-          assertThat(posicion(pagina, "body > header")).isNotEqualTo("sticky");
-          assertThat(posicion(pagina, BARRA)).isNotEqualTo("sticky");
-        });
-    conPagina(
-        390,
-        844,
-        false,
-        pagina -> {
-          pagina.navigate(url("/donante-entidades"));
-          assertThat(posicion(pagina, BARRA)).isEqualTo("sticky");
-          double alto =
-              ((Number)
-                      pagina.evaluate(
-                          "() => document.querySelector('"
-                              + BARRA
-                              + "')"
-                              + ".getBoundingClientRect().height"))
-                  .doubleValue();
-          assertThat(alto).as("La barra fija ocupa hasta un cuarto del alto").isLessThan(844 / 4.0);
-        });
+  void enElCelularArribaNoQuedaNadaFijo() {
+    for (int[] ventana : new int[][] {{360, 640}, {390, 844}}) {
+      for (String ruta : List.of("/donante-entidades", "/admin-camiones", "/publico-donaciones")) {
+        conPagina(
+            ventana[0],
+            ventana[1],
+            false,
+            pagina -> {
+              pagina.navigate(url(ruta));
+              assertThat(posicion(pagina, "body > header")).as(ruta).isNotEqualTo("sticky");
+              assertThat(posicion(pagina, BARRA)).as(ruta).isNotEqualTo("sticky");
+            });
+      }
+    }
   }
 
   /**
@@ -229,75 +220,95 @@ class ArmazonFijoTest {
         844,
         false,
         pagina -> {
-          // Plegada, la barra del listado entra y queda fija; abierta con «Filtros y orden» no
-          // entra en un cuarto del alto y se desplaza con la página (R11-B04)
+          // La barra del listado con pliegue no queda fija ni plegada ni abierta con «Filtros y
+          // orden»: se desplaza con la página (decisión del 2026-12-11, que acota R11-B04)
           pagina.navigate(url("/admin-donantes"));
-          assertThat(posicion(pagina, BARRA)).isEqualTo("sticky");
+          assertThat(posicion(pagina, BARRA)).isNotEqualTo("sticky");
           pagina.locator(".listado-alternar").click();
           assertThat(posicion(pagina, BARRA)).isNotEqualTo("sticky");
         });
   }
 
   /**
-   * R11-B04: desde la tableta, la barra del componente listado de cada lista migrada queda fija y
-   * entra en --medida-filtros-fijos (lo que deja libre el scroll-padding para que el foco no quede
-   * debajo), con todos sus campos.
+   * Decisión del usuario del 2026-12-11, que acota R11-B04: desde la tableta solo queda fija la
+   * barra chica del componente listado, la que no tiene pliegue (la búsqueda sola o con un campo),
+   * y entra en --medida-filtros-fijos (lo que deja libre el scroll-padding para que el foco no
+   * quede debajo). La barra con dos campos o más se desplaza con la página en todos los anchos.
    */
   @Test
-  void desdeLaTabletaLaBarraDelListadoEntraEnSuMedida() {
+  void desdeLaTabletaSoloLaBarraSinPliegueQuedaFijaYEntraEnSuMedida() {
     List<String> fallas = new ArrayList<>();
-    for (int ancho : List.of(768, 960, 1280, 1920)) {
-      for (String ruta :
-          List.of(
-              "/donante-donaciones",
-              "/entidad-recibidas",
-              "/donante-entidades",
-              "/admin-donaciones",
-              "/admin-asignaciones?vista=decididas",
-              "/donante-notificaciones",
-              // Sin pliegue y con un filtro elegido: la más alta de las barras de un campo
-              "/admin-camiones?buscar=Norte&capacidad=grande")) {
-        conPagina(
-            ancho,
-            900,
-            false,
-            pagina -> {
-              pagina.navigate(url(ruta));
-              List<?> medidas =
-                  (List<?>)
-                      pagina.evaluate(
-                          """
-                          () => {
-                            const b = document.querySelector('.listado');
-                            const prueba = document.createElement('div');
-                            prueba.style.height = 'var(--medida-filtros-fijos)';
-                            document.body.append(prueba);
-                            const medida = prueba.getBoundingClientRect().height;
-                            prueba.remove();
-                            return [getComputedStyle(b).position === 'sticky',
-                              b.getBoundingClientRect().height, medida];
-                          }
-                          """);
-              boolean fija = Boolean.TRUE.equals(medidas.get(0));
-              double alto = ((Number) medidas.get(1)).doubleValue();
-              double medida = ((Number) medidas.get(2)).doubleValue();
-              if (!fija || alto > medida + 0.5) {
-                fallas.add(
-                    ruta
-                        + " a "
-                        + ancho
-                        + " px: fija "
-                        + fija
-                        + ", mide "
-                        + alto
-                        + " px, la medida es "
-                        + medida
-                        + " px");
-              }
-            });
-      }
+    Map<String, Boolean> fijaSegunLaRuta = new LinkedHashMap<>();
+    for (String conPliegue :
+        List.of(
+            "/donante-donaciones",
+            "/entidad-recibidas",
+            "/donante-entidades",
+            "/admin-donaciones",
+            "/admin-donantes",
+            "/admin-asignaciones?vista=decididas",
+            "/donante-notificaciones")) {
+      fijaSegunLaRuta.put(conPliegue, false);
     }
-    assertThat(fallas).as("Barras del listado que no quedan fijas o pasan su medida").isEmpty();
+    fijaSegunLaRuta.put("/admin-camiones", true);
+    fijaSegunLaRuta.put("/admin-asignaciones", true);
+    fijaSegunLaRuta.put("/publico-donaciones", true);
+    // Sin pliegue y con un filtro elegido: la más alta de las barras de un campo
+    fijaSegunLaRuta.put("/admin-camiones?buscar=Norte&capacidad=grande", true);
+    for (int ancho : List.of(768, 960, 1280, 1920)) {
+      fijaSegunLaRuta.forEach(
+          (ruta, debeQuedarFija) ->
+              conPagina(
+                  ancho,
+                  900,
+                  false,
+                  pagina -> {
+                    pagina.navigate(url(ruta));
+                    List<?> medidas =
+                        (List<?>)
+                            pagina.evaluate(
+                                """
+                                () => {
+                                  const b = document.querySelector('.listado');
+                                  const prueba = document.createElement('div');
+                                  prueba.style.height = 'var(--medida-filtros-fijos)';
+                                  document.body.append(prueba);
+                                  const medida = prueba.getBoundingClientRect().height;
+                                  prueba.remove();
+                                  return [getComputedStyle(b).position === 'sticky',
+                                    b.getBoundingClientRect().height, medida,
+                                    b.dataset.pliegue === 'no'];
+                                }
+                                """);
+                    boolean fija = Boolean.TRUE.equals(medidas.get(0));
+                    double alto = ((Number) medidas.get(1)).doubleValue();
+                    double medida = ((Number) medidas.get(2)).doubleValue();
+                    boolean sinPliegue = Boolean.TRUE.equals(medidas.get(3));
+                    if (fija != debeQuedarFija
+                        || sinPliegue != debeQuedarFija
+                        || (fija && alto > medida + 0.5)) {
+                      fallas.add(
+                          ruta
+                              + " a "
+                              + ancho
+                              + " px: fija "
+                              + fija
+                              + " (se esperaba "
+                              + debeQuedarFija
+                              + "), sin pliegue "
+                              + sinPliegue
+                              + ", mide "
+                              + alto
+                              + " px, la medida es "
+                              + medida
+                              + " px");
+                    }
+                  }));
+    }
+    assertThat(fallas)
+        .as(
+            "Barras del listado que quedan fijas sin ser chicas, o chicas que no, o pasan su medida")
+        .isEmpty();
   }
 
   @Test

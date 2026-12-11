@@ -88,7 +88,7 @@ fija de abajo (`.navegacion`). Desde C1 (C1-08), el menú de abajo llega hasta 5
 `--medida-cabecera-fija` (4,125 rem), en todos los anchos fijos. La guía pega la barra arriba también
 en el celular: se mantuvo R11-33, pendiente para el usuario ([DTI-47](../adr/DEUDA_TECNICA.md#dti-47)). La barra de búsqueda y filtros (`.listado`, en
 `componentes/listado.css`, y la anterior `.filtros-barra`, en `componentes/filtros.css`, que queda
-en Ranking) queda pegada debajo mientras se recorre su listado, salvo la del Mapa público. `--medida-cabecera-fija` y `--medida-filtros-fijos` (`tokens.css` y `app.css`) dicen
+en Ranking) queda pegada debajo mientras se recorre su listado, salvo la del Mapa público. Desde el 2026-12-11 (decisión del usuario, que acota R11-33), del componente listado solo queda fija la barra chica, la que no tiene pliegue (`data-pliegue="no"`: la búsqueda sola o con un campo), desde la tableta; la barra con dos campos o más se desplaza con la página en todos los anchos, y en el celular no queda fija ninguna. `--medida-cabecera-fija` y `--medida-filtros-fijos` (`tokens.css` y `app.css`) dicen
 cuánto ocupa lo fijo, y `html` lo deja libre con `scroll-padding` para que el foco no quede tapado.
 Las capas van de `--capa-fijo-pantalla` a `--capa-carga` (`tokens.css`). Una pieza de una pantalla
 que se queda quieta al bajar usa `top: calc(var(--medida-cabecera-fija) + …)`.

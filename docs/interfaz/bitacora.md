@@ -31,6 +31,18 @@ lo que queda pendiente. El detalle de valores va en el código y en las capturas
 
 ## Decisiones
 
+### 2026-12-11 · armazón · La barra de filtros queda fija solo si es chica
+
+- **Decisión:** del componente listado queda fija, desde la tableta, solo la barra sin pliegue (la
+  búsqueda sola o con un campo). La que tiene dos campos o más se desplaza con la página en todos
+  los anchos, y en el celular no queda fija ninguna.
+- **Alternativas:** dejarlas todas fijas, como pedía R11-33; no fijar ninguna.
+- **Por qué:** al preparar la demo de la entrega final, la barra abierta de Donaciones y de Asignar
+  llegaba a tapar un tercio de la pantalla (hasta 387 px) mientras se recorría la lista.
+- **Costo:** en las listas con muchos filtros hay que volver arriba para cambiarlos. La ficha
+  `r11-p2-armazon` describe la regla anterior; `ArmazonFijoTest` prueba la nueva.
+- **Quién decidió:** usuario.
+
 ### 2026-11-25 · contraste · El borde de los controles vuelve a medirse sobre el papel de la página
 
 - **Decisión:** `PARES` suma `--color-borde-control` sobre `--color-fondo-pagina`, con mínimo 3.
