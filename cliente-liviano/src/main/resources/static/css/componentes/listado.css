@@ -26,6 +26,13 @@
   gap: var(--espacio-2);
 }
 
+/* En el celular los campos van de a dos, y un desplegable en media fila corta el texto de su opción
+   («Todas las ne…»): cada desplegable ocupa la fila entera. Desde 68,75 em los campos van en la
+   fila de la barra (display: contents) y esto no cuenta. */
+.listado-campos > .campo:has(select) {
+  grid-column: 1 / -1;
+}
+
 .listado-campos > .campo {
   min-width: 0;
 }
