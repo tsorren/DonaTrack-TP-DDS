@@ -10,6 +10,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import grupo5.cliente.maqueta.MaquetaConfig;
 import grupo5.cliente.puertos.EntidadPerfilPuerto;
 import grupo5.cliente.vistas.EntidadPerfilVista;
+import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -35,6 +37,14 @@ import org.springframework.test.web.servlet.MockMvc;
 class EntidadPerfilControllerTest {
 
   private static final String PANTALLA = "/entidad-perfil";
+  private static final String COMEDOR = "6f1c2c1e-0000-4000-8000-0000000000c1";
+  private static final String CENTRO = "6f1c2c1e-0000-4000-8000-0000000000c2";
+
+  /** El rubro de cada entidad de prueba, como texto libre; la que no figura no lo tiene cargado. */
+  private static final Map<UUID, String> RUBROS =
+      Map.of(
+          UUID.fromString(COMEDOR), "Comedor comunitario",
+          UUID.fromString(CENTRO), "Centro comunitario");
 
   @TestConfiguration
   static class UnPerfil {
@@ -45,7 +55,7 @@ class EntidadPerfilControllerTest {
           new EntidadPerfilVista(
               "Club Ejemplo",
               null,
-              null,
+              RUBROS.get(entidad),
               "institucion",
               null,
               "Ana Ejemplo",
@@ -75,6 +85,36 @@ class EntidadPerfilControllerTest {
         .andExpect(content().string(containsString("Todavía no aceptaste los términos")))
         .andExpect(content().string(not(containsString("Calle Ejemplo 450"))))
         .andExpect(content().string(not(containsString("11 5555-0200"))));
+  }
+
+  /**
+   * «Qué es» marca la opción con la que empieza el rubro y guarda el rubro entero; el que no
+   * empieza como ninguna queda en «Otra», con su texto; sin rubro no se marca nada.
+   */
+  @Test
+  void queEsMarcaLaOpcionDelRubroSinRecortarlo() throws Exception {
+    mvc.perform(get(PANTALLA).param("entidad", COMEDOR))
+        .andExpect(status().isOk())
+        .andExpect(
+            content()
+                .string(
+                    containsString(
+                        "<option value=\"Comedor comunitario\" selected=\"selected\">Comedor</option>")))
+        .andExpect(
+            content().string(containsString("<option value=\"Merendero\">Merendero</option>")))
+        .andExpect(content().string(containsString("<option value=\"Otra\">Otra</option>")));
+    mvc.perform(get(PANTALLA).param("entidad", CENTRO))
+        .andExpect(status().isOk())
+        .andExpect(
+            content()
+                .string(
+                    containsString(
+                        "<option value=\"Centro comunitario\" selected=\"selected\">Otra</option>")))
+        .andExpect(content().string(containsString("<option value=\"Comedor\">Comedor</option>")));
+    mvc.perform(get(PANTALLA).param("entidad", "6f1c2c1e-0000-4000-8000-0000000000e1"))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("<option value=\"Otra\">Otra</option>")))
+        .andExpect(content().string(not(containsString("selected=\"selected\">"))));
   }
 
   /**

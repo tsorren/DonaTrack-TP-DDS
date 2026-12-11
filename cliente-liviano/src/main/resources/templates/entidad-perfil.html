@@ -93,14 +93,21 @@
           </div>
           <div class="campo">
             <label for="que-es">Qué es</label>
-            <select id="que-es" name="queEs" required>
-              <option th:selected="${ficha.queEs == 'Merendero'}">Merendero</option>
-              <option th:selected="${ficha.queEs == 'Comedor'}">Comedor</option>
-              <option th:selected="${ficha.queEs == 'Escuela'}">Escuela</option>
-              <option th:selected="${ficha.queEs == 'Hogar'}">Hogar</option>
-              <option th:selected="${ficha.queEs == 'Club'}">Club</option>
-              <option th:selected="${ficha.queEs == 'Biblioteca'}">Biblioteca</option>
-              <option th:selected="${ficha.queEs == 'Otra'}">Otra</option>
+            <!-- El rubro es texto libre («Comedor comunitario»): se marca la opción con la que empieza y
+                 su valor es el rubro entero, para que guardar no lo recorte. El que no empieza como
+                 ninguna queda en «Otra», también con su texto. -->
+            <select id="que-es" name="queEs" required
+                    th:with="opciones=${ {'Merendero', 'Comedor', 'Escuela', 'Hogar', 'Club', 'Biblioteca'} },
+                             rubro=${ficha.queEs == null ? '' : ficha.queEs}">
+              <option th:each="opcion : ${opciones}"
+                      th:with="suya=${#strings.startsWith(rubro, opcion)}"
+                      th:value="${suya ? rubro : opcion}" th:selected="${suya}"
+                      th:text="${opcion}">Merendero</option>
+              <option th:with="conocida=${#strings.startsWith(rubro, 'Merendero') or #strings.startsWith(rubro, 'Comedor')
+                                 or #strings.startsWith(rubro, 'Escuela') or #strings.startsWith(rubro, 'Hogar')
+                                 or #strings.startsWith(rubro, 'Club') or #strings.startsWith(rubro, 'Biblioteca')}"
+                      th:value="${conocida or rubro == '' ? 'Otra' : rubro}"
+                      th:selected="${!conocida and rubro != ''}">Otra</option>
             </select>
           </div>
           <div class="campo">
