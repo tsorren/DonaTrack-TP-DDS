@@ -54,7 +54,7 @@ public class EntregaFallida extends EventoDeDonacion {
 
   @Override
   protected String armarMensajeBeneficiario() {
-    return "No pudimos entregarte la donación "
+    return "No pudimos entregarte la donación de "
         + getDetalleDonacion()
         + SEPARADOR_MOTIVO
         + motivo
