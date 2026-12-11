@@ -102,9 +102,37 @@ class PublicoRestTest {
         .expect(requestTo(DONACIONES + "/api/donaciones/destacadas?periodo=MES&limite=50"))
         .andRespond(withSuccess(unaEntrega, MediaType.APPLICATION_JSON));
 
+    // Vino 1 de 59: quedan 58 fuera de la página.
     assertThat(adaptador.entregasConfirmadas().total()).isEqualTo(59);
     assertThat(adaptador.entregasConfirmadas().total()).isEqualTo(1);
     assertThat(adaptador.entregasConfirmadas().total()).isEqualTo(1);
+  }
+
+  /** La que vino sin foto no se muestra: tampoco se cuenta, ni hace creer que hay más viejas. */
+  @Test
+  void laEntregaSinFotoNoSumaAlTotal() {
+    HttpHeaders conTotal = new HttpHeaders();
+    conTotal.add("X-Total-Count", "2");
+    servidor
+        .expect(requestTo(DONACIONES + "/api/donaciones/destacadas?periodo=MES&limite=50"))
+        .andRespond(
+            withSuccess(
+                    """
+                    [{"id": "00000000-0000-4000-8000-000000000001", "categoria": "Muebles",
+                      "subcategoria": "Sillas", "cantidad": 4, "unidad": "UNIDADES",
+                      "entidad": "Biblioteca Popular Ejemplo",
+                      "fechaEntrega": "2026-10-20T10:00:00", "fotos": ["https://fotos/1.jpg"]},
+                     {"id": "00000000-0000-4000-8000-000000000005", "categoria": "Otra",
+                      "entidad": "Club Ejemplo Norte", "fechaEntrega": "2026-11-01T12:00:00",
+                      "fotos": []}]
+                    """,
+                    MediaType.APPLICATION_JSON)
+                .headers(conTotal));
+
+    PublicoEntregas entregas = adaptador.entregasConfirmadas();
+
+    assertThat(entregas.lista()).hasSize(1);
+    assertThat(entregas.total()).isEqualTo(1);
   }
 
   @Test

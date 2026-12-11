@@ -43,7 +43,7 @@ final class Comun {
   static final String ICONO_GENERICO = "cat-generico";
 
   private static final Pattern ESPACIOS_REPETIDOS = Pattern.compile(" {2,}");
-  private static final Pattern ESPACIO_ANTES_DE_SIGNO = Pattern.compile(" ([,.;:])");
+  private static final Pattern ESPACIO_ANTES_DE_SIGNO = Pattern.compile(" ([,.;:])(?= |$)");
 
   /**
    * Qué ícono del sprite va con cada pista del nombre de una categoría. El orden importa y está

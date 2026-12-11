@@ -75,17 +75,19 @@ class PublicoRest implements PublicoPuerto {
         rango(hoy.minusDays(DIAS_DEL_MES), hoy),
         rango(semana, hoy),
         ACTUALIZADO.format(ahora),
-        total(respuesta, lista.size()));
+        total(respuesta, destacadas.size(), lista.size()));
   }
 
   /**
-   * Cuántas se confirmaron en el mes: {@code X-Total-Count}, que cuenta también las que no entran
-   * en la página de 50. Sin la cabecera, o si dice menos que las que se muestran, las de la lista.
+   * Cuántas del mes se pueden mostrar: las de la lista más las que no entraron en la página de 50
+   * ({@code X-Total-Count} menos las que vinieron). Las que vinieron sin foto no se muestran ni se
+   * cuentan. Sin la cabecera, o mal escrita, las de la lista.
    */
-  private static int total(ResponseEntity<?> respuesta, int enLaLista) {
+  private static int total(ResponseEntity<?> respuesta, int vinieron, int enLaLista) {
     String total = respuesta.getHeaders().getFirst("X-Total-Count");
     try {
-      return total == null ? enLaLista : Math.max(enLaLista, Integer.parseInt(total));
+      int fueraDeLaPagina = total == null ? 0 : Math.max(0, Integer.parseInt(total) - vinieron);
+      return enLaLista + fueraDeLaPagina;
     } catch (NumberFormatException malEscrito) {
       return enLaLista;
     }

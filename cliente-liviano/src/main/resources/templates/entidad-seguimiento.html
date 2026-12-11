@@ -106,7 +106,7 @@
         <ul class="pila" data-espacio="4" role="list">
           <li th:each="d : ${puerta}" class="pila" data-espacio="2" th:id="|entrega-${d.clave}|">
             <p><strong th:text="|${d.nombre}, ${d.cuanto}|">Lentejas secas, 15 kg</strong><th:block
-                th:text="|, de ${d.dono}${#strings.endsWith(d.dono, '.') ? '' : '.'} ${d.llego != null ? d.llego : d.paso}|">, de Distribuidora
+                th:text="|, de ${d.dono}${d.dono != null and #strings.endsWith(d.dono, '.') ? '' : '.'} ${d.llego != null ? d.llego : d.paso}|">, de Distribuidora
               Ejemplo SA. Llegó hoy, 18:20, desde el Depósito Central.</th:block></p>
             <div class="racimo">
               <a class="boton" data-tono="principal" href="/entidad-seguimiento-confirmar?entrega=lentejas"
@@ -173,7 +173,7 @@
         <ul class="lista" role="list">
           <li th:each="d : ${confirmadas}" th:id="|entrega-${d.clave}|" class="pila" data-espacio="1"
               th:with="titulo=|${d.nombre}, ${d.cuanto}|,
-                       de=|De ${d.dono}${#strings.endsWith(d.dono, '.') ? '' : '.'}${d.pedidoNombre != null ? ' Para tu necesidad de ' + d.pedidoNombre + '.' : ''}|,
+                       de=|De ${d.dono}${d.dono != null and #strings.endsWith(d.dono, '.') ? '' : '.'}${d.pedidoNombre != null ? ' Para tu necesidad de ' + d.pedidoNombre + '.' : ''}|,
                        pie=${d.dia != null} ? |Recibió: ${cuenta.nombre}, el ${d.dia} de ${recibidas.mesDe(d)}.| : |Recibió: ${cuenta.nombre}. ${d.paso}|,
                        real=${d.foto != null and (#strings.startsWith(d.foto, 'https://') or #strings.startsWith(d.foto, 'http://'))}">
             <th:block th:if="${real}"><article th:replace="~{componentes/etiqueta-entrega :: etiqueta-entrega(foto=${d.foto},

@@ -23,6 +23,8 @@ class ComunProlijoTest {
         "Banana ecuatoriana , 16 kg: no pudo llegar|Banana ecuatoriana, 16 kg: no pudo llegar",
         "Frazadas  de polar ; 3 unidades|Frazadas de polar; 3 unidades",
         "Comprobante de entrega: 18/11/2026 14:47 - camión AD789KM|Comprobante de entrega: 18/11/2026 14:47 - camión AD789KM",
+        "Curso de .NET y pesa .5 kg :)|Curso de .NET y pesa .5 kg :)",
+        "Llegó todo , gracias .|Llegó todo, gracias.",
         "Seguí el recorrido: http://localhost:8090/donante-seguimiento|Seguí el recorrido: http://localhost:8090/donante-seguimiento",
       })
   void sacaElEspacioAntesDelSignoYLosRepetidos(String llega, String seMuestra) {

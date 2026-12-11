@@ -135,7 +135,7 @@
         <h2 id="portada-mes">Entregas confirmadas del último mes</h2>
         <p><a href="/publico-donaciones" th:href="@{/publico-donaciones}">Ver todas</a></p>
       </div>
-      <ul th:if="${conDatos and cuantas > 1}" class="grilla" data-espacio="4" role="list">
+      <ul th:if="${conDatos and #lists.size(entregas) > 1}" class="grilla" data-espacio="4" role="list">
         <li th:each="e, vuelta : ${entregas}" th:if="${vuelta.index > 0 and vuelta.index < 4}"
             th:with="barrio=${#strings.contains(e.lugar, ' · ')} ? ${#strings.substringAfter(e.lugar, ' · ')} : null,
                      lugar=${e.categoria == null ? barrio : (barrio == null ? e.categoria : e.categoria + ' · ' + barrio)}">
@@ -147,7 +147,7 @@
               sello='Entrega confirmada', costado=false)}"></article>
         </li>
       </ul>
-      <p th:if="${conDatos and cuantas == 1}">Por ahora, la última es la única entrega confirmada del mes.</p>
+      <p th:if="${conDatos and #lists.size(entregas) == 1}">Por ahora, la última es la única entrega confirmada del mes.</p>
       <p th:if="${sinEntregas}">Cuando una organización confirme una entrega, aparece acá con su foto.</p>
       <!--/* El error de la carga ya lo avisa el banner de «La última entrega confirmada»; acá se dice qué
              falta, sin repetir el banner ni su alerta. */-->

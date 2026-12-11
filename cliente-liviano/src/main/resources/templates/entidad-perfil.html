@@ -93,20 +93,18 @@
           </div>
           <div class="campo">
             <label for="que-es">Qué es</label>
-            <!-- El rubro es texto libre («Comedor comunitario»): se marca la opción con la que empieza y
-                 su valor es el rubro entero, para que guardar no lo recorte. El que no empieza como
-                 ninguna queda en «Otra», también con su texto. -->
+            <!-- El rubro es texto libre («Comedor comunitario»): se marca la opción con la que empieza, y
+                 su valor es el rubro entero. El que no empieza como ninguna queda en «Otra», también
+                 con su texto. -->
             <select id="que-es" name="queEs" required
                     th:with="opciones=${ {'Merendero', 'Comedor', 'Escuela', 'Hogar', 'Club', 'Biblioteca'} },
-                             rubro=${ficha.queEs == null ? '' : ficha.queEs}">
+                             rubro=${ficha.queEs == null ? '' : ficha.queEs},
+                             conocida=${!#lists.isEmpty(opciones.?[#strings.startsWith(#root.rubro, #this)])}">
               <option th:each="opcion : ${opciones}"
                       th:with="suya=${#strings.startsWith(rubro, opcion)}"
                       th:value="${suya ? rubro : opcion}" th:selected="${suya}"
                       th:text="${opcion}">Merendero</option>
-              <option th:with="conocida=${#strings.startsWith(rubro, 'Merendero') or #strings.startsWith(rubro, 'Comedor')
-                                 or #strings.startsWith(rubro, 'Escuela') or #strings.startsWith(rubro, 'Hogar')
-                                 or #strings.startsWith(rubro, 'Club') or #strings.startsWith(rubro, 'Biblioteca')}"
-                      th:value="${conocida or rubro == '' ? 'Otra' : rubro}"
+              <option th:value="${conocida or rubro == '' ? 'Otra' : rubro}"
                       th:selected="${!conocida and rubro != ''}">Otra</option>
             </select>
           </div>
