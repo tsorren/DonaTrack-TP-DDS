@@ -1,6 +1,6 @@
 /* Organizaciones, en lo público (publico-entidades.html; ola PUB1, PUB1-05; deriva del arquetipo A02
    de la guía, 50-pantallas.html, #necesidades, como Organizaciones de quien dona). Las piezas son del
-   catálogo (listado, tarjeta, chip, recorte, necesidad, progreso, plegable, lista, info, estado
+   catálogo (listado, tarjeta, chip, necesidad, progreso, plegable, lista, info, estado
    vacío, carga y paginador); esta hoja solo dice dónde va cada una: sin colores, fuentes ni filetes.
    El nombre de la hoja marca la sección en el menú público. */
 @import url("publico-paginas.css");
@@ -19,24 +19,18 @@
   align-items: baseline;
 }
 
-/* Una tarjeta por organización; desde dos columnas, las de una misma fila miden lo mismo (la grilla
-   las estira) y su pie queda abajo. */
+/* Un renglón por organización (2026-12-11), de lado a lado. En el celular, sus partes van una
+   debajo de la otra; desde el quiebre medio, en tres columnas (el nombre, la primera necesidad y
+   lo cubierto del mes con el mapa) y el plegable con el resto ocupa todo el ancho, debajo. */
 [data-v="organizaciones"] {
-  gap: var(--espacio-4);
-}
-
-@media (min-width: 53.75em) {
-  [data-v="organizaciones"] {
-    --medida-columna: 20rem;
-  }
+  gap: var(--espacio-2);
 }
 
 [data-v="organizacion"] {
-  --espacio-relleno: var(--espacio-4);
-}
-
-[data-v="organizacion"] > * + * {
-  margin-block-start: var(--espacio-3);
+  --espacio-relleno: var(--espacio-3);
+  display: grid;
+  gap: var(--espacio-2) var(--espacio-5);
+  align-items: center;
 }
 
 /* El nombre en su línea, cortando las palabras largas. */
@@ -45,14 +39,18 @@
   overflow-wrap: anywhere;
 }
 
-/* Dentro de la tarjeta, las necesidades van en una columna. */
-[data-v="organizacion"] .necesidades {
+/* En el renglón, la necesidad a la vista va en una columna; las del plegable, como en el catálogo. */
+[data-v="organizacion"] > .necesidades,
+[data-v="pide"] > .necesidades {
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* El pie (el plegable con el resto, lo cubierto del mes y el mapa) queda abajo: así los pies de una
-   fila quedan alineados. */
-[data-v="pie"] {
-  margin-block-start: auto;
-  padding-block-start: var(--espacio-3);
+@media (min-width: 53.75em) {
+  [data-v="organizacion"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 0.9fr);
+  }
+
+  [data-v="organizacion"] > [data-v="mas"] {
+    grid-column: 1 / -1;
+  }
 }

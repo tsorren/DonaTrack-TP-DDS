@@ -31,6 +31,28 @@ lo que queda pendiente. El detalle de valores va en el código y en las capturas
 
 ## Decisiones
 
+### 2026-12-11 · organizaciones · Las organizaciones van en renglones, con el resto plegado
+
+- **Decisión:** en Organizaciones, la pública y la de quien dona, cada organización ocupa un
+  renglón de lado a lado en vez de una tarjeta en dos columnas: el nombre con sus categorías, la
+  primera necesidad (las emergencias primero) y, a la derecha, lo cubierto del mes con el enlace
+  al mapa (en la de quien dona, las categorías en texto). Debajo, un plegable del catálogo con un
+  solo rótulo («Ver 4 necesidades más»; «Ver su misión» si no hay más necesidades) trae el resto:
+  en la pública, la misión entera y la emergencia en palabras, además de las demás necesidades.
+  En el celular las partes van una debajo de la otra.
+- **Alternativas:** dejar las tarjetas (hasta 3 necesidades a la vista y la misión recortada con
+  «Leer más.»); la misión en una línea dentro del renglón; sacar la misión de la lista.
+- **Por qué:** en el muestreo en prototipos sueltos (`explorar-ui`, para la demo de la entrega
+  final) el usuario eligió la versión compacta («Compacta 2») para ver más organizaciones de una
+  vez, pidió que el despliegue de necesidades fuera real y que la misión quedara dentro del
+  plegable, en las dos pantallas.
+- **Costo:** a la vista queda una necesidad por organización en vez de tres, y la misión pide un
+  toque. La pantalla se aparta de su arquetipo A02 (tarjetas). El bloque `.recorte` ya no se usa
+  en estas pantallas.
+- **Evidencia:** [`evidencia/organizaciones-renglones/`](evidencia/organizaciones-renglones/)
+  (la pública con un plegable abierto a 1280 px y en el celular, y la de quien dona a 1280 px).
+- **Quién decidió:** usuario.
+
 ### 2026-12-11 · portada · La portada vuelve a la composición de K, con los datos de verdad
 
 - **Decisión:** la portada lleva, de arriba abajo, el encabezado con las tres láminas y las abejas,

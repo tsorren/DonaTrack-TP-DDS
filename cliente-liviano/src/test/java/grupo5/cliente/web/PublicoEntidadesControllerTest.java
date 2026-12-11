@@ -2,6 +2,8 @@ package grupo5.cliente.web;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -170,6 +172,60 @@ class PublicoEntidadesControllerTest {
 
   private static Pedido pide(String que, String cat) {
     return new Pedido(que, cat, "Piden 10", "Se repite", null, 10, "recurrente", false);
+  }
+
+  /**
+   * En renglones (2026-12-11): la primera necesidad a la vista; la misión entera y el resto, en el
+   * plegable, que dice cuántas necesidades más hay. Una organización con una sola necesidad y sin
+   * misión va sin plegable.
+   */
+  @Test
+  void cadaRenglonMuestraLaPrimeraNecesidadYPliegaLaMisionYElResto() throws Exception {
+    datos =
+        conEntidades(
+            new Entidad(
+                "comedor",
+                "Comedor",
+                "Comedor Ejemplo",
+                "alimentos",
+                null,
+                null,
+                "Damos el almuerzo a 120 personas.",
+                null,
+                List.of(
+                    pide("Arroz", "alimentos"),
+                    pide("Fideos", "alimentos"),
+                    pide("Camperas", "ropa"))),
+            parroquia("Parroquia Ejemplo", "Otra"));
+
+    String pagina =
+        mvc.perform(get("/publico-entidades"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("Ver 2 necesidades más")))
+            .andExpect(
+                content()
+                    .string(
+                        containsString("<span class=\"solo-lectores\"> de Comedor Ejemplo</span>")))
+            .andExpect(content().string(not(containsString("de Parroquia Ejemplo</span>"))))
+            .andExpect(content().string(not(containsString("Leer más"))))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    int plegable = pagina.indexOf("<details class=\"plegable\" data-v=\"mas\"");
+    assertTrue(plegable > 0, "el plegable del comedor");
+    assertEquals(plegable, pagina.lastIndexOf("<details class=\"plegable\" data-v=\"mas\""));
+    assertTrue(pagina.indexOf("<b>Arroz</b>") < plegable, "la primera necesidad, a la vista");
+    assertTrue(pagina.indexOf("<b>Fideos</b>") > plegable, "la segunda, plegada");
+    assertTrue(
+        pagina.indexOf("Damos el almuerzo a 120 personas.") > plegable, "la misión, plegada");
+    assertTrue(pagina.indexOf("<b>Frazadas</b>") > plegable, "la parroquia va después");
+
+    // Con ?abrir=<clave>, ese plegable llega abierto.
+    mvc.perform(get("/publico-entidades?abrir=comedor"))
+        .andExpect(
+            content()
+                .string(
+                    containsString("<details class=\"plegable\" data-v=\"mas\" open=\"open\"")));
   }
 
   @Test

@@ -1,15 +1,16 @@
 <!DOCTYPE html>
 <!--/* Organizaciones, en lo público (RF-22; ola PUB1, PUB1-05), derivada del arquetipo A02 de la guía
        (docs/interfaz/guia/partes/50-pantallas.html, #necesidades), como Organizaciones de quien dona
-       (DON-06): arriba el título y la bajada; la barra del componente listado; la cuenta; una tarjeta
-       del catálogo por organización, agrupadas por tipo, y el paginador. Sin lámina protagonista: la
-       de A02 es la entrega en la puerta, que lo público no tiene.
-       Cada tarjeta: el nombre, las categorías que pide (.chip) y «Emergencia» si tiene una; la misión
-       recortada (.recorte, «Leer más.»); la emergencia en palabras; hasta 3 necesidades a la vista (el
-       bloque necesidad del catálogo, las emergencias primero) y el resto en un plegable de un solo
-       rótulo («Ver 2 necesidades más») con la flecha del catálogo; al pie, «Necesidades satisfechas»
-       en palabras y «Ver sus entregas en el mapa». Sin datos de contacto ni dirección (RF-22, D24) y
-       sin un botón por organización: la asignación la decide DonaTrack (RF-17).
+       (DON-06): arriba el título y la bajada; la barra del componente listado; la cuenta; un renglón
+       por organización (una tarjeta del catálogo de lado a lado; pedido del usuario, 2026-12-11),
+       agrupados por tipo, y el paginador. Sin lámina protagonista: la de A02 es la entrega en la
+       puerta, que lo público no tiene.
+       Cada renglón: el nombre, las categorías que pide (.chip) y «Emergencia» si tiene una; la
+       primera necesidad (el bloque necesidad del catálogo, las emergencias primero); «Necesidades
+       satisfechas» en palabras y «Ver sus entregas en el mapa»; y debajo, un plegable de un solo
+       rótulo («Ver 4 necesidades más») con la flecha del catálogo, que trae la misión entera, la
+       emergencia en palabras y el resto de las necesidades. Sin datos de contacto ni dirección
+       (RF-22, D24) y sin un botón por organización: la asignación la decide DonaTrack (RF-17).
        El avance de cada necesidad es la cuenta de hoy (HG-04): la barra (.progreso) solo cuando se
        sabe cuánto falta de cuánto, y la cuenta siempre en palabras. Lo que el puerto no da (la
        categoría, la misión, la emergencia, lo cubierto del mes, lo que falta) llega null y no se
@@ -21,8 +22,8 @@
        Fragmentos:
        - pantalla: la pantalla entera (sin parámetros, con los atributos del controller). Con
          yaDonadas (las claves de las organizaciones a las que ya donó quien mira), suma la pista y
-         «Ya le donaste» en cada tarjeta.
-       - organizacion(e): la tarjeta de una organización.
+         «Ya le donaste» en cada renglón.
+       - organizacion(e): el renglón de una organización.
        - chips(pedidos): las categorías que pide, con su ícono, y «Emergencia».
        - necesidad(p): una necesidad. */-->
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org"
@@ -128,7 +129,7 @@
         ${'Cuenta cuántas de las necesidades que cada organización publicó para ' + v.periodo + ' ya se cubrieron del todo, sobre el total de ese mes. Cuenta necesidades, no kilos ni litros.'},
         null, null)}"></span></p>
 
-    <!--/* Una sección por tipo de organización, con su lista de tarjetas. */-->
+    <!--/* Una sección por tipo de organización, con su lista de renglones. */-->
     <section th:each="g, vuelta : ${grupos}" class="pila" data-espacio="3"
              th:attr="aria-labelledby=${'grupo-' + vuelta.count}">
       <h2 th:id="${'grupo-' + vuelta.count}" class="racimo" data-v="grupo"><th:block
@@ -155,53 +156,32 @@
   </div>
 </div>
 
-<!--/* Una organización, en una tarjeta del catálogo. e trae solo las necesidades que cumplen los
-       filtros, las emergencias primero; el total del mes sale de vigentes, sin filtrar. Con ?abrir=<clave>, su plegable abierto. */-->
-<li th:fragment="organizacion(e)" class="tarjeta pila" data-espacio="3" data-v="organizacion"
+<!--/* Una organización, en un renglón (una tarjeta del catálogo, de lado a lado): el nombre y las
+       categorías; la primera necesidad (las emergencias van primero); lo cubierto del mes y el mapa;
+       y debajo, el plegable con el resto: la misión entera, la emergencia en palabras y las demás
+       necesidades. e trae solo las necesidades que cumplen los filtros; el total del mes sale de
+       vigentes, sin filtrar. Con ?abrir=<clave>, su plegable abierto. */-->
+<li th:fragment="organizacion(e)" class="tarjeta" data-v="organizacion"
     th:with="cuantos=${#lists.size(e.pedidos)},
              delMes=${e.cubiertas == null ? 0 : e.cubiertas + vigentes[e.clave]},
-             ya=${yaDonadas != null and #lists.contains(yaDonadas, e.clave)}"
+             ya=${yaDonadas != null and #lists.contains(yaDonadas, e.clave)},
+             conMision=${e.mision != null and e.mision != ''},
+             conEmergencia=${e.emergencia != null and e.emergencia != '' and !e.pedidos.?[emergencia].isEmpty()}"
     th:attr="data-ya=${yaDonadas != null} ? (${ya} ? 'si' : 'no') : null">
-  <div class="pila" data-espacio="2">
+  <div class="pila" data-espacio="2" data-v="cabeza">
     <div class="racimo" data-alinea="entre arriba"><h3 data-v="nombre" th:id="${'entidad-' + e.clave}"
         th:text="${e.nombre}">Comedor Barrio Ejemplo</h3><strong th:if="${ya}" class="texto-chico"
         data-tono="acento">Ya le donaste</strong></div>
     <span th:replace="~{publico-entidades :: chips(${e.pedidos})}"></span>
   </div>
 
-  <!--/* La misión, recortada a tres renglones; «Leer más.» la muestra entera (details, sin JavaScript). */-->
-  <div class="recorte" th:if="${e.mision != null and e.mision != ''}">
-    <p class="recorte-texto" th:text="${e.mision}">Damos el almuerzo de lunes a viernes a unas 120 personas del
-      barrio.</p>
-    <details class="recorte-mas">
-      <summary><span>Leer más.</span><span>Leer menos.</span></summary>
-    </details>
-  </div>
-
-  <p th:if="${e.emergencia != null and e.emergencia != '' and !e.pedidos.?[emergencia].isEmpty()}"><b
-      data-tono="error">Emergencia:</b> <th:block th:text="${e.emergencia}">El 3 de octubre un temporal tiró
-      abajo casas enteras del barrio.</th:block></p>
-
   <ul class="necesidades" role="list" th:aria-label="|Lo que pide ${e.nombre}|">
-    <th:block th:each="p, vuelta : ${e.pedidos}" th:if="${vuelta.index < 3}">
+    <th:block th:each="p, vuelta : ${e.pedidos}" th:if="${vuelta.index < 1}">
       <li th:replace="~{publico-entidades :: necesidad(${p})}"></li>
     </th:block>
   </ul>
 
-  <div class="pila" data-espacio="2" data-v="pie">
-    <details th:if="${cuantos > 3}" class="plegable" data-v="mas"
-             th:open="${param.abrir != null and param.abrir[0] == e.clave}">
-      <summary><span class="plegable-ver"><th:block th:text="${cuantos == 4} ? 'Ver 1 necesidad más' : |Ver ${cuantos - 3} necesidades más|">Ver
-        2 necesidades más</th:block><span class="solo-lectores" th:text="| de ${e.nombre}|"> de Comedor Barrio
-        Ejemplo</span></span></summary>
-      <div class="plegable-cuerpo">
-        <ul class="necesidades" role="list" th:aria-label="|Más necesidades de ${e.nombre}|">
-          <th:block th:each="p, vuelta : ${e.pedidos}" th:if="${vuelta.index >= 3}">
-            <li th:replace="~{publico-entidades :: necesidad(${p})}"></li>
-          </th:block>
-        </ul>
-      </div>
-    </details>
+  <div class="pila" data-espacio="1" data-v="pie">
     <p th:if="${e.cubiertas != null}" class="texto-chico" data-tono="suave"
        th:text="|Necesidades satisfechas en ${#strings.substringBefore(v.periodo, ' de ')}: ${e.cubiertas} de ${delMes}.|">Necesidades
       satisfechas en octubre: 3 de 8.</p>
@@ -210,6 +190,27 @@
        th:attr="aria-describedby=${'entidad-' + e.clave}">Ver sus entregas en el mapa</a></p>
     <p th:if="${ya}"><a href="/donante-donaciones" th:href="@{/donante-donaciones}">Ver tus donaciones</a></p>
   </div>
+
+  <!--/* El resto, en el lugar y sin JavaScript (details). Un solo rótulo: cuántas necesidades más
+         hay o, si no hay más, «Ver su misión» («Ver más», si solo queda la emergencia). */-->
+  <details th:if="${cuantos > 1 or conMision or conEmergencia}" class="plegable" data-v="mas"
+           th:open="${param.abrir != null and param.abrir[0] == e.clave}">
+    <summary><span class="plegable-ver"><th:block
+        th:text="${cuantos == 2} ? 'Ver 1 necesidad más' : (${cuantos > 2} ? |Ver ${cuantos - 1} necesidades más| : (${conMision} ? 'Ver su misión' : 'Ver más'))">Ver
+      4 necesidades más</th:block><span class="solo-lectores" th:text="| de ${e.nombre}|"> de Comedor Barrio
+      Ejemplo</span></span></summary>
+    <div class="plegable-cuerpo">
+      <p th:if="${conMision}" data-v="mision" th:text="${e.mision}">Damos el almuerzo de lunes a viernes a unas 120
+        personas del barrio.</p>
+      <p th:if="${conEmergencia}"><b data-tono="error">Emergencia:</b> <th:block th:text="${e.emergencia}">El 3 de
+        octubre un temporal tiró abajo casas enteras del barrio.</th:block></p>
+      <ul th:if="${cuantos > 1}" class="necesidades" role="list" th:aria-label="|Más necesidades de ${e.nombre}|">
+        <th:block th:each="p, vuelta : ${e.pedidos}" th:if="${vuelta.index >= 1}">
+          <li th:replace="~{publico-entidades :: necesidad(${p})}"></li>
+        </th:block>
+      </ul>
+    </div>
+  </details>
 </li>
 
 <!--/* Las categorías que pide una organización, como chips con su ícono, y «Emergencia» si tiene una. */-->
