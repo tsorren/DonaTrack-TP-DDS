@@ -187,6 +187,17 @@ class SeguridadTest {
     mvc.perform(get("/inicio").with(como())).andExpect(redirectedUrl("/"));
   }
 
+  /** El enlace de los avisos: cada área va a su seguimiento; sin sesión, a ingresar. */
+  @Test
+  void elEnlaceDeSeguimientoDeLosAvisosLlevaAlSeguimientoDelArea() throws Exception {
+    String enlace = "/seguimiento/7d9f0c1e-0000-4000-8000-000000000001";
+    mvc.perform(get(enlace).with(como("DONANTE"))).andExpect(redirectedUrl("/donante-seguimiento"));
+    mvc.perform(get(enlace).with(como("ENTIDAD"))).andExpect(redirectedUrl("/entidad-seguimiento"));
+    mvc.perform(get(enlace).with(como("ADMIN"))).andExpect(redirectedUrl("/admin-inicio"));
+    mvc.perform(get(enlace).with(como())).andExpect(redirectedUrl("/"));
+    mvc.perform(get(enlace)).andExpect(status().is3xxRedirection());
+  }
+
   @Test
   void elMenuDeLaCuentaOfreceCerrarSesionConCsrfYCambiarLaContrasena() throws Exception {
     mvc.perform(get(DE_PRUEBA).with(como("DONANTE")))

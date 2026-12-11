@@ -46,6 +46,7 @@ class Config:
     minio_usuario: str
     minio_clave: str
     fotos_url_base: str
+    seguimiento_url_base: str
     semilla: int
     hoy: date
     ahora: datetime
@@ -87,6 +88,9 @@ class Config:
             minio_usuario=_opcional("SEEDER_MINIO_USER", "logistica-service"),
             minio_clave=_obligatoria("LOGISTICA_MINIO_PASSWORD"),
             fotos_url_base=_opcional("SEEDER_FOTOS_URL_BASE", "http://localhost:8086"),
+            seguimiento_url_base=_opcional(
+                "SEEDER_SEGUIMIENTO_URL_BASE", "http://localhost:8090/seguimiento"
+            ),
             semilla=int(_opcional("SEEDER_SEMILLA", "2026")),
             hoy=ahora.astimezone(BUENOS_AIRES).date(),
             ahora=ahora,

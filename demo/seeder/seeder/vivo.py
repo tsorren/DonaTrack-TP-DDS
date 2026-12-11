@@ -173,8 +173,8 @@ class EnVivo:
                      lambda i=id_ind: self._estado_en_donaciones(i) == "ListaParaEntregar")
         self.logistica.patch(f"/api/rutas/{id_ruta}/estado",
                              {"estado": "EN_TRASLADO", "actor": "admin"})
-        log.info("Ruta de hoy en marcha con %d paradas: %s/seguimiento/%s", len(paradas),
-                 "http://localhost:3000", id_ruta)
+        log.info("Ruta de hoy en marcha con %d paradas: %s/%s", len(paradas),
+                 self.config.seguimiento_url_base, id_ruta)
         return id_ruta
 
     def confirmar(self, entidad_clave: str, id_entrega: str, etiqueta: str,
