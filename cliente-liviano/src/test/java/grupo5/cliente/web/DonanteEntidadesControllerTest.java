@@ -233,7 +233,7 @@ class DonanteEntidadesControllerTest {
             .getResponse()
             .getContentAsString();
     int plegable = pagina.indexOf("<details class=\"plegable\" data-v=\"mas\"");
-    assertThat(pagina.indexOf("Pedido 1")).isLessThan(plegable);
+    assertThat(pagina.indexOf("Pedido 1")).isBetween(0, plegable);
     assertThat(pagina.indexOf("Pedido 2")).isGreaterThan(plegable);
     assertThat(veces(pagina, "<li class=\"necesidad\">")).isEqualTo(3);
   }
@@ -349,7 +349,7 @@ class DonanteEntidadesControllerTest {
     int hogar = pagina.indexOf("<h2 data-v=\"nombre\">Hogar Ejemplo</h2>");
     int plegable = pagina.indexOf("<details class=\"plegable\" data-v=\"mas\"", hogar);
     assertThat(pagina.indexOf("Pedido 2", hogar)).isGreaterThan(plegable);
-    assertThat(pagina.indexOf("Pedido 1", hogar)).isLessThan(plegable);
+    assertThat(pagina.indexOf("Pedido 1", hogar)).isBetween(hogar, plegable);
   }
 
   /**

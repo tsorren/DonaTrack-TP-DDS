@@ -38,9 +38,8 @@ lo que queda pendiente. El detalle de valores va en el código y en las capturas
   primera necesidad (las emergencias primero) y, a la derecha, lo cubierto del mes con el enlace
   al mapa (en la de quien dona, las categorías en texto). Debajo, un plegable del catálogo con un
   solo rótulo («Ver 4 necesidades más»; «Ver su misión» si no hay más necesidades, o «Ver más»
-  si solo queda la emergencia) trae el resto:
-  en la pública, la misión entera y la emergencia en palabras, además de las demás necesidades.
-  En el celular las partes van una debajo de la otra.
+  si solo queda la emergencia) trae el resto: en la pública, la misión entera y la emergencia en
+  palabras, además de las demás necesidades. En el celular las partes van una debajo de la otra.
 - **Alternativas:** dejar las tarjetas (hasta 3 necesidades a la vista y la misión recortada con
   «Leer más.»); la misión en una línea dentro del renglón; sacar la misión de la lista.
 - **Por qué:** en el muestreo en prototipos sueltos (`explorar-ui`, para la demo de la entrega
@@ -49,8 +48,8 @@ lo que queda pendiente. El detalle de valores va en el código y en las capturas
   plegable, en las dos pantallas.
 - **Costo:** a la vista queda una necesidad por organización en vez de tres, y la misión pide un
   toque. Con datos reales la pública no recibe la misión, la emergencia, lo cubierto ni el mapa:
-  el renglón va en dos columnas, sin pie. La pantalla se aparta de su arquetipo A02 (tarjetas). El bloque `.recorte` ya no se usa
-  en estas pantallas.
+  el renglón va en dos columnas, sin pie. La pantalla se aparta de su arquetipo A02 (tarjetas).
+  El bloque `.recorte` ya no se usa en estas pantallas.
 - **Evidencia:** [`evidencia/organizaciones-renglones/`](evidencia/organizaciones-renglones/)
   (la pública con un plegable abierto a 1280 px y en el celular, y la de quien dona a 1280 px).
 - **Quién decidió:** usuario.
