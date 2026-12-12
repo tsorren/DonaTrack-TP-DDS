@@ -226,6 +226,7 @@ mongodb://<LOGISTICA_MONGO_USER>:<LOGISTICA_MONGO_PASSWORD>@localhost:27017/logi
 
 ```
 persistencia/
+├── entrega/                              ← estructura y datos para la entrega final (ver entrega/README.md)
 ├── init-db/
 │   └── 01-init-schemas-roles.sql         ← schemas + roles + permisos (idempotente)
 └── mongo/

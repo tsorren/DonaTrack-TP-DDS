@@ -31,7 +31,7 @@ adentro es [11-indice-de-la-carpeta.md](11-indice-de-la-carpeta.md). Falta subir
 | Pide | Hay | Falta | Estado |
 |---|---|---|---|
 | Enlace a Git | El repositorio. | Definir qué rama se entrega: `ENTREGA_7` tiene más de 430 commits que `main` no tiene. El `Readme.md` de la raíz se puso al día el 2026-12-12 y ya no choca con el de `main` al fusionar. | Falta elegir la rama |
-| Script de la base con datos de prueba | Migraciones por servicio (Donaciones 27, Logística 12, Notificaciones 6, Incentivos 5), script de esquemas y roles en `persistencia/init-db/` y un cargador de datos de demo en `demo/seeder/`. | Un script único con estructura y datos. Logística usa MongoDB, así que son dos formatos. | Armar |
+| Script de la base con datos de prueba | Migraciones por servicio (Donaciones 27, Logística 12, Notificaciones 6, Incentivos 5), script de esquemas y roles en `persistencia/init-db/` y un cargador de datos de demo en `demo/seeder/`. | Hecho el 2026-12-12: `scripts/base-de-datos/volcar.sh` y `probar-carga.sh`, y la estructura sin datos en [`persistencia/entrega/`](../../persistencia/entrega/README.md). Falta volcar los datos del servidor de la demo. | En curso |
 
 ### 3. Software desplegado
 
