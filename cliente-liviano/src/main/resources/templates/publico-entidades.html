@@ -5,8 +5,8 @@
        por organización (una tarjeta del catálogo de lado a lado; pedido del usuario, 2026-12-11),
        agrupados por tipo, y el paginador. Sin lámina protagonista: la de A02 es la entrega en la
        puerta, que lo público no tiene.
-       Cada renglón: el nombre, las categorías que pide (.chip) y «Emergencia» si tiene una; la
-       primera necesidad (el bloque necesidad del catálogo, las emergencias primero); «Necesidades
+       Cada renglón: el nombre, las categorías que pide (.chip) y «Emergencia» si tiene una; las dos
+       primeras necesidades (el bloque necesidad del catálogo, las emergencias primero); «Necesidades
        satisfechas» en palabras y «Ver sus entregas en el mapa»; y debajo, un plegable de un solo
        rótulo («Ver 4 necesidades más») con la flecha del catálogo, que trae la misión entera, la
        emergencia en palabras y el resto de las necesidades. Sin datos de contacto ni dirección
@@ -157,9 +157,9 @@
 </div>
 
 <!--/* Una organización, en un renglón (una tarjeta del catálogo, de lado a lado): el nombre y las
-       categorías; la primera necesidad (las emergencias van primero); lo cubierto del mes y el mapa;
+       categorías; las dos primeras necesidades (las emergencias van primero); lo cubierto del mes y el mapa;
        y debajo, el plegable con el resto: la misión entera, la emergencia en palabras y las demás
-       necesidades. e trae solo las necesidades que cumplen los filtros; el total del mes sale de
+       necesidades. Trae solo las necesidades que cumplen los filtros; el total del mes sale de
        vigentes, sin filtrar. Con ?abrir=<clave>, su plegable abierto. */-->
 <li th:fragment="organizacion(e)" class="tarjeta" data-v="organizacion"
     th:with="cuantos=${#lists.size(e.pedidos)},

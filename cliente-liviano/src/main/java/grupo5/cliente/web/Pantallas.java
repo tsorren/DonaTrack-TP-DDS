@@ -147,7 +147,8 @@ public class Pantallas {
 
   /**
    * Las pantallas que no son de ningún área y, con la sesión iniciada, se ven con el marco privado
-   * del rol (docs/interfaz/flujos/raices-paginas-de-error.md, R11-05): Contacto.
+   * del rol (docs/interfaz/flujos/raices-paginas-de-error.md, R11-05): Contacto y las informativas
+   * (Cómo funciona, Cómo donar y Ayuda).
    */
   private static final Set<String> CON_MARCO_DE_LA_CUENTA =
       Set.of(

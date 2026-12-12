@@ -175,12 +175,12 @@ class PublicoEntidadesControllerTest {
   }
 
   /**
-   * En renglones (2026-12-11): la primera necesidad a la vista; la misión entera y el resto, en el
-   * plegable, que dice cuántas necesidades más hay. Una organización con una sola necesidad y sin
-   * misión va sin plegable.
+   * En renglones (2026-12-11): las dos primeras necesidades a la vista; la misión entera y el
+   * resto, en el plegable, que dice cuántas necesidades más hay. Una organización con una sola
+   * necesidad y sin misión va sin plegable.
    */
   @Test
-  void cadaRenglonMuestraLaPrimeraNecesidadYPliegaLaMisionYElResto() throws Exception {
+  void cadaRenglonMuestraDosNecesidadesYPliegaLaMisionYElResto() throws Exception {
     datos =
         conEntidades(
             new Entidad(

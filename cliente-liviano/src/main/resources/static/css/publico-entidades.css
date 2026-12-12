@@ -20,7 +20,7 @@
 }
 
 /* Un renglón por organización (2026-12-11), de lado a lado. En el celular, sus partes van una
-   debajo de la otra; desde el quiebre medio, en tres columnas (el nombre, la primera necesidad y
+   debajo de la otra; desde el quiebre medio, en tres columnas (el nombre, las necesidades a la vista y
    lo cubierto del mes con el mapa) y el plegable con el resto ocupa todo el ancho, debajo. Sin pie
    (con datos reales no llega lo cubierto ni el mapa), en dos columnas. */
 [data-v="organizaciones"] {

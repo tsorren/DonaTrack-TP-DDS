@@ -6,8 +6,8 @@
        lo asignado: con una entrega en la puerta, la lámina protagonista «Para confirmar» con la única
        acción llena; sin ella, la lámina no está y la bajada lo dice. Debajo, tarjetas de un solo tema
        en un orden fijo: por llegar (primero la que tiene un problema, que lleva a su página,
-       /entidad-entrega-problema; la nueva salida no llega: HG-01) y las confirmadas, con los frutos
-       del mes y la etiqueta de cada entrega (componentes/etiqueta-entrega: la foto, quién recibió,
+       /entidad-entrega-problema; la nueva salida no llega: HG-01) y las confirmadas, con la cuenta
+       del mes, en una frase, y la etiqueta de cada entrega (componentes/etiqueta-entrega: la foto, quién recibió,
        HG-03: el nombre de la organización, y el vínculo a Recepción confirmada). La búsqueda y los filtros son
        el componente listado (lo arma EntidadSeguimientoController): la fecha de registro, el estado
        (?estado=en-tu-puerta, con-problema, en-camino, por-salir o recibidas, repetido o separado por
@@ -158,7 +158,7 @@
             th:if="${conProblema and porLlegar > 1}"> Primero va la que tiene un problema.</th:block></p>
       </section>
 
-      <!--/* Las confirmadas: los frutos del mes (D4) y la etiqueta de cada entrega (D3), de la última
+      <!--/* Las confirmadas: la cuenta del mes, en una frase (D4), y la etiqueta de cada entrega (D3), de la última
              a la primera, con su foto y el vínculo a lo que quedó asentado (Recepción confirmada).
              Una foto de verdad es una dirección web; la maqueta trae el nombre de su escena de
              ejemplo, con el rótulo «Foto de ejemplo». Sin foto (los datos reales: la guarda
