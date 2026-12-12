@@ -14,6 +14,7 @@ import io
 import logging
 import random
 import uuid
+import zlib
 from datetime import date, datetime, timedelta, timezone
 
 import psycopg
@@ -30,7 +31,6 @@ log = logging.getLogger("seeder")
 
 ID_ADMIN = "00000000-0000-0000-0000-000000000001"
 BUCKET_FOTOS = "logistica-fotos-recepcion"
-URL_SEGUIMIENTO = "http://localhost:3000/seguimiento/"
 _ACTORES = {"admin": "SISTEMA", "sistema": "SISTEMA"}
 _DOCUMENTOS = "grupo5.logistica.infrastructure.persistencia.mongo.documents."
 BA = timedelta(hours=3)
@@ -153,7 +153,9 @@ def subir_fotos(config: Config, mundo: Mundo) -> int:
         etiqueta = ind.subcategoria
         for n, (clave, _) in enumerate(urls_de_fotos(config, ind)):
             leyenda = _ba(ind.fecha_entrega).strftime("%d/%m/%Y %H:%M")
-            contenido = foto_de_recepcion(hash((ind.id, n)) & 0xFFFFFFFF, etiqueta, leyenda)
+            # crc32 y no hash(): el de un texto cambia en cada corrida
+            semilla = zlib.crc32(f"{ind.id}-{n}".encode())
+            contenido = foto_de_recepcion(semilla, etiqueta, leyenda)
             cliente.put_object(BUCKET_FOTOS, clave, io.BytesIO(contenido), len(contenido),
                                content_type="image/jpeg")
             subidas += 1
@@ -260,7 +262,8 @@ def _independiente(cur, config, donacion, ind: Independiente, entidades, subcate
            fecha_entrega, cancelacion_pedida) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,false)""",
         (ind.id, donacion.id, ind.estado_actual, ind.necesidad, ind.pasos[0].momento,
          entidades.get(ind.entidad), ind.periodo, len(ind.pasos) - 1, ind.cantidad_no_recibida,
-         ind.fecha_entrega))
+         # Como el sistema: una entrega con reporte no es destacada (sin fecha ni fotos, HB-01)
+         None if ind.reporte else ind.fecha_entrega))
     cur.execute(
         """INSERT INTO item_donacion_independiente (id, id_donacion_independiente,
            id_item_normalizado, cantidad, bien_descripcion, orden) VALUES (%s,%s,%s,%s,%s,0)""",
@@ -282,7 +285,8 @@ def _independiente(cur, config, donacion, ind: Independiente, entidades, subcate
                  paso.momento, _ACTORES.get(paso.actor, paso.actor), paso.justificacion))
         anterior = id_estado
     for orden, (_, url) in enumerate(urls_de_fotos(config, ind)
-                                     if ind.estado_actual == "ENTREGADA" else []):
+                                     if ind.estado_actual == "ENTREGADA" and not ind.reporte
+                                     else []):
         cur.execute(
             """INSERT INTO foto_recepcion_donacion_independiente (id_donacion_independiente,
                orden, url) VALUES (%s,%s,%s)""", (ind.id, orden, url))
@@ -390,20 +394,11 @@ def _rankings(cur, mundo: Mundo) -> None:
 # --- Notificaciones ----------------------------------------------------------------------
 
 
-def _detalle_aviso(mundo: Mundo, ind: Independiente) -> str:
-    """Como lo arma Donaciones para el aviso: descripción, id, peso, volumen y destino."""
-    entidad = mundo.entidad(ind.entidad)
-    d = entidad.direccion
-    # str() de un float escribe como Java (18.0, 0.48)
-    peso = float(round(ind.peso_kg * ind.cantidad, 2))
-    volumen = float(round(ind.volumen_m3 * ind.cantidad, 3))
-    return (f"{ind.descripcion}  (ID: {ind.id}, Peso: {peso} kg, Volumen: {volumen} m³, "
-            f"Destino: {d.calle} {d.altura}, {d.localidad}, {d.provincia} "
-            f"(CP {d.codigo_postal}), Argentina)")
+def _avisos(config: Config, mundo: Mundo) -> list[tuple]:
+    """(persona_id, mensaje, momento UTC, tipo, referencia) de cada aviso histórico.
 
-
-def _avisos(mundo: Mundo) -> list[tuple]:
-    """(persona_id, mensaje, momento UTC, tipo, referencia) de cada aviso histórico."""
+    Los textos copian los de Notificaciones (eventos/*.java): si cambian allá, cambian acá.
+    """
     avisos: list[tuple] = []
     for donacion, ind in mundo.independientes():
         donante = mundo.donante(donacion.donante)
@@ -416,16 +411,16 @@ def _avisos(mundo: Mundo) -> list[tuple]:
         if not ind.entidad:
             continue
         entidad = mundo.entidad(ind.entidad)
-        detalle = _detalle_aviso(mundo, ind)
-        # En camino, recibida y fallida llevan solo la descripción (con su espacio final)
-        corto = f"{ind.descripcion} "
+        # Los avisos llevan solo la descripción (Notificaciones le saca el espacio final)
+        corto = ind.descripcion
         don, ent = donante.persona_id, entidad.persona_id
         asignada = ind.paso("ASIGNACION_REALIZADA").momento
-        avisos.append((don, f"Tu donación de {detalle} fue asignada a {entidad.razon_social}",
+        avisos.append((don, f"Tu donación de {corto} fue asignada a {entidad.razon_social}.",
                        asignada, "DONACION_ASIGNADA", ind.id))
-        avisos.append((ent, f"Se te ha asignado la donación del donante {donante.denominacion}. "
-                            f"Contiene: {detalle}", asignada, "DONACION_ASIGNADA", ind.id))
-        enlace = URL_SEGUIMIENTO + (ind.id_ruta or ind.id)
+        avisos.append((ent, f"Te asignamos una donación de {donante.denominacion}: {corto}.",
+                       asignada, "DONACION_ASIGNADA", ind.id))
+        # Como Logística: la base del seguimiento y el id de la ruta
+        enlace = f"{config.seguimiento_url_base}/{ind.id_ruta or ind.id}"
         for paso in [p for p in ind.pasos if p.estado == "EN_TRASLADO"]:
             avisos.append((don, f"El camión salió a entregar tu donación de {corto}. Seguí el "
                                 f"recorrido en tiempo real: {enlace}", paso.momento,
@@ -439,7 +434,7 @@ def _avisos(mundo: Mundo) -> list[tuple]:
             avisos.append((don, f"No pudimos entregar tu donación de {corto}. Motivo: {motivo}. "
                                 "Vamos a reprogramar la entrega.", fallida.momento,
                            "ENTREGA_FALLIDA", ind.id))
-            avisos.append((ent, f"No pudimos entregarte la donación {corto}. Motivo: {motivo}. "
+            avisos.append((ent, f"No pudimos entregarte la donación de {corto}. Motivo: {motivo}. "
                                 "La entrega será reprogramada.", fallida.momento,
                            "ENTREGA_FALLIDA", ind.id))
             avisos.append((ID_ADMIN, f"Entrega fallida — donante: {donante.denominacion}, "
@@ -447,13 +442,13 @@ def _avisos(mundo: Mundo) -> list[tuple]:
                                      f"Motivo: {motivo}. Replanificada: sí", fallida.momento,
                            "ENTREGA_FALLIDA", ind.id))
         if ind.estado_actual == "ENTREGADA":
-            # Como el sistema: el comprobante formatea la fecha del evento, que viaja en UTC
-            comprobante = (f"Comprobante de entrega: {ind.fecha_entrega:%d/%m/%Y %H:%M} - "
+            # Como el sistema: el comprobante escribe la fecha del evento (UTC) en la hora de acá
+            comprobante = (f"Comprobante de entrega: {_ba(ind.fecha_entrega):%d/%m/%Y %H:%M} - "
                            f"camión {ind.patente}")
             avisos.append((don, f"¡Gracias! {entidad.razon_social} recibió tu donación de "
                                 f"{corto}. {comprobante}", ind.fecha_entrega,
                            "DONACION_RECIBIDA", ind.id))
-            avisos.append((ent, f"Ya llegó la donación {corto} a tu sede. {comprobante}",
+            avisos.append((ent, f"Ya llegó a tu sede la donación de {corto}. {comprobante}",
                            ind.fecha_entrega, "DONACION_RECIBIDA", ind.id))
     for clave, inc in mundo.incentivos.items():
         pid = mundo.donante(clave).persona_id
@@ -484,7 +479,7 @@ def _avisos(mundo: Mundo) -> list[tuple]:
 
 def escribir_notificaciones(config: Config, mundo: Mundo, ahora: datetime) -> None:
     azar = random.Random(config.semilla + 17)
-    avisos = _avisos(mundo)
+    avisos = _avisos(config, mundo)
     limite_leidas = ahora.replace(tzinfo=None) - timedelta(days=5)
     with conectar(config, "notificaciones") as conexion, conexion.cursor() as cur:
         for n, (persona, mensaje, momento, tipo, referencia) in enumerate(avisos):

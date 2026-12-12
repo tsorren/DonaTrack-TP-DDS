@@ -36,8 +36,6 @@ import org.springframework.stereotype.Component;
 @ConditionalOnProperty(name = "cliente.datos.misiones", havingValue = "rest")
 class DonanteMisionesRest implements DonanteMisionesPuerto {
 
-  private static final String NOTA =
-      "Todavía no mostramos con qué donación completaste cada misión.";
   private static final String HUMANA = "HUMANA";
   private static final String COMPLETA = "completa";
   private static final String CURSO = "curso";
@@ -79,7 +77,7 @@ class DonanteMisionesRest implements DonanteMisionesPuerto {
         misiones,
         categorias(misiones),
         bienvenida(perfil.fechaRegistro()),
-        NOTA);
+        null);
   }
 
   /**

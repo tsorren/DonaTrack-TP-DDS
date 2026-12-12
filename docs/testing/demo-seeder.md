@@ -7,7 +7,8 @@ Carga seis meses de uso en todos los servicios (donantes, entidades, necesidades
 entregadas con fotos, rutas cerradas, misiones, insignias, rankings y avisos). También arma lo que
 pasa hoy: un camión en ruta, una entrega en la puerta, una entrega fallida y pendientes para el
 administrador. Todos los datos son sintéticos: correos `@demo.donatrack.test`, documentos de la
-serie 90…, teléfonos 11 5555 … y fotos dibujadas por el seeder.
+serie 90…, teléfonos 11 5555 … y fotos de recepción generadas, sin personas reales
+([`demo/seeder/fotos/`](../../demo/seeder/fotos/LEEME.md)); si una subcategoría no tiene, el seeder la dibuja.
 
 ## Cómo se usa
 

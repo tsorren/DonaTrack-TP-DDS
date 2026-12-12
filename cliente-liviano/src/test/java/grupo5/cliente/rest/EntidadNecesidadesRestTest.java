@@ -106,8 +106,8 @@ class EntidadNecesidadesRestTest {
             withSuccess(
                 """
                 [{"id": "6f1c2c1e-0000-4000-8000-000000000002", "descripcion": "Lentejas",
-                  "estadoActual": "EnTraslado", "fechaRegistro": "2026-11-01T10:00:00",
-                  "historial": [{"estadoNuevo": "EnTraslado", "timestamp": "2026-11-08T09:15:00"}],
+                  "estadoActual": "EnTraslado", "fechaRegistro": "2026-11-01T13:00:00",
+                  "historial": [{"estadoNuevo": "EnTraslado", "timestamp": "2026-11-08T12:15:00"}],
                   "cantidad": 5, "necesidadId": "%s"}]
                 """
                     .formatted(LENTEJAS),
@@ -125,8 +125,8 @@ class EntidadNecesidadesRestTest {
             withSuccess(
                 """
                 [{"id": "6f1c2c1e-0000-4000-8000-000000000001", "descripcion": "Lentejas",
-                  "estadoActual": "Entregada", "fechaRegistro": "2026-11-01T10:00:00",
-                  "historial": [{"estadoNuevo": "Entregada", "timestamp": "2026-11-05T17:00:00"}],
+                  "estadoActual": "Entregada", "fechaRegistro": "2026-11-01T13:00:00",
+                  "historial": [{"estadoNuevo": "Entregada", "timestamp": "2026-11-05T20:00:00"}],
                   "cantidad": 10, "necesidadId": "%s",
                   "quienDono": {"tipo": "JURIDICA", "nombreVisible": "Distribuidora Ejemplo SA"}}]
                 """
@@ -150,12 +150,12 @@ class EntidadNecesidadesRestTest {
             withSuccess(
                 """
                 [{"id": "6f1c2c1e-0000-4000-8000-000000000004", "descripcion": "Silla",
-                  "estadoActual": "EN_PUERTA", "fechaRegistro": "2026-11-01T10:00:00",
-                  "historial": [{"estadoNuevo": "EN_PUERTA", "timestamp": "2026-11-08T18:20:00"}],
+                  "estadoActual": "EN_PUERTA", "fechaRegistro": "2026-11-01T13:00:00",
+                  "historial": [{"estadoNuevo": "EN_PUERTA", "timestamp": "2026-11-08T21:20:00"}],
                   "cantidad": 2, "necesidadId": "%s"},
                  {"id": "6f1c2c1e-0000-4000-8000-000000000003", "descripcion": "Mesa",
-                  "estadoActual": "EntregaFallida", "fechaRegistro": "2026-11-01T10:00:00",
-                  "historial": [{"estadoNuevo": "EntregaFallida", "timestamp": "2026-11-07T16:10:00"}],
+                  "estadoActual": "EntregaFallida", "fechaRegistro": "2026-11-01T13:00:00",
+                  "historial": [{"estadoNuevo": "EntregaFallida", "timestamp": "2026-11-07T19:10:00"}],
                   "cantidad": 1, "necesidadId": "%s"}]
                 """
                     .formatted(SILLAS, SILLAS),

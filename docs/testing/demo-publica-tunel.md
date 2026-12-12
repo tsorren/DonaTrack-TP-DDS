@@ -77,6 +77,9 @@ Las cuentas de la demo están en [demo-seeder.md](demo-seeder.md); su clave es `
 - Las fotos de las actas (`GET /api/entregas/{id}/fotos/{fotoId}`) se ven sin token cuando la entrega ya se
   confirmó con ellas ([SPEC-12](../specs/active/SPEC-12-fotos-de-recepcion-publicas-al-confirmar.md)). Hasta el
   2026-12-11 daban 401 con la seguridad encendida, y para la demo del 2026-11-12 se abrieron en un merge local.
+  Las páginas públicas no le dan al navegador esa dirección: piden la foto al cliente liviano
+  (`/fotos/{entrega}/{foto}`), que la trae por esa misma ruta, porque el navegador no siempre llega al
+  almacén ([ADR](../adr/20261211-lectura-publica-de-fotos-de-entregas-confirmadas.md)).
 - Los nombres fijos de algunos contenedores (`container_name`) chocan con el stack de desarrollo: no correr
   los dos a la vez.
 

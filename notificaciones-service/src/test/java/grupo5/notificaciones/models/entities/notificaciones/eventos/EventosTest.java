@@ -84,11 +84,11 @@ class EventosNotificablesTest {
     assertEquals(2, notificaciones.size());
 
     assertEquals(
-        "Tu donación de 10 cajas de leche fue asignada a Comedor Esperanza",
+        "Tu donación de 10 cajas de leche fue asignada a Comedor Esperanza.",
         notificaciones.get(0).getMensaje());
 
     assertEquals(
-        "Se te ha asignado la donación del donante Juan. Contiene: 10 cajas de leche",
+        "Te asignamos una donación de Juan: 10 cajas de leche.",
         notificaciones.get(1).getMensaje());
   }
 
@@ -113,8 +113,11 @@ class EventosNotificablesTest {
             .startsWith("¡Gracias! Comedor Esperanza recibió tu donación de ropa"));
     assertTrue(notificaciones.get(0).getMensaje().contains("AB123CD"));
 
-    assertTrue(
-        notificaciones.get(1).getMensaje().startsWith("Ya llegó la donación ropa a tu sede"));
+    // La fecha del evento viaja en UTC: el comprobante la escribe en la hora de Buenos Aires.
+    assertEquals(
+        "Ya llegó a tu sede la donación de ropa. Comprobante de entrega: 18/06/2026 09:00 - camión"
+            + " AB123CD",
+        notificaciones.get(1).getMensaje());
     assertTrue(notificaciones.get(1).getMensaje().contains("AB123CD"));
   }
 
@@ -228,6 +231,25 @@ class EventosNotificablesTest {
     assertThrows(
         ValidationException.class,
         () -> new DonacionAsignada(donante, null, "10 cajas de leche", TEST_DATE_TIME));
+  }
+
+  @Test
+  void eventoDeDonacion_conDetalleQueTerminaEnEspacio_noDejaElEspacioAntesDelPunto() {
+    Persona donante = new Persona(UUID.randomUUID(), new ArrayList<>(), "Juan", TipoPersona.HUMANA);
+    Persona beneficiario =
+        new Persona(
+            UUID.randomUUID(), new ArrayList<>(), "Comedor Esperanza", TipoPersona.JURIDICA);
+
+    List<Notificacion> notificaciones =
+        new DonacionAsignada(donante, beneficiario, "10 cajas de leche ", TEST_DATE_TIME)
+            .generarNotificaciones();
+
+    assertEquals(
+        "Tu donación de 10 cajas de leche fue asignada a Comedor Esperanza.",
+        notificaciones.get(0).getMensaje());
+    assertEquals(
+        "Te asignamos una donación de Juan: 10 cajas de leche.",
+        notificaciones.get(1).getMensaje());
   }
 
   @Test

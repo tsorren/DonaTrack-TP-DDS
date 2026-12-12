@@ -105,7 +105,7 @@ class EventoMapperTest {
   }
 
   @Test
-  void toEntity_donacionAsignadaV1_deberiaMapearDonanteBeneficiarioYDetalleCompleto() {
+  void toEntity_donacionAsignadaV1_deberiaMapearDonanteBeneficiarioYLaDescripcion() {
     UUID donacionId = UUID.randomUUID();
     DestinoEventoDTO destino =
         new DestinoEventoDTO(
@@ -128,14 +128,14 @@ class EventoMapperTest {
     assertEquals(beneficiario.getId(), resultado.getEntidadBeneficiaria().getId());
     assertEquals(TEST_DATE_TIME, resultado.getFecha());
 
-    String detalle = resultado.getDetalleDonacion();
-    assertTrue(detalle.contains("Ropa de invierno y frazadas"));
-    assertTrue(detalle.contains(donacionId.toString()));
-    assertTrue(detalle.contains("Peso: 12.5 kg"));
-    assertTrue(detalle.contains("Volumen: 0.4 m³"));
-    assertTrue(
-        detalle.contains(
-            "Av. Corrientes 1234, Piso 3, Dpto B, San Nicolás, CABA (CP C1043), Argentina"));
+    // El aviso nombra lo donado; el identificador, el peso, el volumen y el destino viajan en el
+    // evento, pero no van al texto que lee la persona.
+    assertEquals("Ropa de invierno y frazadas", resultado.getDetalleDonacion());
+    assertEquals(
+        "Tu donación de Ropa de invierno y frazadas fue asignada a "
+            + beneficiario.getDenominacion()
+            + ".",
+        resultado.generarNotificaciones().get(0).getMensaje());
   }
 
   /** Evento V1 mínimo para los casos en los que sólo importa qué persona no se encuentra. */

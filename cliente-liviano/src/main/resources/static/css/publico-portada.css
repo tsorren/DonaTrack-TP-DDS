@@ -1,42 +1,26 @@
-/* La portada (publico-portada.html): el arquetipo A01 de la guía (50-pantallas.html, #portada). Las
-   piezas son del catálogo (la trama, los frutos, la etiqueta de una entrega, los estados de cada
-   parte y la raíz de huerta); esta hoja solo dice dónde va cada una, como 15-pantallas.css de la guía
-   (.portada-arriba, .portada-titulo, .portada-dibujo y .portada-prueba). */
+/* La portada (publico-portada.html): la composición de la variante K con los datos de verdad
+   (usuario, 2026-12-11). Las piezas son del componente huerta (componentes/huerta.css) y del
+   catálogo; esta hoja solo dice dónde va cada una. El papel de arriba (el encabezado) y el de abajo
+   (las cifras, las entregas del mes y el cierre) van centrados; la tierra con las raíces, a todo el
+   ancho entre los dos. */
 @import url("app.css");
 
+/* Abajo del encabezado queda el aire donde asoma el brote de «Bajo tierra». */
+#portada-arriba {
+  padding-block: var(--espacio-4) var(--espacio-6);
+}
+
 #portada {
-  padding-block: var(--espacio-4) var(--espacio-5);
+  padding-block: var(--espacio-6) var(--espacio-5);
 }
 
-/* Las cuatro partes (arriba, la prueba, «Cómo funciona» y las del mes) con el mismo aire entre sí,
-   como en A01: cada parte lleva su propio data-espacio para adentro, y .pila lo leería en el hijo. */
+/* Las tres partes de abajo, con el mismo aire entre sí. */
 #portada > * + * {
-  margin-block-start: var(--espacio-5);
+  margin-block-start: var(--espacio-6);
 }
 
-/* Arriba (el título y el dibujo) y la prueba (la última entrega y las cifras): una columna en el
-   celular y dos cuando entran. */
-#portada-arriba,
-#portada-prueba {
-  --medida-grilla: 20rem;
-
-  align-items: start;
-}
-
-/* El dibujo del recorrido, a todo el ancho de su columna. */
-#portada-dibujo svg {
-  width: 100%;
-  height: auto;
-}
-
-/* Desde que entran las dos columnas, la del texto algo más ancha que la del dibujo, como en la guía. */
 @media (min-width: 53.75em) {
-  #portada {
+  #portada-arriba {
     padding-top: var(--espacio-5);
-  }
-
-  #portada-arriba,
-  #portada-prueba {
-    grid-template-columns: minmax(0, 13fr) minmax(0, 11fr);
   }
 }

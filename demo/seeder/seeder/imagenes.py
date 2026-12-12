@@ -1,16 +1,26 @@
-"""Fotos de recepción generadas: cajas apiladas en la sede, con una etiqueta de lo que llegó.
+"""Fotos de recepción de la demo.
 
-Son dibujos procedurales (sin fotos reales ni personas). La misma semilla da la misma imagen.
+Si la subcategoría tiene imágenes en `demo/seeder/fotos/<subcategoría>/` (generadas, sin personas
+reales; ver su LEEME), sale una de esas. Si no, un dibujo procedural: cajas apiladas en la sede,
+con una etiqueta de lo que llegó. La misma semilla da la misma imagen.
 """
 
 from __future__ import annotations
 
 import io
+import os
 import random
+import unicodedata
+from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ANCHO, ALTO = 960, 720
+CALIDAD = 82
+
+# Al lado del paquete, en el repo y en la imagen; SEEDER_FOTOS_DIR la cambia.
+CARPETA_DE_FOTOS = Path(os.environ.get("SEEDER_FOTOS_DIR") or Path(__file__).parent.parent / "fotos")
+_EXTENSIONES = {".jpg", ".jpeg", ".png"}
 
 _PAREDES = [(214, 200, 178), (190, 205, 200), (222, 214, 196), (200, 196, 214), (229, 221, 203)]
 _PISOS = [(120, 96, 72), (150, 140, 128), (98, 88, 80), (164, 132, 100)]
@@ -47,7 +57,44 @@ def _caja(dibujo: ImageDraw.ImageDraw, x: int, y: int, ancho: int, alto: int,
         dibujo.line([(x + 14, y + alto - 30), (x + 70, y + alto - 30)], fill=sombra, width=3)
 
 
+def carpeta_de(subcategoria: str) -> str:
+    """«Cuadernos y papelería» → «cuadernos-y-papeleria»: el nombre de su carpeta de fotos."""
+    sin_tildes = unicodedata.normalize("NFD", subcategoria.strip().lower())
+    return "-".join("".join(c for c in sin_tildes if not unicodedata.combining(c)).split())
+
+
+def foto_generada(subcategoria: str, semilla: int,
+                  carpeta: Path = CARPETA_DE_FOTOS) -> bytes | None:
+    """Una de las fotos de la subcategoría, recortada a 4:3 y a 960 × 720, o None si no hay."""
+    de_la_subcategoria = carpeta / carpeta_de(subcategoria)
+    if not de_la_subcategoria.is_dir():
+        return None
+    fotos = sorted(f for f in de_la_subcategoria.iterdir() if f.suffix.lower() in _EXTENSIONES)
+    if not fotos:
+        return None
+    with Image.open(fotos[semilla % len(fotos)]) as original:
+        imagen = original.convert("RGB")
+    ancho, alto = imagen.size
+    if ancho * ALTO > alto * ANCHO:  # más apaisada que 4:3: sobra a los costados
+        nuevo = alto * ANCHO // ALTO
+        izquierda = (ancho - nuevo) // 2
+        imagen = imagen.crop((izquierda, 0, izquierda + nuevo, alto))
+    else:
+        nuevo = ancho * ALTO // ANCHO
+        arriba = (alto - nuevo) // 2
+        imagen = imagen.crop((0, arriba, ancho, arriba + nuevo))
+    salida = io.BytesIO()
+    imagen.resize((ANCHO, ALTO), Image.LANCZOS).save(salida, "JPEG", quality=CALIDAD)
+    return salida.getvalue()
+
+
 def foto_de_recepcion(semilla: int, etiqueta: str, leyenda: str) -> bytes:
+    """La foto de la subcategoría (`etiqueta`) si la hay; si no, el dibujo de las cajas."""
+    generada = foto_generada(etiqueta, semilla)
+    return generada if generada is not None else _dibujo(semilla, etiqueta, leyenda)
+
+
+def _dibujo(semilla: int, etiqueta: str, leyenda: str) -> bytes:
     azar = random.Random(semilla)
     imagen = Image.new("RGB", (ANCHO, ALTO), azar.choice(_PAREDES))
     dibujo = ImageDraw.Draw(imagen)

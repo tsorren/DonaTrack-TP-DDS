@@ -91,6 +91,9 @@ class AdminEntidadesControllerTest {
     mvc.perform(get("/admin-entidades?entidad=cuenta-1"))
         .andExpect(content().string(containsString("ONG · pidió sumarse")))
         .andExpect(content().string(containsString("Pendiente de aprobación")))
+        // Sin categoría (toda solicitud pendiente), el avatar lleva el ícono genérico, no queda
+        // vacío.
+        .andExpect(content().string(containsString("href=\"#cat-generico\"")))
         .andExpect(content().string(containsString("</span> CUIT 30-00000011-0")))
         .andExpect(content().string(containsString("data-signo=\"e-confirmada\"")))
         // Sin la falta: ni el renglón del problema ni el texto prellenado de la corrección

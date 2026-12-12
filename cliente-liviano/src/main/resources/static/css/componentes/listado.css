@@ -26,6 +26,19 @@
   gap: var(--espacio-2);
 }
 
+/* En el celular los campos van de a dos, y un desplegable en media fila corta el texto de su opción
+   («Todas las ne…»): cada desplegable ocupa la fila entera. Desde la tableta entra en su columna, y
+   la barra fija no crece. */
+.listado-campos > .campo:has(select) {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 37.5em) {
+  .listado-campos > .campo:has(select) {
+    grid-column: auto;
+  }
+}
+
 .listado-campos > .campo {
   min-width: 0;
 }
@@ -201,45 +214,19 @@
   }
 }
 
-/* La barra queda fija mientras se recorre su listado (regla general 5, como la anterior), sobre
-   papel y con el filete abajo; el papel sube un poco para que entre la cabecera y la barra no se vea
-   la lista. Plegada (con JavaScript, por debajo de 68,75 em) cabe en un cuarto del alto: queda fija
-   si la ventana mide al menos 45 em de alto. La que no tiene pliegue (solo la búsqueda o un campo),
-   desde la tableta: en el celular, con un filtro elegido, «Sacar los filtros» baja de renglón y
-   pasaría el cuarto del alto. Abierta, solo desde 68,75 em y con al menos 37,5 em de alto: en el
-   celular, abierta, taparía casi toda la pantalla. Dentro de una tarjeta (Registrar donación) no
-   queda fija: lo fijo terminaría con la tarjeta. */
-@media (min-height: 45em) {
-  .listado[data-plegado="si"] {
-    position: sticky;
-    top: var(--medida-cabecera-fija);
-    z-index: var(--capa-filtros-fijos);
-    padding-block: var(--espacio-1);
-    border-bottom: 1px solid var(--color-filete);
-    background: var(--color-fondo-pagina);
-    box-shadow: 0 calc(var(--espacio-1) * -0.75) 0 var(--color-fondo-pagina);
-  }
-}
-
+/* Solo la barra chica queda fija mientras se recorre su listado (regla general 5; decisión del
+   usuario del 2026-12-11, que acota R11-33): la que no tiene pliegue (solo la búsqueda, o la
+   búsqueda y un campo), desde la tableta y con al menos 45 em de alto, sobre papel y con el filete
+   abajo; el papel sube un poco para que entre la cabecera y la barra no se vea la lista. La barra
+   con dos campos o más no queda fija en ningún ancho: abierta llegaba a ocupar hasta 387 px de
+   alto. En el celular no queda fija ninguna. Dentro de una tarjeta (Registrar donación)
+   tampoco: lo fijo terminaría con la tarjeta. */
 @media (min-width: 37.5em) and (min-height: 45em) {
   .listado[data-pliegue="no"] {
     position: sticky;
     top: var(--medida-cabecera-fija);
     z-index: var(--capa-filtros-fijos);
     padding-block: var(--espacio-1);
-    border-bottom: 1px solid var(--color-filete);
-    background: var(--color-fondo-pagina);
-    box-shadow: 0 calc(var(--espacio-1) * -0.75) 0 var(--color-fondo-pagina);
-  }
-}
-
-@media (min-width: 68.75em) and (min-height: 37.5em) {
-  .listado,
-  .listado[data-plegado="si"] {
-    position: sticky;
-    top: var(--medida-cabecera-fija);
-    z-index: var(--capa-filtros-fijos);
-    padding-block: var(--espacio-2);
     border-bottom: 1px solid var(--color-filete);
     background: var(--color-fondo-pagina);
     box-shadow: 0 calc(var(--espacio-1) * -0.75) 0 var(--color-fondo-pagina);

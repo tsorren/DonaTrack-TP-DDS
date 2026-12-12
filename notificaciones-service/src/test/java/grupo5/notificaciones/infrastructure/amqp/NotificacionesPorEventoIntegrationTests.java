@@ -119,8 +119,8 @@ class NotificacionesPorEventoIntegrationTests {
         .perform(get(BANDEJA, entidad))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$", hasSize(2)))
-        .andExpect(algunMensajeContiene("Se te ha asignado la donación del donante Carlos Donante"))
-        .andExpect(algunMensajeContiene("Ya llegó la donación", PATENTE));
+        .andExpect(algunMensajeContiene("Te asignamos una donación de Carlos Donante"))
+        .andExpect(algunMensajeContiene("Ya llegó a tu sede la donación", PATENTE));
   }
 
   /** Alguna notificación de la bandeja tiene un mensaje que contiene todas las partes. */

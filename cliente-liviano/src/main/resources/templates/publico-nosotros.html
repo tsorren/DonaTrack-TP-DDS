@@ -8,7 +8,7 @@
        texto fijo. Las cifras (cifrasDeNosotros) las da PublicoPuerto: de ejemplo o los contadores de
        Donaciones (HB-02). */-->
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout-publico :: pagina(~{::title}, 'publico-conocer', ~{::contenido})}">
+      th:replace="~{${marco ?: 'layout-publico'} :: pagina(~{::title}, 'publico-conocer', ~{::contenido})}">
 <head>
   <title>Cómo funciona - DonaTrack</title>
 </head>
@@ -29,7 +29,11 @@
       </div>
       <p class="huerta-bajada">DonaTrack une a quienes donan con organizaciones de la comunidad y sigue
         cada donación desde el depósito hasta que la organización confirma que llegó.</p>
-      <div class="racimo" data-espacio="2">
+      <!--/* Con la sesión iniciada no se invita a crear una cuenta: se vuelve a lo propio. */-->
+      <div class="racimo" data-espacio="2" th:if="${marco != null}">
+        <a class="boton" data-tono="principal" href="/donante-inicio" th:href="${inicio}">Volver a mi inicio</a>
+      </div>
+      <div class="racimo" data-espacio="2" th:if="${marco == null and salidaDeLaCuenta == null}">
         <a class="boton" data-tono="principal" href="/publico-registro-donante"
            th:href="@{/publico-registro-donante}">Quiero donar</a>
         <a class="boton" data-tono="secundario" href="/publico-registro-entidad"

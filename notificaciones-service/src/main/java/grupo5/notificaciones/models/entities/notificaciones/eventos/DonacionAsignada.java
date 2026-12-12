@@ -15,15 +15,17 @@ public class DonacionAsignada extends EventoDeDonacion {
     return "Tu donación de "
         + getDetalleDonacion()
         + " fue asignada a "
-        + getEntidadBeneficiaria().getDenominacion();
+        + getEntidadBeneficiaria().getDenominacion()
+        + ".";
   }
 
   @Override
   protected String armarMensajeBeneficiario() {
-    return "Se te ha asignado la donación del donante "
+    return "Te asignamos una donación de "
         + getPersona().getDenominacion()
-        + ". Contiene: "
-        + getDetalleDonacion();
+        + ": "
+        + getDetalleDonacion()
+        + ".";
   }
 
   @Override

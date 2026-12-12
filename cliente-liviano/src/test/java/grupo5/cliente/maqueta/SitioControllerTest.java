@@ -3,6 +3,7 @@ package grupo5.cliente.maqueta;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.stringContainsInOrder;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -485,7 +486,11 @@ class SitioControllerTest {
                             + "(?:(?!</td>).)*?</span>"
                             + "\\s*Asignada</span>.*")));
     mvc.perform(get("/donante-donaciones?estado=otro"))
-        .andExpect(content().string(containsString("7 donaciones, de la más reciente")));
+        .andExpect(
+            content()
+                .string(
+                    stringContainsInOrder(
+                        "<strong>7 donaciones</strong> ·", "de la más reciente")));
     // Mis donaciones tiene su controller, pero ?cuenta= sigue cambiando la cuenta de ejemplo.
     mvc.perform(get("/donante-donaciones?cuenta=persona"))
         .andExpect(content().string(containsString("Martina Ruiz")));
@@ -848,11 +853,11 @@ class SitioControllerTest {
         .andExpect(content().string(containsString("«Donante Sostenedor»")));
     mvc.perform(get("/entidad-seguimiento-sellada-ropa?escenario=sin-categoria"))
         .andExpect(content().string(containsString("Le avisamos a quien donó")));
-    // La portada de A01 no tiene las abejas ni su pausa (DA-22).
+    // La portada vuelve a tener las abejas, con su pausa (2026-12-11; revierte DA-22).
     mvc.perform(get("/publico-portada"))
         .andExpect(content().string(containsString("href=\"/publico-legales\"")))
-        .andExpect(content().string(not(containsString("id=\"pausar-movimiento\""))))
-        .andExpect(content().string(not(containsString("/js/abejas.js"))));
+        .andExpect(content().string(containsString("id=\"pausar-movimiento\"")))
+        .andExpect(content().string(containsString("src=\"/js/abejas.js\" defer")));
   }
 
   @Test
@@ -1231,25 +1236,35 @@ class SitioControllerTest {
   }
 
   /**
-   * La portada sigue a A01 (PUB1-01): la última entrega confirmada con su etiqueta, un fruto por
-   * entrega del mes, las cifras, la raíz de 5 pasos y las del mes; quien recibió es la organización
-   * (HG-03, DA-10). Cada estado, con su texto.
+   * La portada con la composición de K y los datos de verdad (2026-12-11, revierte DA-22): el
+   * encabezado con las abejas, «Bajo tierra» con el brote, las cifras en árboles, un fruto por
+   * entrega del mes con las 3 últimas y el cierre; quien recibió es la organización (HG-03, DA-10).
+   * Cada estado, con su texto.
    */
   @Test
-  void laPortadaSigueAlArquetipoConSusEstados() throws Exception {
+  void laPortadaTieneLaComposicionDeKConSusEstados() throws Exception {
     String html =
         mvc.perform(get("/publico-portada"))
             .andExpect(status().isOk())
             .andReturn()
             .getResponse()
             .getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
-    assertTrue(html.contains("class=\"trama\""), "el título con la trama");
-    assertTrue(
-        html.contains("Seguí tu donación hasta que la organización la confirma"), "el título");
+    assertTrue(html.contains("class=\"huerta-hero\""), "el encabezado con las láminas");
+    assertTrue(html.contains("Lo que donás echa raíces"), "el título");
+    assertEquals(3, html.split("class=\"huerta-abeja\"", -1).length - 1, "las tres abejas");
     assertTrue(html.contains(">Quiero donar</a>"), "la acción llena");
     assertTrue(html.contains(">Soy una organización</a>"), "la otra acción");
-    assertEquals(1, html.split("data-tono=\"principal\"", -1).length - 1, "una sola acción llena");
-    assertTrue(html.contains("ilustracion-recorrido.svg#ilustracion-recorrido"), "el dibujo");
+    assertEquals(
+        2,
+        html.split("data-tono=\"principal\"", -1).length - 1,
+        "una acción llena arriba y la misma en el cierre");
+    // «Bajo tierra», con el dibujo a la derecha, el brote y la cuenta del mapa que da el puerto.
+    assertTrue(html.contains("class=\"huerta-tierra\""), "bajo tierra");
+    assertTrue(html.contains("<h2 id=\"raices-titulo\">"), "el título de bajo tierra, con su id");
+    assertTrue(html.contains("aria-labelledby=\"raices-titulo\""), "la sección, con su nombre");
+    assertTrue(html.contains("data-lado=\"derecha\""), "el dibujo, a la derecha");
+    assertTrue(html.contains("class=\"huerta-bajo-brote\""), "el brote");
+    assertTrue(html.contains("organizaciones: hoy son 46 en el mapa."), "la cuenta del mapa");
     // La maqueta trae 10 entregas confirmadas en el último mes: 10 frutos.
     String frutos =
         html.substring(
@@ -1257,7 +1272,6 @@ class SitioControllerTest {
             html.indexOf("</ul>", html.indexOf("class=\"huerta-frutos\"")));
     assertEquals(10, frutos.split("<li>", -1).length - 1, frutos);
     assertTrue(html.contains("10 entregas confirmadas"), "la cuenta de los frutos");
-    assertTrue(html.contains("etiqueta-entrega--costado"), "la última, con la foto al costado");
     assertTrue(
         html.contains("Recibió: Escuela Ejemplo N.º 12, el 14 de octubre de 2026."),
         "quién recibió");
@@ -1269,20 +1283,17 @@ class SitioControllerTest {
     assertFalse(
         html.contains("<p>Comedor Barrio Ejemplo · Barrio Ejemplo</p>"),
         "sin repetir la organización en el lugar");
-    assertTrue(html.contains("Cómo sabemos que llega"), "las cifras");
-    assertTrue(
-        html.contains(
-            "Hasta hoy, <strong>1.284</strong> entregas confirmadas, <strong>46</strong>"
-                + " organizaciones en el mapa y <strong>32</strong> donaciones en camino ahora."),
-        "las cifras, en una frase como en A01");
+    // Las cifras, una por árbol.
+    assertEquals(3, html.split("class=\"huerta-cifra\"", -1).length - 1, "las tres cifras");
+    assertTrue(html.contains("<b>1.284</b> <span>Entregas confirmadas</span>"), "la primera cifra");
+    assertTrue(html.contains("Actualizado el "), "la fecha de las cifras");
     assertFalse(html.contains("class=\"datos\""), "sin la lista de datos");
-    assertTrue(html.contains("data-forma=\"numerada tendida\""), "la raíz numerada");
-    assertEquals(5, html.split("class=\"huerta-raiz-nudo\"", -1).length - 1, "los 5 pasos");
     assertEquals(
-        4, html.split("<article class=\"etiqueta-entrega", -1).length - 1, "la última y 3 más");
-    assertFalse(html.contains("huerta-hero"), "sin el hero de K");
-    assertFalse(html.contains("huerta-tierra"), "sin el corte bajo tierra");
-    assertFalse(html.contains("huerta-cierre"), "sin el cierre de K");
+        3, html.split("<article class=\"etiqueta-entrega", -1).length - 1, "las 3 últimas");
+    assertFalse(html.contains("etiqueta-entrega--costado"), "sin la última aparte");
+    assertFalse(html.contains("Cómo sabemos que llega"), "sin la frase de las cifras");
+    assertFalse(html.contains("data-forma=\"numerada tendida\""), "sin la raíz numerada");
+    assertTrue(html.contains("class=\"huerta-cierre\""), "el cierre");
     mvc.perform(get("/publico-portada?escenario=vacio"))
         .andExpect(status().isOk())
         .andExpect(
@@ -1292,7 +1303,8 @@ class SitioControllerTest {
                 .string(
                     containsString(
                         "class=\"vacio\" data-forma=\"filetes\">Todavía no hay entregas")))
-        .andExpect(content().string(not(containsString("<strong>1.284</strong>"))))
+        .andExpect(content().string(not(containsString("<b>1.284</b>"))))
+        .andExpect(content().string(not(containsString("huerta-frutos-cuenta"))))
         .andExpect(content().string(not(containsString("class=\"etiqueta-entrega"))));
     String lento =
         mvc.perform(get("/publico-portada?escenario=lento"))
@@ -1300,10 +1312,11 @@ class SitioControllerTest {
                 content()
                     .string(containsString("role=\"status\">Cargando las entregas confirmadas…")))
             .andExpect(content().string(containsString("role=\"status\">Cargando las cifras…")))
+            .andExpect(content().string(not(containsString("huerta-frutos-cuenta"))))
             .andReturn()
             .getResponse()
             .getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
-    int cifras = lento.indexOf("aria-labelledby=\"portada-cifras\"");
+    int cifras = lento.indexOf("aria-labelledby=\"impacto-titulo\"");
     assertTrue(
         cifras > 0
             && lento.substring(cifras, lento.indexOf('>', cifras)).contains("aria-busy=\"true\""),
@@ -1335,13 +1348,11 @@ class SitioControllerTest {
                         "href=\"/publico-contacto?codigo=a1b2c3d4e5f6&amp;volver=/publico-portada\"")))
         .andExpect(content().string(not(containsString("data-forma=\"filetes\" role=\"alert\""))))
         .andExpect(content().string(not(containsString("class=\"aviso\" data-tipo=\"error\""))))
-        .andExpect(content().string(not(containsString("<strong>1.284</strong>"))))
-        // Las del mes dicen qué falta, sin repetir el banner (U4).
-        .andExpect(
-            content()
-                .string(
-                    containsString(
-                        "No pudimos cargar las entregas del mes. Probá de nuevo en unos minutos.")));
+        .andExpect(content().string(not(containsString("<b>1.284</b>"))))
+        // El banner de las entregas va en su sección: no hay otro aviso que lo repita (U4).
+        .andExpect(content().string(not(containsString("No pudimos cargar las entregas del mes."))))
+        .andExpect(content().string(not(containsString("huerta-frutos-cuenta"))))
+        .andExpect(content().string(not(containsString("class=\"etiqueta-entrega"))));
   }
 
   /**

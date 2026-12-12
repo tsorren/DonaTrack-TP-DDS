@@ -44,3 +44,4 @@ services:
     env_file: !override .env.publica
     environment:
       - SEEDER_FOTOS_URL_BASE=${PUBLICA_URL_GATEWAY:?correr scripts/demo-publica.sh}
+      - SEEDER_SEGUIMIENTO_URL_BASE=${CLIENTE_LIVIANO_BASE_URL:?correr scripts/demo-publica.sh}/seguimiento

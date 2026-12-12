@@ -37,7 +37,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  * Las pantallas de ingreso y registro las muestra Keycloak: quien no tiene sesión va a él. Quien
  * creó su cuenta y todavía no tiene perfil completa sus datos en los formularios de registro; al
  * guardarlos vuelve a ingresar (sin pedir la clave: la sesión de Keycloak sigue abierta) para que
- * el token traiga su persona y sus permisos. {@code /inicio} manda a cada una al inicio de su área.
+ * el token traiga su persona y sus permisos. {@code /inicio} manda a cada una al inicio de su área
+ * y {@code /seguimiento/{ruta}}, el enlace de los avisos, a su seguimiento.
  */
 @Controller
 @Profile("!maqueta")
@@ -177,6 +178,24 @@ public class AccesoController {
   String inicio(@AuthenticationPrincipal OidcUser usuario) {
     return "redirect:"
         + UsuarioActual.desde(usuario.getClaims()).area().map(Area::inicio).orElse("/");
+  }
+
+  /**
+   * El enlace «Seguí el recorrido» de los avisos, que Logística arma con el id de la ruta: lleva al
+   * seguimiento del área de quien entra (Administración no tiene uno: va a su inicio). Sin sesión,
+   * la cadena de seguridad pide ingresar y vuelve acá.
+   */
+  @GetMapping("/seguimiento/*")
+  String seguimiento(@AuthenticationPrincipal OidcUser usuario) {
+    return "redirect:"
+        + UsuarioActual.desde(usuario.getClaims())
+            .area()
+            .map(AccesoController::seguimientoDe)
+            .orElse("/");
+  }
+
+  private static String seguimientoDe(Area area) {
+    return area == Area.ADMIN ? area.inicio() : "/" + area.prefijo() + "-seguimiento";
   }
 
   /**

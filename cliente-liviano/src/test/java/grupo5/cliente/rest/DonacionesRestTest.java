@@ -47,19 +47,19 @@ class DonacionesRestTest {
       """
       [
         {"id": "6f1c2c1e-0000-4000-8000-000000000001", "descripcion": "Fideos secos",
-         "estadoActual": "Entregada", "fechaRegistro": "2026-10-01T10:00:00",
+         "estadoActual": "Entregada", "fechaRegistro": "2026-10-01T13:00:00",
          "historial": [
-           {"estadoNuevo": "EnTraslado", "timestamp": "2026-10-05T10:00:00", "actor": "x"},
-           {"estadoNuevo": "Entregada", "timestamp": "2026-10-05T17:20:00", "actor": "x"}],
+           {"estadoNuevo": "EnTraslado", "timestamp": "2026-10-05T13:00:00", "actor": "x"},
+           {"estadoNuevo": "Entregada", "timestamp": "2026-10-05T20:20:00", "actor": "x"}],
          "items": [{"cantidad": 8, "bien": {"bien": {"descripcion": "Fideos"},
            "categoria": {"id": "%2$s", "nombre": "Alimentos", "unidad": "KILOGRAMO"}}}],
          "cantidad": 8, "entidadBeneficiariaId": "%1$s"},
         {"id": "6f1c2c1e-0000-4000-8000-000000000003", "descripcion": "Arroz largo fino",
-         "estadoActual": "EN_DEPOSITO", "fechaRegistro": "2026-10-14T09:00:00",
+         "estadoActual": "EN_DEPOSITO", "fechaRegistro": "2026-10-14T12:00:00",
          "historial": [], "items": [], "cantidad": 10, "entidadBeneficiariaId": null},
         {"id": "6f1c2c1e-0000-4000-8000-000000000002", "descripcion": "Lentejas secas",
-         "estadoActual": "EnTraslado", "fechaRegistro": "2026-10-12T10:00:00",
-         "historial": [{"estadoNuevo": "EnTraslado", "timestamp": "2026-10-15T14:30:00"}],
+         "estadoActual": "EnTraslado", "fechaRegistro": "2026-10-12T13:00:00",
+         "historial": [{"estadoNuevo": "EnTraslado", "timestamp": "2026-10-15T17:30:00"}],
          "items": [{"cantidad": 15, "bien": {
            "categoria": {"id": "%2$s", "nombre": "Alimentos", "unidad": "KILOGRAMO"}}}],
          "cantidad": 15, "entidadBeneficiariaId": "%1$s"}
@@ -290,17 +290,17 @@ class DonacionesRestTest {
       """
       [
         {"id": "6f1c2c1e-0000-4000-8000-000000000011", "descripcion": "A",
-         "estadoActual": "AsignacionRealizada", "fechaRegistro": "2026-10-04T10:00:00",
+         "estadoActual": "AsignacionRealizada", "fechaRegistro": "2026-10-04T13:00:00",
          "historial": null, "items": null, "cantidad": 1},
         {"id": "6f1c2c1e-0000-4000-8000-000000000012", "descripcion": "B",
-         "estadoActual": "ListaParaEntregar", "fechaRegistro": "2026-10-03T10:00:00",
+         "estadoActual": "ListaParaEntregar", "fechaRegistro": "2026-10-03T13:00:00",
          "items": [{"bien": null}], "cantidad": 2},
         {"id": "6f1c2c1e-0000-4000-8000-000000000013", "descripcion": "C",
-         "estadoActual": "EntregaFallida", "fechaRegistro": "2026-10-02T10:00:00",
-         "historial": [{"estadoNuevo": "EntregaFallida", "timestamp": "2026-10-11T16:10:00"}],
+         "estadoActual": "EntregaFallida", "fechaRegistro": "2026-10-02T13:00:00",
+         "historial": [{"estadoNuevo": "EntregaFallida", "timestamp": "2026-10-11T19:10:00"}],
          "cantidad": 3},
         {"id": "6f1c2c1e-0000-4000-8000-000000000014", "descripcion": "D",
-         "estadoActual": "Vencida", "fechaRegistro": "2026-10-01T10:00:00", "cantidad": 4}
+         "estadoActual": "Vencida", "fechaRegistro": "2026-10-01T13:00:00", "cantidad": 4}
       ]
       """;
 

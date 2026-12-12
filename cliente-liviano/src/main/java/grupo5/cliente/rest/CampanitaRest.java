@@ -38,12 +38,18 @@ class CampanitaRest implements CampanitaPuerto {
 
   static final String ADMIN = "admin";
 
-  /** Los títulos de los avisos de la administración (ficha, sección 6); los demás, "Novedad". */
+  /**
+   * Los títulos de los avisos de la administración (ficha, sección 6); los demás, "Novedad". La
+   * entrega fallida y la donación vencida también le llegan: llevan el título que ven el donante y
+   * la organización.
+   */
   private static final Map<String, String> TITULOS_ADMIN =
       Map.of(
           "IMPORTACION_TERMINADA", "Terminó una importación",
           "IMPORTACION_CORTADA", "Una importación se cortó",
-          "MENSAJE_CONTACTO", "Nuevo mensaje de contacto");
+          "MENSAJE_CONTACTO", "Nuevo mensaje de contacto",
+          "ENTREGA_FALLIDA", "La entrega tuvo un problema",
+          "DONACION_VENCIDA", "Donación vencida");
 
   private static final String NOVEDAD = "Novedad";
   private static final Pattern UUID_TEXTO =

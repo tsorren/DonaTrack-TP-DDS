@@ -41,10 +41,10 @@ class CampanitaRestTest {
       """
       [
         {"id": "%1$s", "mensaje": "Tu donación de Fideos fue asignada a Comedor Barrio Ejemplo",
-         "estado": "ENVIADA", "fechaCreacion": "2026-10-15T16:02:30", "fechaLectura": null,
+         "estado": "ENVIADA", "fechaCreacion": "2026-10-15T19:02:30", "fechaLectura": null,
          "tipoEvento": "DONACION_ASIGNADA", "referenciaId": "%3$s"},
         {"id": "%2$s", "mensaje": "Una de antes, sin tipo", "estado": "ENVIADA",
-         "fechaCreacion": "2026-10-14T12:15:00", "fechaLectura": null}
+         "fechaCreacion": "2026-10-14T15:15:00", "fechaLectura": null}
       ]
       """
           .formatted(UNA, OTRA, DONACION);
@@ -90,7 +90,7 @@ class CampanitaRestTest {
   private static String una(String id, String tipo, String referencia) {
     return """
         {"id": "%s", "mensaje": "Texto", "estado": "ENVIADA",
-         "fechaCreacion": "2026-10-15T15:00:00", "fechaLectura": null,
+         "fechaCreacion": "2026-10-15T18:00:00", "fechaLectura": null,
          "tipoEvento": "%s", "referenciaId": "%s"}
         """
         .formatted(id, tipo, referencia);
@@ -136,6 +136,23 @@ class CampanitaRestTest {
         .extracting(CampanitaVista.Fila::titulo)
         .containsExactly("Terminó una importación", "Una importación se cortó");
     assertThat(vista.sinLeer()).isEqualTo(2);
+  }
+
+  /**
+   * La entrega fallida y la vencida le llegan a la administración con el título de los otros roles.
+   */
+  @Test
+  void laEntregaFallidaYLaVencidaTienenSuTituloTambienParaLaAdministracion() {
+    assertThat(CampanitaRest.titulo(CampanitaRest.ADMIN, "ENTREGA_FALLIDA"))
+        .isEqualTo("La entrega tuvo un problema")
+        .isEqualTo(DonanteNotificacionesRest.titulo("ENTREGA_FALLIDA"))
+        .isEqualTo(EntidadNotificacionesRest.titulo("ENTREGA_FALLIDA"));
+    assertThat(CampanitaRest.titulo(CampanitaRest.ADMIN, "DONACION_VENCIDA"))
+        .isEqualTo("Donación vencida")
+        .isEqualTo(DonanteNotificacionesRest.titulo("DONACION_VENCIDA"));
+    assertThat(CampanitaRest.titulo(CampanitaRest.ADMIN, "DONANTE_REGISTRADO"))
+        .isEqualTo("Novedad");
+    assertThat(CampanitaRest.titulo(CampanitaRest.ADMIN, null)).isEqualTo("Novedad");
   }
 
   /** Sin cuenta del área, nada que pedir: la campanita queda vacía sin llamar al servicio. */

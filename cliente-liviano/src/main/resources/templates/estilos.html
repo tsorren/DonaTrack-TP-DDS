@@ -578,6 +578,7 @@
               <div class="aviso" data-tipo="advertencia"><svg th:replace="~{componentes/sello :: signo('atencion')}"></svg><p class="aviso-titulo">4 donaciones vencen en 7 días</p><p><a href="#componentes">Ver las que vencen</a></p></div>
               <div class="aviso" data-tipo="error"><svg th:replace="~{componentes/sello :: signo('problema')}"></svg><p class="aviso-titulo">Una entrega no pudo llegar</p><p>Útiles escolares, 2 cajas: el camino estaba cortado. Sale de nuevo el 17 de octubre.</p></div>
               <div class="aviso" data-tipo="error"><svg th:replace="~{componentes/sello :: signo('problema')}"></svg><p class="aviso-titulo"><a href="#componentes">Útiles escolares, 2&nbsp;cajas: no pudo llegar</a></p><p>El 11 de octubre el camino estaba cortado. Sale de nuevo el&nbsp;17.</p></div>
+              <div class="aviso"><svg th:replace="~{componentes/sello :: signo('registrada')}"></svg><p class="aviso-titulo">Todavía esperan destino</p><ul role="list" data-forma="vinetas"><li>Arroz largo fino</li><li>Zapatillas</li></ul><p>Con data-forma="vinetas", la lista del aviso lleva viñetas y negrita: son cosas distintas.</p></div>
             </div>
           </th:block>
         </div>
@@ -1085,6 +1086,10 @@
         <div th:replace="~{componentes/muestra :: muestra('.huerta-bajo', 'Bajo tierra (componentes/huerta :: raices, cuarta ronda): las raíces del dibujo de la diseñadora como SVG decorativo (.huerta-bajo-dibujo, con .huerta-bajo-raiz, -trazo, -punteada, -nudo y -halo pintados con los tokens de la tierra) y, encima, la lista real de categorías (.huerta-bajo-categoria) y tipos de organización (.huerta-bajo-entidad), puesta con data-lugar en porcentajes del dibujo. .huerta-bajo-tu es la invitación «Tu organización», que lleva al registro. Por debajo de 37,5 em el dibujo se oculta y la misma lista se ve como tres raíces apiladas. Achicá la ventana para verlo.', ~{::demo-huerta-bajo})}">
           <th:block th:fragment="demo-huerta-bajo">
             <div data-ancho="pantalla"><section th:replace="~{componentes/huerta :: raices}"></section></div>
+            <!--/* La variante de la portada (2026-12-11): el dibujo a la derecha, el brote sobre el
+                   borde y la cuenta del mapa en la frase. El aire de arriba es el lugar del brote. */-->
+            <div data-ancho="pantalla" class="pila" data-espacio="6"><span></span><section
+                th:replace="~{componentes/huerta :: raices(lado='derecha', brote=true, enElMapa='46', idTitulo='raices-titulo-derecha')}"></section></div>
           </th:block>
         </div>
         <div th:replace="~{componentes/muestra :: muestra('.subida', 'La zona para subir fotos: un recuadro punteado con el título y su cámara, la ayuda y el control nativo de archivos, cuyo botón es como el botón secundario, de 48 px de alto (abre la cámara o la galería del celular; sin JavaScript anda igual y manda lo elegido). Con JavaScript, debajo, la vista previa de cada imagen, de a dos por renglón, con su nombre y un botón Quitar. data-estado=&quot;error&quot; pone el recuadro en el color del problema y el error (.campo-error) dice qué pasó y cómo seguir. Probala: elegí una imagen.', ~{::demo-subida})}">
@@ -1306,6 +1311,15 @@
                   stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor"/></svg></span>
                 <p class="necesidad-texto"><b>Ropa de abrigo</b> <span>Faltan 25 de 30 unidades · Hasta el 15 de noviembre</span></p>
                 <progress class="progreso" max="30" value="5" aria-label="Ejemplo: faltan 25 de 30 unidades"></progress></li>
+            </ul>
+            <ul class="necesidades" role="list" data-tamano="chico" aria-label="Ejemplo: apretadas, con data-tamano chico">
+              <li class="necesidad"><span class="necesidad-icono"><svg viewBox="-14 -14 128 128" aria-hidden="true"
+                  focusable="false"><use width="100" height="100" href="#cat-alimentos"/></svg></span>
+                <p class="necesidad-texto"><b>Galletitas</b> <span>Faltan 10 de 20 kg este mes · Se repite cada mes</span></p>
+                <progress class="progreso" max="20" value="10" aria-label="Ejemplo: faltan 10 de 20 kg este mes"></progress></li>
+              <li class="necesidad"><span class="necesidad-icono"><svg viewBox="-14 -14 128 128" aria-hidden="true"
+                  focusable="false"><use width="100" height="100" href="#cat-alimentos"/></svg></span>
+                <p class="necesidad-texto"><b>Leche en polvo</b> <span>Faltan 20 unidades · Hasta el 31 de octubre</span></p></li>
             </ul>
           </th:block>
         </div>

@@ -179,7 +179,7 @@
         <header class="pila" data-espacio="0">
           <h1 th:text="${d.que}">Leche en polvo</h1>
           <p class="texto-chico" data-tono="suave"
-             th:text="|${d.cantidad}. Donó ${d.donante}. Registrada el ${d.registrada}.|">10 unidades. Donó
+             th:text="|${d.cantidad}. Donó ${d.donante}${d.donante != null and #strings.endsWith(d.donante, '.') ? '' : '.'} Registrada el ${d.registrada}.|">10 unidades. Donó
             Distribuidora Ejemplo SA. Registrada el 10 de octubre.</p>
         </header>
         <span class="estado" th:data-estado="${sellos[d.estado]}" data-estado="registrada"><th:block

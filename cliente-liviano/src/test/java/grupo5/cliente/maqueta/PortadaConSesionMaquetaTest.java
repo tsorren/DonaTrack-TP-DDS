@@ -3,6 +3,7 @@ package grupo5.cliente.maqueta;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -109,20 +110,96 @@ class PortadaConSesionMaquetaTest {
   @Test
   void lasDemasPublicasTambienMuestranLaCuenta() throws Exception {
     for (String pantalla :
-        List.of(
-            "publico-donaciones",
-            "publico-mapa",
-            "publico-entidades",
-            "publico-nosotros",
-            "publico-para-donantes",
-            "publico-para-entidades",
-            "publico-legales")) {
+        List.of("publico-donaciones", "publico-mapa", "publico-entidades", "publico-legales")) {
       mvc.perform(get("/" + pantalla + "?escenario=con-sesion"))
           .andExpect(status().isOk())
           .andExpect(content().string(containsString("class=\"navegacion-cuenta\"")))
           .andExpect(content().string(containsString(IR_A_MI_INICIO)))
           .andExpect(content().string(not(containsString(CREAR_UNA_CUENTA))));
     }
+  }
+
+  /**
+   * Las informativas (Cómo funciona, Cómo donar y Ayuda) con la sesión iniciada llevan el menú de
+   * la cuenta, como Contacto: desde el área propia no cambia el encabezado ni se invita a crear una
+   * cuenta o a ingresar. Con la solicitud pendiente no hay marco privado: el público, con su
+   * cuenta.
+   */
+  @Test
+  void lasInformativasLlevanElMarcoPrivadoYNoInvitanACrearUnaCuenta() throws Exception {
+    for (String pantalla :
+        List.of("publico-nosotros", "publico-para-donantes", "publico-para-entidades")) {
+      mvc.perform(get("/" + pantalla + "?escenario=con-sesion"))
+          .andExpect(status().isOk())
+          .andExpect(content().string(containsString("class=\"raices-privado\"")))
+          .andExpect(content().string(containsString("Volver a mi inicio")))
+          .andExpect(content().string(not(containsString(IR_A_MI_INICIO))))
+          .andExpect(content().string(not(containsString(INGRESAR))))
+          .andExpect(content().string(not(containsString("href=\"/publico-registro"))));
+      mvc.perform(get("/" + pantalla + "?escenario=con-sesion-pendiente"))
+          .andExpect(status().isOk())
+          .andExpect(content().string(containsString("class=\"raices-publico\"")))
+          .andExpect(content().string(containsString("class=\"navegacion-cuenta\"")))
+          .andExpect(content().string(not(containsString(INGRESAR))));
+      mvc.perform(get("/" + pantalla))
+          .andExpect(content().string(containsString("class=\"raices-publico\"")))
+          .andExpect(content().string(containsString(CREAR_UNA_CUENTA)));
+    }
+  }
+
+  /** Cada área vuelve a su inicio, y la página que es una sección de su menú queda marcada. */
+  @Test
+  void lasInformativasVuelvenAlInicioDelAreaYMarcanSuSeccion() throws Exception {
+    mvc.perform(get("/publico-para-donantes?escenario=con-sesion"))
+        .andExpect(content().string(containsString("href=\"/donante-inicio\">Volver a mi inicio")))
+        .andExpect(
+            content()
+                .string(
+                    matchesPattern(
+                        "(?s).*href=\"/publico-para-donantes\"\\s+aria-current=\"page\".*")));
+    mvc.perform(get("/publico-para-entidades?escenario=con-sesion&area=entidad"))
+        .andExpect(content().string(containsString("href=\"/entidad-inicio\">Volver a mi inicio")))
+        .andExpect(
+            content()
+                .string(
+                    matchesPattern(
+                        "(?s).*href=\"/publico-para-entidades\"\\s+aria-current=\"page\".*")));
+    // La administración no tiene estas páginas en su menú: su marco, sin sección marcada.
+    mvc.perform(get("/publico-nosotros?escenario=con-sesion&area=admin"))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("class=\"raices-privado\"")))
+        .andExpect(content().string(containsString("href=\"/admin-inicio\">Volver a mi inicio")))
+        .andExpect(content().string(not(containsString("aria-current=\"page\""))));
+  }
+
+  /**
+   * Entregas y las pantallas de la organización cuentan las confirmadas en una frase, sin frutos.
+   */
+  @Test
+  void laCuentaDeConfirmadasVaEnUnaFraseSinFrutos() throws Exception {
+    for (String pantalla : List.of("publico-donaciones", "entidad-inicio", "entidad-seguimiento")) {
+      mvc.perform(get("/" + pantalla))
+          .andExpect(status().isOk())
+          .andExpect(content().string(containsString("entregas confirmadas</strong>")))
+          .andExpect(content().string(not(containsString("class=\"huerta-frutos\""))));
+    }
+  }
+
+  /** La bandeja del inicio de la organización: un renglón con su botón por cada entrega. */
+  @Test
+  void elInicioDeLaOrganizacionEsUnaBandejaConUnRenglonPorEntrega() throws Exception {
+    String pagina =
+        mvc.perform(get("/entidad-inicio"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("Llegaron 2 entregas")))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    assertEquals(2, pagina.split("entidad-seguimiento-confirmar\\?entrega=", -1).length - 1);
+    mvc.perform(get("/entidad-inicio?escenario=sin-puerta"))
+        .andExpect(content().string(containsString("No tenés entregas para confirmar")))
+        .andExpect(content().string(containsString(">Ver las confirmadas</a>")))
+        .andExpect(content().string(not(containsString("entidad-seguimiento-confirmar"))));
   }
 
   @Test

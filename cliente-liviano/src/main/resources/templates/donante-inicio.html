@@ -90,10 +90,10 @@
                   th:replace="~{componentes/sello :: sello('en-camino')}"></th:block>En camino</span></div>
               <ol th:replace="~{componentes/huerta :: raiz-pasos(${viaja.pasos.![{nombre: nombre, avance: (avance.name() == 'PENDIENTE' ? 'falta' : avance.tono())}]}, 'acostada', |El recorrido de esta donación: va por el paso ${paso} de 5|, false)}"></ol>
               <!--/* La hora de salida, sin la estimada de llegada (HG-02). */-->
-              <p data-tono="suave"
-                 th:text="|Paso ${paso} de 5. ${#strings.replace(#strings.replace(viaja.nota, 'Salió hoy a las ', 'En camino desde las '), 'Salió el ', 'En camino desde el ')}. Falta confirmar la entrega: la confirma ${viaja.destino != null ? viaja.destino : 'la organización'} con una foto.|">Paso
-                4 de 5. En camino desde las 14:30. Falta confirmar la entrega: la confirma Comedor
-                Barrio Ejemplo con una foto.</p>
+              <p data-tono="suave"><strong th:text="|Paso ${paso} de 5|">Paso 4 de 5</strong> ·
+                <th:block th:text="${#strings.replace(#strings.replace(viaja.nota, 'Salió hoy a las ', 'En camino desde las '), 'Salió el ', 'En camino desde el ')}">En camino desde las 14:30</th:block> ·
+                Falta confirmar la entrega: la confirma <strong
+                    th:text="${viaja.destino != null ? viaja.destino : 'la organización'}">Comedor Barrio Ejemplo</strong> con una foto.</p>
             </div>
           </div>
           <!--/* El mapa de la guía (mapa-recorrido.svg): decorativo; la posición, en el texto. */-->
@@ -134,17 +134,18 @@
                 <span class="estado" th:data-estado="${pasoEstado[paso - 1]}" data-estado="asignada"><th:block
                     th:replace="~{componentes/sello :: sello(${pasoEstado[paso - 1]})}"></th:block><th:block
                     th:text="${pasoTexto[paso - 1]}">Asignada</th:block></span>
-                <span data-tono="suave" class="texto-chico"
-                      th:text="|Paso ${paso} de 5. ${d.destino != null ? 'Para ' + d.destino + '.' : 'Todavía sin organización.'} ${d.seguimiento != null ? d.seguimiento : d.nota + '.'}|">Paso
-                  2 de 5. Para Merendero Ejemplo Sur. Sale del depósito el 16 de octubre.</span>
+                <span data-tono="suave" class="texto-chico"><strong th:text="|Paso ${paso} de 5|">Paso 2 de 5</strong> ·
+                  <th:block th:if="${d.destino != null}">Para <strong th:text="${d.destino}">Merendero Ejemplo Sur</strong></th:block><th:block
+                      th:if="${d.destino == null}">Todavía sin organización</th:block> ·
+                  <th:block th:text="${d.seguimiento != null ? d.seguimiento : d.nota + '.'}">Sale del depósito el 16 de octubre.</th:block></span>
               </a>
             </li>
           </ul>
           <p data-tono="suave" class="texto-chico"
-             th:with="total=${#lists.size(enCurso) + (viaja == null ? 0 : 1)}"
-             th:text="|${total == 1 ? '1 donación en curso' : total + ' donaciones en curso'}${viaja == null ? '' : ', contando la que viaja ahora'}. Actualizado hoy, ${miInicio.actualizado}.|">5
-            donaciones en curso, contando la que viaja ahora. Actualizado hoy, 15 de octubre,
-            16:25.</p>
+             th:with="total=${#lists.size(enCurso) + (viaja == null ? 0 : 1)}"><strong
+              th:text="${total == 1 ? '1 donación en curso' : total + ' donaciones en curso'}">5 donaciones en curso</strong><th:block
+              th:if="${viaja != null}">, contando la que viaja ahora</th:block> ·
+            <th:block th:text="|Actualizado hoy, ${miInicio.actualizado}.|">Actualizado hoy, 15 de octubre, 16:25.</th:block></p>
           <p><a href="/donante-donaciones" th:href="@{/donante-donaciones}">Ver todas en
             Donaciones</a></p>
         </th:block>

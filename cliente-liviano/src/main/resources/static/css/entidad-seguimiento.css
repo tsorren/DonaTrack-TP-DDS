@@ -26,6 +26,11 @@
   height: 100%;
 }
 
+/* La confirmada sin foto va en una tarjeta: con su relleno, el texto no queda pegado al borde. */
+[aria-labelledby="confirmadas-titulo"] .tarjeta {
+  --espacio-relleno: var(--espacio-3);
+}
+
 /* El enlace suelto de una tarjeta o de una etiqueta («Ver el detalle», «Para tu necesidad de…»,
    «Ver tu necesidad», «Ver lo que quedó asentado»): el color y el subrayado son los de la base;
    acá, solo su lugar para el dedo. */

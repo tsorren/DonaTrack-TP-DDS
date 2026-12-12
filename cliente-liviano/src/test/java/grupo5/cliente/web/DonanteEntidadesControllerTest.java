@@ -162,9 +162,9 @@ class DonanteEntidadesControllerTest {
 
   /**
    * B2, B3 y R11-27: las categorías del filtro son las de la vista (Higiene también); la lista no
-   * se agrupa por categoría: una tarjeta por organización, con sus categorías en el pie. Con una
-   * categoría elegida, sus pedidos van primero y una organización sin nada pendiente de ella lo
-   * dice en su tarjeta.
+   * se agrupa por categoría: un renglón por organización (una tarjeta del catálogo), con sus
+   * categorías. Con una categoría elegida, sus pedidos van primero y una organización sin nada
+   * pendiente de ella lo dice en su renglón.
    */
   @Test
   void unaTarjetaPorOrganizacionYLaCategoriaComoFiltro() throws Exception {
@@ -193,7 +193,7 @@ class DonanteEntidadesControllerTest {
     assertThat(veces(todas, "data-v=\"organizacion\"")).isEqualTo(2);
     assertThat(veces(todas, "<h2 data-v=\"nombre\">Hogar Ejemplo</h2>")).isEqualTo(1);
     // A02: una tarjeta del catálogo por organización, con sus necesidades en el bloque necesidad
-    assertThat(veces(todas, "<li class=\"tarjeta pila\"")).isEqualTo(2);
+    assertThat(veces(todas, "<li class=\"tarjeta\" data-v=\"organizacion\"")).isEqualTo(2);
     assertThat(veces(todas, "<li class=\"necesidad\">")).isEqualTo(3);
     assertThat(todas.indexOf("Frazadas")).isLessThan(todas.indexOf("Jabón"));
 
@@ -212,6 +212,30 @@ class DonanteEntidadesControllerTest {
     assertThat(veces(higiene, "data-v=\"organizacion\"")).isEqualTo(2);
     assertThat(higiene.indexOf("Jabón")).isLessThan(higiene.indexOf("Frazadas"));
     verify(entidades).entidades(DONANTE, new Consulta("", HIGIENE, false, 1));
+  }
+
+  /**
+   * Con una categoría elegida que la organización ya no pide, a la vista va el primero de los otros
+   * pedidos y el resto queda plegado: ninguno se pierde ni se repite.
+   */
+  @Test
+  void conLaCategoriaCubiertaVaALaVistaElPrimeroDeLosOtros() throws Exception {
+    when(cuentas.donante(any())).thenReturn(Optional.of(DONANTE));
+    when(entidades.entidades(eq(DONANTE), any()))
+        .thenReturn(vista(List.of(new Entidad("Hogar Ejemplo", false, pedidos(3))), 1, 1, 1));
+
+    String pagina =
+        mvc.perform(get("/donante-entidades?categoria=" + HIGIENE))
+            .andExpect(
+                content().string(containsString("Lo que pedía de Higiene ya está cubierto.")))
+            .andExpect(content().string(containsString("Ver 2 necesidades más")))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    int plegable = pagina.indexOf("<details class=\"plegable\" data-v=\"mas\"");
+    assertThat(pagina.indexOf("Pedido 1")).isBetween(0, plegable);
+    assertThat(pagina.indexOf("Pedido 2")).isGreaterThan(plegable);
+    assertThat(veces(pagina, "<li class=\"necesidad\">")).isEqualTo(3);
   }
 
   /** I6: un pedido sin categoría conocida no se pierde: va con el ícono de respaldo y "Otras". */
@@ -289,26 +313,27 @@ class DonanteEntidadesControllerTest {
   }
 
   /**
-   * R11-27: hasta 3 pedidos a la vista; el resto, en el plegable del catálogo que dice cuántos
-   * faltan, con un solo rótulo y la flecha de .plegable-ver (sin "Ver menos").
+   * R11-27, en renglones desde el 2026-12-11: el primer pedido a la vista; el resto, en el plegable
+   * del catálogo que dice cuántos faltan, con un solo rótulo y la flecha de .plegable-ver (sin "Ver
+   * menos"). Con un solo pedido, sin plegable.
    */
   @Test
-  void conMasDeTresPedidosElRestoVaPlegado() throws Exception {
+  void conMasDeUnPedidoElRestoVaPlegado() throws Exception {
     when(cuentas.donante(any())).thenReturn(Optional.of(DONANTE));
     when(entidades.entidades(eq(DONANTE), any()))
         .thenReturn(
             vista(
                 List.of(
                     new Entidad("Hogar Ejemplo", false, pedidos(5)),
-                    new Entidad("Club Ejemplo", false, pedidos(4)),
-                    new Entidad("Merendero Ejemplo", false, pedidos(3))),
+                    new Entidad("Club Ejemplo", false, pedidos(2)),
+                    new Entidad("Merendero Ejemplo", false, pedidos(1))),
                 3,
                 1,
                 1));
 
     String pagina =
         mvc.perform(get("/donante-entidades"))
-            .andExpect(content().string(containsString("Ver 2 necesidades más")))
+            .andExpect(content().string(containsString("Ver 4 necesidades más")))
             .andExpect(content().string(containsString("Ver 1 necesidad más")))
             .andExpect(
                 content()
@@ -320,11 +345,11 @@ class DonanteEntidadesControllerTest {
             .getContentAsString();
     assertThat(veces(pagina, "<details class=\"plegable\" data-v=\"mas\"")).isEqualTo(2);
     assertThat(veces(pagina, "<span class=\"plegable-ver\">Ver ")).isEqualTo(2);
-    // El cuarto pedido de Hogar va dentro de su plegable; el tercero, a la vista.
+    // El segundo pedido de Hogar va dentro de su plegable; el primero, a la vista.
     int hogar = pagina.indexOf("<h2 data-v=\"nombre\">Hogar Ejemplo</h2>");
     int plegable = pagina.indexOf("<details class=\"plegable\" data-v=\"mas\"", hogar);
-    assertThat(pagina.indexOf("Pedido 4", hogar)).isGreaterThan(plegable);
-    assertThat(pagina.indexOf("Pedido 3", hogar)).isLessThan(plegable);
+    assertThat(pagina.indexOf("Pedido 2", hogar)).isGreaterThan(plegable);
+    assertThat(pagina.indexOf("Pedido 1", hogar)).isBetween(hogar, plegable);
   }
 
   /**

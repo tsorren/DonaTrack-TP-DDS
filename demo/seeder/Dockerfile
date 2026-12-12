@@ -9,6 +9,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY seeder ./seeder
+# Las fotos de recepción por subcategoría (fotos/LEEME.md); sin ellas, el seeder las dibuja
+COPY fotos ./fotos
 RUN useradd --create-home --uid 10001 seeder
 USER seeder
 
