@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!--/* Entregas (RF-01, PUB1-03): deriva del arquetipo A10 de la guía «Huerta y galpón»
        (docs/interfaz/guia/partes/50-pantallas.html, #entregas), hecho con las piezas del catálogo
-       (docs/interfaz/componentes.md). En lo público queda solo lo confirmado: los frutos del período
-       (componentes/huerta :: frutos, un fruto por entrega) y la etiqueta de cada entrega
+       (docs/interfaz/componentes.md). En lo público queda solo lo confirmado: cuántas entregas hubo en el
+       período, en una frase, y la etiqueta de cada entrega
        (componentes/etiqueta-entrega), con su foto, el sello de la entrega confirmada y quién la
        recibió: la organización, nunca una persona (DA-10, HG-03). No se muestra quién donó.
        El Mapa queda dentro de Entregas: esta pantalla lo enlaza y el Mapa vuelve por sus migas (DA-01).
@@ -61,8 +61,9 @@
           'Es un problema nuestro. Probá de nuevo en unos minutos;', '/publico-donaciones', true)}"></section>
     </th:block>
 
-    <!--/* Las confirmadas: los frutos del período (D4) y la etiqueta de cada entrega (D3), de la última
-           a la primera. Con los datos reales la lista llega hasta 50 y los frutos cuentan todas las del mes: bajan de renglón. */-->
+    <!--/* Las confirmadas: cuántas son en el período, en una frase (sin los frutos: acá no se
+           entendía qué contaban, y cada entrega ya está abajo con su foto), y la etiqueta de cada
+           entrega (D3), de la última a la primera. La lista llega hasta 50; la cuenta es la del mes. */-->
     <section th:if="${conDatos}" class="pila" data-espacio="3" aria-labelledby="confirmadas-titulo">
       <div class="racimo" data-alinea="entre">
         <h2 id="confirmadas-titulo" th:text="|Confirmadas en ${periodo}|">Confirmadas en el último mes</h2>
@@ -70,7 +71,9 @@
            th:href="@{/publico-mapa}">Ver dónde llegaron, en el mapa</a>
       </div>
       <div aria-live="polite" class="pila" data-espacio="1">
-        <div th:replace="~{componentes/huerta :: frutos(${cuantas}, ${rango}, false)}"></div>
+        <p><strong th:text="${cuantas == 0} ? 'Todavía no hay entregas confirmadas'
+                           : (${cuantas == 1} ? '1 entrega confirmada' : |${cuantas} entregas confirmadas|)">2
+            entregas confirmadas</strong> <th:block th:text="|${rango}.|">del 1 al 15 de octubre.</th:block></p>
         <p data-tono="suave" class="texto-chico"
            th:text="|Actualizado el ${entregasConfirmadas.actualizado}.|">Actualizado el 15 de octubre de 2026,
           14:30.</p>
