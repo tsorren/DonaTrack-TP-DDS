@@ -292,6 +292,33 @@ class SeguridadLogisticaTest {
   }
 
   @Test
+  void laFotoDeUnaEntregaConfirmadaSeVeSinToken() throws Exception {
+    when(fotosRecepcionService.publicada(ENTREGA_PROPIA, FOTO)).thenReturn(true);
+    String foto = ENTREGAS + "/" + ENTREGA_PROPIA + "/fotos/" + FOTO;
+
+    pedir(get(foto), null).andExpect(status().isFound());
+    pedir(get(foto), "donante").andExpect(status().isFound());
+  }
+
+  /**
+   * La ruta está abierta, así que sin token responde la regla (403), como en {@code /api/contacto}.
+   */
+  @Test
+  void laFotoDeUnaEntregaSinConfirmarNoSeVeSinToken() throws Exception {
+    pedir(get(ENTREGAS + "/" + ENTREGA_PROPIA + "/fotos/" + FOTO), null)
+        .andExpect(status().isForbidden());
+  }
+
+  @Test
+  void abrirLaLecturaDeLaFotoNoAbreLaSubidaNiElAdjunto() throws Exception {
+    when(fotosRecepcionService.publicada(ENTREGA_PROPIA, FOTO)).thenReturn(true);
+    String fotos = ENTREGAS + "/" + ENTREGA_PROPIA + "/fotos";
+
+    subirFotos(ENTREGA_PROPIA, null).andExpect(status().isUnauthorized());
+    pedir(conCuerpo(patch(fotos), foto()), null).andExpect(status().isUnauthorized());
+  }
+
+  @Test
   void elDonanteVeElSeguimientoDeSuDonacion() throws Exception {
     String propia = ENTREGAS + "/seguimiento/donaciones/" + DONACION_PROPIA;
     String ajena = ENTREGAS + "/seguimiento/donaciones/" + DONACION_AJENA;

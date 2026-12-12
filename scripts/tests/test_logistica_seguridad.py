@@ -36,7 +36,7 @@ ESPERADO = {
     ("PATCH", "/api/entregas/{id}/fotos"): "CONFIRMAR_SU_ENTREGA",
     ("GET", "/api/entregas/{id}/historial"): "VER_SU_ENTREGA",
     ("POST", "/api/entregas/{id}/fotos"): "CONFIRMAR_SU_ENTREGA",
-    ("GET", "/api/entregas/{id}/fotos/{fotoId}"): "VER_SU_ENTREGA",
+    ("GET", "/api/entregas/{id}/fotos/{fotoId}"): "VER_LA_FOTO_PUBLICADA_O_DE_SU_ENTREGA",
     ("GET", "/api/rutas"): None,
     ("GET", "/api/rutas/{id}"): "VER_SU_RUTA",
     ("GET", "/api/rutas/{id}/entregas"): None,
@@ -57,10 +57,13 @@ ESPERADO = {
     ("GET", "/api/logistica/planificaciones/{id}"): None,
     ("POST", "/api/logistica/planificaciones/ejecuciones"): None,
 }
+# Reglas que se evalúan sin token: su ruta va abierta en la cadena y el @PreAuthorize decide quién pasa.
+ABIERTAS_CON_REGLA = {"VER_LA_FOTO_PUBLICADA_O_DE_SU_ENTREGA"}
 # Constante de Acceso -> parámetro de la ruta con el que se compara al dueño (nombre que usa el SpEL).
 CON_DUENIO = {
     "VER_SU_ENTREGA": "id",
     "CONFIRMAR_SU_ENTREGA": "id",
+    "VER_LA_FOTO_PUBLICADA_O_DE_SU_ENTREGA": "id",
     "VER_SU_RUTA": "id",
     "VER_EL_SEGUIMIENTO_DE_SU_DONACION": "idDonacion",
     "VER_EL_SEGUIMIENTO_DE_SU_DONANTE": "donanteId",
@@ -217,10 +220,19 @@ class ControllersTests(unittest.TestCase):
             if constante is not None:
                 self.assertTrue(path in matriz, f"{verbo} {path} no figura en la matriz de permisos")
 
-    def test_la_foto_se_sube_y_se_lee_con_la_misma_regla_que_se_adjunta_y_se_consulta(self):
+    def test_la_foto_se_sube_con_la_regla_con_la_que_se_adjunta(self):
         e = {(v, r): c for _, (v, r, c, _) in todos()}
         self.assertEqual(e[("POST", "/api/entregas/{id}/fotos")], e[("PATCH", "/api/entregas/{id}/fotos")])
-        self.assertEqual(e[("GET", "/api/entregas/{id}/fotos/{fotoId}")], e[("GET", "/api/entregas/{id}/historial")])
+
+    def test_la_foto_sin_publicar_se_lee_con_la_regla_con_la_que_se_consulta_la_entrega(self):
+        # ADR-E6-08 y HB-13: pública si la entrega se confirmó con ella; si no, de su entidad dueña.
+        e = {(v, r): c for _, (v, r, c, _) in todos()}
+        self.assertEqual(e[("GET", "/api/entregas/{id}/historial")], "VER_SU_ENTREGA")
+        self.assertIn(
+            'VER_LA_FOTO_PUBLICADA_O_DE_SU_ENTREGA =\n      "@duenioDe.fotoPublicada(#id, #fotoId) or " + VER_SU_ENTREGA;',
+            leer(SEGURIDAD, "Acceso.java"),
+        )
+        self.assertIn("public boolean fotoPublicada(UUID id, UUID fotoId)", leer(SEGURIDAD, "DuenioDe.java"))
 
 
 class RutasPublicasTests(unittest.TestCase):
@@ -229,11 +241,11 @@ class RutasPublicasTests(unittest.TestCase):
         publicas = re.findall(r'"(/[^"]+)"', reglas)
         matriz = leer(MATRIZ)
         en_matriz = re.findall(r"^\| Logística \| `GET (/[^`]+)` \|", matriz, re.M)
-        self.assertEqual(sorted(publicas), sorted(en_matriz))
+        self.assertEqual(sorted(publicas), sorted(re.sub(r"\{\w+\}", "*", r) for r in en_matriz))
 
     def test_cada_endpoint_publico_esta_en_las_reglas_y_viceversa(self):
         publicas = set(re.findall(r'"(/[^"]+)"', leer(SEGURIDAD, "ReglasDeAccesoLogistica.java")))
-        marcados = {r for _, (v, r, c, _) in todos() if c == "PUBLICO"}
+        marcados = {re.sub(r"\{\w+\}", "*", r) for _, (v, r, c, _) in todos() if c == "PUBLICO" or c in ABIERTAS_CON_REGLA}
         self.assertEqual(publicas, marcados)
 
     def test_las_reglas_son_un_componente_que_implementa_reglas_de_acceso(self):

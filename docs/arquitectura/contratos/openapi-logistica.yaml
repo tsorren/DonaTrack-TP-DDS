@@ -399,7 +399,8 @@ paths:
       description: >-
         URL estable de la foto (ADR-E6-08, RNF-PRIV-03). Responde 302 hacia una URL firmada de
         MinIO que vence a los 5 minutos. Es la URL que devuelve la subida y la que viaja en
-        `entrega.exitosa`.
+        `entrega.exitosa`. No pide token si la entrega ya se confirmó con esa foto; antes de
+        confirmar, solo la lee su entidad dueña (403 sin token o con el de otro).
       operationId: leerFotoRecepcion
       parameters:
         - name: id
@@ -423,6 +424,8 @@ paths:
               schema:
                 type: string
                 format: uri
+        '403':
+          description: La entrega todavía no se confirmó con esa foto y quien pide no es su entidad dueña
         '404':
           description: No hay una foto con ese id en esa entrega
   /api/entregas/{id}/historial:

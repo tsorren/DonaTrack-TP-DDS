@@ -64,10 +64,21 @@ public class FotosRecepcionService {
       almacen.guardar(
           clave(idEntrega, fotoId, foto.formato()), foto.contenido(), foto.formato().tipoContenido);
       subidas.add(
-          new FotoRecepcionSubidaDTO(
-              fotoId, urlPublicaBase + "/api/entregas/" + idEntrega + "/fotos/" + fotoId));
+          new FotoRecepcionSubidaDTO(fotoId, urlPublicaBase + rutaEstable(idEntrega, fotoId)));
     }
     return subidas;
+  }
+
+  /**
+   * La foto ya es pública: figura entre las fotos de recepción de la entrega, que solo se cargan al
+   * confirmarla o después (ADR-E6-08, HB-13). Falso si la entrega no existe.
+   */
+  public boolean publicada(UUID idEntrega, UUID fotoId) {
+    String ruta = rutaEstable(idEntrega, fotoId);
+    return entregasRepository
+        .findById(idEntrega)
+        .map(entrega -> entrega.getFotosRecepcion().stream().anyMatch(f -> f.endsWith(ruta)))
+        .orElse(false);
   }
 
   /** URL firmada de 5 minutos de la foto, para la redirección de la URL estable. */
@@ -79,6 +90,11 @@ public class FotosRecepcionService {
       }
     }
     throw new RecursoNoEncontradoException(fotoId);
+  }
+
+  /** Ruta de la URL estable de una foto: la que devuelve la subida y la que atiende la lectura. */
+  private static String rutaEstable(UUID idEntrega, UUID fotoId) {
+    return "/api/entregas/" + idEntrega + "/fotos/" + fotoId;
   }
 
   /** {@code entregas/<idEntrega>/<fotoId>.<ext>}: los dos ids son UUID, sin datos del cliente. */

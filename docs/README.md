@@ -100,7 +100,7 @@ docs/
 │
 ├── specs/                                 # 📋 Especificaciones técnicas y funcionales (SDD)
 │   ├── README.md                          # Normas de ciclo de vida de especificaciones
-│   ├── active/                            # Specs en curso de diseño o implementación (SPEC-03 a SPEC-11, R11-p1-importador, R11-p2-actividad, R11-p2-listas-restantes)
+│   ├── active/                            # Specs en curso de diseño o implementación (SPEC-03 a SPEC-12, R11-p1-importador, R11-p2-actividad, R11-p2-listas-restantes)
 │   └── completed/                         # Specs cerradas y verificadas (SPEC-01, SPEC-02, R11-p0-api-listados y las cinco de R11-p1)
 │
 ├── generated/                              # 🤖 Conocimiento generado mecánicamente del repositorio (Generated Knowledge)
@@ -220,6 +220,7 @@ docs/
 * 🏛️ **Auditoría Integral y Blueprint de Testing y QA (Documento Maestro):** [testing/auditoria-arquitectura-testing.md](testing/auditoria-arquitectura-testing.md)
 * 🧪 **Guía de Pruebas de Integración:** [testing/integration-tests.md](testing/integration-tests.md)
 * ⚡ **Optimización de Compilación y Testing (TIA):** [testing/testing-performance.md](testing/testing-performance.md)
+* 🖼️ **Fotos de recepción públicas al confirmar la entrega (propuesta):** [SPEC-12](specs/active/SPEC-12-fotos-de-recepcion-publicas-al-confirmar.md)
 * 🎬 **Seeder de demo (propuesta):** [SPEC-10](specs/active/SPEC-10-seeder-de-demo.md) · [testing/demo-seeder.md](testing/demo-seeder.md)
 * 🕒 **Hora estimada de llegada en el seguimiento (HG-02, Logística 1.12.0):** [spec](specs/active/HG-02-hora-estimada-de-llegada-spec.md) · [contratos REST](arquitectura/contratos-rest.md)
 * 📏 **Ensayo de importación de 20.000 donantes:** [testing/ensayo-importacion-20000.md](testing/ensayo-importacion-20000.md)
