@@ -3,6 +3,7 @@ package grupo5.cliente.maqueta;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.stringContainsInOrder;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -485,7 +486,11 @@ class SitioControllerTest {
                             + "(?:(?!</td>).)*?</span>"
                             + "\\s*Asignada</span>.*")));
     mvc.perform(get("/donante-donaciones?estado=otro"))
-        .andExpect(content().string(containsString("7 donaciones, de la más reciente")));
+        .andExpect(
+            content()
+                .string(
+                    stringContainsInOrder(
+                        "<strong>7 donaciones</strong> ·", "de la más reciente")));
     // Mis donaciones tiene su controller, pero ?cuenta= sigue cambiando la cuenta de ejemplo.
     mvc.perform(get("/donante-donaciones?cuenta=persona"))
         .andExpect(content().string(containsString("Martina Ruiz")));
