@@ -9,12 +9,6 @@ main > .pila > .tarjeta {
   --espacio-relleno: var(--espacio-4);
 }
 
-main > .pila > .tarjeta > .grilla {
-  --medida-grilla: 18rem;
-
-  align-items: start;
-}
-
 /* Lo que viene y tus necesidades: dos columnas cuando entran. */
 main > .pila > .grilla {
   --medida-grilla: 24rem;

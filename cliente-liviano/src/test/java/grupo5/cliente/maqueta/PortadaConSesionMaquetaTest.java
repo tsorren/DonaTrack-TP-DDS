@@ -3,6 +3,7 @@ package grupo5.cliente.maqueta;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -182,6 +183,23 @@ class PortadaConSesionMaquetaTest {
           .andExpect(content().string(containsString("entregas confirmadas</strong>")))
           .andExpect(content().string(not(containsString("class=\"huerta-frutos\""))));
     }
+  }
+
+  /** La bandeja del inicio de la organización: un renglón con su botón por cada entrega. */
+  @Test
+  void elInicioDeLaOrganizacionEsUnaBandejaConUnRenglonPorEntrega() throws Exception {
+    String pagina =
+        mvc.perform(get("/entidad-inicio"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("Llegaron 2 entregas")))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    assertEquals(2, pagina.split("entidad-seguimiento-confirmar\\?entrega=", -1).length - 1);
+    mvc.perform(get("/entidad-inicio?escenario=sin-puerta"))
+        .andExpect(content().string(containsString("No tenés entregas para confirmar")))
+        .andExpect(content().string(containsString(">Ver las confirmadas</a>")))
+        .andExpect(content().string(not(containsString("entidad-seguimiento-confirmar"))));
   }
 
   @Test

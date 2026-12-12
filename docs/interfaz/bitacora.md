@@ -31,6 +31,28 @@ lo que queda pendiente. El detalle de valores va en el código y en las capturas
 
 ## Decisiones
 
+### 2026-12-11 · inicio-organizacion · La lámina pasa a ser una bandeja, sin la escena de la puerta
+
+- **Decisión:** la lámina principal del inicio de la organización (A09) deja el dibujo de la puerta
+  y pasa a una bandeja: arriba, el título y el árbol pintado de la portada con la cuenta de
+  confirmadas del mes; debajo, un renglón por entrega para confirmar (lista en filas) con su botón
+  a la derecha. Sin entregas, un renglón con la última confirmada.
+- **Por qué:** el usuario vio el dibujo de líneas ajeno a la estética pintada de la portada y, sin
+  entregas para confirmar, la columna de texto quedaba casi vacía.
+- **Alternativas:** una vuelta de `explorar-ui` con tres prototipos sueltos (A, la huerta de la
+  portada a lo ancho; B, la planta que crece en cuatro momentos; C, bandeja sin escena). El usuario
+  eligió C.
+- **Costo:** `puerta.svg` queda solo en Recepción confirmada. La guía (D2, D4) sigue mostrando la
+  puerta en A09; no se edita.
+
+### 2026-12-11 · organizaciones · Dos necesidades a la vista por renglón
+
+- **Decisión:** el renglón de la Organizaciones pública muestra hasta dos necesidades, apretadas
+  (`.necesidades[data-tamano="chico"]`), y el resto sigue en el plegable. El alto no cambia.
+- **Por qué:** el usuario pidió ver más de una necesidad sin desplegar y sin agrandar la tarjeta.
+- **Alternativas:** tres a la vista (la tarjeta crecía 57 px) o tres sin barra; el usuario eligió dos.
+- **Costo:** la Organizaciones de quien dona sigue con una a la vista.
+
 ### 2026-12-11 · organizaciones · Las organizaciones van en renglones, con el resto plegado
 
 - **Decisión:** en Organizaciones, la pública y la de quien dona, cada organización ocupa un
