@@ -23,7 +23,7 @@
 | Casos de prueba | Pruebas automatizadas de integración, de punta a punta, de contrato y de carga ([portal](../testing/README.md)). | Ejecutar los casos de [04-casos-de-prueba.md](04-casos-de-prueba.md), que es el documento de pruebas preparadas que pidió el profesor ([respuestas](#respuestas-del-profesor-en-el-foro)), y completar su planilla. | Escrito, sin ejecutar |
 
 La carpeta se arma con `node scripts/armar-carpeta-entrega.mjs <carpeta de salida>`: convierte a PDF los
-documentos 04 y 07 a 11, y copia los diagramas, los contratos y los PDF de la entrega 1. El índice que va
+documentos 04 y 07 a 11 y los dos catálogos generados, y copia los diagramas, los contratos y los PDF de la entrega 1. El índice que va
 adentro es [11-indice-de-la-carpeta.md](11-indice-de-la-carpeta.md). Falta subirla a Drive.
 
 ### 2. Código

@@ -3,12 +3,12 @@
 > **Estado:** resumen del 2026-12-12 sobre la rama `ENTREGA_7`. Cada decisión enlaza a su registro
 > completo en [`docs/adr/`](../adr/README.md), donde están el contexto, la comparación y las consecuencias.
 
-El repositorio tiene 180 registros de decisión. Este documento junta las doce que más pesan en cómo
+El repositorio tiene unos 180 registros de decisión. Este documento junta las doce que más pesan en cómo
 quedó armado el sistema, y al final cuatro patrones del dominio.
 
 **Cómo leer el estado.** «Aceptada» quiere decir que el grupo la revisó y la aprobó al integrar el
 cambio. «Propuesta» quiere decir que esa revisión formal todavía no se hizo: no dice nada sobre si está
-hecha. Por eso la tabla tiene una columna aparte para el código. Hoy hay 49 aceptadas y 120 propuestas; las otras once fueron reemplazadas o rechazadas.
+hecha. Por eso la tabla tiene una columna aparte para el código. Hoy hay 49 aceptadas y 120 propuestas; el resto fueron reemplazadas o rechazadas.
 
 | # | Decisión | Estado | En el código |
 |---|---|---|---|
@@ -112,7 +112,8 @@ hecha. Por eso la tabla tiene una columna aparte para el código. Hoy hay 49 ace
   lista corta de rutas que se pueden pedir sin token.
 - **Descartamos:** que solo valide el gateway y los servicios confíen; y no tener gateway.
 - **Por qué:** si alguien llega a un servicio sin pasar por el gateway, el servicio igual lo rechaza.
-- **Lo que cuesta:** la validación se configura en cinco lugares.
+- **Lo que cuesta:** la validación se escribe dos veces, en el gateway y en cada servicio. Viene apagada
+  por defecto y se enciende por configuración.
 - **Registro:** [validación del token en doble capa y rutas públicas](../adr/20261107-api-gateway-validacion-jwt-en-doble-capa-y-rutas-publicas.md).
 
 ## 9. Límite de pedidos en el gateway
@@ -130,7 +131,7 @@ hecha. Por eso la tabla tiene una columna aparte para el código. Hoy hay 49 ace
 
 - **Elegimos:** GraphQL en Donaciones, para tres consultas: necesidades, organizaciones y donaciones.
   No modifica nada.
-- **Descartamos:** gRPC con la posición del camión en vivo, por plazo; y ponerlo en Logística.
+- **Descartamos:** gRPC con la posición del camión en vivo, por plazo. Ponerlo en Logística quedó abierto para más adelante.
 - **Por qué:** la entrega 7 daba a elegir entre las dos tecnologías. Donaciones ya tenía los listados
   con filtros, y GraphQL suma elegir qué campos se piden. El esquema no tiene al donante: una consulta
   no puede traer datos de la persona.

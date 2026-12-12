@@ -3,7 +3,8 @@
 > **Estado:** hecho el 2026-12-12. Reemplaza al diagrama de la entrega 1
 > ([PDF](../entregas/1/diagramas/Diagrama%20de%20Casos%20de%20Uso.pdf)), que tenía dos actores y ocho casos.
 
-Son dos diagramas, uno por par de actores. Cada caso sale de un requerimiento de la
+Son dos diagramas: uno para el visitante, el usuario con cuenta y el donante, y otro para la organización
+y la administración. Cada caso sale de un requerimiento de la
 [tabla por actor](../requerimientos/requerimientos-e6.md#61-requerimientos-funcionales-de-pantalla-documented)
 o de una pantalla del [mapa del sitio](../interfaz/mapa-del-sitio.md#pantallas). Los 22 requerimientos de
 esa tabla tienen un caso.
@@ -32,7 +33,7 @@ esa tabla tienen un caso.
 | Iniciar sesión | Usuario con cuenta | RF-04 | Iniciar sesión | CP-03 |
 | Recuperar la contraseña | Usuario con cuenta | RF-AUTH-13 | Recuperar contraseña | CA-06 |
 | Leer sus notificaciones | Usuario con cuenta | RF-08, RF-13 | Notificaciones | CP-14 |
-| Editar su perfil | Usuario con cuenta | RI-AUTH-02 | Mi perfil | — |
+| Editar su perfil | Usuario con cuenta | — | Mi perfil | — |
 | Consultar sus donaciones | Donante | RF-05 | Mis donaciones | CP-04 |
 | Recorrer las organizaciones | Donante | RF-06 | Organizaciones | — |
 | Ver sus misiones e insignias | Donante | RF-07 | Misiones e insignias | CP-04 |

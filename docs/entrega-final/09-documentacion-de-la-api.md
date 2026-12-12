@@ -3,7 +3,7 @@
 > **Estado:** guía del 2026-12-12 sobre la rama `ENTREGA_7`. Dice dónde está cada parte de la
 > documentación de la API y cómo leerla. Los contratos son los archivos enlazados, no este texto.
 
-La API tiene tres caras: operaciones REST, una consulta GraphQL y mensajes entre servicios.
+La API tiene tres partes: operaciones REST, consultas GraphQL y mensajes entre servicios.
 
 ## REST
 
