@@ -13,6 +13,9 @@ Compose sigue siendo el entorno de desarrollo, del CI y de la demo pública.
 | `humo-jwt.sh` | S3 y S4: prueba de humo de la cadena JWT con el Keycloak real (401, 200 y 403) y de los encabezados de seguridad del gateway en cada réplica; evidencia en `target/swarm/evidencia-humo-jwt.md` |
 | `caos.sh` | K6: rompe una réplica (congelada o muerta), espera a que Swarm la reemplace y deja la evidencia en `target/swarm/` |
 | `../../docker-stack.override.yml` | Réplicas, límites de memoria, `hostname` de mongodb, healthchecks, arranque de Postgres y `minio-init` |
+| `sembrar.sh` | Corre el seeder de demo en la red del stack |
+| `../../docker-stack.publica.yml` | Con `DONATRACK_PUBLICA=true`: direcciones públicas y volúmenes para PostgreSQL, MongoDB y MinIO |
+| `../../docker-compose.proxy.yml` y `Caddyfile` | Proxy HTTPS (Caddy) delante del stack con dirección pública |
 
 ## Por qué hay una transformación
 
@@ -65,6 +68,7 @@ No se commitea ni se comparte.
 | `DONATRACK_REPLICAS` | 1 | Réplicas del gateway, el cliente liviano y los cuatro servicios (2 en la defensa) |
 | `DONATRACK_SEGURIDAD` | `true` | El gateway y los cuatro servicios validan el JWT de Keycloak (E7-S04 A). `false` la apaga. Pisa un `PREPROD_SEGURIDAD` del `.env` |
 | `DONATRACK_PUBLICAR_RABBITMQ` | `false` | Publica el 5672 (consumidor espía de las pruebas desde el host) |
+| `DONATRACK_PUBLICA` | `false` | Suma `docker-stack.publica.yml`: el sitio se abre desde afuera por las direcciones del `.env` (ver [Dirección pública y datos de demo](#dirección-pública-y-datos-de-demo)) |
 | `DONATRACK_BORRAR_COLAS_SAC` | `false` | Lugar del paso que borra las siete colas con *single active consumer* (decisión D8). Hoy solo avisa y corta: el paso lo documenta SL2 en `docs/arquitectura/eventos-amqp.md` |
 
 ## Qué está publicado
@@ -79,7 +83,7 @@ toda consulta a los logs cuelga.
 `[PROPOSED]` El gateway no se publica (opción del ADR). Motivo:
 
 - `[DOCUMENTED]` Según el ADR, los compose del PR 986 confían en `X-Forwarded-For` si el pedido llega de `10.*`
-  (`GATEWAY_LIMITE_PROXIES_CONFIABLES`). Esa variable no está en esta rama.
+  (`GATEWAY_LIMITE_PROXIES_CONFIABLES`). `[OBSERVED]` (11/12) La variable ya está en `docker-compose.preprod.yml`.
 - `[VERIFIED]` en la prueba: el *routing mesh* cambia la IP de origen por `10.0.0.2`.
 - `[INFERRED]` Con el gateway publicado, cualquiera podría elegir su cubeta de rate limiting con ese encabezado.
 
@@ -89,6 +93,110 @@ Los servicios y la infraestructura tampoco se publican. Postman, k6 o `curl` lle
 ```bash
 docker run --rm --network donatrack_preprod-network curlimages/curl -s http://api-gateway:8086/actuator/health
 ```
+
+## Dirección pública y datos de demo
+
+`[PROPOSED]` Para desplegar el stack en un servidor y abrirlo desde afuera. Decisión:
+[ADR del proxy HTTPS y los volúmenes](../../docs/adr/20261211-proxy-https-y-volumenes-en-el-despliegue-publico-de-swarm.md).
+Pasos completos para una máquina de Azure: [docs/entrega-final/05-despliegue-azure.md](../../docs/entrega-final/05-despliegue-azure.md).
+Sin probar en un servidor: validado con `docker stack config`, con `scripts/tests/test_swarm_publica.py`
+(un `docker` falso) y con una prueba local del proxy.
+
+```bash
+DONATRACK_PUBLICA=true DONATRACK_REPLICAS=2 ENV_FILE=.env.publica scripts/swarm/desplegar.sh
+docker compose --env-file .env.publica -f docker-compose.proxy.yml up -d   # proxy HTTPS
+ENV_FILE=.env.publica scripts/swarm/sembrar.sh          # datos de demo (stack recién desplegado)
+ENV_FILE=.env.publica scripts/swarm/sembrar.sh vivo     # otro camión a la calle, sin borrar nada
+```
+
+Con `DONATRACK_PUBLICA=true`:
+
+- `desplegar.sh` suma `docker-stack.publica.yml` como tercer archivo y corta si `KC_HOSTNAME` no empieza
+  con `https://`.
+- El `.env` tiene que traer las cuatro direcciones que abre el navegador: `CLIENTE_LIVIANO_BASE_URL` (el
+  sitio), `KC_HOSTNAME` (Keycloak), `PUBLICA_URL_MINIO` (fotos con URL firmada) y `PUBLICA_URL_GATEWAY`
+  (fotos de las actas). El realm lee las dos primeras solo con la base vacía.
+- Keycloak y el cliente liviano toman el esquema y el host de `X-Forwarded-*`: delante va el proxy de
+  `docker-compose.proxy.yml`, que termina el TLS.
+- `generar-stack.js` le quita `KEYCLOAK_LOCAL_FORWARD_TO` al cliente liviano, que entonces le habla a
+  Keycloak por `KC_HOSTNAME`: esa dirección tiene que llegar también desde adentro de los contenedores.
+  `[VERIFIED]` (11/12) Vaciarla en el override no alcanza: `docker stack config` deja el valor del compose,
+  y con ese valor y un emisor que no es `http://localhost` el contenedor del cliente no arranca.
+
+`sembrar.sh` corre el seeder de demo ([docs/testing/demo-seeder.md](../../docs/testing/demo-seeder.md)) como
+un contenedor suelto en la red del stack. Las claves le llegan por nombre de variable, no en los argumentos.
+Exige `DEMO_PASSWORD` y la dirección pública del gateway (`SEEDER_FOTOS_URL_BASE` o `PUBLICA_URL_GATEWAY`),
+porque queda guardada en las fotos sembradas.
+
+### El proxy
+
+`docker-compose.proxy.yml` levanta Caddy como proyecto aparte y lo une a la red del stack. Pide
+`PUBLICA_HOST` en el `.env`: el nombre público del servidor, sin esquema ni puerto. `scripts/swarm/Caddyfile`
+abre cuatro orígenes sobre ese nombre:
+
+| Puerto | Va a | Variable del `.env` |
+|---|---|---|
+| 443 (y 80, que redirige) | `cliente-liviano:8090` | `CLIENTE_LIVIANO_BASE_URL=https://<nombre>` |
+| 8443 | `keycloak:8080` | `KC_HOSTNAME=https://<nombre>:8443` |
+| 9443 | `minio:9000` | `PUBLICA_URL_MINIO=https://<nombre>:9443` |
+| 8444 | `api-gateway:8086`, solo `GET /api/entregas/{id}/fotos/{fotoId}` | `PUBLICA_URL_GATEWAY=https://<nombre>:8444` |
+
+- El certificado lo pide Caddy solo: los puertos 80 y 443 tienen que llegar desde internet. Prueba primero
+  con Let's Encrypt y, si falla, con ZeroSSL ([documentación de Caddy](https://caddyserver.com/docs/automatic-https)).
+  `PROXY_OPCIONES="email <correo>"` en el `.env` le pasa el correo que Caddy recomienda cargar; va entre
+  comillas porque los scripts leen el `.env` con el shell.
+- `[VERIFIED]` (11/12, prueba local: un pedido al 8444 con un `X-Forwarded-For` inventado) El proxy pisa
+  ese encabezado con la dirección desde la que se conectó el visitante. `[OBSERVED]` El gateway confía en ese encabezado cuando el pedido le llega de una red
+  privada (`GATEWAY_LIMITE_PROXIES_CONFIABLES`), así que su límite de pedidos cuenta por visitante.
+- El proxy lleva `PUBLICA_HOST` como alias en la red del stack: el cliente liviano llega a Keycloak por
+  `KC_HOSTNAME` sin salir a internet.
+- Del gateway sale una sola ruta. El resto de la API sigue sin publicarse.
+- MinIO queda alcanzable por el 9443 con cualquier método: `[OBSERVED]` el navegador sube las fotos de
+  los bienes directo al almacenamiento, con una URL firmada. Los buckets son privados y la clave raíz es
+  `LOGISTICA_MINIO_PASSWORD`. El proxy responde `404` a `/minio/*` (administración y salud).
+- La consola de administración de Keycloak queda alcanzable por el 8443, con la clave de
+  `KC_BOOTSTRAP_ADMIN_PASSWORD`.
+- En el firewall del servidor se abren 80, 443, 8443, 9443 y 8444. Los que publica Swarm (8090, 8180 y
+  3000) quedan cerrados: van en HTTP.
+
+`[VERIFIED]` (11/12) Prueba local en Swarm con cuatro servicios de mentira y `PROXY_OPCIONES=local_certs`:
+cada puerto llega a su servicio, el 8444 da `404` a lo que no es el `GET` de una foto, el 80 redirige y un contenedor de
+la red llega al proxy por el nombre público. Para repetirla en una PC con Swarm activo, sin nombre público
+y sin el stack desplegado:
+
+```bash
+red=pruebaproxy_preprod-network; nombre=proxy.prueba.test
+docker network create -d overlay --attachable $red
+for par in cliente-liviano:8090 keycloak:8080 minio:9000 api-gateway:8086; do
+  docker service create -q --name ${par%%:*} --network $red caddy:2.10-alpine \
+    caddy respond --listen :${par##*:} "soy ${par%%:*}"
+done
+STACK=pruebaproxy PUBLICA_HOST=$nombre PROXY_OPCIONES=local_certs docker compose -f docker-compose.proxy.yml up -d
+pedir() { curl -sk --resolve $nombre:$1:127.0.0.1 -o /dev/null -w "$1 $3 $2 -> %{http_code}\n" -X $3 https://$nombre:$1$2; }
+pedir 443 / GET; pedir 8443 /realms/donatrack GET; pedir 9443 /bucket/foto.jpg PUT; pedir 9443 /minio/admin/v3/info GET
+pedir 8444 /api/entregas/a/fotos/b GET; pedir 8444 /api/entregas/a/fotos/b POST; pedir 8444 /api/personas GET
+# Esperado: 200, 200, 200, 404, 200, 404, 404. Para desarmarla:
+STACK=pruebaproxy PUBLICA_HOST=$nombre docker compose -f docker-compose.proxy.yml down -v
+docker service rm cliente-liviano keycloak minio api-gateway && docker network rm $red
+```
+
+### Los datos
+
+`[OBSERVED]` Sin `DONATRACK_PUBLICA`, PostgreSQL, MongoDB, MinIO y RabbitMQ no tienen volumen
+(`target/swarm/stack.json`): si se reinicia una de esas tareas, se pierden el realm y los datos.
+
+Con `DONATRACK_PUBLICA=true`, PostgreSQL, MongoDB y MinIO guardan en `donatrack_datos_postgres`,
+`donatrack_datos_mongodb` y `donatrack_datos_minio`, con las mismas rutas que `docker-compose.yml`.
+RabbitMQ sigue sin volumen. Para empezar de cero (otra carga de datos, u otras direcciones públicas):
+
+```bash
+docker compose --env-file .env.publica -f docker-compose.proxy.yml down   # sin -v: conserva el certificado
+docker stack rm donatrack          # y esperar a que no queden contenedores
+docker volume rm donatrack_datos_postgres donatrack_datos_mongodb donatrack_datos_minio
+```
+
+El proxy se baja primero: `[VERIFIED]` (11/12, en la prueba local) la red del stack no se borra mientras
+tenga un contenedor enganchado. Después de desplegar de nuevo, se levanta otra vez.
 
 ## Cadena JWT encendida (S3)
 

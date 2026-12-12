@@ -5,6 +5,8 @@
 #   DONATRACK_REPLICAS réplicas de los seis módulos propios (1 por defecto, 2 en la defensa)
 #   DONATRACK_SEGURIDAD=false apaga la validación del JWT (encendida por defecto en Swarm, E7-S04 A)
 #   DONATRACK_PUBLICAR_RABBITMQ=true publica el 5672 (pruebas desde el host)
+#   DONATRACK_PUBLICA=true suma docker-stack.publica.yml: el sitio se abre desde afuera por las direcciones
+#                          del .env (KC_HOSTNAME, CLIENTE_LIVIANO_BASE_URL, PUBLICA_URL_MINIO y PUBLICA_URL_GATEWAY)
 #   DONATRACK_BORRAR_COLAS_SAC=true  lugar del paso que borra las colas con single active consumer;
 #                                    hoy solo avisa y corta (el paso lo documenta SL2)
 # El stack generado tiene los secretos del .env interpolados: queda en target/swarm/ (ignorado por git).
@@ -34,6 +36,17 @@ case "${DONATRACK_SEGURIDAD:-true}" in
 esac
 echo "Validación del JWT: PREPROD_SEGURIDAD=$PREPROD_SEGURIDAD"
 
+# Dirección pública: delante del stack hay algo que termina el TLS, así que el emisor tiene que ser https.
+publica=()
+if [ "${DONATRACK_PUBLICA:-false}" = "true" ]; then
+  case "${KC_HOSTNAME:-}" in
+    https://*) ;;
+    *) echo "DONATRACK_PUBLICA=true necesita KC_HOSTNAME con https:// en $env_file" >&2; exit 1 ;;
+  esac
+  publica=(-c docker-stack.publica.yml)
+  export DONATRACK_PUBLICA
+fi
+
 mkdir -p target/swarm
 # -p fija el nombre de la red y del volumen (donatrack_preprod-network, donatrack_n8n_data) sin
 # depender de la carpeta del repo.
@@ -56,4 +69,4 @@ fi
 # Las imágenes de infraestructura tienen que estar locales: sin ellas el deploy falló con
 # "context deadline exceeded". Antes del primer despliegue:
 #   docker compose -f docker-compose.preprod.yml pull --ignore-buildable
-docker stack deploy --resolve-image never -c "$salida" -c docker-stack.override.yml "$stack_nombre"
+docker stack deploy --resolve-image never -c "$salida" -c docker-stack.override.yml ${publica[@]+"${publica[@]}"} "$stack_nombre"

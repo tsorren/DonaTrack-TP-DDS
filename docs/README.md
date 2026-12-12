@@ -157,6 +157,8 @@ docs/
 │   ├── arquitectura/diagramas/            # Borrador de componentes y despliegue en Docker Swarm (PlantUML + PNG)
 │   └── evidencia/                         # Evidencia de pruebas de E7 (O7: alertas; O5: punta a punta; S5: seguridad; I2: integración)
 │
+├── entrega-final/                         # Entrega final: opciones de video, diagramas, entregables, calendario, casos de prueba y despliegue en Azure
+│
 └── entregas/                              # 🔒 Enunciados oficiales y diagramas entregados
     ├── README.md                          # 🎓 Matriz curricular e índice de entregas 1 a 7
     ├── 1/ … 4/                            # PDFs de requerimientos de cátedra
@@ -201,7 +203,7 @@ docs/
 * 📋 **Requerimientos de Entrega 6 (cliente liviano, autenticación y gateway):** [requerimientos/requerimientos-e6.md](requerimientos/requerimientos-e6.md)
 * 📋 **Requerimientos de Entrega 7 (observabilidad y seguridad; rondas de decisión):** [requerimientos/requerimientos-e7.md](requerimientos/requerimientos-e7.md)
 * 🔎 **GraphQL de solo lectura en Donaciones (E7, tareas G1 a G4, implementadas en la rama `E7_graphql`, PR pendiente):** [SPEC-11](specs/active/SPEC-11-graphql-de-solo-lectura-en-donaciones.md) · [contrato](arquitectura/contratos/donaciones-graphql.md) · [esquema](arquitectura/contratos/donaciones.graphqls) · [manifiesto del frente](specs/active/SPEC-11-graphql.manifiesto.json) · [guía del workflow `frente-backend`](IA/prompts/orquestacion-frente-backend.md) (primera corrida real: este frente) · lo que queda: [DTI-46](adr/DEUDA_TECNICA.md#dti-46)
-* 🧭 **ADRs de E7 (`proposed`, PR de los ADR):** [despliegue en Docker Swarm de un nodo, con réplicas](adr/20261118-despliegue-en-docker-swarm-de-un-nodo-con-replicas.md) · [observabilidad con OpenTelemetry y `otel-lgtm`](adr/20261118-observabilidad-con-opentelemetry-y-grafana-otel-lgtm.md) · [rate limiting en el gateway](adr/20261115-rate-limiting-en-el-api-gateway-por-cuenta-o-por-ip.md) · [GraphQL de solo lectura en Donaciones](adr/donaciones-service/20261117-graphql-de-solo-lectura-en-donaciones.md)
+* 🧭 **ADRs de E7 (`proposed`, PR de los ADR):** [despliegue en Docker Swarm de un nodo, con réplicas](adr/20261118-despliegue-en-docker-swarm-de-un-nodo-con-replicas.md) · [observabilidad con OpenTelemetry y `otel-lgtm`](adr/20261118-observabilidad-con-opentelemetry-y-grafana-otel-lgtm.md) · [proxy HTTPS y volúmenes en el despliegue público de Swarm](adr/20261211-proxy-https-y-volumenes-en-el-despliegue-publico-de-swarm.md) · [rate limiting en el gateway](adr/20261115-rate-limiting-en-el-api-gateway-por-cuenta-o-por-ip.md) · [GraphQL de solo lectura en Donaciones](adr/donaciones-service/20261117-graphql-de-solo-lectura-en-donaciones.md)
 * 🧾 **HG-03, quien recibió una entrega (propuesta):** [SPEC-HG03](specs/active/SPEC-HG03-nombre-de-quien-recibio.md) · [ADR del nombre de quien recibió (`proposed`)](adr/logistica-service/20261125-nombre-de-quien-recibio-la-entrega.md)
 * 📊 **HG-04, avance de una necesidad en unidades (propuesta):** [SPEC-HG04](specs/active/SPEC-HG04-avance-en-unidades.md) · contrato: `avance` en [`openapi-donaciones.yaml`](arquitectura/contratos/openapi-donaciones.yaml) (1.14.0)
 * 🗺️ **Diagramas de E7 (borrador de componentes y de despliegue en Docker Swarm):** [entrega-7/arquitectura/diagramas/](entrega-7/arquitectura/diagramas/README.md)
@@ -210,6 +212,7 @@ docs/
 * 🔗 **Evidencia de O5 (pedidos seguidos por trazas, logs y métricas en Swarm):** [entrega-7/evidencia/o5-verificacion-punta-a-punta.md](entrega-7/evidencia/o5-verificacion-punta-a-punta.md)
 * 🛡️ **Revisión de seguridad de S5 (Trivy, 401 de Keycloak y ADR del PR 1012), lista para el visto:** [entrega-7/evidencia/s5-revision-seguridad.md](entrega-7/evidencia/s5-revision-seguridad.md)
 * 🧪 **Integración final de E7 (I2), con la prueba de humo en Swarm (una réplica verificada; dos, parcial) y el diagnóstico de Postgres y de las réplicas en Swarm:** [entrega-7/evidencia/i2-integracion-y-humo.md](entrega-7/evidencia/i2-integracion-y-humo.md)
+* 🎬 **Entrega final (opciones de video, diagramas, estado de los entregables, calendario, casos de prueba y despliegue en Azure):** [entrega-final/README.md](entrega-final/README.md) · [pasos del despliegue](entrega-final/05-despliegue-azure.md)
 * 🧭 **Plan de trabajo de E6 sin autenticación ni estilos:** [requerimientos/plan-e6-trabajo-sin-auth.md](requerimientos/plan-e6-trabajo-sin-auth.md)
 * 🔌 **Plan del cliente liviano con datos reales y gateway (alternativas y fases):** [requerimientos/plan-e6-cliente-datos-reales-y-gateway.md](requerimientos/plan-e6-cliente-datos-reales-y-gateway.md) · brechas por pantalla: [requerimientos/brechas-de-datos-por-pantalla-e6.md](requerimientos/brechas-de-datos-por-pantalla-e6.md)
 * 🎨 **Proceso de diseño de la interfaz (UX, identidad visual y vistas):** [interfaz/README.md](interfaz/README.md) · reglas del módulo: [../cliente-liviano/AGENTS.md](../cliente-liviano/AGENTS.md)
