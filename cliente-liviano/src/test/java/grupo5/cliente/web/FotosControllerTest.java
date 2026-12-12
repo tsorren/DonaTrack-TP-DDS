@@ -14,13 +14,22 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** La ruta de las fotos públicas, sin la cadena de seguridad (la prueba SeguridadTest). */
 @WebMvcTest(FotosController.class)
 @AutoConfigureMockMvc(addFilters = false)
+// Sin Keycloak levantado: el registro del cliente OAuth2 sale del doble, no de la red.
+@Import(AdminDonantesControllerTest.Keycloak.class)
+@TestPropertySource(
+    properties = {
+      "CLIENTE_LIVIANO_SECRET=prueba",
+      "spring.security.oauth2.client.provider.keycloak.issuer-uri=http://keycloak/realms/donatrack"
+    })
 class FotosControllerTest {
 
   private static final UUID ENTREGA = UUID.fromString("00000000-0000-4000-8000-000000000001");
