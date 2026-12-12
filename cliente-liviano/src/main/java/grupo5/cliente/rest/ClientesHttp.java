@@ -125,19 +125,7 @@ class ClientesHttp {
     RestClient restClient =
         builder
             .baseUrl(url)
-            .requestInterceptor(
-                (pedido, cuerpo, ejecucion) -> {
-                  String traceId = MDC.get(TraceIdFiltro.CLAVE);
-                  if (traceId != null) {
-                    pedido.getHeaders().set(TraceIdFiltro.CABECERA, traceId);
-                  }
-                  // El contacto ya la pone por su cuenta (HB-21): no se pisa.
-                  String ip = ipDelNavegador();
-                  if (ip != null && pedido.getHeaders().getFirst(X_FORWARDED_FOR) == null) {
-                    pedido.getHeaders().set(X_FORWARDED_FOR, ip);
-                  }
-                  return ejecucion.execute(pedido, cuerpo);
-                })
+            .requestInterceptor(trazaEIp())
             .requestInterceptors(lista -> lista.addAll(List.of(interceptores)))
             .build();
     return HttpServiceProxyFactory.builderFor(RestClientAdapter.create(restClient))
@@ -146,8 +134,29 @@ class ClientesHttp {
   }
 
   /**
+   * Lo que lleva toda llamada a una API: el {@code X-Trace-Id} del pedido y la IP del navegador en
+   * {@code X-Forwarded-For}, para que el límite de pedidos del gateway cuente a cada visitante y no
+   * al cliente liviano.
+   */
+  static ClientHttpRequestInterceptor trazaEIp() {
+    return (pedido, cuerpo, ejecucion) -> {
+      String traceId = MDC.get(TraceIdFiltro.CLAVE);
+      if (traceId != null) {
+        pedido.getHeaders().set(TraceIdFiltro.CABECERA, traceId);
+      }
+      // El contacto ya la pone por su cuenta (HB-21): no se pisa.
+      String ip = ipDelNavegador();
+      if (ip != null && pedido.getHeaders().getFirst(X_FORWARDED_FOR) == null) {
+        pedido.getHeaders().set(X_FORWARDED_FOR, ip);
+      }
+      return ejecucion.execute(pedido, cuerpo);
+    };
+  }
+
+  /**
    * La IP de quien le habla al cliente liviano, o null si la llamada no sale de un pedido del
-   * navegador. Es {@code getRemoteAddr()}: ningún despliegue pone un proxy delante del cliente.
+   * navegador. Es {@code getRemoteAddr()}: en el despliegue público, que pone un proxy delante, el
+   * servidor ya la resuelve desde las cabeceras del proxy (forward-headers-strategy).
    */
   static String ipDelNavegador() {
     return RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes pedido

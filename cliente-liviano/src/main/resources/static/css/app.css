@@ -257,13 +257,6 @@ body {
   :root:where(:has(.filtros-barra):not(:has(.filtros-pildora ~ .filtros-pildora ~ .filtros-pildora))) {
     --medida-filtros-fijos: 9.875rem;
   }
-
-  /* La barra del componente listado plegada (R11-B04): la búsqueda y "Filtros y orden", 162,6 px
-     medidos el 2026-11-14 a 390 px con las letras cargadas, redondeado hacia arriba a 1/8 rem. */
-  :root:where(:has(.listado[data-plegado="si"])) {
-    --medida-filtros-fijos: 10.25rem;
-  }
-
 }
 
 @media (min-width: 53.75em) and (min-height: 37.5em) {
@@ -276,12 +269,6 @@ body {
   :root:is(:has(body > .armazon), :has(body > .raices-cabecera)) {
     --medida-filtros-fijos: 11rem;
   }
-
-  /* La barra del componente listado abierta (R11-B04): dos renglones de campos, 205,75 px medidos
-     el 2026-11-14 de 1280 a 1920 px, redondeado hacia arriba a 1/8 rem. */
-  :root:is(:has(body > .armazon), :has(body > .raices-cabecera)):has(.listado) {
-    --medida-filtros-fijos: 13rem;
-  }
 }
 
 /* El foco no queda tapado (WCAG 2.4.11): Tab, "Saltar al contenido", los enlaces a una parte de la
@@ -292,7 +279,9 @@ html {
   scroll-padding-bottom: var(--medida-menu-celular);
 }
 
-html:has(.filtros-barra, .listado) {
+/* Del componente listado solo queda fija la barra sin pliegue (listado.css): la que se pliega no
+   reserva nada. */
+html:has(.filtros-barra, .listado[data-pliegue="no"]) {
   scroll-padding-top: calc(var(--medida-cabecera-fija) + var(--medida-filtros-fijos));
 }
 

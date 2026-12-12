@@ -40,8 +40,6 @@ import org.springframework.stereotype.Component;
 @ConditionalOnProperty(name = "cliente.datos.publico", havingValue = "rest")
 class PublicoMapaRest implements PublicoMapaPuerto {
 
-  private static final String NOTA =
-      "Todavía no mostramos qué organización recibió cada entrega, qué se entregó ni su foto: las fotos están en Entregas confirmadas.";
   private static final int DIAS_DEL_MES = 30;
   private static final int LIMITE = 200;
   private static final double MIL = 10_000.0;
@@ -86,7 +84,7 @@ class PublicoMapaRest implements PublicoMapaPuerto {
         ACTUALIZADO.format(ahora),
         false,
         false,
-        NOTA,
+        null,
         total(respuesta, enElMapa));
   }
 

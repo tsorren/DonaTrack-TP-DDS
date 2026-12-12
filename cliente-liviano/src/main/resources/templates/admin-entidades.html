@@ -183,7 +183,7 @@
              th:hx-get="@{|/admin-entidades?entidad=${e.clave}${consulta}|}" hx-push-url="true"
              th:aria-current="${e.clave == elegida} ? 'true' : null">
             <svg class="categoria-icono" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use
-                th:href="${e.cat != null} ? |#cat-${e.cat}| : null" href="#cat-alimentos"/></svg>
+                th:href="|#cat-${e.cat ?: 'generico'}|" href="#cat-alimentos"/></svg>
             <span><b th:text="${e.nombre}">Comedor Barrio Ejemplo</b>
               <small th:if="${e.estado == 'activa'}"
                      th:text="|${e.tipo} · | + (${e.necesidades.isEmpty()} ? 'sin necesidades vigentes' : (${#lists.size(e.necesidades) == 1} ? '1 necesidad vigente' : |${#lists.size(e.necesidades)} necesidades vigentes|))">Comedor
@@ -200,7 +200,7 @@
                    aria-labelledby="ficha-titulo">
             <div data-parte="identidad">
               <svg class="categoria-icono" data-tamano="grande" viewBox="0 0 100 100" aria-hidden="true"
-                   focusable="false"><use th:href="${e.cat != null} ? |#cat-${e.cat}| : null" href="#cat-alimentos"/></svg>
+                   focusable="false"><use th:href="|#cat-${e.cat ?: 'generico'}|" href="#cat-alimentos"/></svg>
               <div>
                 <h2 id="ficha-titulo" th:text="${e.nombre}">Comedor Barrio Ejemplo</h2>
                 <p th:text="${!#strings.isEmpty(e.localidad)} ? |${e.tipo} · ${e.localidad}| : ${e.tipo}">Comedor · Barrio Ejemplo</p>

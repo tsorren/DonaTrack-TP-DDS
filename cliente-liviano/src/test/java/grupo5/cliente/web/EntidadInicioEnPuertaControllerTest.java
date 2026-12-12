@@ -135,6 +135,11 @@ class EntidadInicioEnPuertaControllerTest {
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("Llegó el 8 de noviembre, 18:20.")))
         .andExpect(content().string(containsString("Llegó una entrega")))
+        // La bandeja: un renglón de la lista en filas por entrega, sin la escena de la puerta.
+        .andExpect(
+            content()
+                .string(containsString("class=\"lista\" data-forma=\"filas\" data-v=\"puerta\"")))
+        .andExpect(content().string(not(containsString("puerta.svg"))))
         .andExpect(content().string(containsString("data-papel=\"protagonista\"")))
         .andExpect(content().string(containsString("Espera tu confirmación")))
         .andExpect(content().string(not(containsString("No tenés entregas para confirmar"))))

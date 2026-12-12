@@ -32,9 +32,6 @@ final class ArmadoDeEntidadesPublicas {
 
   private static final String OTRA = "Otra";
 
-  private static final String NOTA =
-      "Todavía no mostramos cuánto de cada pedido ya llegó, ni la misión de cada organización.";
-
   /**
    * Palabras del rubro (texto libre) que ubican a la entidad en uno de los grupos de la pantalla.
    */
@@ -66,7 +63,7 @@ final class ArmadoDeEntidadesPublicas {
     boolean conCategorias =
         entidades.stream().flatMap(e -> e.pedidos().stream()).anyMatch(p -> p.cat() != null);
     return new PublicoEntidadesVista(
-        entidades, total, DIA_Y_ANIO.format(hoy), null, conCategorias, false, NOTA);
+        entidades, total, DIA_Y_ANIO.format(hoy), null, conCategorias, false, null);
   }
 
   /**

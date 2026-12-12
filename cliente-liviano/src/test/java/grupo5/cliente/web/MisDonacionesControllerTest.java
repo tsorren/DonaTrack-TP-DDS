@@ -3,6 +3,7 @@ package grupo5.cliente.web;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.stringContainsInOrder;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -185,9 +186,10 @@ class MisDonacionesControllerTest {
         .andExpect(
             content()
                 .string(
-                    containsString(
-                        "2 donaciones, de la más reciente a la primera. Actualizado hoy, 7 de"
-                            + " noviembre, 19:40.")))
+                    stringContainsInOrder(
+                        "<strong>2 donaciones</strong> ·",
+                        "de la más reciente a la primera · Actualizado hoy, 7 de noviembre,"
+                            + " 19:40.")))
         .andExpect(content().string(containsString(MOBILIARIO)));
 
     mvc.perform(get("/donante-donaciones?categoria=" + ALIMENTOS).session(sesion))
@@ -312,7 +314,10 @@ class MisDonacionesControllerTest {
     mvc.perform(get("/donante-donaciones?mes=2026-10&donante=" + DONANTE).session(sesion))
         .andExpect(status().isOk())
         .andExpect(
-            content().string(containsString("2 donaciones, de la más reciente a la primera.")))
+            content()
+                .string(
+                    stringContainsInOrder(
+                        "<strong>2 donaciones</strong> ·", "de la más reciente a la primera ·")))
         .andExpect(content().string(containsString("Página 1 de 2")))
         .andExpect(content().string(containsString("Silla plegable")))
         .andExpect(content().string(not(containsString("Fideos secos"))))
@@ -381,7 +386,10 @@ class MisDonacionesControllerTest {
 
     mvc.perform(get("/donante-donaciones?orden=antiguas").session(sesion))
         .andExpect(
-            content().string(containsString("2 donaciones, de la primera a la más reciente.")))
+            content()
+                .string(
+                    stringContainsInOrder(
+                        "<strong>2 donaciones</strong> ·", "de la primera a la más reciente ·")))
         .andExpect(content().string(containsString("Fideos secos")))
         .andExpect(content().string(not(containsString("Silla plegable"))))
         .andExpect(content().string(matchesPattern(elegida("antiguas", "Más antiguas primero"))));

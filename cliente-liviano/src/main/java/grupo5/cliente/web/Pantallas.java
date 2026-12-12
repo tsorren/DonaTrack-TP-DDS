@@ -147,10 +147,17 @@ public class Pantallas {
 
   /**
    * Las pantallas que no son de ningún área y, con la sesión iniciada, se ven con el marco privado
-   * del rol (docs/interfaz/flujos/raices-paginas-de-error.md, R11-05): Contacto.
+   * del rol (docs/interfaz/flujos/raices-paginas-de-error.md, R11-05): Contacto y las informativas
+   * (Cómo funciona, Cómo donar y Ayuda).
    */
   private static final Set<String> CON_MARCO_DE_LA_CUENTA =
-      Set.of("publico-contacto", "publico-contacto-enviado", "publico-contacto-error");
+      Set.of(
+          "publico-contacto",
+          "publico-contacto-enviado",
+          "publico-contacto-error",
+          "publico-nosotros",
+          "publico-para-donantes",
+          "publico-para-entidades");
 
   /** El prefijo de las pantallas públicas, las que no son de ningún área. */
   private static final String PUBLICO = "publico";
@@ -166,6 +173,9 @@ public class Pantallas {
 
   /** Adonde lleva "Ver mi solicitud". */
   private static final String SOLICITUD = "/publico-registro-entidad-enviada";
+
+  /** En el modelo, el layout que usa la página cuando no es el público. */
+  private static final String MARCO = "marco";
 
   /** El layout de las páginas con sesión; sin ella, y por defecto, el público. */
   static final String MARCO_PRIVADO = "layout-privado";
@@ -304,7 +314,11 @@ public class Pantallas {
     model.addAttribute(PERFIL, area.map(Pantallas::miPerfil).orElse(null));
     if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes pedido) {
       if (CON_MARCO_DE_LA_CUENTA.contains(pantalla)) {
-        conMarcoDeLaCuenta(pedido.getRequest(), model);
+        conMarcoDeLaCuenta(pedido.getRequest(), model, pantalla);
+        if (!model.containsAttribute(MARCO)) {
+          // Sin el marco (la solicitud pendiente): el encabezado público, con su cuenta.
+          conLaCuentaEnLoPublico(pedido.getRequest(), model);
+        }
       } else if (PUBLICO.equals(prefijo)) {
         conLaCuentaEnLoPublico(pedido.getRequest(), model);
       }
@@ -345,15 +359,23 @@ public class Pantallas {
   }
 
   /**
-   * Las páginas que no son de ningún área (las de error y Contacto) con la sesión iniciada: el
-   * marco privado del área de la cuenta, con su menú sin ninguna sección marcada, su cuenta, la
-   * campanita sin número y {@code inicio}, la dirección de "Volver a mi inicio". Solo usa lo que ya
-   * está en la sesión (el área del token, y el tipo de la cuenta si ya se guardó): no pide nada a
-   * ningún servicio, porque una falla de uno rompería también la página de error. Sin sesión, con
-   * la cuenta sin perfil o pendiente, o si el marco no se puede armar, el modelo queda como estaba
-   * y la página usa el marco público.
+   * Las páginas que no son de ningún área (las de error, Contacto y las informativas: Cómo
+   * funciona, Cómo donar y Ayuda) con la sesión iniciada: el marco privado del área de la cuenta,
+   * con su menú sin ninguna sección marcada, su cuenta, la campanita sin número y {@code inicio},
+   * la dirección de "Volver a mi inicio". Solo usa lo que ya está en la sesión (el área del token,
+   * y el tipo de la cuenta si ya se guardó): no pide nada a ningún servicio, porque una falla de
+   * uno rompería también la página de error. Sin sesión, con la cuenta sin perfil o pendiente, o si
+   * el marco no se puede armar, el modelo queda como estaba y la página usa el marco público.
    */
   public void conMarcoDeLaCuenta(HttpServletRequest pedido, Model model) {
+    conMarcoDeLaCuenta(pedido, model, null);
+  }
+
+  /**
+   * Lo mismo, marcando en el menú la sección de {@code pantalla} si es una de las del área: Cómo
+   * donar y Ayuda son páginas informativas que también están en el menú de la cuenta.
+   */
+  private void conMarcoDeLaCuenta(HttpServletRequest pedido, Model model, String pantalla) {
     AreaDeLaSesion sesion = sesiones == null ? null : sesiones.getIfAvailable();
     if (sesion == null) {
       return;
@@ -369,13 +391,15 @@ public class Pantallas {
       }
       List<Seccion> menu =
           area == Area.DONANTE && esPersona(pedido) ? MENU_PERSONA : MENUS.get(area);
-      model.addAttribute("navegacion", opciones(menu, null));
-      model.addAttribute("seccion", null);
+      Seccion actual =
+          menu.stream().filter(s -> s.pantalla().equals(pantalla)).findFirst().orElse(null);
+      model.addAttribute("navegacion", opciones(menu, actual));
+      model.addAttribute("seccion", actual == null ? null : actual.texto());
       model.addAttribute(CUENTA, cuenta);
       model.addAttribute("sinLeer", 0L);
       model.addAttribute(PERFIL, miPerfil(area));
       model.addAttribute(ICONO_INICIO, area.inicio());
-      model.addAttribute("marco", MARCO_PRIVADO);
+      model.addAttribute(MARCO, MARCO_PRIVADO);
     } catch (RuntimeException noSePudoArmar) {
       // Una página de error nunca falla por su marco: "marco" es lo último que se pone, y sin él la
       // plantilla usa el público.

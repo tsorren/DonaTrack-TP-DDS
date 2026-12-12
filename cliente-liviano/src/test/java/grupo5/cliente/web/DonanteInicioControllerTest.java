@@ -242,9 +242,11 @@ class DonanteInicioControllerTest {
         .andExpect(
             content()
                 .string(
-                    containsString(
-                        "Paso 4 de 5. En camino desde las 14:30. Falta confirmar la entrega: la"
-                            + " confirma Comedor Barrio Ejemplo con una foto.")))
+                    stringContainsInOrder(
+                        "<strong>Paso 4 de 5</strong> ·",
+                        "En camino desde las 14:30",
+                        "Falta confirmar la entrega: la confirma <strong>Comedor Barrio"
+                            + " Ejemplo</strong> con una foto.")))
         .andExpect(
             content()
                 .string(
@@ -273,9 +275,10 @@ class DonanteInicioControllerTest {
         .andExpect(
             content()
                 .string(
-                    containsString(
-                        "En camino desde el 6 de noviembre, 9:15. Falta confirmar la entrega: la"
-                            + " confirma la organización con una foto.")))
+                    stringContainsInOrder(
+                        "En camino desde el 6 de noviembre, 9:15",
+                        "Falta confirmar la entrega: la confirma <strong>la organización</strong>"
+                            + " con una foto.")))
         .andExpect(content().string(not(containsString("</figcaption>"))));
   }
 
@@ -334,19 +337,23 @@ class DonanteInicioControllerTest {
                         "Pendiente 1, 1 kg",
                         "data-estado=\"registrada\"",
                         "Registrada</span>",
-                        "Paso 1 de 5. Todavía sin organización. En el depósito, espera destino.",
+                        "<strong>Paso 1 de 5</strong> ·",
+                        "Todavía sin organización",
+                        "En el depósito, espera destino.",
                         "Pendiente 2, 2 kg",
                         "data-estado=\"asignada\"",
                         "Asignada</span>",
-                        "Paso 2 de 5. Para Hogar Ejemplo. Sale del depósito el 9 de noviembre.",
+                        "<strong>Paso 2 de 5</strong> ·",
+                        "Para <strong>Hogar Ejemplo</strong>",
+                        "Sale del depósito el 9 de noviembre.",
                         "Pendiente 3, 3 kg")))
         .andExpect(content().string(not(containsString("Pendiente 4, 4 kg"))))
         .andExpect(
             content()
                 .string(
-                    containsString(
-                        "6 donaciones en curso, contando la que viaja ahora. Actualizado hoy, 7 de"
-                            + " noviembre, 19:40.")))
+                    stringContainsInOrder(
+                        "<strong>6 donaciones en curso</strong>, contando la que viaja ahora ·",
+                        "Actualizado hoy, 7 de noviembre, 19:40.")))
         .andExpect(content().string(containsString("href=\"/donante-donaciones\">Ver todas en")));
   }
 
@@ -380,7 +387,11 @@ class DonanteInicioControllerTest {
         .andExpect(
             content()
                 .string(containsString("Hoy, 7 de noviembre, ningún camión lleva tus donaciones.")))
-        .andExpect(content().string(containsString("1 donación en curso. Actualizado hoy")))
+        .andExpect(
+            content()
+                .string(
+                    stringContainsInOrder(
+                        "<strong>1 donación en curso</strong> ·", "Actualizado hoy")))
         .andExpect(content().string(not(containsString("data-papel=\"protagonista\""))))
         .andExpect(content().string(not(containsString("Seguir esta donación"))));
   }

@@ -246,7 +246,7 @@ class EntidadConfirmarRestTest {
         """
         {"id": "%s", "descripcion": "Lentejas secas", "estadoActual": "EN_PUERTA",
           "cantidad": 15,
-          "historial": [{"estadoNuevo": "EnPuerta", "timestamp": "2026-11-08T18:20:00"}]}
+          "historial": [{"estadoNuevo": "EnPuerta", "timestamp": "2026-11-08T21:20:00"}]}
         """
             .formatted(DONACION);
     donaciones
@@ -289,11 +289,11 @@ class EntidadConfirmarRestTest {
                 """
                 [{"id": "%s", "descripcion": "Lentejas secas", "estadoActual": "ENTREGADA",
                   "items": [{"bien": {"categoria": {"id": "%s", "nombre": "Alimentos", "unidad": "KILOGRAMO"}}}],
-                  "cantidad": 15, "fechaRegistro": "2026-11-05T10:00:00",
+                  "cantidad": 15, "fechaRegistro": "2026-11-05T13:00:00",
                   "historial": [
-                    {"estadoNuevo": "AsignacionRealizada", "timestamp": "2026-11-06T11:00:00"},
-                    {"estadoNuevo": "ListaParaEntregar", "timestamp": "2026-11-07T09:10:00"},
-                    {"estadoNuevo": "EnPuerta", "timestamp": "2026-11-08T18:20:00"}]}]
+                    {"estadoNuevo": "AsignacionRealizada", "timestamp": "2026-11-06T14:00:00"},
+                    {"estadoNuevo": "ListaParaEntregar", "timestamp": "2026-11-07T12:10:00"},
+                    {"estadoNuevo": "EnPuerta", "timestamp": "2026-11-08T21:20:00"}]}]
                 """
                     .formatted(DONACION, NECESIDAD),
                 MediaType.APPLICATION_JSON));
@@ -394,9 +394,9 @@ class EntidadConfirmarRestTest {
             withSuccess(
                 """
                 [{"id": "%s", "descripcion": "Arroz", "cantidad": 5,
-                  "fechaRegistro": "2026-11-05T10:00:00",
+                  "fechaRegistro": "2026-11-05T13:00:00",
                   "historial": [
-                    {"estadoNuevo": "EnTraslado", "timestamp": "2026-11-08T14:30:00"}]}]
+                    {"estadoNuevo": "EnTraslado", "timestamp": "2026-11-08T17:30:00"}]}]
                 """
                     .formatted(DONACION),
                 MediaType.APPLICATION_JSON));

@@ -7,7 +7,7 @@
        las preguntas de siempre. Es la entrada «Ayuda» del menú de la organización y se llega también
        desde el pie. «Organización», no «beneficiario» (tono). Sin estados: es texto fijo. */-->
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout-publico :: pagina(~{::title}, 'publico-conocer', ~{::contenido})}">
+      th:replace="~{${marco ?: 'layout-publico'} :: pagina(~{::title}, 'publico-conocer', ~{::contenido})}">
 <head>
   <title>Ayuda - DonaTrack</title>
 </head>
@@ -28,7 +28,10 @@
       <p class="huerta-bajada">Comedores, escuelas, parroquias y otras organizaciones de la comunidad
         publican lo que necesitan y reciben donaciones del depósito.</p>
       <div class="racimo" data-espacio="2">
+        <a class="boton" data-tono="principal" href="/entidad-inicio" th:if="${marco != null}"
+           th:href="${inicio}">Volver a mi inicio</a>
         <a class="boton" data-tono="principal" href="/publico-registro-entidad"
+           th:if="${marco == null and salidaDeLaCuenta == null}"
            th:href="@{/publico-registro-entidad}">Sumar mi organización</a>
         <a class="boton" data-tono="secundario" href="/publico-entidades"
            th:href="@{/publico-entidades}">Ver lo que piden otras organizaciones</a>

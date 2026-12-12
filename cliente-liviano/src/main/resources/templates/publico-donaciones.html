@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!--/* Entregas (RF-01, PUB1-03): deriva del arquetipo A10 de la guía «Huerta y galpón»
        (docs/interfaz/guia/partes/50-pantallas.html, #entregas), hecho con las piezas del catálogo
-       (docs/interfaz/componentes.md). En lo público queda solo lo confirmado: los frutos del período
-       (componentes/huerta :: frutos, un fruto por entrega) y la etiqueta de cada entrega
+       (docs/interfaz/componentes.md). En lo público queda solo lo confirmado: cuántas entregas hubo en el
+       período, en una frase, y la etiqueta de cada entrega
        (componentes/etiqueta-entrega), con su foto, el sello de la entrega confirmada y quién la
        recibió: la organización, nunca una persona (DA-10, HG-03). No se muestra quién donó.
        El Mapa queda dentro de Entregas: esta pantalla lo enlaza y el Mapa vuelve por sus migas (DA-01).
@@ -28,6 +28,7 @@
              escenario=${param.escenario != null ? param.escenario[0] : (entregas.isEmpty() ? 'vacio' : '')},
              semana=${param.periodo != null and param.periodo[0] == 'semana'},
              lista=${semana ? entregas.?[semana] : entregas},
+             cuantas=${semana ? #lists.size(lista) : entregasConfirmadas.total},
              conDatos=${escenario == '' or escenario == 'sin-foto'},
              periodo=${semana ? 'la última semana' : 'el último mes'},
              rango=${semana ? entregasConfirmadas.rangoSemana : entregasConfirmadas.rangoMes}">
@@ -60,8 +61,9 @@
           'Es un problema nuestro. Probá de nuevo en unos minutos;', '/publico-donaciones', true)}"></section>
     </th:block>
 
-    <!--/* Las confirmadas: los frutos del período (D4) y la etiqueta de cada entrega (D3), de la última
-           a la primera. Con los datos reales llegan hasta 50: los frutos bajan de renglón. */-->
+    <!--/* Las confirmadas: cuántas son en el período, en una frase (sin los frutos: acá no se
+           entendía qué contaban, y cada entrega ya está abajo con su foto), y la etiqueta de cada
+           entrega (D3), de la última a la primera. La lista llega hasta 50; la cuenta es la del mes. */-->
     <section th:if="${conDatos}" class="pila" data-espacio="3" aria-labelledby="confirmadas-titulo">
       <div class="racimo" data-alinea="entre">
         <h2 id="confirmadas-titulo" th:text="|Confirmadas en ${periodo}|">Confirmadas en el último mes</h2>
@@ -69,7 +71,9 @@
            th:href="@{/publico-mapa}">Ver dónde llegaron, en el mapa</a>
       </div>
       <div aria-live="polite" class="pila" data-espacio="1">
-        <div th:replace="~{componentes/huerta :: frutos(${#lists.size(lista)}, ${rango}, false)}"></div>
+        <p><strong th:text="${cuantas == 0} ? 'Todavía no hay entregas confirmadas'
+                           : (${cuantas == 1} ? '1 entrega confirmada' : |${cuantas} entregas confirmadas|)">2
+            entregas confirmadas</strong> <th:block th:text="|${rango}.|">del 1 al 15 de octubre.</th:block></p>
         <p data-tono="suave" class="texto-chico"
            th:text="|Actualizado el ${entregasConfirmadas.actualizado}.|">Actualizado el 15 de octubre de 2026,
           14:30.</p>
@@ -91,7 +95,9 @@
         </li>
       </ol>
       <p th:unless="${#lists.isEmpty(lista)}" data-tono="suave" class="texto-chico"
-         th:text="${#lists.size(lista) == 1} ? 'Mostrando 1 entrega confirmada.' : |Mostrando ${#lists.size(lista)} entregas confirmadas, de la última a la primera.|">Mostrando
+         th:text="${#lists.size(lista) == 1} ? 'Mostrando 1 entrega confirmada.'
+                  : (${cuantas > #lists.size(lista)} ? |Mostrando las últimas ${#lists.size(lista)} de ${cuantas} entregas confirmadas, de la última a la primera.|
+                  : |Mostrando ${#lists.size(lista)} entregas confirmadas, de la última a la primera.|)">Mostrando
         10 entregas confirmadas, de la última a la primera.</p>
     </section>
 

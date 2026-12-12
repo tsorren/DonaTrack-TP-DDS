@@ -31,6 +31,98 @@ lo que queda pendiente. El detalle de valores va en el código y en las capturas
 
 ## Decisiones
 
+### 2026-12-12 · publico-y-misiones · Salen los avisos «Todavía no mostramos…»
+
+- **Decisión:** Organizaciones, el Mapa y Misiones dejan de mostrar con datos reales el aviso de lo
+  que falta («Todavía no mostramos…»). Los adaptadores ya no mandan la nota; las plantillas
+  conservan el lugar, que sin nota no se dibuja.
+- **Por qué:** en la demo de la entrega final se leían como disculpas; el usuario eligió sacarlos.
+- **Alternativas:** reescribirlos en positivo, o corregir solo lo que ya no era cierto (el de
+  Organizaciones negaba la misión, que ya se muestra).
+- **Costo:** las fichas `raices-misiones` y `raices-publico-navegable` siguen listando el «Aviso de
+  lo que falta»; no se editan. Lo que falta mostrar queda para el guion de la defensa.
+
+### 2026-12-11 · inicio-organizacion · La lámina pasa a ser una bandeja, sin la escena de la puerta
+
+- **Decisión:** la lámina principal del inicio de la organización (A09) deja el dibujo de la puerta
+  y pasa a una bandeja: arriba, el título y el árbol pintado de la portada con la cuenta de
+  confirmadas del mes; debajo, un renglón por entrega para confirmar (lista en filas) con su botón
+  a la derecha. Sin entregas, un renglón con la última confirmada.
+- **Por qué:** el usuario vio el dibujo de líneas ajeno a la estética pintada de la portada y, sin
+  entregas para confirmar, la columna de texto quedaba casi vacía.
+- **Alternativas:** una vuelta de `explorar-ui` con tres prototipos sueltos (A, la huerta de la
+  portada a lo ancho; B, la planta que crece en cuatro momentos; C, bandeja sin escena). El usuario
+  eligió C.
+- **Costo:** `puerta.svg` queda solo en Recepción confirmada. La guía (D2, D4) sigue mostrando la
+  puerta en A09; no se edita.
+
+### 2026-12-11 · organizaciones · Dos necesidades a la vista por renglón
+
+- **Decisión:** el renglón de la Organizaciones pública muestra hasta dos necesidades, apretadas
+  (`.necesidades[data-tamano="chico"]`), y el resto sigue en el plegable. El alto no cambia.
+- **Por qué:** el usuario pidió ver más de una necesidad sin desplegar y sin agrandar la tarjeta.
+- **Alternativas:** tres a la vista (la tarjeta crecía 57 px) o tres sin barra; el usuario eligió dos.
+- **Costo:** la Organizaciones de quien dona sigue con una a la vista.
+
+### 2026-12-11 · organizaciones · Las organizaciones van en renglones, con el resto plegado
+
+- **Decisión:** en Organizaciones, la pública y la de quien dona, cada organización ocupa un
+  renglón de lado a lado en vez de una tarjeta en dos columnas: el nombre con sus categorías, la
+  primera necesidad (las emergencias primero) y, a la derecha, lo cubierto del mes con el enlace
+  al mapa (en la de quien dona, las categorías en texto). Debajo, un plegable del catálogo con un
+  solo rótulo («Ver 4 necesidades más»; «Ver su misión» si no hay más necesidades, o «Ver más»
+  si solo queda la emergencia) trae el resto: en la pública, la misión entera y la emergencia en
+  palabras, además de las demás necesidades. En el celular las partes van una debajo de la otra.
+- **Alternativas:** dejar las tarjetas (hasta 3 necesidades a la vista y la misión recortada con
+  «Leer más.»); la misión en una línea dentro del renglón; sacar la misión de la lista.
+- **Por qué:** en el muestreo en prototipos sueltos (`explorar-ui`, para la demo de la entrega
+  final) el usuario eligió la versión compacta («Compacta 2») para ver más organizaciones de una
+  vez, pidió que el despliegue de necesidades fuera real y que la misión quedara dentro del
+  plegable, en las dos pantallas.
+- **Costo:** a la vista queda una necesidad por organización en vez de tres, y la misión pide un
+  toque. Con datos reales la pública no recibe la misión, la emergencia, lo cubierto ni el mapa:
+  el renglón va en dos columnas, sin pie. La pantalla se aparta de su arquetipo A02 (tarjetas).
+  El bloque `.recorte` ya no se usa en estas pantallas.
+- **Evidencia:** [`evidencia/organizaciones-renglones/`](evidencia/organizaciones-renglones/)
+  (la pública con un plegable abierto a 1280 px y en el celular, y la de quien dona a 1280 px).
+- **Quién decidió:** usuario.
+
+### 2026-12-11 · portada · La portada vuelve a la composición de K, con los datos de verdad
+
+- **Decisión:** la portada lleva, de arriba abajo, el encabezado con las tres láminas y las abejas,
+  «Bajo tierra» con el texto a la izquierda, las raíces a la derecha y un árbol a medio crecer que
+  asoma sobre el borde de la tierra, las cifras en árboles, las entregas confirmadas del último mes
+  (su cuenta en frutos y las 3 últimas con foto) y el cierre. Salen «La última entrega confirmada»,
+  la frase «Cómo sabemos que llega» y la raíz numerada de «Cómo funciona». Revierte DA-22 del
+  [backlog de la guía](backlog-guia-al-codigo.md), que se había tomado sin respuesta del usuario.
+- **Alternativas:** seguir con A01 (la portada de la guía); K tal cual, con sus datos de ejemplo;
+  el híbrido largo, con «Cómo funciona», «Quién participa» y las preguntas. Para el árbol: uno
+  entero y grande en un hueco entre el encabezado y la tierra, uno intermedio, o ninguno.
+- **Por qué:** en el muestreo en prototipos sueltos (`explorar-ui`, para la demo de la entrega
+  final) el usuario prefirió la portada de K a la de A01 y eligió la versión corta («B2»), con el
+  brote chico; pidió que no fuera un árbol entero sino uno que todavía no lo es.
+- **Costo:** la portada deja de ser fiel a su arquetipo A01; el
+  [ADR «Huerta y galpón»](../adr/cliente-liviano/20261122-huerta-y-galpon-la-guia-como-sistema-visual-y-un-esqueleto-por-rol.md)
+  había dejado abierto qué pasaba con las piezas de K que la guía no dibuja. Lleva dos acciones
+  llenas (arriba y en el cierre) y vuelve a cargar `abejas.js`. El dibujo del brote es propio, no
+  de la diseñadora. Los 5 pasos de toda donación ya no están en la portada: quedan en Cómo funciona.
+- **Evidencia:** [360](evidencia/portada-b2/despues-publico-portada-360.jpg),
+  [1280](evidencia/portada-b2/despues-publico-portada-1280.jpg) y
+  [1920](evidencia/portada-b2/despues-publico-portada-1920.jpg) px.
+- **Quién decidió:** usuario.
+
+### 2026-12-11 · armazón · La barra de filtros queda fija solo si es chica
+
+- **Decisión:** del componente listado queda fija, desde la tableta, solo la barra sin pliegue (la
+  búsqueda sola o con un campo). La que tiene dos campos o más se desplaza con la página en todos
+  los anchos, y en el celular no queda fija ninguna.
+- **Alternativas:** dejarlas todas fijas, como pedía R11-33; no fijar ninguna.
+- **Por qué:** al preparar la demo de la entrega final, la barra abierta de Donaciones y de Asignar
+  llegaba a ocupar hasta 387 px de alto, más de un tercio de una ventana de 900 px, mientras se recorría la lista.
+- **Costo:** en las listas con muchos filtros hay que volver arriba para cambiarlos. La ficha
+  `r11-p2-armazon` describe la regla anterior; `ArmazonFijoTest` prueba la nueva.
+- **Quién decidió:** usuario.
+
 ### 2026-11-25 · contraste · El borde de los controles vuelve a medirse sobre el papel de la página
 
 - **Decisión:** `PARES` suma `--color-borde-control` sobre `--color-fondo-pagina`, con mínimo 3.

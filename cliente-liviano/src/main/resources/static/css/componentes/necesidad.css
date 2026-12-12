@@ -82,3 +82,37 @@
 .necesidad-texto:last-child {
   grid-row: span 2;
 }
+
+/* Apretada (`.necesidades[data-tamano="chico"]`, 2026-12-11): el ícono, la letra y la barra un
+   escalón más chicos, para mostrar dos donde entraba una (el renglón de Organizaciones). */
+.necesidades[data-tamano="chico"] {
+  --medida-necesidad-icono: calc(var(--espacio-3) * 2);
+  gap: var(--espacio-1);
+}
+
+.necesidades[data-tamano="chico"] > .necesidad {
+  grid-template-columns: var(--medida-necesidad-icono) minmax(0, 1fr);
+  gap: var(--espacio-0) var(--espacio-2);
+}
+
+.necesidades[data-tamano="chico"] .necesidad-icono {
+  width: var(--medida-necesidad-icono);
+  height: var(--medida-necesidad-icono);
+}
+
+.necesidades[data-tamano="chico"] .necesidad-icono > svg {
+  width: var(--espacio-4);
+  height: var(--espacio-4);
+}
+
+.necesidades[data-tamano="chico"] .necesidad-texto > b {
+  font-size: var(--tamano-base);
+}
+
+.necesidades[data-tamano="chico"] .necesidad-texto > span {
+  font-size: var(--tamano-micro);
+}
+
+.necesidades[data-tamano="chico"] .progreso {
+  height: var(--espacio-1);
+}

@@ -112,7 +112,7 @@ class AdminOperacionRestTest {
   private static final String LIBRES =
       """
       [
-        {"id": "%s", "estado": "PENDIENTE", "fechaCreacion": "2026-10-15T10:00:00",
+        {"id": "%s", "estado": "PENDIENTE", "fechaCreacion": "2026-10-15T13:00:00",
          "situacion": "LIBRE", "otrasPendientesMismaNecesidad": 0,
          "necesidad": {"id": "%s", "descripcion": "Arroz", "cantidadNecesitada": 25,
                        "entidadNombre": "Comedor Ejemplo", "unidad": "KILOGRAMO"},
@@ -125,7 +125,7 @@ class AdminOperacionRestTest {
            "otrasPropuestas": 0, "donacionIndependiente":
            {"id": "%s", "descripcion": "Arroz", "cantidad": 25,
             "quienDono": {"tipo": "HUMANA", "nombreVisible": "Ana Ejemplo"}}}]},
-        {"id": "%s", "estado": "PENDIENTE", "fechaCreacion": "2026-11-10T09:05:00",
+        {"id": "%s", "estado": "PENDIENTE", "fechaCreacion": "2026-11-10T12:05:00",
          "situacion": "LIBRE", "sugeridaPor": [],
          "necesidad": {"id": "%s", "descripcion": "Leche en polvo", "cantidadNecesitada": 12,
                        "entidadNombre": "Merendero Ejemplo", "unidad": "UNIDADES"},
@@ -159,7 +159,7 @@ class AdminOperacionRestTest {
     resumen(12, 2, 1);
     ultima(
         """
-        [{"fechaEjecucion": "2026-11-10T00:00:00", "cantidadPropuestasGeneradas": 12}]""");
+        [{"fechaEjecucion": "2026-11-10T03:00:00", "cantidadPropuestasGeneradas": 12}]""");
     donaciones
         .expect(
             requestTo(ASIGNACIONES + "/propuestas?page=0&size=10&estado=PENDIENTE&situacion=LIBRE"))
@@ -323,7 +323,7 @@ class AdminOperacionRestTest {
             withSuccess(
                     """
                 [{"donacionIndependiente": {"id": "%s", "descripcion": "Arroz", "cantidad": 25,
-                   "fechaRegistro": "2026-11-03T10:00:00",
+                   "fechaRegistro": "2026-11-03T13:00:00",
                    "quienDono": {"nombreVisible": "Ana Ejemplo"}},
                   "disponible": 25, "pedidaEnPendientes": 45, "propuestasPendientes": 2,
                   "alcanza": false}]"""
@@ -445,7 +445,7 @@ class AdminOperacionRestTest {
             withSuccess(
                     """
                     [{"id": "%s", "estado": "DESCARTADA", "decididaPor": "SISTEMA",
-                      "fechaDecision": "2026-11-09T17:40:00",
+                      "fechaDecision": "2026-11-09T20:40:00",
                       "motivoDescarte": "  El merendero cerró por vacaciones. ",
                       "necesidad": {"descripcion": "Arroz", "cantidadNecesitada": 10,
                                     "entidadNombre": "Merendero Ejemplo", "unidad": "KILOGRAMO"}},
@@ -631,26 +631,26 @@ class AdminOperacionRestTest {
       """
       [
         {"id": "%1$s", "descripcion": "Arroz", "estadoActual": "ENTREGADA",
-         "fechaRegistro": "2026-11-01T10:00:00", "cantidad": 25,
+         "fechaRegistro": "2026-11-01T13:00:00", "cantidad": 25,
          "entidadBeneficiariaId": "%4$s",
          "historial": [
-           {"estadoNuevo": "EnDeposito", "timestamp": "2026-11-01T10:00:00", "estadoAnterior": null},
-           {"estadoNuevo": "AsignacionRealizada", "timestamp": "2026-11-03T09:00:00",
+           {"estadoNuevo": "EnDeposito", "timestamp": "2026-11-01T13:00:00", "estadoAnterior": null},
+           {"estadoNuevo": "AsignacionRealizada", "timestamp": "2026-11-03T12:00:00",
             "estadoAnterior": "EnDeposito", "actor": "Leo"},
-           {"estadoNuevo": "EnTraslado", "timestamp": "2026-11-05T14:30:00",
+           {"estadoNuevo": "EnTraslado", "timestamp": "2026-11-05T17:30:00",
             "estadoAnterior": "ListaParaEntregar"},
-           {"estadoNuevo": "Entregada", "timestamp": "2026-11-05T17:00:00",
+           {"estadoNuevo": "Entregada", "timestamp": "2026-11-05T20:00:00",
             "estadoAnterior": "EnTraslado"}],
          "items": [{"cantidad": 25, "bien": {"categoria": {"id": "%4$s", "nombre": "Alimentos",
            "unidad": "KILOGRAMO"}, "bien": {"descripcion": "Arroz", "estado": "NUEVO"}}}]},
         {"id": "%2$s", "descripcion": "Leche en polvo", "estadoActual": "EnDeposito",
-         "fechaRegistro": "2026-11-08T10:00:00", "cantidad": 10, "donacionOriginalId": "%5$s",
+         "fechaRegistro": "2026-11-08T13:00:00", "cantidad": 10, "donacionOriginalId": "%5$s",
          "quienDono": {"tipo": "HUMANA", "nombreVisible": null, "donanteId": "%6$s"},
          "items": [{"cantidad": 10, "bien": {"categoria": {"id": "%4$s", "nombre": "Alimentos",
            "unidad": "UNIDADES"}, "bien": {"descripcion": "Leche en polvo",
            "fechaVencimiento": "2026-11-12", "estado": "NUEVO"}}}]},
         {"id": "%3$s", "descripcion": "Fideos", "estadoActual": "AsignacionRealizada",
-         "fechaRegistro": "2026-11-09T10:00:00", "cantidad": 20, "entidadBeneficiariaId": "%4$s",
+         "fechaRegistro": "2026-11-09T13:00:00", "cantidad": 20, "entidadBeneficiariaId": "%4$s",
          "items": []}
       ]
       """
@@ -832,14 +832,14 @@ class AdminOperacionRestTest {
             withSuccess(
                 """
                 {"id": "%1$s", "descripcion": "Arroz", "estadoActual": "ENTREGADA",
-                 "fechaRegistro": "2026-11-01T10:00:00", "cantidad": 25,
+                 "fechaRegistro": "2026-11-01T13:00:00", "cantidad": 25,
                  "entidadBeneficiariaId": "%2$s", "donacionOriginalId": "%3$s",
                  "historial": [
-                   {"estadoNuevo": "AsignacionRealizada", "timestamp": "2026-11-03T09:00:00",
+                   {"estadoNuevo": "AsignacionRealizada", "timestamp": "2026-11-03T12:00:00",
                     "estadoAnterior": "EnDeposito", "actor": "Leo"},
-                   {"estadoNuevo": "EnTraslado", "timestamp": "2026-11-05T14:30:00",
+                   {"estadoNuevo": "EnTraslado", "timestamp": "2026-11-05T17:30:00",
                     "estadoAnterior": "ListaParaEntregar"},
-                   {"estadoNuevo": "Entregada", "timestamp": "2026-11-05T17:00:00",
+                   {"estadoNuevo": "Entregada", "timestamp": "2026-11-05T20:00:00",
                     "estadoAnterior": "EnTraslado"}],
                  "items": []}"""
                     .formatted(D1, E1, O1),
@@ -906,16 +906,16 @@ class AdminOperacionRestTest {
             withSuccess(
                 """
                 {"id": "%1$s", "descripcion": "Arroz", "estadoActual": "Vencida",
-                 "fechaRegistro": "2026-11-01T10:00:00", "cantidad": 25,
+                 "fechaRegistro": "2026-11-01T13:00:00", "cantidad": 25,
                  "entidadBeneficiariaId": "%2$s", "donacionOriginalId": "%3$s",
                  "historial": [
-                   {"estadoNuevo": "AsignacionRealizada", "timestamp": "2026-11-03T09:00:00",
+                   {"estadoNuevo": "AsignacionRealizada", "timestamp": "2026-11-03T12:00:00",
                     "estadoAnterior": "EnDeposito", "actor": "SISTEMA"},
-                   {"estadoNuevo": "EnDeposito", "timestamp": "2026-11-04T09:00:00",
+                   {"estadoNuevo": "EnDeposito", "timestamp": "2026-11-04T12:00:00",
                     "estadoAnterior": "AsignacionRealizada"},
-                   {"estadoNuevo": "AsignacionRealizada", "timestamp": "2026-11-05T09:00:00",
+                   {"estadoNuevo": "AsignacionRealizada", "timestamp": "2026-11-05T12:00:00",
                     "estadoAnterior": "EnDeposito", "actor": "%4$s"},
-                   {"estadoNuevo": "Vencida", "timestamp": "2026-11-06T10:15:00",
+                   {"estadoNuevo": "Vencida", "timestamp": "2026-11-06T13:15:00",
                     "estadoAnterior": "EnDeposito", "actor": "%4$s"}],
                  "items": []}"""
                     .formatted(D1, E1, O1, cuentaDeAna),

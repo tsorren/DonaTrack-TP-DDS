@@ -13,6 +13,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
@@ -71,10 +72,97 @@ class PublicoRestTest {
     assertThat(arroz.anio()).isEqualTo("2026");
     assertThat(arroz.semana()).isTrue();
     assertThat(arroz.foto()).isEqualTo("https://fotos/2.jpg");
+    // La foto que sirve Logística detrás del gateway pasa a la ruta propia del cliente
+    assertThat(
+            PublicoRest.fotoPublica(
+                "http://gateway:8086/api/entregas/00000000-0000-4000-8000-000000000001/fotos/"
+                    + "00000000-0000-4000-8000-000000000002"))
+        .isEqualTo(
+            "/fotos/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000002");
+    assertThat(PublicoRest.fotoPublica("https://otro/api/entregas/x/fotos/y"))
+        .isEqualTo("https://otro/api/entregas/x/fotos/y");
     assertThat(entregas.lista().get(1).semana()).isFalse();
     assertThat(entregas.rangoMes()).isEqualTo("del 11 de octubre al 10 de noviembre de 2026");
     assertThat(entregas.rangoSemana()).isEqualTo("del 3 al 10 de noviembre de 2026");
     assertThat(entregas.actualizado()).isEqualTo("10 de noviembre de 2026, 14:30");
+  }
+
+  /** Donaciones da de a 50 y dice cuántas hay en X-Total-Count: ese es el total del mes. */
+  @Test
+  void elTotalDelMesSaleDeLaCabeceraYNoDeLasQueEntranEnLaPagina() {
+    String unaEntrega =
+        """
+        [{"id": "00000000-0000-4000-8000-000000000001", "categoria": "Muebles",
+          "subcategoria": "Sillas", "cantidad": 4, "unidad": "UNIDADES",
+          "entidad": "Biblioteca Popular Ejemplo",
+          "fechaEntrega": "2026-10-20T10:00:00", "fotos": ["https://fotos/1.jpg"]}]
+        """;
+    HttpHeaders conTotal = new HttpHeaders();
+    conTotal.add("X-Total-Count", "59");
+    servidor
+        .expect(requestTo(DONACIONES + "/api/donaciones/destacadas?periodo=MES&limite=50"))
+        .andRespond(withSuccess(unaEntrega, MediaType.APPLICATION_JSON).headers(conTotal));
+    HttpHeaders malEscrita = new HttpHeaders();
+    malEscrita.add("X-Total-Count", "muchas");
+    servidor
+        .expect(requestTo(DONACIONES + "/api/donaciones/destacadas?periodo=MES&limite=50"))
+        .andRespond(withSuccess(unaEntrega, MediaType.APPLICATION_JSON).headers(malEscrita));
+    servidor
+        .expect(requestTo(DONACIONES + "/api/donaciones/destacadas?periodo=MES&limite=50"))
+        .andRespond(withSuccess(unaEntrega, MediaType.APPLICATION_JSON));
+
+    // Vino 1 de 59: quedan 58 fuera de la página.
+    assertThat(adaptador.entregasConfirmadas().total()).isEqualTo(59);
+    assertThat(adaptador.entregasConfirmadas().total()).isEqualTo(1);
+    assertThat(adaptador.entregasConfirmadas().total()).isEqualTo(1);
+  }
+
+  /** La que vino sin foto no se muestra: tampoco se cuenta, ni hace creer que hay más viejas. */
+  @Test
+  void laEntregaSinFotoNoSumaAlTotal() {
+    HttpHeaders conTotal = new HttpHeaders();
+    conTotal.add("X-Total-Count", "2");
+    servidor
+        .expect(requestTo(DONACIONES + "/api/donaciones/destacadas?periodo=MES&limite=50"))
+        .andRespond(
+            withSuccess(
+                    """
+                    [{"id": "00000000-0000-4000-8000-000000000001", "categoria": "Muebles",
+                      "subcategoria": "Sillas", "cantidad": 4, "unidad": "UNIDADES",
+                      "entidad": "Biblioteca Popular Ejemplo",
+                      "fechaEntrega": "2026-10-20T10:00:00", "fotos": ["https://fotos/1.jpg"]},
+                     {"id": "00000000-0000-4000-8000-000000000005", "categoria": "Otra",
+                      "entidad": "Club Ejemplo Norte", "fechaEntrega": "2026-11-01T12:00:00",
+                      "fotos": []}]
+                    """,
+                    MediaType.APPLICATION_JSON)
+                .headers(conTotal));
+
+    PublicoEntregas entregas = adaptador.entregasConfirmadas();
+
+    assertThat(entregas.lista()).hasSize(1);
+    assertThat(entregas.total()).isEqualTo(1);
+  }
+
+  /** La entrega llega en UTC: la de la 1:00 del 10 se confirmó el 9 a la noche en Buenos Aires. */
+  @Test
+  void laEntregaDeLaMadrugadaEnUtcEsDelDiaAnteriorEnBuenosAires() {
+    servidor
+        .expect(requestTo(DONACIONES + "/api/donaciones/destacadas?periodo=MES&limite=50"))
+        .andRespond(
+            withSuccess(
+                """
+                [{"id": "00000000-0000-4000-8000-000000000001", "categoria": "Muebles",
+                  "subcategoria": "Sillas", "cantidad": 4, "unidad": "UNIDADES",
+                  "entidad": "Biblioteca Popular Ejemplo",
+                  "fechaEntrega": "2026-11-10T01:00:00", "fotos": ["https://fotos/1.jpg"]}]
+                """,
+                MediaType.APPLICATION_JSON));
+
+    PublicoEntregas.Entrega entrega = adaptador.entregasConfirmadas().lista().getFirst();
+
+    assertThat(entrega.dia()).isEqualTo("9 de noviembre");
+    assertThat(entrega.fecha()).isEqualTo("2026-11-09");
   }
 
   @Test

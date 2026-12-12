@@ -12,7 +12,7 @@ Azure con el plan de estudiantes, y el sistema en Docker Swarm con dos réplicas
 |---|---|---|
 | Qué da el HTTPS | Caddy, como proxy delante del sistema. Pide el certificado solo. | `docker-compose.proxy.yml` y [su registro de decisión](../adr/20261211-proxy-https-y-volumenes-en-el-despliegue-publico-de-swarm.md), que queda propuesto |
 | Los datos | Con volumen para PostgreSQL, MongoDB y MinIO: un reinicio no borra las cuentas ni los datos. | `docker-stack.publica.yml` |
-| Las fotos de recepción | Se corrige en el código, en otra rama: `E7_fotos_recepcion_publicas`. | Ver [Fotos de recepción](#fotos-de-recepción) |
+| Las fotos de recepción | Corregido en el código (SPEC-12, PR 1033), ya integrado en `ENTREGA_7`. | Ver [Fotos de recepción](#fotos-de-recepción) |
 
 ## 1. La máquina
 
@@ -151,9 +151,9 @@ que haya nada mal en la máquina.
 historiales, pero el servicio de Logística pedía sesión para servirlas. Con la seguridad encendida, que
 es como viene Swarm, el navegador recibía un error y la foto no aparecía.
 
-La corrección está en la rama `E7_fotos_recepcion_publicas`: la foto de una entrega confirmada se ve sin
-sesión, y la de una sin confirmar sigue siendo de su organización. Hasta que esa rama esté integrada en
-la que se despliega, esas fotos no se ven. Las demás no dependen de eso.
+La corrección ([SPEC-12](../specs/active/SPEC-12-fotos-de-recepcion-publicas-al-confirmar.md), PR 1033)
+ya está en `ENTREGA_7`: la foto de una entrega confirmada se ve sin sesión, y la de una sin confirmar
+sigue siendo de su organización. Hay que desplegar una rama que la incluya.
 
 ## Qué está verificado y qué no
 

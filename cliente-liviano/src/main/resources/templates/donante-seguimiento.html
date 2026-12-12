@@ -185,7 +185,7 @@
   <svg th:replace="~{componentes/sello :: signo('registrada')}"></svg>
   <h3 id="sin-destino-titulo" class="aviso-titulo" th:text="${una} ? 'Todavía espera destino' : 'Todavía esperan destino'">Todavía
     esperan destino</h3>
-  <ul role="list">
+  <ul role="list" data-forma="vinetas">
     <li th:each="nombre : ${nombres}" th:text="${nombre}">Arroz largo fino</li>
   </ul>
   <p th:text="${una} ? 'La vas a poder seguir acá cuando se le asigne una organización.' : 'Las vas a poder seguir acá cuando se les asigne una organización.'">Las

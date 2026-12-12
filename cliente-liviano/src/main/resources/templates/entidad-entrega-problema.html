@@ -29,7 +29,7 @@
         <header class="pila" data-espacio="1">
           <h1 th:text="${titulo}">Aceite de girasol, 10 litros</h1>
           <p th:if="${d != null}" data-tono="suave"
-             th:text="|De ${d.dono}.${d.pedidoNombre != null ? ' Para tu necesidad de ' + d.pedidoNombre + '.' : ''} Al ${recibidas.actualizado}.|">De
+             th:text="|De ${d.dono}${d.dono != null and #strings.endsWith(d.dono, '.') ? '' : '.'}${d.pedidoNombre != null ? ' Para tu necesidad de ' + d.pedidoNombre + '.' : ''} Al ${recibidas.actualizado}.|">De
             Almacén Ejemplo SRL. Para tu necesidad de aceite de girasol. Al 15 de octubre de 2026,
             18:30.</p>
         </header>

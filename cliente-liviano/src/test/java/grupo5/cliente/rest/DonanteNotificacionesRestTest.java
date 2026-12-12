@@ -47,10 +47,10 @@ class DonanteNotificacionesRestTest {
       """
       [
         {"id": "%2$s", "mensaje": "¡Felicitaciones! Has ascendido de la categoría A a B.",
-         "estado": "ENVIADA", "fechaCreacion": "2026-10-15T16:02:00",
-         "fechaLectura": "2026-10-15T16:10:00"},
+         "estado": "ENVIADA", "fechaCreacion": "2026-10-15T19:02:00",
+         "fechaLectura": "2026-10-15T19:10:00"},
         {"id": "%1$s", "mensaje": "Tu donación de Fideos fue asignada a Comedor Barrio Ejemplo",
-         "estado": "ENVIADA", "fechaCreacion": "2026-10-14T12:15:30", "fechaLectura": null,
+         "estado": "ENVIADA", "fechaCreacion": "2026-10-14T15:15:30", "fechaLectura": null,
          "tipoEvento": "DONACION_ASIGNADA", "referenciaId": "%3$s"}
       ]
       """

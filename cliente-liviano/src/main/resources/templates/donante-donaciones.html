@@ -37,10 +37,11 @@
       <p th:if="${escenario == '' and !vacia and !(filtrado and total == 0)}" data-tono="suave"
          role="status" tabindex="-1" th:autofocus="${paginador != null and paginador.cambio}"><th:block
           th:if="${!persona and cuenta != null}" th:text="|${cuenta.nombre}. |">Distribuidora Ejemplo
-        SA. </th:block><th:block th:text="${filtrado}
-           ? |${total} ${total == 1 ? 'donación' : 'donaciones'} con esos filtros.|
-           : |${total} ${total == 1 ? 'donación' : 'donaciones'}, ${orden}. Actualizado ${misDonaciones.actualizado}.|">7
-        donaciones, de la más reciente a la primera. Actualizado hoy, 15 de octubre, 16:25.</th:block></p>
+        SA. </th:block><th:block th:if="${filtrado}"
+          th:text="|${total} ${total == 1 ? 'donación' : 'donaciones'} con esos filtros.|"></th:block><th:block
+          th:unless="${filtrado}"><strong th:text="|${total} ${total == 1 ? 'donación' : 'donaciones'}|">7 donaciones</strong> ·
+        <th:block th:text="|${orden} · Actualizado ${misDonaciones.actualizado}.|">de la más reciente a la primera ·
+          Actualizado hoy, 15 de octubre, 16:25.</th:block></th:block></p>
       <p th:if="${mesTexto != null}" data-tono="suave" id="mes-elegido">
         <span th:text="|Estás viendo las registradas en ${mesTexto}.|">Estás viendo las registradas
           en octubre de 2026.</span>

@@ -101,7 +101,8 @@ class PublicoMapaRestTest {
     assertEquals("10 de noviembre de 2026, 14:30", mapa.actualizado());
     assertFalse(mapa.conEntidades());
     assertFalse(mapa.conCategorias());
-    assertTrue(mapa.nota().startsWith("Todavía no mostramos"));
+    // Sin nota: lo que falta mostrar no se anuncia en la pantalla.
+    assertNull(mapa.nota());
     assertEquals(3, mapa.delPeriodo());
     assertFalse(mapa.conTope());
   }

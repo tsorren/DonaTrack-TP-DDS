@@ -4,9 +4,9 @@
        piezas del catálogo (docs/interfaz/componentes.md). Dos estados, que decide el servidor con lo
        asignado: con una entrega en la puerta, la lámina protagonista pide confirmarla; sin ella, dice
        la última confirmada y deja de ser protagonista. Arriba, el saludo y un aviso por entrega con
-       problema (la nueva salida no llega: HG-01). La lámina lleva el dibujo de la puerta
-       (img/ilustraciones/puerta.svg; lo que cambia con el estado se dibuja acá, entre puerta-fondo y
-       puerta-nudos) y los frutos del mes (huerta :: frutos). Debajo, lo que viene y tus necesidades,
+       problema (la nueva salida no llega: HG-01). La lámina es una bandeja (2026-12-11): un renglón
+       por entrega para confirmar, con su botón, y el árbol con la cuenta de confirmadas del mes.
+       Debajo, lo que viene y tus necesidades,
        cada una con su barra de avance y la cuenta de hoy (HG-04). Las donaciones salen de
        piezas-entidad.html (datos), las mismas de Donaciones recibidas; las necesidades y la hora, del
        controller. En pantalla se dice "necesidades", nunca "pedidos".
@@ -75,93 +75,61 @@
              th:aria-labelledby="${conDatos} ? 'puerta-titulo' : null">
       <div th:if="${escenario == 'lento'}" class="esqueleto" data-forma="hueco" data-tamano="bajo"></div>
       <th:block th:if="${conDatos}">
-        <h2 id="puerta-titulo"
-            th:text="${enLaPuerta} ? (${#lists.size(puerta) == 1} ? 'Llegó una entrega' : |Llegaron ${#lists.size(puerta)} entregas|) : 'No tenés entregas para confirmar'">Llegó
-          una entrega</h2>
-        <div class="grilla" data-espacio="4">
-          <div class="pila" data-espacio="3">
-            <ul th:if="${enLaPuerta}" class="pila" data-espacio="4" role="list">
-              <li th:each="d : ${puerta}" class="pila" data-espacio="2">
-                <p><strong th:text="|${d.nombre}, ${d.cuanto}|">Lentejas secas, 15 kg</strong><th:block
-                    th:text="|, de ${d.dono}.|">, de Distribuidora Ejemplo SA.</th:block></p>
-                <div class="racimo">
-                  <a class="boton" data-tono="principal" href="/entidad-seguimiento-confirmar?entrega=lentejas"
-                     th:href="@{/entidad-seguimiento-confirmar(entrega=${d.clave})}">Confirmar
-                    recepción<span class="solo-lectores" th:text="|: ${d.nombre}|">: Lentejas secas</span></a>
-                </div>
-                <div class="racimo"><span th:replace="~{componentes/sello :: pedido()}"></span></div>
-                <!--/* Fuera de la maqueta la necesidad que cubre no llega (HB-17): solo cuándo llegó (HB-22). */-->
-                <p data-tono="suave"
-                   th:text="${d.pedidoNombre == null} ? ${d.llego} : |${d.llego} Para tu necesidad de ${d.pedidoNombre}.|">Llegó
-                  hoy, 18:20, desde el Depósito Central. Para tu necesidad de lentejas secas.</p>
-              </li>
-            </ul>
+        <!--/* Arriba, qué hay para hacer y, como acento, el árbol con las confirmadas del mes. */-->
+        <div data-v="tope">
+          <div class="pila" data-espacio="1">
+            <h2 id="puerta-titulo"
+                th:text="${enLaPuerta} ? (${#lists.size(puerta) == 1} ? 'Llegó una entrega' : |Llegaron ${#lists.size(puerta)} entregas|) : 'No tenés entregas para confirmar'">Llegó
+              una entrega</h2>
             <p th:if="${enLaPuerta}" data-tono="suave">Falta el último paso: tu confirmación con la
               foto. Con eso, quien donó ve que llegó.</p>
-            <th:block th:unless="${enLaPuerta}" th:with="ultima=${#lists.isEmpty(confirmadas)} ? null : ${confirmadas[0]}">
-              <th:block th:if="${ultima != null}">
-                <p>La última que confirmaste: <strong th:text="|${ultima.nombre}, ${ultima.cuanto}|">Lentejas
-                  secas, 10 kg</strong><th:block th:text="|, de ${ultima.dono}.|">, de Almacén
-                  Ejemplo.</th:block></p>
-                <div class="racimo"><span class="estado" data-estado="confirmada"><th:block
-                    th:replace="~{componentes/sello :: sello('confirmada')}"></th:block>Entrega confirmada</span></div>
-                <p class="salidas"><a href="/entidad-seguimiento?estado=recibidas"
-                   th:href="@{/entidad-seguimiento(estado='recibidas')}">Ver las confirmadas</a></p>
-              </th:block>
-              <p data-tono="suave">Cuando llegue una entrega, aparece acá para que confirmes la
-                recepción.</p>
-            </th:block>
+            <p th:unless="${enLaPuerta}" data-tono="suave">Cuando llegue una entrega, aparece acá para que confirmes la
+              recepción.</p>
           </div>
-
-          <!--/* El dibujo de la puerta (D2, D4): con algo en la puerta, los bultos esperan afuera y el
-                 tramo al quinto nudo es punteado; si no, la raíz llega al árbol, salvo que todavía no
-                 haya ninguna confirmada. Los frutos del árbol son las confirmadas del mes, hasta
-                 cinco: la cuenta completa va debajo. Decorativo: el texto dice todo. */-->
-          <figure class="pila" data-espacio="2"
-                  th:with="llega=${not enLaPuerta and frutos > 0}">
-            <svg viewBox="0 0 640 400" aria-hidden="true" focusable="false">
-              <use href="/img/ilustraciones/puerta.svg#puerta-fondo"
-                   th:href="@{/img/ilustraciones/puerta.svg} + '#puerta-fondo'"/>
-              <path th:unless="${llega}" data-dibujo="tramo-falta" fill="none" stroke-width="4"
-                    stroke-linecap="round" stroke-dasharray="1 10" d="M345 350C420 350 500 360 520 318V254"/>
-              <g th:if="${llega}" fill="none" stroke-linecap="round">
-                <path data-dibujo="tramo-borde" stroke-width="11" d="M345 350C420 350 500 360 520 318V254"/>
-                <path data-dibujo="tramo" stroke-width="7" d="M345 350C420 350 500 360 520 318V254"/>
-              </g>
-              <use href="/img/ilustraciones/puerta.svg#puerta-nudos"
-                   th:href="@{/img/ilustraciones/puerta.svg} + '#puerta-nudos'"/>
-              <g th:data-dibujo="${llega} ? 'nudo' : 'nudo-falta'" data-dibujo="nudo-falta">
-                <circle cx="520" cy="318" r="13" stroke-width="2.5"
-                        th:attr="stroke-dasharray=${llega} ? null : '4 4'"/>
-                <text x="520" y="323.5" font-size="15" font-weight="700" text-anchor="middle">5</text>
-              </g>
-              <g data-dibujo="frutos" stroke-width="2.5" th:if="${frutos > 0}"
-                 th:with="lugares=${ { {474, 138}, {498, 86}, {554, 90}, {574, 140}, {522, 124} } }">
-                <circle th:each="l, i : ${lugares}" th:if="${i.index < frutos}" r="10"
-                        th:attr="cx=${l[0]},cy=${l[1]}"/>
-              </g>
-              <g th:if="${enLaPuerta}" data-dibujo="bultos">
-                <g stroke-width="3">
-                  <rect data-dibujo="caja" x="330" y="216" width="34" height="34"/>
-                  <rect x="366" y="188" width="44" height="62" rx="15"/>
-                  <rect x="406" y="204" width="38" height="46" rx="13"/>
-                  <rect x="440" y="194" width="36" height="56" rx="13"/>
-                  <path data-dibujo="asas" d="M377 188c4-9 18-9 22 0M415 204c4-8 16-8 20 0M449 194c4-8 14-8 18 0"/>
-                </g>
-                <rect data-dibujo="cinta" x="344" y="217.5" width="6" height="31"/>
-                <g data-dibujo="rotulos">
-                  <rect x="375" y="214" width="26" height="12"/>
-                  <rect x="413" y="223" width="24" height="11"/>
-                  <rect x="447" y="217" width="22" height="11"/>
-                </g>
-              </g>
-            </svg>
-            <figcaption class="pila" data-espacio="1">
-              <div th:replace="~{componentes/huerta :: frutos(${frutos}, |por tu organización en ${mesRecibido}|, false)}"></div>
-              <p data-tono="suave" class="texto-chico" th:text="|Al ${inicio.al}.|">Al 15 de octubre, 18:30.</p>
-            </figcaption>
-          </figure>
+          <p data-v="cuenta"><img src="/img/ilustraciones/arbol-redondo.svg"
+              th:src="@{/img/ilustraciones/arbol-redondo.svg}" alt="" width="232" height="260" decoding="async"><span class="texto-chico"><strong
+              th:text="${frutos == 0} ? 'Todavía no hay entregas confirmadas'
+                       : (${frutos == 1} ? '1 entrega confirmada' : |${frutos} entregas confirmadas|)">6
+              entregas confirmadas</strong> <th:block th:text="|por tu organización en ${mesRecibido}.|">por tu organización en octubre.</th:block></span></p>
         </div>
+
+        <!--/* Un renglón por entrega en la puerta, con su botón a la derecha. */-->
+        <ul th:if="${enLaPuerta}" class="lista" data-forma="filas" data-v="puerta" role="list">
+          <li th:each="d : ${puerta}">
+            <div>
+            <div class="pila" data-espacio="1">
+              <p><strong th:text="|${d.nombre}, ${d.cuanto}|">Lentejas secas, 15 kg</strong> <span
+                  th:replace="~{componentes/sello :: pedido()}"></span></p>
+              <!--/* Fuera de la maqueta la necesidad que cubre no llega (HB-17): solo cuándo llegó (HB-22). */-->
+              <p class="texto-chico" data-tono="suave"
+                 th:text="|De ${d.dono}${d.dono != null and #strings.endsWith(d.dono, '.') ? '' : '.'} ${d.llego}${d.pedidoNombre == null ? '' : ' Para tu necesidad de ' + d.pedidoNombre + '.'}|">De
+                Distribuidora Ejemplo SA. Llegó hoy, 18:20, desde el Depósito Central. Para tu necesidad de lentejas secas.</p>
+            </div>
+            <a class="boton" data-tono="principal" href="/entidad-seguimiento-confirmar?entrega=lentejas"
+               th:href="@{/entidad-seguimiento-confirmar(entrega=${d.clave})}">Confirmar
+              recepción<span class="solo-lectores" th:text="|: ${d.nombre}|">: Lentejas secas</span></a>
+            </div>
+          </li>
+        </ul>
+
+        <!--/* Sin nada en la puerta: la última confirmada, en el mismo renglón. */-->
+        <ul th:unless="${enLaPuerta or #lists.isEmpty(confirmadas)}" class="lista" data-forma="filas" data-v="puerta" role="list"
+            th:with="ultima=${confirmadas[0]}">
+          <li>
+            <div>
+            <div class="pila" data-espacio="1">
+              <p>La última que confirmaste: <strong th:text="|${ultima.nombre}, ${ultima.cuanto}|">Lentejas
+                secas, 10 kg</strong> <span class="estado" data-estado="confirmada"><th:block
+                  th:replace="~{componentes/sello :: sello('confirmada')}"></th:block>Entrega confirmada</span></p>
+              <p class="texto-chico" data-tono="suave"
+                 th:text="|De ${ultima.dono}${ultima.dono != null and #strings.endsWith(ultima.dono, '.') ? '' : '.'}|">De Almacén Ejemplo.</p>
+            </div>
+            <a href="/entidad-seguimiento?estado=recibidas"
+               th:href="@{/entidad-seguimiento(estado='recibidas')}">Ver las confirmadas</a>
+            </div>
+          </li>
+        </ul>
+        <p data-tono="suave" class="texto-chico" th:text="|Al ${inicio.al}.|">Al 15 de octubre, 18:30.</p>
       </th:block>
     </section>
 
@@ -184,7 +152,7 @@
                       th:replace="~{componentes/sello :: sello(${d.grupo})}"></th:block><th:block
                       th:text="${estado.estado}">En camino</th:block></span>
                   <span data-tono="suave" class="texto-chico"
-                        th:text="|${d.paso} De ${d.dono}.|">Salió del depósito hoy a las 9:15. Llega
+                        th:text="|${d.paso} De ${d.dono}${d.dono != null and #strings.endsWith(d.dono, '.') ? '' : '.'}|">Salió del depósito hoy a las 9:15. Llega
                     mañana. De Almacén Ejemplo.</span>
                 </div>
               </li>

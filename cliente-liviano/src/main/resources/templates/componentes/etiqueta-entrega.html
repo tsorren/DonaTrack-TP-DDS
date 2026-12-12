@@ -19,7 +19,7 @@
 <article th:fragment="etiqueta-entrega(foto, descripcion, rotulo, titulo, lugar, pie, sello, costado)"
          class="etiqueta-entrega" th:classappend="${costado} ? 'etiqueta-entrega--costado'">
   <figure class="etiqueta-entrega-foto">
-    <img th:src="${foto}" th:alt="${descripcion}" src="" alt="" decoding="async">
+    <img th:src="${foto}" th:alt="${descripcion}" src="" alt="" decoding="async" loading="lazy">
     <figcaption class="etiqueta-entrega-rotulo" th:if="${rotulo != null}" th:text="${rotulo}">Foto de ejemplo</figcaption>
   </figure>
   <div class="etiqueta-entrega-cuerpo">
