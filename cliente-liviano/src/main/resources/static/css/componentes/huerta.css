@@ -837,7 +837,7 @@
   }
 
   .huerta-bajo :is([data-lugar="comedores"], [data-lugar="religiosas"], [data-lugar="escuelas"],
-    [data-lugar="tu-entidad"]) {
+    [data-lugar="hogares"], [data-lugar="merenderos"]) {
     text-align: center;
   }
 
@@ -867,23 +867,25 @@
 
   .huerta-bajo-entidad {
     paint-order: stroke fill;
-    -webkit-text-stroke: 0.12em var(--color-suelo);
+    -webkit-text-stroke: 0.16em var(--color-suelo);
   }
 
   /* Dónde va cada rótulo, en porcentajes del dibujo (viewBox 60 14 1650 1146): el punto (x, y), la
-     franja (ancho tope) y el ancla (de qué lado del punto queda el texto). "Tu entidad" se apoya
-     en su punto por abajo y crece hacia arriba: abajo está el borde de la tierra. */
+     franja (ancho tope) y el ancla (de qué lado del punto queda el texto). Los de las organizaciones
+     van en la punta de su raíz, en la tierra libre: ninguno pisa un trazo. "Tu entidad" arranca
+     a la derecha de la punta de la raíz punteada, se apoya por abajo y crece hacia arriba: abajo
+     está el borde de la tierra. */
   .huerta-bajo [data-lugar="alimentos"] { --medida-bajo-x: 2.8%; --medida-bajo-y: 27.7%; --medida-bajo-franja: 26%; }
   .huerta-bajo [data-lugar="ropa"] { --medida-bajo-x: 47.2%; --medida-bajo-y: 39.1%; --medida-bajo-franja: 14%; --medida-bajo-ancla: -100% 0; }
   .huerta-bajo [data-lugar="muebles"] { --medida-bajo-x: 66.5%; --medida-bajo-y: 26.9%; --medida-bajo-franja: 30%; }
-  .huerta-bajo [data-lugar="comedores"] { --medida-bajo-x: 9.5%; --medida-bajo-y: 64.9%; --medida-bajo-franja: 17%; --medida-bajo-ancla: -50% 0; }
-  .huerta-bajo [data-lugar="merenderos"] { --medida-bajo-x: 23.7%; --medida-bajo-y: 80.5%; --medida-bajo-franja: 20%; }
-  .huerta-bajo [data-lugar="religiosas"] { --medida-bajo-x: 34%; --medida-bajo-y: 55%; --medida-bajo-franja: 24%; --medida-bajo-ancla: -50% 0; }
-  .huerta-bajo [data-lugar="hogares"] { --medida-bajo-x: 48.6%; --medida-bajo-y: 66.2%; --medida-bajo-franja: 11%; }
-  .huerta-bajo [data-lugar="clubes"] { --medida-bajo-x: 57.9%; --medida-bajo-y: 51.4%; --medida-bajo-franja: 12%; }
-  .huerta-bajo [data-lugar="escuelas"] { --medida-bajo-x: 60.5%; --medida-bajo-y: 81.3%; --medida-bajo-franja: 14%; --medida-bajo-ancla: -50% 0; }
-  .huerta-bajo [data-lugar="comunitarios"] { --medida-bajo-x: 97.7%; --medida-bajo-y: 74.5%; --medida-bajo-franja: 26%; --medida-bajo-ancla: -100% 0; }
-  .huerta-bajo [data-lugar="tu-entidad"] { --medida-bajo-x: 73.5%; --medida-bajo-y: calc(95.7% + 0.5em); --medida-bajo-franja: 30%; --medida-bajo-ancla: -50% -100%; }
+  .huerta-bajo [data-lugar="comedores"] { --medida-bajo-x: 9%; --medida-bajo-y: 71.4%; --medida-bajo-franja: 17%; --medida-bajo-ancla: -50% 0; }
+  .huerta-bajo [data-lugar="merenderos"] { --medida-bajo-x: 23%; --medida-bajo-y: 86%; --medida-bajo-franja: 20%; --medida-bajo-ancla: -50% 0; }
+  .huerta-bajo [data-lugar="religiosas"] { --medida-bajo-x: 35%; --medida-bajo-y: 69%; --medida-bajo-franja: 24%; --medida-bajo-ancla: -50% 0; }
+  .huerta-bajo [data-lugar="hogares"] { --medida-bajo-x: 54.5%; --medida-bajo-y: 75.7%; --medida-bajo-franja: 11%; --medida-bajo-ancla: -50% 0; }
+  .huerta-bajo [data-lugar="clubes"] { --medida-bajo-x: 60.4%; --medida-bajo-y: 50.9%; --medida-bajo-franja: 12%; }
+  .huerta-bajo [data-lugar="escuelas"] { --medida-bajo-x: 61.5%; --medida-bajo-y: 86.5%; --medida-bajo-franja: 14%; --medida-bajo-ancla: -50% 0; }
+  .huerta-bajo [data-lugar="comunitarios"] { --medida-bajo-x: 98.5%; --medida-bajo-y: 76.3%; --medida-bajo-franja: 26%; --medida-bajo-ancla: -100% 0; }
+  .huerta-bajo [data-lugar="tu-entidad"] { --medida-bajo-x: 73.8%; --medida-bajo-y: calc(95.7% + 0.5em); --medida-bajo-franja: 25%; --medida-bajo-ancla: 0 -100%; }
 }
 
 /* --- Las cifras: cada una, un árbol plantado en la misma línea de suelo ------------------------ */
