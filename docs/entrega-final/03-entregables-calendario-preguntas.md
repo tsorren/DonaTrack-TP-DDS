@@ -13,13 +13,13 @@
 | Pide | Hay | Falta | Estado |
 |---|---|---|---|
 | Modelo de casos de uso | El diagrama de la entrega 1, en PDF ([`docs/entregas/1/diagramas/`](../entregas/1/diagramas/)). | Ponerlo al día con lo que se construyó después. No hay fuente editable. | Rehacer |
-| Modelo de objetos | Ocho láminas de clases ([índice](../arquitectura/diagramas/README.md)). | Partirlas ([02](02-diagramas.md)). | Rehacer |
-| Modelo de datos | Cinco láminas: tres relacionales, los documentos de Logística y las sesiones del cliente. | Partir la de Donaciones. | Ajustar |
-| Secuencia, componentes y despliegue | Cuatro secuencias, componentes y despliegue. | Partir las secuencias largas. | Ajustar |
+| Modelo de objetos | Ocho láminas de clases ([índice](../arquitectura/diagramas/README.md)). | Nada: el 2026-12-11 se decidió entregarlas como están ([02](02-diagramas.md#lo-que-se-decidió-y-lo-que-se-hizo)). | Listo |
+| Modelo de datos | Cinco láminas: tres relacionales, los documentos de Logística y las sesiones del cliente. | Nada: se entregan como están. | Listo |
+| Secuencia, componentes y despliegue | Cuatro secuencias, componentes y despliegue. | El profesor permitió omitir la secuencia ([respuestas](#respuestas-del-profesor-en-el-foro)) y el grupo la deja afuera. Componentes y despliegue se entregan como están. | Listo |
 | Documentación de API | Contratos OpenAPI de los cuatro servicios, esquema de GraphQL ([`docs/arquitectura/contratos/`](../arquitectura/contratos/)), [catálogo de endpoints](../generated/endpoints-catalog.md) y nueve flujos de Postman. | Exportarla a un formato que se lea sin abrir el repositorio. | Exportar |
 | Justificaciones de diseño | Unos 180 registros de decisión ([`docs/adr/`](../adr/README.md)), el documento de arquitectura de la entrega 4 y las justificaciones de la entrega 1. | Un documento corto con las diez o quince decisiones principales. | Resumir |
 | Bocetos de interfaz | Bocetos y mapa del sitio de la entrega 1, [mapa del sitio actual](../interfaz/mapa-del-sitio.md) y guía de pantallas. | Decidir si se suma el rediseño y juntarlo. | Juntar |
-| Casos de prueba | Pruebas automatizadas de integración, de punta a punta, de contrato y de carga ([portal](../testing/README.md)). | Un catálogo de casos escrito para leer. No existe. | Escribir |
+| Casos de prueba | Pruebas automatizadas de integración, de punta a punta, de contrato y de carga ([portal](../testing/README.md)). | Un documento con las pruebas preparadas, que son las que después se ejecutan y se muestran en el video ([respuestas](#respuestas-del-profesor-en-el-foro)). No existe. | Escribir |
 
 ### 2. Código
 
@@ -66,6 +66,23 @@ para el caso en que tres o cuatro personas lleven el armado y el resto solo grab
 6. El script de la base, ¿puede ser uno por servicio? Tres servicios usan PostgreSQL y uno MongoDB.
 7. ¿Dónde prefiere que se suba el video: YouTube sin listar o Drive?
 8. De la devolución de la entrega 7, ¿qué diagramas le resultaron más difíciles de leer?
+
+### Respuestas del profesor en el foro
+
+`[DOCUMENTED]` Foro de consultas del aula virtual, respuestas del 2026-12-09 a preguntas de este y de
+otros grupos (las pasó Tade el 2026-12-11):
+
+| Tema | Respuesta | Qué cambia |
+|---|---|---|
+| [Duración del video](https://aulasvirtuales.frba.utn.edu.ar/mod/forum/discuss.php?d=438687) | No hay máximo ni mínimo: «Lo que necesiten». | Responde la pregunta 1. Los 30 minutos son una elección del grupo. |
+| [Diagrama de secuencia](https://aulasvirtuales.frba.utn.edu.ar/mod/forum/discuss.php?d=438511) | No se exigió en las entregas anteriores: «Pueden omitirlo». | Es optativo. El grupo lo deja afuera. |
+| [Casos de prueba](https://aulasvirtuales.frba.utn.edu.ar/mod/forum/discuss.php?d=438641) | Hay que tener documentadas las pruebas: es la preparación de las pruebas que después se ejecutan y se muestran en el video. | Hace falta un documento de pruebas, y el video tiene que mostrarlas corriendo. |
+
+`[DOCUMENTED]` Aviso del 2026-12-10: los resultados del segundo parcial salen el lunes 14 a la mañana y
+el recuperatorio es el jueves 17 a las 9. `[INFERRED]` El jueves 17 es también el último día de
+defensa: si alguien del grupo recupera, se pisan.
+
+Las preguntas 2 a 8 siguen sin respuesta.
 
 ## Preguntas al grupo
 
