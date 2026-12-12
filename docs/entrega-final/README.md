@@ -1,8 +1,8 @@
 # Entrega final: opciones para votar
 
-> **Estado:** `[PROPOSED]`: opciones para que el grupo vote. Lo único resuelto es cómo se dibujan los
-> diagramas: el 2026-12-09 se eligió la variante y se hicieron las 16 láminas del video
-> ([02](02-diagramas.md#lo-que-se-decidió-y-lo-que-se-hizo)).
+> **Estado:** `[PROPOSED]`: opciones para que el grupo vote. Resuelto hasta ahora: cómo se dibujan los
+> diagramas (2026-12-09, [02](02-diagramas.md#lo-que-se-decidió-y-lo-que-se-hizo)), y el calendario y el
+> despliegue en Azure (2026-12-11, [03](03-entregables-calendario-preguntas.md#calendario-decidido-en-la-reunión-del-2026-12-11)).
 > **Fecha:** 2026-12-08 · **Ventana de entrega:** lunes 07/12 a martes 15/12 de 2026.
 
 Material de planificación de la entrega final del TP. Reúne lo que pide la consigna, las opciones para
@@ -20,6 +20,7 @@ abre con el enlace.
 | [02-diagramas.md](02-diagramas.md) | Diagnóstico de las 20 láminas, criterio para rehacerlas, plan de partición, herramientas comparadas y las 16 láminas hechas para el video. |
 | [03-entregables-calendario-preguntas.md](03-entregables-calendario-preguntas.md) | Estado de los cuatro enlaces, calendario hacia atrás, preguntas para el profesor y para el grupo, y las respuestas del profesor en el foro. |
 | [04-casos-de-prueba.md](04-casos-de-prueba.md) | Las pruebas preparadas para ejecutar y mostrar en el video: 15 casos sobre el sitio y 6 automáticas, con el orden de grabación y la planilla de ejecución, todavía vacía. |
+| [05-despliegue-azure.md](05-despliegue-azure.md) | Pasos para desplegar el sistema en una máquina de Azure con Docker Swarm, dirección pública y datos de demo. Sin correr todavía en un servidor. |
 
 ## Qué pide la consigna
 

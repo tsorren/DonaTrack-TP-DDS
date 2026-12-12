@@ -102,6 +102,7 @@ y grabar con otra.
 | CP-08 | La única organización pendiente | Carga completa |
 | CP-12 | El camión en la puerta | `seeder vivo`, hasta dos veces |
 | CP-14 | Depende de CP-12: va después | — |
+| CA-01 | Usa los mismos puertos que el entorno local y, al terminar, baja su entorno con sus datos | Correrla con el entorno local apagado, antes de cargar los datos de demo |
 
 ## Casos sobre el sitio
 
@@ -115,7 +116,7 @@ y grabar con otra.
 3. Desde Entregas, abrir el Mapa.
 4. Ir a Organizaciones.
 
-**Resultado esperado:** la portada muestra contadores y donaciones destacadas. Entregas lista las
+**Resultado esperado:** la portada muestra las cifras hasta hoy y entregas confirmadas. Entregas lista las
 entregas confirmadas del período elegido. El Mapa marca las entregas de los últimos 30 días.
 Organizaciones lista las organizaciones con sus necesidades. En ningún paso se pide ingresar.
 
@@ -127,13 +128,12 @@ Organizaciones lista las organizaciones con sus necesidades. En ningún paso se 
   `prueba.cp02@demo.donatrack.test`).
 
 1. En la portada, elegir «Quiero donar».
-2. En la pantalla de ingreso, cargar el correo y una clave.
+2. En la pantalla de registro, cargar el correo y una clave.
 3. Elegir «Persona donante» y completar el formulario del perfil con datos sintéticos.
 4. Tocar «Guardar mi perfil».
-5. Ingresar de nuevo con la cuenta recién creada.
 
-**Resultado esperado:** al guardar, el sitio cierra la sesión y vuelve a pedir el ingreso. Al
-ingresar, la persona llega al inicio de quien dona, con su nombre.
+**Resultado esperado:** al guardar, el sitio renueva la sesión solo, sin volver a pedir la clave, y
+la persona llega al inicio de quien dona, con su nombre.
 
 ### CP-03 · Una cuenta de donante no entra al área de administración
 
@@ -201,7 +201,8 @@ verse clasificada, porque la clasificación corre aparte.
 (con una sola, «La asignación generó 1 propuesta nueva.») o «La asignación no encontró donaciones para
 ninguna necesidad nueva.». Después de aprobar, el aviso
 «Aprobaste la propuesta para *organización*. Las donaciones quedaron asignadas y salen del depósito
-cuando se arme la ruta.». La propuesta deja de estar entre las pendientes.
+cuando se arme la ruta.». Si otra propuesta pedía la misma donación, el aviso agrega que pasó a
+Conflictos. La propuesta deja de estar entre las pendientes.
 
 ### CP-08 · Aprobar la solicitud de una organización
 
@@ -333,7 +334,7 @@ despliegue en Docker Swarm con dos réplicas; CA-01 y CA-06, el entorno de Compo
 | CA-03 | Que el límite de pedidos se respeta y se comparte entre las dos réplicas del gateway | `scripts/swarm/probar-rate-limit.sh` | Swarm con dos réplicas del gateway | «Las tres demostraciones se cumplieron» |
 | CA-04 | Que si una réplica se cae, Swarm la reemplaza y el servicio sigue respondiendo | `scripts/swarm/caos.sh incentivos-service matar` | Swarm con todas las réplicas en marcha | «Todo OK» |
 | CA-05 | Que un pedido se puede seguir entre servicios por su identificador de traza | Ver abajo | Swarm con la observabilidad levantada | El mismo identificador aparece en el gateway y en Donaciones |
-| CA-06 | Recuperar la contraseña: enlace de un solo uso, y una cuenta que no existe recibe la misma respuesta sin correo | `python scripts/e2e_correo_de_cuenta.py` | Entorno de Compose levantado, y el `.env` de la raíz con `KC_BOOTSTRAP_ADMIN_PASSWORD` y `RABBITMQ_PASS` | «PASS: *n* \| FAIL: 0» |
+| CA-06 | Recuperar la contraseña: enlace de un solo uso, y una cuenta que no existe recibe la misma respuesta sin correo | `python scripts/e2e_correo_de_cuenta.py` | Entorno de Compose levantado, y el `.env` de la raíz con `KC_BOOTSTRAP_ADMIN_PASSWORD` y `RABBITMQ_PASS` | Una línea final con `PASS:` y la cantidad, y `FAIL: 0` |
 
 CA-02, CA-03 y CA-04 dejan además un archivo de evidencia en `target/swarm/`.
 

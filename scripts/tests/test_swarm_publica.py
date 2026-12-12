@@ -6,8 +6,8 @@ Corren sin Docker: los scripts se ejecutan de verdad con un `docker` falso en el
 y las variables que le llegan. Fijan que el seeder entra a la red del stack, que las claves pasan por nombre
 de variable y no en los argumentos, que las comillas del .env no llegan al contenedor y que el script corta
 antes de correr si falta la dirección pública de las fotos. También que, con dirección pública, el stack
-generado no lleva el reenvío local del emisor y que el despliegue corta si el emisor no es https. Que el
-seeder cargue los datos y que el ingreso ande por la dirección pública lo prueba la corrida contra el stack.
+desplegado suma docker-stack.publica.yml y que el despliegue corta si el emisor no es https (la regla del
+generador está en scripts/swarm/generar-stack.test.js). Que el seeder cargue los datos y que el ingreso ande por la dirección pública lo prueba la corrida contra el stack.
 """
 
 import os
@@ -20,15 +20,20 @@ import unittest
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 SEMBRAR = os.path.join(RAIZ, "scripts", "swarm", "sembrar.sh")
 DESPLEGAR = os.path.join(RAIZ, "scripts", "swarm", "desplegar.sh")
-GENERAR = os.path.join(RAIZ, "scripts", "swarm", "generar-stack.js")
 BASH = shutil.which("bash")
 CLAVE_DEMO = "clave-demo-sintetica"
 CLAVE_ADMIN = "clave-admin-sintetica"
+# Las obligatorias de demo/seeder/seeder/config.py, más la dirección de las fotos.
+VARIABLES_DEL_SEEDER = (
+    "DEMO_PASSWORD", "SEEDER_FOTOS_URL_BASE", "AUTH_ADMIN_EMAIL", "AUTH_ADMIN_PASSWORD",
+    "KC_BOOTSTRAP_ADMIN_USERNAME", "KC_BOOTSTRAP_ADMIN_PASSWORD", "POSTGRES_PASSWORD",
+    "LOGISTICA_MONGO_USER", "LOGISTICA_MONGO_PASSWORD", "LOGISTICA_MINIO_PASSWORD")
 
 DOCKER_FALSO = """#!/usr/bin/env bash
 printf '%s\\n' "$*" >> "$FAKE_LOG"
 case "$1" in
   network) [ "${FAKE_SIN_RED:-}" = 1 ] && exit 1 ;;
+  compose) echo '{"name": "donatrack", "services": {}}' ;;
   run) printf '%s|%s|%s' "$DEMO_PASSWORD" "$AUTH_ADMIN_PASSWORD" "$SEEDER_FOTOS_URL_BASE" > "$FAKE_ENV" ;;
 esac
 exit 0
@@ -95,7 +100,8 @@ class SembrarTests(ConDockerFalso):
         for texto in (self.leer(self.log), r.stdout, r.stderr):
             self.assertNotIn(CLAVE_DEMO, texto)
             self.assertNotIn(CLAVE_ADMIN, texto)
-        self.assertIn("-e DEMO_PASSWORD ", self.leer(self.log))
+        for variable in VARIABLES_DEL_SEEDER:
+            self.assertIn("-e %s " % variable, self.leer(self.log))
         self.assertEqual(self.leer(self.llego),
                          "%s|%s|https://demo.example.test:8444" % (CLAVE_DEMO, CLAVE_ADMIN))
 
@@ -127,26 +133,29 @@ class DesplegarConDireccionPublicaTests(ConDockerFalso):
         self.assertIn("https://", r.stderr)
         self.assertEqual(self.leer(self.log), "")
 
-
-@unittest.skipUnless(shutil.which("node"), "necesita node")
-class GenerarStackConDireccionPublicaTests(unittest.TestCase):
-    def entorno_del_cliente(self, publica):
-        programa = (
-            "const {generarStack} = require(process.argv[1]);"
-            "const c = {services: {'cliente-liviano': {environment:"
-            " {KEYCLOAK_LOCAL_FORWARD_TO: 'keycloak:8080', PORT: '8090'}}}};"
-            "const s = generarStack(c, {publica: process.argv[2] === 'si'}).stack;"
-            "process.stdout.write(JSON.stringify(s.services['cliente-liviano'].environment));")
-        r = subprocess.run(["node", "-e", programa, GENERAR, "si" if publica else "no"],
-                           capture_output=True, text=True, timeout=30)
+    def desplegar_en_una_copia(self, **extra):
+        # desplegar.sh escribe target/swarm/stack.json en su raíz: corre desde una copia.
+        copia = os.path.join(self.tmp, "repo", "scripts", "swarm")
+        os.makedirs(copia)
+        for nombre in ("desplegar.sh", "generar-stack.js"):
+            shutil.copy(os.path.join(RAIZ, "scripts", "swarm", nombre), copia)
+        self.escribir_env("KC_HOSTNAME=https://demo.example.test:8443\n")
+        r = self.correr(script=os.path.join(copia, "desplegar.sh"), **extra)
         self.assertEqual(r.returncode, 0, r.stderr)
-        return r.stdout
+        return [l for l in self.leer(self.log).splitlines() if l.startswith("stack deploy")]
 
-    def test_con_direccion_publica_el_cliente_no_reenvia_el_emisor(self):
-        self.assertEqual(self.entorno_del_cliente(True), '{"PORT":"8090"}')
+    @unittest.skipUnless(shutil.which("node"), "necesita node")
+    def test_con_direccion_publica_el_despliegue_suma_el_tercer_archivo(self):
+        despliegue = self.desplegar_en_una_copia(DONATRACK_PUBLICA="true")
+        self.assertEqual(len(despliegue), 1)
+        self.assertIn("-c docker-stack.override.yml -c docker-stack.publica.yml donatrack", despliegue[0])
 
-    def test_sin_ella_el_stack_queda_como_antes(self):
-        self.assertIn("keycloak:8080", self.entorno_del_cliente(False))
+    @unittest.skipUnless(shutil.which("node"), "necesita node")
+    def test_sin_ella_el_despliegue_queda_como_antes(self):
+        despliegue = self.desplegar_en_una_copia()
+        self.assertEqual(len(despliegue), 1)
+        self.assertNotIn("publica", despliegue[0])
+        self.assertTrue(despliegue[0].endswith("-c docker-stack.override.yml donatrack"), despliegue[0])
 
 
 if __name__ == "__main__":

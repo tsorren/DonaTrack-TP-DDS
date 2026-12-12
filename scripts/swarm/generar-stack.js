@@ -20,7 +20,7 @@ const CAMPOS_QUE_SWARM_RECHAZA = ['build', 'depends_on', 'container_name', 'pull
 const TEST_EN_OVERRIDE = ['postgres'];
 
 // Con dirección pública (DONATRACK_PUBLICA=true, docker-stack.publica.yml) el cliente liviano no reenvía el
-// emisor: su entrypoint corta si KEYCLOAK_LOCAL_FORWARD_TO está y el emisor no es http://localhost. Se borra
+// emisor: su entrypoint corta si KEYCLOAK_LOCAL_FORWARD_TO está y el emisor no es http://localhost ni 127.0.0.1. Se borra
 // acá porque el override no puede: `docker stack` ignora un valor vacío y deja el del compose ([VERIFIED] 11/12).
 function generarStack(compose, { publicarRabbitmq = false, publica = false } = {}) {
   const c = structuredClone(compose);

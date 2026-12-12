@@ -1,7 +1,8 @@
 # Entregables, calendario y preguntas pendientes
 
 > **Estado:** `[PROPOSED]`: el inventario es lo observado en la rama `ENTREGA_7` el 2026-12-08; el
-> calendario y las preguntas son propuestas.
+> calendario y las preguntas son propuestas. Desde el 2026-12-11 valen el
+> [calendario de la reunión](#calendario-decidido-en-la-reunión-del-2026-12-11) y el despliegue en Azure.
 
 ## Estado de los cuatro enlaces
 
@@ -32,7 +33,7 @@
 
 | Pide | Hay | Falta | Estado |
 |---|---|---|---|
-| Enlace al sitio | Despliegue en Docker Swarm (`scripts/swarm/`), usado en la defensa de la entrega 7, y una [demo pública por túnel](../testing/demo-publica-tunel.md) que depende de una PC encendida. | Decidir cuál se usa y quién lo sostiene. Si no queda prendido, la consigna permite verlo en la defensa. | Decidir |
+| Enlace al sitio | Despliegue en Docker Swarm (`scripts/swarm/`), usado en la defensa de la entrega 7, y una [demo pública por túnel](../testing/demo-publica-tunel.md) que depende de una PC encendida. | Decidido el 2026-12-11: una máquina de Azure con Docker Swarm, a cargo de Belén y Tade. Falta desplegarlo: [05-despliegue-azure.md](05-despliegue-azure.md). | En curso |
 
 ### 4. Video
 

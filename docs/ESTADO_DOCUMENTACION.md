@@ -150,7 +150,7 @@ docs/
 ├── entrega-7/
 │   └── arquitectura/diagramas/            # Borrador de componentes y despliegue en Docker Swarm (PlantUML + PNG)
 │
-├── entrega-final/                         # 🟡 Opciones para votar de la entrega final (video, diagramas, entregables, calendario)
+├── entrega-final/                         # 🟡 Entrega final: opciones de video, diagramas, entregables, calendario, casos de prueba y despliegue
 │
 └── entregas/                              # 🔒 Enunciados oficiales y diagramas entregados
     ├── README.md                          # 🟢 Matriz curricular e índice de entregas 1 a 7
