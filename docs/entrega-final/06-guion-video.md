@@ -73,8 +73,8 @@ montaje sobre la imagen fija.
       el servidor no está, las tomas `A` se graban en el entorno local con Docker Compose.
 - [ ] Alguien corrió los quince casos una vez, como ensayo, y después se volvió a cargar todo. El ensayo
       resuelve los «A confirmar» de [04](04-casos-de-prueba.md).
-- [ ] Las diez láminas están en la carpeta compartida. **Hoy no están en el repositorio:** están en la PC
-      de Tade.
+- [ ] Las diez láminas están exportadas a imagen desde una sola PC. Los originales están en
+      [`laminas/`](laminas/).
 - [ ] El archivo de tres filas de CP-09 está guardado como `donantes-cp09.csv`.
 - [ ] Hay una foto de cajas o bolsas, sin personas, para CP-12.
 - [ ] La clave de las cuentas de demo le llegó a Nico por privado, no por el grupo.
@@ -186,10 +186,24 @@ figura como «Rehacer»: si para el domingo hay uno al día, va ese.
 
 ### Láminas
 
-Las diez de [02](02-diagramas.md#lo-que-se-decidió-y-lo-que-se-hizo): `componentes-entrada`,
-`componentes-datos`, `donacion`, `donaciones-paquetes`, `donaciones-tablas`, `logistica-documentos`,
-`notificaciones-medios`, `incentivos-misiones`, `incentivos-ranking` y `despliegue`. Cada una tiene libre
-el cuadrado de arriba a la derecha, para la cámara.
+Las diez de [02](02-diagramas.md#lo-que-se-decidió-y-lo-que-se-hizo) están en [`laminas/`](laminas/). Cada
+una mide 1920 × 1080 y tiene libre el cuadrado de arriba a la derecha, para la cámara.
+
+| Lámina | Qué muestra | Imagen | Editable |
+|---|---|---|---|
+| `componentes-entrada` | El mapa: navegador, sitio, gateway, Redis, Keycloak y los cuatro servicios | [svg](laminas/componentes-entrada.svg) | [drawio](laminas/componentes-entrada.drawio) |
+| `componentes-datos` | Qué servicio usa PostgreSQL, MongoDB, RabbitMQ y MinIO | [svg](laminas/componentes-datos.svg) | [drawio](laminas/componentes-datos.drawio) |
+| `donacion` | Clases de la donación | [svg](laminas/donacion.svg) | [drawio](laminas/donacion.drawio) |
+| `donaciones-paquetes` | Los paquetes del dominio de Donaciones | [svg](laminas/donaciones-paquetes.svg) | [drawio](laminas/donaciones-paquetes.drawio) |
+| `donaciones-tablas` | Seis tablas de Donaciones | [svg](laminas/donaciones-tablas.svg) | [drawio](laminas/donaciones-tablas.drawio) |
+| `logistica-documentos` | Las colecciones `entregas` y `rutas` de Logística | [svg](laminas/logistica-documentos.svg) | [drawio](laminas/logistica-documentos.drawio) |
+| `notificaciones-medios` | Persona y sus medios de contacto | [svg](laminas/notificaciones-medios.svg) | [drawio](laminas/notificaciones-medios.drawio) |
+| `incentivos-misiones` | La jerarquía de misiones y su fábrica | [svg](laminas/incentivos-misiones.svg) | [drawio](laminas/incentivos-misiones.drawio) |
+| `incentivos-ranking` | El ranking mensual | [svg](laminas/incentivos-ranking.svg) | [drawio](laminas/incentivos-ranking.drawio) |
+| `despliegue` | Los nodos del Swarm | [svg](laminas/despliegue.svg) | [drawio](laminas/despliegue.drawio) |
+
+Los `.svg` usan la tipografía Inter y, si la PC no la tiene, Segoe UI: si una lámina se ve distinta en
+dos máquinas, es por eso. Para el montaje conviene exportarlas a imagen desde una sola PC.
 
 `despliegue` se dibujó antes de sumar el proxy HTTPS: no lo tiene. En el bloque 8 lo dice la voz.
 
@@ -828,7 +842,7 @@ Tres tomas no tienen caso: `A-17`, `B-05` y `B-08`.
 1. **Cada uno confirma su bloque.** El reparto es una propuesta.
 2. **Dónde va la cámara sobre el sitio.** Las láminas dejan libre arriba a la derecha. En el sitio, esa
    esquina tiene el menú y la campanita: en las tomas `A` la cámara tendría que ir abajo.
-3. **Cómo le llegan las láminas a quien las necesita.** Están fuera del repositorio.
+3. **Desde qué PC se exportan las láminas a imagen,** para que la tipografía salga igual en todas.
 4. **Quién graba las tomas `B`.** Las del servidor piden dos copias de cada servicio; `B-02` pide además
    un Swarm local con la seguridad apagada.
 5. **Quién saca las capturas `K` y `D`,** para que salgan todas iguales.

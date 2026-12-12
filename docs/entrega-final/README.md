@@ -21,6 +21,7 @@ abre con el enlace.
 | [03-entregables-calendario-preguntas.md](03-entregables-calendario-preguntas.md) | Estado de los cuatro enlaces, calendario hacia atrás, preguntas para el profesor y para el grupo, y las respuestas del profesor en el foro. |
 | [04-casos-de-prueba.md](04-casos-de-prueba.md) | Las pruebas preparadas para ejecutar y mostrar en el video: 15 casos sobre el sitio y 6 automáticas, con el orden de grabación y la planilla de ejecución, todavía vacía. |
 | [05-despliegue-azure.md](05-despliegue-azure.md) | Pasos para desplegar el sistema en una máquina de Azure con Docker Swarm: proxy HTTPS, volúmenes y datos de demo. Sin correr todavía en un servidor. |
+| [laminas/](laminas/) | Las diez láminas del video, en `.svg` y en `.drawio` editable. La lista está en el [guion](06-guion-video.md#láminas). |
 | [06-guion-video.md](06-guion-video.md) | El guion: la hoja de tomas para grabar la pantalla y los diez bloques con quién habla, qué se ve y qué se dice. Borrador, sin grabar y con el reparto sin confirmar. |
 
 ## Qué pide la consigna

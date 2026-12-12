@@ -157,7 +157,7 @@ docs/
 │   ├── arquitectura/diagramas/            # Borrador de componentes y despliegue en Docker Swarm (PlantUML + PNG)
 │   └── evidencia/                         # Evidencia de pruebas de E7 (O7: alertas; O5: punta a punta; S5: seguridad; I2: integración)
 │
-├── entrega-final/                         # Entrega final: opciones de video, diagramas, entregables, calendario, casos de prueba, despliegue en Azure y guion del video
+├── entrega-final/                         # Entrega final: opciones de video, diagramas, entregables, calendario, casos de prueba, despliegue en Azure, guion del video y sus diez láminas
 │
 └── entregas/                              # 🔒 Enunciados oficiales y diagramas entregados
     ├── README.md                          # 🎓 Matriz curricular e índice de entregas 1 a 7
