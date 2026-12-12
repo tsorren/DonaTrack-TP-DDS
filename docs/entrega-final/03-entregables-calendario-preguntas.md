@@ -37,7 +37,9 @@
 
 ### 4. Video
 
-Nada grabado. Las opciones están en [01-opciones-video.md](01-opciones-video.md). Falta definir dónde se sube.
+Nada grabado. Las opciones están en [01-opciones-video.md](01-opciones-video.md) y el guion, con la hoja de tomas,
+en [06-guion-video.md](06-guion-video.md) (borrador del 2026-12-11: falta que cada integrante confirme su bloque).
+Falta definir dónde se sube.
 
 ## Calendario hacia atrás
 

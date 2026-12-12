@@ -73,6 +73,9 @@ código.
 El diagrama de componentes es la pantalla de inicio. El video entra por zoom a cada servicio, lo recorre y vuelve al
 mapa. Cada capítulo abre con un material distinto.
 
+> Es la opción elegida. La tabla de abajo es la de la votación: el [guion](06-guion-video.md) la reemplaza, con un
+> bloque por persona, sin diagramas de secuencia y medido en palabras.
+
 | Escena | Qué se muestra | 30 | 20 | 15 |
 |---|---|---:|---:|---:|
 | Apertura sobre el mapa | Producto, requerimientos por actor, decisiones de arquitectura con sus alternativas y stack, señalados sobre el diagrama de componentes | 2:30 | 1:45 | 1:15 |
