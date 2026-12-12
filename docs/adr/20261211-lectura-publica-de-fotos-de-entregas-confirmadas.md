@@ -53,7 +53,8 @@ Puntajes de 1 a 5, estimados por el agente (`[INFERRED]`).
 ## Resultado de la Decisión
 
 Se elige **A**, aunque B puntúa apenas mejor: el stack con el que se graba y se prueba la demo es el
-de preprod, el único donde B no muestra fotos. Lo aprobó el usuario el 2026-12-11; el alcance reducido, el 2026-12-12.
+de preprod (y el Swarm local que sale de él), donde B no muestra fotos. Lo aprobó el usuario el
+2026-12-11; el alcance reducido, el 2026-12-12.
 
 1. **Cliente liviano** suma `GET /fotos/{entrega}/{foto}`, sin sesión: le pide la foto a Logística
    por la ruta estable de SPEC-12, sigue la redirección desde adentro de la red y devuelve la imagen
