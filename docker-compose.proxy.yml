@@ -1,14 +1,16 @@
 # Proxy HTTPS del stack de Docker Swarm con dirección pública (scripts/swarm/README.md,
 # ADR 20261211-proxy-https-y-volumenes-en-el-despliegue-publico-de-swarm).
 # Proyecto aparte, como docker-compose.tunel.yml: un contenedor suelto que entra a la red del stack, que es
-# attachable. No va dentro del stack porque docker-stack.override.yml no admite servicios que no estén en
-# docker-compose.preprod.yml.
+# attachable. No va dentro del stack por dos motivos: [INFERRED] un puerto publicado por Swarm pasa por su
+# malla de entrada, que le cambia la dirección de origen al visitante, y el gateway limita pedidos por esa
+# dirección; y así el proxy se levanta, se baja o se cambia sin redesplegar el stack.
 #
 #   docker compose --env-file .env.publica -f docker-compose.proxy.yml up -d     # con el stack ya desplegado
 #
 # PUBLICA_HOST es el nombre público del servidor, sin esquema ni puerto. El proxy también lleva ese nombre
 # como alias en la red del stack: así el cliente liviano llega a Keycloak por KC_HOSTNAME sin salir a internet.
-# [PROPOSED] Sin probar en un servidor: validado con `caddy validate` y `docker compose config`.
+# PROXY_OPCIONES (opcional) es una opción global de Caddy, por ejemplo "email <correo>" (scripts/swarm/README.md).
+# [PROPOSED] Sin probar en un servidor: validado con `caddy validate`, `docker compose config` y una prueba local.
 name: donatrack-proxy
 
 services:

@@ -63,7 +63,9 @@ Datos:
 Se eligen **P1** y **V1**.
 
 1. **Proxy.** `docker-compose.proxy.yml` levanta Caddy (`caddy:2.10-alpine`) como proyecto aparte, unido
-   a la red del stack, que es *attachable*. `scripts/swarm/Caddyfile` define cuatro orígenes sobre el
+   a la red del stack, que es *attachable*. Queda fuera del stack: `[INFERRED]` un puerto publicado por
+   Swarm pasa por su malla de entrada, que cambia la dirección de origen del visitante, y el gateway
+   limita pedidos por esa dirección. `scripts/swarm/Caddyfile` define cuatro orígenes sobre el
    nombre público de la máquina, uno por cada cosa que abre el navegador:
 
    | Puerto | Va a | Para qué |
@@ -113,7 +115,12 @@ bases.
 - `[INFERRED]` Con volumen, un PostgreSQL cortado a mitad de su primera inicialización puede quedar a
   medio crear. La guía de Swarm registra ese corte con un disco lento; por eso los pasos de Azure piden
   medir el disco antes.
-- El certificado depende de que la autoridad lo emita para el nombre de la máquina. No se probó.
+- El certificado depende de que la autoridad lo emita para el nombre de la máquina. No se probó. Let's
+  Encrypt da hasta 50 certificados por semana por dominio registrado
+  ([límites](https://letsencrypt.org/docs/rate-limits/)); `[INFERRED]` el nombre regional de Azure cuenta
+  dentro de `azure.com`, que comparten todos sus clientes. Si falla, Caddy prueba con ZeroSSL. Si
+  ninguna lo emite, queda apuntar a la máquina un nombre de otro dominio.
+- Bajar el stack pide bajar antes el proxy: la red no se borra con un contenedor enganchado.
 
 ## Validación
 
@@ -122,6 +129,8 @@ bases.
   stack y certificados locales: cada puerto llega a su servicio; el 8444 responde `404` a todo lo que no
   es una foto de recepción; el 80 redirige a HTTPS; y un contenedor de un servicio de la red llega al
   proxy por el nombre público.
+- `[VERIFIED]` (2026-12-11) En la misma prueba, el proxy reemplaza un `X-Forwarded-For` inventado por
+  quien pide: al servicio le llega la dirección desde la que se conectó.
 - `[VERIFIED]` (2026-12-11) `docker stack config` combina los tres archivos: cada servicio recibe su
   dirección pública y PostgreSQL, MongoDB y MinIO suman su volumen a los montajes que ya tenían.
 - `[VERIFIED]` (2026-12-11) `docker stack config` ignora un valor vacío en un override: por eso

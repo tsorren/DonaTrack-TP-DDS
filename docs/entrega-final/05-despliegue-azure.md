@@ -12,7 +12,7 @@ Azure con el plan de estudiantes, y el sistema en Docker Swarm con dos réplicas
 |---|---|---|
 | Qué da el HTTPS | Caddy, como proxy delante del sistema. Pide el certificado solo. | `docker-compose.proxy.yml` y [su registro de decisión](../adr/20261211-proxy-https-y-volumenes-en-el-despliegue-publico-de-swarm.md), que queda propuesto |
 | Los datos | Con volumen para PostgreSQL, MongoDB y MinIO: un reinicio no borra las cuentas ni los datos. | `docker-stack.publica.yml` |
-| Las fotos de recepción | Se corrige en el código, en un cambio aparte. | Ver [Fotos de recepción](#fotos-de-recepción) |
+| Las fotos de recepción | Se corrige en el código, en otra rama: `E7_fotos_recepcion_publicas`. | Ver [Fotos de recepción](#fotos-de-recepción) |
 
 ## 1. La máquina
 
@@ -29,7 +29,7 @@ Azure con el plan de estudiantes, y el sistema en Docker Swarm con dos réplicas
 ## 2. Preparar la máquina
 
 ```bash
-git clone <repositorio> && cd DonaTrack-TP-DDS && git switch <rama a entregar>
+git clone <repositorio> && cd DonaTrack-TP-DDS && git switch <rama a entregar>   # con esta rama y la de las fotos ya integradas
 docker swarm init
 docker run --rm --entrypoint sh postgres:16-alpine -c 'pg_test_fsync -s 2 -f /var/lib/postgresql/data/f | head -12'
 mvn clean package -DskipTests
@@ -56,6 +56,7 @@ CLIENTE_LIVIANO_BASE_URL=https://$NOMBRE
 KC_HOSTNAME=https://$NOMBRE:8443
 PUBLICA_URL_MINIO=https://$NOMBRE:9443
 PUBLICA_URL_GATEWAY=https://$NOMBRE:8444
+PROXY_OPCIONES="email <correo del grupo>"
 DEMO_PASSWORD=$(openssl rand -hex 8)
 EOF
 ```
@@ -63,6 +64,7 @@ EOF
 - `DEMO_PASSWORD` es la clave común de las cuentas de la demo. La de administración es
   `AUTH_ADMIN_PASSWORD`. Las dos quedan en `.env.publica`: se le pasan a quien graba por un canal
   privado, nunca por el repositorio.
+- `PROXY_OPCIONES` lleva el correo con el que el proxy pide el certificado. Va entre comillas.
 - El nombre tiene que estar bien **antes** del primer despliegue: Keycloak guarda las direcciones al
   crear la base. Para cambiarlo hay que [empezar de cero](#6-antes-de-grabar-y-si-algo-se-cae).
 
@@ -87,7 +89,8 @@ ENV_FILE=.env.publica scripts/swarm/sembrar.sh
 ## 5. Comprobar
 
 1. El proxy consiguió el certificado: `docker compose -f docker-compose.proxy.yml logs proxy` no muestra
-   errores y `https://<nombre>` abre sin aviso del navegador.
+   errores y `https://<nombre>` abre sin aviso del navegador. Si no lo consigue, ver
+   [Si el certificado no sale](#si-el-certificado-no-sale).
 2. Desde adentro de la red, Keycloak responde por su dirección pública. Tiene que dar `200`:
 
    ```bash
@@ -106,14 +109,17 @@ El tablero de Grafana no sale a internet. Para verlo desde una PC del grupo:
 
 - **Otro camión en la calle**, sin borrar nada (hasta dos veces):
   `ENV_FILE=.env.publica scripts/swarm/sembrar.sh vivo`
-- **Si la máquina se reinició:** Swarm y el proxy vuelven solos, con los datos. Repetir el paso 5.
+- **Si la máquina se reinició:** los datos están en los volúmenes. Mirar con `docker ps` que el proxy esté
+  arriba; si no, levantarlo con la segunda línea del paso 4. Después, repetir el paso 5.
 - **Empezar de cero** (otra carga de datos, o cambió el nombre público):
 
   ```bash
+  docker compose --env-file .env.publica -f docker-compose.proxy.yml down   # sin -v: conserva el certificado
   docker stack rm donatrack
   # esperar a que `docker ps` no muestre contenedores del sistema
   docker volume rm donatrack_datos_postgres donatrack_datos_mongodb donatrack_datos_minio
   DONATRACK_PUBLICA=true DONATRACK_REPLICAS=2 ENV_FILE=.env.publica scripts/swarm/desplegar.sh
+  docker compose --env-file .env.publica -f docker-compose.proxy.yml up -d
   ENV_FILE=.env.publica scripts/swarm/sembrar.sh
   ```
 
@@ -123,20 +129,38 @@ El tablero de Grafana no sale a internet. Para verlo desde una PC del grupo:
 - **Plan B para la grabación:** el entorno local con Docker Compose y el mismo cargador de datos, que
   es el camino ya probado. Está en [04-casos-de-prueba.md](04-casos-de-prueba.md#datos-de-demo).
 
+## Si el certificado no sale
+
+El proxy prueba primero con Let's Encrypt y después con ZeroSSL
+([documentación de Caddy](https://caddyserver.com/docs/automatic-https)). `[INFERRED]` El nombre de Azure
+comparte el cupo semanal de Let's Encrypt con todos los que usan `azure.com`, así que puede fallar sin
+que haya nada mal en la máquina.
+
+1. Leer el motivo: `docker compose -f docker-compose.proxy.yml logs proxy | grep -i error`.
+2. Si dice que no pudo validar el nombre: revisar que el 80 y el 443 estén abiertos y que el nombre
+   apunte a la máquina.
+3. Si dice que se pasó de un límite: esperar a que pruebe con la otra autoridad. Lo reintenta solo.
+4. Si ninguna lo emite: apuntar a la IP un nombre de otro dominio, cambiar el nombre en `.env.publica`
+   y [empezar de cero](#6-antes-de-grabar-y-si-algo-se-cae).
+
+Sin certificado válido el ingreso no anda: el sitio le habla a Keycloak por HTTPS.
+
 ## Fotos de recepción
 
-`[OBSERVED]` Las fotos que sube la organización al confirmar una entrega se ven en las páginas
-públicas, pero el servicio de Logística pide sesión para servirlas. Con la seguridad encendida, que es
-como viene Swarm, el navegador recibe un error y la foto no aparece. La corrección va en un cambio
-aparte, sobre el código del gateway y de Logística: hasta que ese cambio esté en la rama que se
-despliega, esas fotos no se ven. Las demás fotos no dependen de eso.
+`[OBSERVED]` Las fotos que sube la organización al confirmar una entrega se ven en la portada y en los
+historiales, pero el servicio de Logística pedía sesión para servirlas. Con la seguridad encendida, que
+es como viene Swarm, el navegador recibía un error y la foto no aparecía.
+
+La corrección está en la rama `E7_fotos_recepcion_publicas`: la foto de una entrega confirmada se ve sin
+sesión, y la de una sin confirmar sigue siendo de su organización. Hasta que esa rama esté integrada en
+la que se despliega, esas fotos no se ven. Las demás no dependen de eso.
 
 ## Qué está verificado y qué no
 
 | Qué | Cómo |
 |---|---|
 | Los tres archivos del despliegue se combinan: cada servicio recibe su dirección pública y las tres bases, su volumen | `[VERIFIED]` `docker stack config`, 2026-12-11 |
-| El proxy reparte bien: cada puerto a su servicio, del gateway solo las fotos, y el nombre público llega también desde adentro de la red | `[VERIFIED]` Prueba local en Swarm con cuatro servicios de mentira y certificados locales, 2026-12-11 |
+| El proxy reparte bien: cada puerto a su servicio, del gateway solo las fotos, el nombre público llega también desde adentro de la red y una dirección de visitante inventada no pasa | `[VERIFIED]` Prueba local en Swarm con cuatro servicios de mentira y certificados locales, 2026-12-11 |
 | El cargador entra a la red del despliegue, recibe las claves por variable y corta si falta la dirección de las fotos | `[VERIFIED]` Pruebas con un Docker simulado (`scripts/tests/test_swarm_publica.py`) |
 | El certificado de una autoridad pública para el nombre de Azure | Sin probar |
 | El sistema real detrás del proxy, el ingreso de punta a punta y el cargador contra un despliegue real | Sin probar. `[DOCUMENTED]` Con Docker Compose y túneles hay una receta, usada en la demo del 2026-11-12 |

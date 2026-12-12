@@ -141,7 +141,13 @@ abre cuatro orígenes sobre ese nombre:
 | 9443 | `minio:9000` | `PUBLICA_URL_MINIO=https://<nombre>:9443` |
 | 8444 | `api-gateway:8086`, solo `GET /api/entregas/{id}/fotos/{fotoId}` | `PUBLICA_URL_GATEWAY=https://<nombre>:8444` |
 
-- El certificado lo pide Caddy solo: los puertos 80 y 443 tienen que llegar desde internet.
+- El certificado lo pide Caddy solo: los puertos 80 y 443 tienen que llegar desde internet. Prueba primero
+  con Let's Encrypt y, si falla, con ZeroSSL ([documentación de Caddy](https://caddyserver.com/docs/automatic-https)).
+  `PROXY_OPCIONES="email <correo>"` en el `.env` le pasa el correo que Caddy recomienda cargar; va entre
+  comillas porque los scripts leen el `.env` con el shell.
+- `[VERIFIED]` (11/12) El proxy pisa el `X-Forwarded-For` que mande el visitante con la dirección desde la
+  que se conectó. `[OBSERVED]` El gateway confía en ese encabezado cuando el pedido le llega de una red
+  privada (`GATEWAY_LIMITE_PROXIES_CONFIABLES`), así que su límite de pedidos cuenta por visitante.
 - El proxy lleva `PUBLICA_HOST` como alias en la red del stack: el cliente liviano llega a Keycloak por
   `KC_HOSTNAME` sin salir a internet.
 - Del gateway sale una sola ruta. El resto de la API sigue sin publicarse.
@@ -169,9 +175,13 @@ Con `DONATRACK_PUBLICA=true`, PostgreSQL, MongoDB y MinIO guardan en `donatrack_
 RabbitMQ sigue sin volumen. Para empezar de cero (otra carga de datos, u otras direcciones públicas):
 
 ```bash
+docker compose --env-file .env.publica -f docker-compose.proxy.yml down   # sin -v: conserva el certificado
 docker stack rm donatrack          # y esperar a que no queden contenedores
 docker volume rm donatrack_datos_postgres donatrack_datos_mongodb donatrack_datos_minio
 ```
+
+El proxy se baja primero: `[VERIFIED]` (11/12, en la prueba local) la red del stack no se borra mientras
+tenga un contenedor enganchado. Después de desplegar de nuevo, se levanta otra vez.
 
 ## Cadena JWT encendida (S3)
 
