@@ -163,6 +163,8 @@
        vigentes, sin filtrar. Con ?abrir=<clave>, su plegable abierto. */-->
 <li th:fragment="organizacion(e)" class="tarjeta" data-v="organizacion"
     th:with="cuantos=${#lists.size(e.pedidos)},
+             aLaVista=2,
+             resto=${#lists.size(e.pedidos) - 2},
              delMes=${e.cubiertas == null ? 0 : e.cubiertas + vigentes[e.clave]},
              ya=${yaDonadas != null and #lists.contains(yaDonadas, e.clave)},
              conMision=${e.mision != null and e.mision != ''},
@@ -175,8 +177,9 @@
     <span th:replace="~{publico-entidades :: chips(${e.pedidos})}"></span>
   </div>
 
-  <ul class="necesidades" role="list" th:aria-label="|Lo que pide ${e.nombre}|">
-    <th:block th:each="p, vuelta : ${e.pedidos}" th:if="${vuelta.index < 1}">
+  <ul class="necesidades" role="list" th:aria-label="|Lo que pide ${e.nombre}|"
+      th:attr="data-tamano=${cuantos > 1} ? 'chico' : null">
+    <th:block th:each="p, vuelta : ${e.pedidos}" th:if="${vuelta.index < aLaVista}">
       <li th:replace="~{publico-entidades :: necesidad(${p})}"></li>
     </th:block>
   </ul>
@@ -192,12 +195,13 @@
     <p th:if="${ya}"><a href="/donante-donaciones" th:href="@{/donante-donaciones}">Ver tus donaciones</a></p>
   </div>
 
-  <!--/* El resto, en el lugar y sin JavaScript (details). Un solo rótulo: cuántas necesidades más
+  <!--/* A la vista van hasta dos necesidades (2026-12-11), apretadas para que el renglón no crezca.
+         El resto, en el lugar y sin JavaScript (details). Un solo rótulo: cuántas necesidades más
          hay o, si no hay más, «Ver su misión» («Ver más», si solo queda la emergencia). */-->
-  <details th:if="${cuantos > 1 or conMision or conEmergencia}" class="plegable" data-v="mas"
+  <details th:if="${resto > 0 or conMision or conEmergencia}" class="plegable" data-v="mas"
            th:open="${param.abrir != null and param.abrir[0] == e.clave}">
     <summary><span class="plegable-ver"><th:block
-        th:text="${cuantos == 2} ? 'Ver 1 necesidad más' : (${cuantos > 2} ? |Ver ${cuantos - 1} necesidades más| : (${conMision} ? 'Ver su misión' : 'Ver más'))">Ver
+        th:text="${resto == 1} ? 'Ver 1 necesidad más' : (${resto > 1} ? |Ver ${resto} necesidades más| : (${conMision} ? 'Ver su misión' : 'Ver más'))">Ver
       4 necesidades más</th:block><span class="solo-lectores" th:text="| de ${e.nombre}|"> de Comedor Barrio
       Ejemplo</span></span></summary>
     <div class="plegable-cuerpo">
@@ -205,8 +209,8 @@
         personas del barrio.</p>
       <p th:if="${conEmergencia}"><b data-tono="error">Emergencia:</b> <th:block th:text="${e.emergencia}">El 3 de
         octubre un temporal tiró abajo casas enteras del barrio.</th:block></p>
-      <ul th:if="${cuantos > 1}" class="necesidades" role="list" th:aria-label="|Más necesidades de ${e.nombre}|">
-        <th:block th:each="p, vuelta : ${e.pedidos}" th:if="${vuelta.index >= 1}">
+      <ul th:if="${resto > 0}" class="necesidades" role="list" th:aria-label="|Más necesidades de ${e.nombre}|">
+        <th:block th:each="p, vuelta : ${e.pedidos}" th:if="${vuelta.index >= aLaVista}">
           <li th:replace="~{publico-entidades :: necesidad(${p})}"></li>
         </th:block>
       </ul>

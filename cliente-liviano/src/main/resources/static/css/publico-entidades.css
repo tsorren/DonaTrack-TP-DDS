@@ -40,7 +40,9 @@
   overflow-wrap: anywhere;
 }
 
-/* En el renglón, la necesidad a la vista va en una columna; las del plegable, como en el catálogo. */
+/* En el renglón, las necesidades a la vista (hasta dos) van en una columna; las del plegable,
+   como en el catálogo. Con dos van apretadas (necesidad.css, data-tamano="chico") para que entren
+   en el alto del nombre con sus categorías: el renglón no crece. */
 [data-v="organizacion"] > .necesidades {
   grid-template-columns: minmax(0, 1fr);
 }

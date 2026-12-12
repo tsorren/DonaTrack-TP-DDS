@@ -201,7 +201,7 @@ class PublicoEntidadesControllerTest {
     String pagina =
         mvc.perform(get("/publico-entidades"))
             .andExpect(status().isOk())
-            .andExpect(content().string(containsString("Ver 2 necesidades más")))
+            .andExpect(content().string(containsString("Ver 1 necesidad más")))
             .andExpect(
                 content()
                     .string(
@@ -215,7 +215,9 @@ class PublicoEntidadesControllerTest {
     assertTrue(plegable > 0, "el plegable del comedor");
     assertEquals(plegable, pagina.lastIndexOf("<details class=\"plegable\" data-v=\"mas\""));
     assertTrue(pagina.indexOf("<b>Arroz</b>") < plegable, "la primera necesidad, a la vista");
-    assertTrue(pagina.indexOf("<b>Fideos</b>") > plegable, "la segunda, plegada");
+    assertTrue(pagina.indexOf("<b>Fideos</b>") < plegable, "la segunda, también a la vista");
+    assertTrue(pagina.indexOf("data-tamano=\"chico\"") < plegable, "las dos van apretadas");
+    assertTrue(pagina.indexOf("<b>Camperas</b>") > plegable, "la tercera, plegada");
     assertTrue(
         pagina.indexOf("Damos el almuerzo a 120 personas.") > plegable, "la misión, plegada");
     assertTrue(pagina.indexOf("<b>Frazadas</b>") > plegable, "la parroquia va después");
