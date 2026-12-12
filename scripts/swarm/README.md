@@ -151,6 +151,9 @@ abre cuatro orígenes sobre ese nombre:
 - El proxy lleva `PUBLICA_HOST` como alias en la red del stack: el cliente liviano llega a Keycloak por
   `KC_HOSTNAME` sin salir a internet.
 - Del gateway sale una sola ruta. El resto de la API sigue sin publicarse.
+- MinIO queda alcanzable por el 9443 con cualquier método: `[OBSERVED]` el navegador sube las fotos de
+  los bienes directo al almacenamiento, con una URL firmada. Los buckets son privados y la clave raíz es
+  `LOGISTICA_MINIO_PASSWORD`. El proxy responde `404` a `/minio/*` (administración y salud).
 - La consola de administración de Keycloak queda alcanzable por el 8443, con la clave de
   `KC_BOOTSTRAP_ADMIN_PASSWORD`.
 - En el firewall del servidor se abren 80, 443, 8443, 9443 y 8444. Los que publica Swarm (8090, 8180 y
@@ -158,11 +161,23 @@ abre cuatro orígenes sobre ese nombre:
 
 `[VERIFIED]` (11/12) Prueba local en Swarm con cuatro servicios de mentira y `PROXY_OPCIONES=local_certs`:
 cada puerto llega a su servicio, el 8444 da `404` a lo que no es el `GET` de una foto, el 80 redirige y un contenedor de
-la red llega al proxy por el nombre público. Para repetirla en una PC, sin nombre público:
+la red llega al proxy por el nombre público. Para repetirla en una PC con Swarm activo, sin nombre público
+y sin el stack desplegado:
 
 ```bash
-PUBLICA_HOST=proxy.prueba.test PROXY_OPCIONES=local_certs docker compose -f docker-compose.proxy.yml up -d
-curl -k --resolve proxy.prueba.test:443:127.0.0.1 https://proxy.prueba.test/
+red=pruebaproxy_preprod-network; nombre=proxy.prueba.test
+docker network create -d overlay --attachable $red
+for par in cliente-liviano:8090 keycloak:8080 minio:9000 api-gateway:8086; do
+  docker service create -q --name ${par%%:*} --network $red caddy:2.10-alpine \
+    caddy respond --listen :${par##*:} "soy ${par%%:*}"
+done
+STACK=pruebaproxy PUBLICA_HOST=$nombre PROXY_OPCIONES=local_certs docker compose -f docker-compose.proxy.yml up -d
+pedir() { curl -sk --resolve $nombre:$1:127.0.0.1 -o /dev/null -w "$1 $3 $2 -> %{http_code}\n" -X $3 https://$nombre:$1$2; }
+pedir 443 / GET; pedir 8443 /realms/donatrack GET; pedir 9443 /bucket/foto.jpg PUT; pedir 9443 /minio/admin/v3/info GET
+pedir 8444 /api/entregas/a/fotos/b GET; pedir 8444 /api/entregas/a/fotos/b POST; pedir 8444 /api/personas GET
+# Esperado: 200, 200, 200, 404, 200, 404, 404. Para desarmarla:
+STACK=pruebaproxy PUBLICA_HOST=$nombre docker compose -f docker-compose.proxy.yml down -v
+docker service rm cliente-liviano keycloak minio api-gateway && docker network rm $red
 ```
 
 ### Los datos

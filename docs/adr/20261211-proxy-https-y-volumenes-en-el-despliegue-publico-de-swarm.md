@@ -72,7 +72,7 @@ Se eligen **P1** y **V1**.
    |---|---|---|
    | 443 | `cliente-liviano:8090` | El sitio |
    | 8443 | `keycloak:8080` | Ingreso, registro y emisor de los tokens |
-   | 9443 | `minio:9000` | Fotos con URL firmada |
+   | 9443 | `minio:9000`, menos `/minio/*` | Fotos con URL firmada, para leer y para subir |
    | 8444 | `api-gateway:8086`, solo `GET /api/entregas/{id}/fotos/{fotoId}`; el resto, `404` | Fotos de recepción |
 
    El 80 queda para el pedido del certificado y para redirigir a HTTPS.
@@ -109,6 +109,8 @@ bases.
 
 - Una imagen nueva (`caddy`) y un contenedor fuera del stack: Swarm no lo vigila ni lo replica. Lo
   reinicia Docker (`restart: unless-stopped`).
+- MinIO queda alcanzable por el 9443 con cualquier método, porque el navegador sube fotos con una URL
+  firmada. Lo protegen los buckets privados y la clave raíz; el proxy no deja pasar `/minio/*`.
 - La consola y la API de administración de Keycloak quedan alcanzables por el 8443, protegidas por la
   clave de `KC_BOOTSTRAP_ADMIN_PASSWORD`, igual que con los túneles.
 - Con volúmenes, empezar de cero pide borrarlos a mano. Cambiar las direcciones públicas también: el

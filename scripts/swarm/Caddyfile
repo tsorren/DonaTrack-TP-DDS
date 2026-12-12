@@ -22,7 +22,11 @@
 }
 
 # Fotos con URL firmada (PUBLICA_URL_MINIO=https://PUBLICA_HOST:9443). El Host llega tal cual: es parte de la firma.
+# Pasa con cualquier método: el navegador también sube fotos con una URL firmada. Lo que no sale es
+# /minio/* (administración y salud de MinIO).
 {$PUBLICA_HOST}:9443 {
+	@interno path /minio/*
+	respond @interno 404
 	reverse_proxy minio:9000
 }
 
