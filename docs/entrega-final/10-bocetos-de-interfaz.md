@@ -32,62 +32,47 @@ el público, quien dona y la organización; y el galpón, más denso, para la ad
 
 Doce pantallas del sitio, a 1280 px. Son capturas automáticas del 2026-11-25, con datos de ejemplo y
 sin conexión: por eso los mapas salen sin el fondo de calles. Las 109 capturas de esa tanda, también a
-360 px, están en [`evidencia/guia-resto/hoja/img/`](../interfaz/evidencia/guia-resto/hoja/img/).
+360 px, están en [`evidencia/guia-resto/hoja/img/`](../interfaz/evidencia/guia-resto/hoja/img/). En el PDF de
+la carpeta, las pantallas largas se ven hasta donde entra la hoja.
 
-### Visitante
 
-**Portada.** La última entrega confirmada y cómo funciona, antes de pedir nada.
-
+**Visitante: portada.** La última entrega confirmada y cómo funciona, antes de pedir nada.
 ![Portada del sitio](../interfaz/evidencia/guia-resto/hoja/img/publico-portada-1280.jpg)
 
-**Entregas realizadas.**
-
+**Visitante: entregas realizadas.**
 ![Listado público de entregas confirmadas](../interfaz/evidencia/guia-resto/hoja/img/publico-donaciones-1280.jpg)
 
-**Mapa de entregas.**
-
+**Visitante: mapa de entregas.**
 ![Mapa público de entregas](../interfaz/evidencia/guia-resto/hoja/img/publico-mapa-1280.jpg)
 
-**Organizaciones y necesidades.**
-
+**Visitante: organizaciones y necesidades.**
 ![Organizaciones y lo que necesitan](../interfaz/evidencia/guia-resto/hoja/img/publico-entidades-1280.jpg)
 
-### Donante
 
-**Inicio.**
-
+**Donante: inicio.**
 ![Inicio de quien dona](../interfaz/evidencia/guia-resto/hoja/img/donante-inicio-cuenta-persona-1280.jpg)
 
-**Misiones e insignias.**
-
+**Donante: misiones e insignias.**
 ![Misiones e insignias del donante](../interfaz/evidencia/guia-resto/hoja/img/donante-misiones-cuenta-persona-1280.jpg)
 
-**Seguir una entrega.** El mapa con el camión y, al lado, el mismo recorrido paso a paso.
-
+**Donante: seguir una entrega.** El mapa con el camión y, al lado, el mismo recorrido paso a paso.
 ![Seguimiento de una donación en camino](../interfaz/evidencia/guia-resto/hoja/img/donante-seguimiento-cuenta-persona-1280.jpg)
 
-### Organización
 
-**Inicio.**
-
+**Organización: inicio.**
 ![Inicio de la organización](../interfaz/evidencia/guia-resto/hoja/img/entidad-inicio-1280.jpg)
 
-**Confirmar la recepción.** Las fotos y el número de remito.
-
+**Organización: confirmar la recepción.** Las fotos y el número de remito.
 ![Formulario para confirmar una recepción](../interfaz/evidencia/guia-resto/hoja/img/entidad-seguimiento-confirmar-1280.jpg)
 
-### Administración
 
-**Inicio.** Lo que hay por decidir y cómo está todo.
-
+**Administración: inicio.** Lo que hay por decidir y cómo está todo.
 ![Inicio de la administración](../interfaz/evidencia/guia-resto/hoja/img/admin-inicio-1280.jpg)
 
-**Asignaciones.**
-
+**Administración: asignaciones.**
 ![Propuestas de asignación](../interfaz/evidencia/guia-resto/hoja/img/admin-asignaciones-1280.jpg)
 
-**Importación de donantes.** El resultado de un archivo ya procesado.
-
+**Administración: importación de donantes.** El resultado de un archivo ya procesado.
 ![Resultado de importar donantes desde un archivo](../interfaz/evidencia/guia-resto/hoja/img/admin-donantes-importado-1280.jpg)
 
 ## Qué cambió del boceto al sitio

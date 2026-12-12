@@ -179,6 +179,8 @@ El repositorio cuenta con dos scripts orquestadores en Bash diseñados para auto
 | Casos de uso | [`07-casos-de-uso.md`](docs/entrega-final/07-casos-de-uso.md) |
 | Diagramas de clases, datos, componentes y despliegue | [`02-diagramas.md`](docs/entrega-final/02-diagramas.md) |
 | Decisiones de diseño | [`08-decisiones-de-diseno.md`](docs/entrega-final/08-decisiones-de-diseno.md) |
+| Documentación de la API | [`09-documentacion-de-la-api.md`](docs/entrega-final/09-documentacion-de-la-api.md) |
+| Bocetos de interfaz | [`10-bocetos-de-interfaz.md`](docs/entrega-final/10-bocetos-de-interfaz.md) |
 | Casos de prueba | [`04-casos-de-prueba.md`](docs/entrega-final/04-casos-de-prueba.md) |
 | Despliegue público | [`05-despliegue-azure.md`](docs/entrega-final/05-despliegue-azure.md) |
 | Datos de demostración | [`docs/testing/demo-seeder.md`](docs/testing/demo-seeder.md) |

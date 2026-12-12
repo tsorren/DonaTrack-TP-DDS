@@ -175,7 +175,7 @@ Rutas desde la raíz del repositorio, en la rama `ENTREGA_7`. `…` abrevia `src
 |---|---|---|---|
 | `D-01` | `docs/adr/20261028-base-de-datos-por-servicio-en-el-mismo-motor-postgresql.md` | La tabla de alternativas | 0 |
 | `D-02` | `docs/arquitectura/contratos/openapi-logistica.yaml`, y el [mapa del sitio](../interfaz/mapa-del-sitio.md) | Una operación del contrato; el mapa entero | 1 |
-| `D-03` | Las dos láminas de [casos de uso](07-casos-de-uso.md): `laminas/casos-de-uso-1.svg` y `laminas/casos-de-uso-2.svg` | Enteras, una después de la otra | 3 |
+| `D-03` | Las dos láminas de [casos de uso](07-casos-de-uso.md): `laminas/casos-de-uso-1.png` y `laminas/casos-de-uso-2.png` | Enteras, una después de la otra | 3 |
 | `D-04` | `docs/arquitectura/diagramas/donaciones/png/`, el diagrama completo de clases | Entero, sin zoom | 3 |
 | `D-05` | `docs/adr/logistica-service/20260630-manejo-de-transiciones-y-ciclo-de-vida-de-entrega.md` | Las alternativas | 5 |
 | `D-06` | La planilla de [04](04-casos-de-prueba.md#planilla-de-ejecución), ya completa | Entera | 9 |

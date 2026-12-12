@@ -21,8 +21,13 @@ abre con el enlace.
 | [03-entregables-calendario-preguntas.md](03-entregables-calendario-preguntas.md) | Estado de los cuatro enlaces, calendario hacia atrás, preguntas para el profesor y para el grupo, y las respuestas del profesor en el foro. |
 | [04-casos-de-prueba.md](04-casos-de-prueba.md) | Las pruebas preparadas para ejecutar y mostrar en el video: 15 casos sobre el sitio y 6 automáticas, con el orden de grabación y la planilla de ejecución, todavía vacía. |
 | [05-despliegue-azure.md](05-despliegue-azure.md) | Pasos para desplegar el sistema en una máquina de Azure con Docker Swarm: proxy HTTPS, volúmenes y datos de demo. Sin correr todavía en un servidor. |
-| [laminas/](laminas/) | Las diez láminas del video, en `.svg` y en `.drawio` editable. La lista está en el [guion](06-guion-video.md#láminas). |
+| [laminas/](laminas/) | Las diez láminas del video, en `.svg` y en `.drawio` editable, y los dos diagramas de casos de uso, en `.svg` y `.png`. La lista de las del video está en el [guion](06-guion-video.md#láminas). |
 | [06-guion-video.md](06-guion-video.md) | El guion: la hoja de tomas para grabar la pantalla y los diez bloques con quién habla, qué se ve y qué se dice. Borrador, sin grabar y con el reparto sin confirmar. |
+| [07-casos-de-uso.md](07-casos-de-uso.md) | El modelo de casos de uso al día: cinco actores, dos diagramas y la tabla de cada caso con su requerimiento, su pantalla y su prueba. |
+| [08-decisiones-de-diseno.md](08-decisiones-de-diseno.md) | Las doce decisiones de diseño principales: qué se eligió, qué se descartó, por qué, qué cuesta y si está en el código. |
+| [09-documentacion-de-la-api.md](09-documentacion-de-la-api.md) | Dónde está cada parte de la documentación de la API (REST, GraphQL, mensajes y permisos) y cómo leerla. |
+| [10-bocetos-de-interfaz.md](10-bocetos-de-interfaz.md) | Los bocetos de la entrega 1, la guía de estilo y doce capturas del sitio construido. |
+| [11-indice-de-la-carpeta.md](11-indice-de-la-carpeta.md) | El índice que va dentro de la carpeta de Drive. La carpeta se arma con `node scripts/armar-carpeta-entrega.mjs <salida>`. |
 
 ## Qué pide la consigna
 

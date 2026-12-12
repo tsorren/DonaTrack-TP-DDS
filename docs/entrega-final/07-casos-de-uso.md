@@ -20,7 +20,7 @@ esa tabla tienen un caso.
 
 ## Visitante y donante
 
-![Casos de uso del visitante, el usuario con cuenta y el donante](laminas/casos-de-uso-1.svg)
+![Casos de uso del visitante, el usuario con cuenta y el donante](laminas/casos-de-uso-1.png)
 
 | Caso de uso | Actor | Requerimiento | Pantalla | Prueba |
 |---|---|---|---|---|
@@ -43,7 +43,7 @@ solo para el donante que es una persona; una empresa no las ve.
 
 ## Organización y administración
 
-![Casos de uso de la organización y el administrador](laminas/casos-de-uso-2.svg)
+![Casos de uso de la organización y el administrador](laminas/casos-de-uso-2.png)
 
 | Caso de uso | Actor | Requerimiento | Pantalla | Prueba |
 |---|---|---|---|---|
@@ -91,4 +91,5 @@ Los diagramas muestran lo que hace una persona en el sitio. No muestran lo que e
 Con el mismo generador de las [láminas del video](06-guion-video.md#láminas): las posiciones se escriben
 a mano y un programa revisa que ninguna línea cruce un caso y que cada texto entre en su elipse. Otro
 compara los casos con la tabla de requerimientos: `22 de 22 requerimientos con caso de uso`. El
-generador no está en el repositorio. Estas dos láminas no tienen versión editable en draw.io.
+generador no está en el repositorio. De cada lámina hay un PNG y un SVG en [`laminas/`](laminas/); estas
+dos no tienen versión editable en draw.io.

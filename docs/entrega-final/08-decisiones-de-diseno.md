@@ -170,8 +170,8 @@ Las cuatro están aceptadas.
 | Estados de la entrega | Un enumerado, métodos con nombre de negocio y un historial de cambios | Una clase por estado | [ciclo de vida de la entrega](../adr/logistica-service/20260630-manejo-de-transiciones-y-ciclo-de-vida-de-entrega.md) |
 | Medios de contacto | La notificación le pasa el mensaje al medio, y el medio se presenta ante un enrutador que elige el canal | Preguntar en un servicio si el medio es correo o teléfono | [medios de contacto](../adr/notificaciones-service/20260521-desacoplamiento-de-medios-de-contacto-mediante-double-dispatch-y-router.md) |
 
-La donación y la entrega resuelven lo mismo de dos formas, y fue a propósito: en la donación cada uno
-de los ocho estados decide qué se puede hacer desde él; en la entrega pesaron más la simplicidad y dejar
+La donación y la entrega resuelven lo mismo de dos formas, y fue a propósito: en la donación cada
+estado decide qué se puede hacer desde él; en la entrega pesaron más la simplicidad y dejar
 registro de cada cambio.
 
 ## Otros documentos
