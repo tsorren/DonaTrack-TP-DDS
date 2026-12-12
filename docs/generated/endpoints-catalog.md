@@ -1,13 +1,13 @@
 # Catálogo Unificado de Endpoints REST — DonaTrack
 
 > **Fuente Canónica:** Especificaciones OpenAPI 3.0 en [`docs/arquitectura/contratos/`](../arquitectura/contratos/)
-> **Total de Endpoints:** 129
+> **Total de Endpoints:** 135
 
 <!-- AUTO-GENERATED: DO NOT EDIT MANUALLY -->
 
 ## Microservicio: DonaTrack - Donaciones Service API (`openapi-donaciones.yaml`)
 
-* **Versión:** `1.11.0`
+* **Versión:** `1.14.0`
 * **Descripción:** >-
 * **Servidor Local:** `http://localhost:8080`
 
@@ -20,6 +20,7 @@
 | `POST` | `/api/donaciones` | `registrarDonacion` | `DonacionInputDTO` | `201 (DonacionOutputDTO), 400 (-), 409 (-)` |
 | `GET` | `/api/donaciones` | `listarDonaciones` | `-` | `200 (DonacionOutputDTO), 400 (-)` |
 | `GET` | `/api/donaciones/resumen` | `obtenerResumenAdmin` | `-` | `200 (ResumenAdminDTO), 401 (-), 403 (-)` |
+| `GET` | `/api/donaciones/resumen/evolucion` | `obtenerEvolucionAdmin` | `-` | `200 (EvolucionAdminDTO), 401 (-), 403 (-)` |
 | `POST` | `/api/donaciones/fotos` | `solicitarSubidaFoto` | `SolicitudSubidaFotoInputDTO` | `200 (SubidaFotoOutputDTO), 400 (-)` |
 | `GET` | `/api/donaciones/contadores` | `obtenerContadoresPublicos` | `-` | `200 (ContadoresPublicosDTO)` |
 | `GET` | `/api/donaciones/destacadas` | `listarDestacadas` | `-` | `200 (DonacionDestacadaDTO), 400 (-)` |
@@ -36,8 +37,8 @@
 | `GET` | `/api/asignaciones/propuestas` | `listarPropuestasAsignacion` | `-` | `200 (PropuestaDTO), 400 (-)` |
 | `GET` | `/api/asignaciones/propuestas/resumen` | `resumenPropuestasAsignacion` | `-` | `200 (ResumenPropuestasDTO)` |
 | `GET` | `/api/asignaciones/donaciones` | `listarDonacionesEnPropuestas` | `-` | `200 (DonacionEnPropuestasDTO), 400 (-)` |
-| `PUT` | `/api/asignaciones/propuestas/{id}/estado` | `actualizarEstadoPropuesta` | `-` | `200 (-), 409 (-)` |
-| `POST` | `/api/entidades` | `registrarEntidadBeneficiaria` | `-` | `200 (-), 201 (-), 400 (-), 404 (-), 409 (-)` |
+| `PUT` | `/api/asignaciones/propuestas/{id}/estado` | `actualizarEstadoPropuesta` | `-` | `200 (-), 400 (-), 409 (-)` |
+| `POST` | `/api/entidades` | `registrarEntidadBeneficiaria` | `EntidadBeneficiariaInput` | `200 (-), 201 (-), 400 (-), 404 (-), 409 (-)` |
 | `GET` | `/api/entidades` | `listarEntidadesBeneficiarias` | `-` | `200 (-), 400 (-)` |
 | `GET` | `/api/entidades/publicas` | `listarEntidadesPublicas` | `-` | `200 (EntidadPublicaDTO), 400 (-)` |
 | `GET` | `/api/entidades/{id}` | `obtenerEntidadPorId` | `-` | `200 (-), 404 (-)` |
@@ -53,6 +54,8 @@
 | `POST` | `/api/donantes/archivos` | `cargarArchivoDonantes` | `-` | `202 (ArchivoDonantesResponse), 400 (-), 413 (-), 415 (-)` |
 | `GET` | `/api/donantes/archivos/{id}` | `obtenerArchivoDonantes` | `-` | `200 (ArchivoDonantesResponse), 404 (-)` |
 | `GET` | `/api/donantes/archivos/{id}/filas-con-error` | `listarFilasConErrorDelArchivo` | `-` | `200 (FilaConErrorResponse), 400 (-), 404 (-)` |
+| `GET` | `/api/actividad` | `listarActividad` | `-` | `200 (ActividadResponse), 400 (-), 401 (-), 403 (-)` |
+| `POST` | `/api/actividad` | `anotarActividad` | `AnotacionActividad` | `201 (ActividadResponse), 400 (-), 401 (-), 403 (-)` |
 | `GET` | `/api/categorias` | `listarCategorias` | `-` | `200 (-)` |
 | `POST` | `/api/categorias` | `crearCategoria` | `-` | `201 (-)` |
 | `GET` | `/api/categorias/{id}` | `obtenerCategoria` | `-` | `200 (-), 404 (-)` |
@@ -74,6 +77,8 @@
 | `DELETE` | `/api/personas/{id}` | `eliminarPersonaDonaciones` | `-` | `204 (-), 404 (-)` |
 | `GET` | `/api/personas/{id}/legales` | `consultarLegales` | `-` | `200 (LegalesDTO), 403 (-), 404 (-)` |
 | `PUT` | `/api/personas/{id}/legales` | `aceptarLegales` | `AceptarLegalesDTO` | `200 (LegalesDTO), 400 (-), 403 (-), 404 (-)` |
+| `GET` | `/api/personas/{id}/solicitud-entidad` | `consultarSolicitudEntidad` | `-` | `200 (SolicitudEntidadDTO), 401 (-), 403 (-), 404 (-), 409 (-)` |
+| `PUT` | `/api/personas/{id}/solicitud-entidad` | `corregirSolicitudEntidad` | `SolicitudEntidadDTO` | `200 (SolicitudEntidadDTO), 400 (-), 401 (-), 403 (-), 404 (-), 409 (-)` |
 | `GET` | `/api/logistica/proveedores` | `listarProveedoresLogistica` | `-` | `200 (ProveedorLogisticaDTO), 401 (-)` |
 | `PUT` | `/api/logistica/proveedor-preferido` | `cambiarProveedorLogisticaPreferido` | `PreferenciaProveedorRequestDTO` | `200 (ProveedorLogisticaDTO), 400 (-), 401 (-)` |
 
@@ -107,7 +112,7 @@
 
 ## Microservicio: DonaTrack - Logística Service API (`openapi-logistica.yaml`)
 
-* **Versión:** `1.11.0`
+* **Versión:** `1.13.0`
 * **Descripción:** API REST para planificación de rutas de transporte, seguimiento por paradas planificadas, asignación de choferes, mapa público de donaciones entregadas y trazabilidad de entregas.
 * **Servidor Local:** `http://localhost:8083`
 
@@ -124,6 +129,7 @@
 | `PATCH` | `/api/entregas/{id}/fotos` | `adjuntarFotoRecepcion` | `AdjuntarFotoRecepcionRequestDTO` | `200 (EntregaResponseDTO), 400 (-), 404 (-)` |
 | `POST` | `/api/entregas/{id}/fotos` | `subirFotosRecepcion` | `-` | `201 (FotoRecepcionSubidaDTO), 400 (-), 404 (-), 409 (-), 413 (-), 415 (-)` |
 | `GET` | `/api/entregas/{id}/fotos/{fotoId}` | `leerFotoRecepcion` | `-` | `302 (-), 404 (-)` |
+| `GET` | `/api/entregas/{id}/fotos/{fotoId}/publica` | `leerFotoRecepcionPublica` | `-` | `302 (-), 404 (-)` |
 | `GET` | `/api/entregas/{id}/historial` | `obtenerHistorialEntrega` | `-` | `200 (CambioEstadoEntregaResponseDTO), 404 (-)` |
 | `GET` | `/api/rutas` | `listarRutas` | `-` | `200 (RutaResponseDTO)` |
 | `GET` | `/api/rutas/{id}` | `obtenerRutaPorId` | `-` | `200 (RutaResponseDTO), 404 (-)` |
@@ -147,7 +153,7 @@
 
 ## Microservicio: DonaTrack - Notificaciones Service API (`openapi-notificaciones.yaml`)
 
-* **Versión:** `1.3.0`
+* **Versión:** `1.4.0`
 * **Descripción:** API REST para despacho de alertas multicanal (Email, WhatsApp, SMS), sincronización idempotente de personas replicadas y gestión de historial de notificaciones.
 * **Servidor Local:** `http://localhost:8081`
 

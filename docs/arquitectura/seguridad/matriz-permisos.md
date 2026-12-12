@@ -151,7 +151,7 @@ En el cliente liviano son públicas la portada y las pantallas `publico-*` (dona
 | Método | Endpoint | Rol | Permiso | Pertenencia | Lo usa la UI |
 |---|---|---|---|---|---|
 | `GET` | `/api/entregas/mapa` | público | — | — | Público (mapa) |
-| `GET` | `/api/entregas/{id}/fotos/{fotoId}/publica` | público | — | — (solo entregas `ENTREGADA` sin reporte; si no, `404`) | Público (fotos de la portada y Entregas, por `/fotos/**` del cliente) |
+| `GET` | `/api/entregas/{id}/fotos/{fotoId}/publica` | público | — | — (solo entregas `ENTREGADA` sin reporte; si no, `404`) | Público (fotos de la portada y Entregas, por `/fotos/*/*` del cliente) |
 | `GET` | `/api/entregas/seguimiento/donaciones/{idDonacion}` | `DONANTE` | `VER_ENTREGAS` | dueño (donante de la donación, se consulta a Donaciones o por `donanteId` de HB-16) | Donante (seguimiento) |
 | `GET` | `/api/entregas/seguimiento/beneficiarios/{idBeneficiaria}` | `ENTIDAD` | `VER_ENTREGAS` | id | Entidad (seguimiento, recibidas) |
 | `GET` | `/api/entregas/{id}` | `ENTIDAD` | `VER_ENTREGAS` | dueño (`idBeneficiaria`) | Entidad (confirmar) |

@@ -29,7 +29,8 @@ class ImagenesTest(unittest.TestCase):
             Image.new("RGB", (800, 1000), (30, 200, 30)).save(carpeta / "2.png")
 
             for semilla in (0, 1):
-                with Image.open(io.BytesIO(imagenes.foto_generada("Frutas", semilla, Path(raiz)))) as foto:
+                contenido = imagenes.foto_generada("Frutas", semilla, Path(raiz))
+                with Image.open(io.BytesIO(contenido)) as foto:
                     self.assertEqual((imagenes.ANCHO, imagenes.ALTO), foto.size)
                     self.assertEqual("JPEG", foto.format)
             self.assertEqual(imagenes.foto_generada("Frutas", 0, Path(raiz)),

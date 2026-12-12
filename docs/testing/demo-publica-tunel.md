@@ -73,7 +73,10 @@ Las cuentas de la demo están en [demo-seeder.md](demo-seeder.md); su clave es `
   ingreso falla aunque el sitio local siga arriba.
 - Con la seguridad encendida, las fotos de las actas (`GET /api/entregas/{id}/fotos/{fotoId}`) dan 401: el sitio
   las muestra con `<img>`, que no manda token, y la ruta no está en las rutas públicas del gateway ni de Logística
-  (`@PreAuthorize(VER_SU_ENTREGA)`). Para la demo del 2026-11-12 se abrió en un merge local; falta decidirlo en el código.
+  (`@PreAuthorize(VER_SU_ENTREGA)`). Para la demo del 2026-11-12 se abrió en un merge local. Desde el 2026-12-11 las páginas públicas
+  ya no usan esa ruta: piden la foto al cliente liviano (`/fotos/{entrega}/{foto}`), que la trae por la ruta
+  pública nueva de Logística ([ADR](../adr/20261211-lectura-publica-de-fotos-de-entregas-confirmadas.md)).
+  Las pantallas con sesión siguen sin mostrarla.
 - Los nombres fijos de algunos contenedores (`container_name`) chocan con el stack de desarrollo: no correr
   los dos a la vez.
 

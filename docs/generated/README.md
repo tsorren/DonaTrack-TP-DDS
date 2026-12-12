@@ -17,8 +17,8 @@ Provee un inventario consolidado que erradica la duplicación manual y acelera e
 | Dimensión | Cantidad Identificada |
 |---|---:|
 | **Microservicios Documentados** | 4 |
-| **Endpoints REST Públicos** | 129 |
-| **Schemas JSON Canónicos** | 28 |
+| **Endpoints REST Públicos** | 135 |
+| **Schemas JSON Canónicos** | 30 |
 | **Eventos RabbitMQ Topológicos** | 9 |
 
 ## 3. Catálogos Disponibles
