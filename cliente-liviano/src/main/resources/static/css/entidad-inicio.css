@@ -1,12 +1,10 @@
 /* Inicio de la organización: el arquetipo A09 de la guía (50-pantallas.html, #inicio-organizacion).
-   Las piezas son del catálogo (tarjeta, aviso, lista en filas, progreso, sello y los frutos de
-   huerta); esta hoja solo dice dónde va cada una y pinta lo que cambia en el dibujo de la puerta, que
-   el catálogo deja a cada pantalla (puerta.svg: entre puerta-fondo y puerta-nudos). Las salidas
-   (.salidas) siguen en entidad-comun.css. */
+   Las piezas son del catálogo (tarjeta, aviso, lista en filas, progreso y sello); esta hoja solo dice
+   dónde va cada una. La lámina principal es una bandeja, sin la escena de la puerta (2026-12-11).
+   Las salidas (.salidas) siguen en entidad-comun.css. */
 @import url("entidad-comun.css");
 
-/* La lámina de la puerta: su relleno, y el texto y el dibujo lado a lado cuando entran (la guía
-   parte en dos columnas desde 37,5 em de ancho de pantalla). */
+/* La lámina de la puerta: su relleno. */
 main > .pila > .tarjeta {
   --espacio-relleno: var(--espacio-4);
 }
@@ -30,65 +28,47 @@ main > .pila > .grilla {
   }
 }
 
-/* --- El dibujo de la puerta (D2, D4): lo que cambia con el estado, con los colores de la guía
-   (08-dibujo.css) en sus tokens de uso. ---------------------------------------------------------- */
-main figure > svg {
-  width: 100%;
-  height: auto;
+/* --- La lámina como bandeja (2026-12-11): arriba, el título y el árbol con la cuenta del mes;
+   debajo, un renglón por entrega a lo ancho, con su botón a la derecha cuando entra. ------------- */
+[data-v="tope"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3) var(--espacio-5);
+  align-items: center;
+  justify-content: space-between;
 }
 
-[data-dibujo="tramo-falta"] {
-  stroke: var(--color-texto-suelo);
+[data-v="cuenta"] {
+  display: flex;
+  gap: var(--espacio-2);
+  align-items: center;
+  margin: 0;
 }
 
-[data-dibujo="tramo-borde"] {
-  stroke: var(--color-tinta);
+[data-v="cuenta"] > img {
+  width: auto;
+  height: calc(var(--espacio-6) * 1.5);
 }
 
-[data-dibujo="tramo"] {
-  stroke: var(--color-raiz);
+[data-v="cuenta"] > span {
+  max-width: var(--medida-cajon);
 }
 
-[data-dibujo="nudo-falta"] circle {
-  fill: var(--color-suelo);
-  stroke: var(--color-texto-suelo);
+/* El renglón de la lista en filas: el texto y, a la derecha, su botón; en el celular, debajo. */
+[data-v="puerta"] > li > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2) var(--espacio-4);
+  justify-content: space-between;
+  padding-block: var(--espacio-3);
 }
 
-[data-dibujo="nudo-falta"] text {
-  fill: var(--color-texto-suelo);
+[data-v="puerta"] > li > div > .pila {
+  flex: 1 1 var(--medida-cajon);
 }
 
-[data-dibujo="nudo"] circle {
-  fill: var(--color-raiz);
-  stroke: var(--color-tinta);
-}
-
-[data-dibujo="nudo"] text {
-  fill: var(--color-tinta);
-}
-
-[data-dibujo="frutos"] {
-  fill: var(--color-fruto);
-  stroke: var(--color-fruto-hondo);
-}
-
-[data-dibujo="bultos"] > g {
-  fill: var(--color-superficie);
-  stroke: var(--color-tinta);
-}
-
-[data-dibujo="caja"] {
-  fill: var(--color-en-camino-fondo);
-}
-
-[data-dibujo="asas"] {
-  fill: none;
-}
-
-[data-dibujo="cinta"] {
-  fill: var(--color-accion-primaria-activa);
-}
-
-[data-dibujo="rotulos"] {
-  fill: var(--color-raiz);
+[data-v="puerta"] > li > div > a:not(.boton) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--medida-toque-minimo);
 }
