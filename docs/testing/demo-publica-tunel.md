@@ -71,9 +71,9 @@ Las cuentas de la demo están en [demo-seeder.md](demo-seeder.md); su clave es `
   ([docs de Cloudflare](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/)).
 - Mientras corre, el cliente liviano y Keycloak se hablan por la URL pública: si la PC pierde internet, el
   ingreso falla aunque el sitio local siga arriba.
-- Con la seguridad encendida, las fotos de las actas (`GET /api/entregas/{id}/fotos/{fotoId}`) dan 401: el sitio
-  las muestra con `<img>`, que no manda token, y la ruta no está en las rutas públicas del gateway ni de Logística
-  (`@PreAuthorize(VER_SU_ENTREGA)`). Para la demo del 2026-11-12 se abrió en un merge local; falta decidirlo en el código.
+- Las fotos de las actas (`GET /api/entregas/{id}/fotos/{fotoId}`) se ven sin token cuando la entrega ya se
+  confirmó con ellas ([SPEC-12](../specs/active/SPEC-12-fotos-de-recepcion-publicas-al-confirmar.md)). Hasta el
+  2026-12-11 daban 401 con la seguridad encendida, y para la demo del 2026-11-12 se abrieron en un merge local.
 - Los nombres fijos de algunos contenedores (`container_name`) chocan con el stack de desarrollo: no correr
   los dos a la vez.
 
