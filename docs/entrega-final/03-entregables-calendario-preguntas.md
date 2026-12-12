@@ -77,5 +77,5 @@ para el caso en que tres o cuatro personas lleven el armado y el resto solo grab
 6. ¿Qué días de la semana que viene puede cada uno ir a la defensa?
 7. ¿Se rehacen todas las láminas (entre 55 y 60 con el criterio nuevo) o solo las que salen en el video,
    y las demás se entregan como están con la letra y los cruces revisados? El 2026-12-09 se
-   hicieron las 16 del video ([02](02-diagramas.md#lo-que-se-decidió-y-lo-que-se-hizo)); qué pasa con
-   el resto sigue sin decidir.
+   hicieron las 16 del video ([02](02-diagramas.md#lo-que-se-decidió-y-lo-que-se-hizo)). Resuelto el
+   2026-12-11: solo las del video; las demás se entregan como están y las secuencias quedan afuera.

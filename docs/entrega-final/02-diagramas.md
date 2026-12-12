@@ -2,7 +2,9 @@
 
 > **Estado:** el diagnóstico, la muestra y la comparación de herramientas quedan como se votaron el
 > 2026-12-08 (`[PROPOSED]`). El 2026-12-09 se eligió cómo dibujar y se hicieron las 16 láminas del
-> video: ver [Lo que se decidió y lo que se hizo](#lo-que-se-decidió-y-lo-que-se-hizo).
+> video: ver [Lo que se decidió y lo que se hizo](#lo-que-se-decidió-y-lo-que-se-hizo). El
+> 2026-12-11 se cerró el alcance: las láminas nuevas son solo para el video, la carpeta lleva los
+> diagramas completos como están y las secuencias quedan afuera.
 > La lámina de muestra (antes y después) está dibujada en <https://claude.ai/artifact/Nz1eef5fdYi1W44YRJcFhg>.
 
 ## Diagnóstico
@@ -119,6 +121,21 @@ propio (sección siguiente).
   Node, sin dependencias, que no usa PlantUML ni D2: ninguna de las tres opciones de la tabla de
   arriba. De cada archivo de datos salen un SVG y, salvo en las secuencias, un `.drawio` editable.
 - Cada lámina deja libre el cuadrado de la cámara.
+
+`[OBSERVED]` Decisiones de Tade del 2026-12-10 y del 2026-12-11, que cierran lo que el primer punto
+dejaba abierto:
+
+- **El video muestra solo lo importante.** Las láminas nuevas son para el video y no se hacen más
+  para la carpeta.
+- **La carpeta de la entrega lleva todos los diagramas de clases y todos los de entidad-relación como
+  están hoy:** un diagrama completo por servicio, los de
+  [`docs/arquitectura/diagramas/`](../arquitectura/diagramas/README.md) (ocho de clases y cinco de
+  datos, ya exportados a PNG y SVG). Se evaluó partirlos por paquete con el generador (unas 42
+  láminas más) y se descartó.
+- **Las secuencias quedan fuera de la entrega.** Según Tade, el profesor las sacó de los
+  requerimientos; el correo todavía no está en el repositorio. Las seis láminas de secuencia ya
+  hechas se guardan y no se usan. Para el video quedan diez: cuatro de clases, el mapa de paquetes,
+  dos de componentes, dos de datos y la de despliegue.
 
 `[PROPOSED]` Lo que sigue lo eligió quien armó las láminas y falta que Tade o el grupo lo confirmen:
 
