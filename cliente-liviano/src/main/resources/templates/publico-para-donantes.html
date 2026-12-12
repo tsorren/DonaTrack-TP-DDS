@@ -7,7 +7,7 @@
        la entrada «Cómo donar» del menú de quien dona y se llega también desde el pie. Solo promete lo
        que el sitio ya le muestra a quien dona. Sin estados: es texto fijo. */-->
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout-publico :: pagina(~{::title}, 'publico-conocer', ~{::contenido})}">
+      th:replace="~{${marco ?: 'layout-publico'} :: pagina(~{::title}, 'publico-conocer', ~{::contenido})}">
 <head>
   <title>Cómo donar - DonaTrack</title>
 </head>
@@ -28,11 +28,17 @@
       </div>
       <p class="huerta-bajada">Podés donar como persona o con tu empresa. Con tu cuenta ves dónde está
         cada donación y quién la recibió.</p>
+      <!--/* Con la sesión iniciada la página queda como información: ni crear cuenta ni ingresar. */-->
+      <div class="racimo" data-espacio="2" th:if="${marco != null}">
+        <a class="boton" data-tono="principal" href="/donante-inicio" th:href="${inicio}">Volver a mi inicio</a>
+      </div>
+      <th:block th:if="${marco == null and salidaDeLaCuenta == null}">
       <div class="racimo" data-espacio="2">
         <a class="boton" data-tono="principal" href="/publico-registro-donante"
            th:href="@{/publico-registro-donante}">Crear mi cuenta de donante</a>
       </div>
       <p>¿Ya tenés cuenta? <a href="/publico-ingresar" th:href="@{/publico-ingresar}">Ingresar</a></p>
+      </th:block>
     </header>
 
     <section class="pila" data-espacio="3" aria-labelledby="recorrido-titulo">

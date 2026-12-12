@@ -109,19 +109,40 @@ class PortadaConSesionMaquetaTest {
   @Test
   void lasDemasPublicasTambienMuestranLaCuenta() throws Exception {
     for (String pantalla :
-        List.of(
-            "publico-donaciones",
-            "publico-mapa",
-            "publico-entidades",
-            "publico-nosotros",
-            "publico-para-donantes",
-            "publico-para-entidades",
-            "publico-legales")) {
+        List.of("publico-donaciones", "publico-mapa", "publico-entidades", "publico-legales")) {
       mvc.perform(get("/" + pantalla + "?escenario=con-sesion"))
           .andExpect(status().isOk())
           .andExpect(content().string(containsString("class=\"navegacion-cuenta\"")))
           .andExpect(content().string(containsString(IR_A_MI_INICIO)))
           .andExpect(content().string(not(containsString(CREAR_UNA_CUENTA))));
+    }
+  }
+
+  /**
+   * Las informativas (Cómo funciona, Cómo donar y Ayuda) con la sesión iniciada llevan el menú de
+   * la cuenta, como Contacto: desde el área propia no cambia el encabezado ni se invita a crear una
+   * cuenta o a ingresar. Con la solicitud pendiente no hay marco privado: el público, con su
+   * cuenta.
+   */
+  @Test
+  void lasInformativasLlevanElMarcoPrivadoYNoInvitanACrearUnaCuenta() throws Exception {
+    for (String pantalla :
+        List.of("publico-nosotros", "publico-para-donantes", "publico-para-entidades")) {
+      mvc.perform(get("/" + pantalla + "?escenario=con-sesion"))
+          .andExpect(status().isOk())
+          .andExpect(content().string(containsString("class=\"raices-privado\"")))
+          .andExpect(content().string(containsString("Volver a mi inicio")))
+          .andExpect(content().string(not(containsString(IR_A_MI_INICIO))))
+          .andExpect(content().string(not(containsString(INGRESAR))))
+          .andExpect(content().string(not(containsString("href=\"/publico-registro"))));
+      mvc.perform(get("/" + pantalla + "?escenario=con-sesion-pendiente"))
+          .andExpect(status().isOk())
+          .andExpect(content().string(containsString("class=\"raices-publico\"")))
+          .andExpect(content().string(containsString("class=\"navegacion-cuenta\"")))
+          .andExpect(content().string(not(containsString(INGRESAR))));
+      mvc.perform(get("/" + pantalla))
+          .andExpect(content().string(containsString("class=\"raices-publico\"")))
+          .andExpect(content().string(containsString(CREAR_UNA_CUENTA)));
     }
   }
 
