@@ -164,7 +164,7 @@
 <li th:fragment="organizacion(e)" class="tarjeta" data-v="organizacion"
     th:with="cuantos=${#lists.size(e.pedidos)},
              aLaVista=2,
-             resto=${#lists.size(e.pedidos) - 2},
+             resto=${cuantos - aLaVista},
              delMes=${e.cubiertas == null ? 0 : e.cubiertas + vigentes[e.clave]},
              ya=${yaDonadas != null and #lists.contains(yaDonadas, e.clave)},
              conMision=${e.mision != null and e.mision != ''},

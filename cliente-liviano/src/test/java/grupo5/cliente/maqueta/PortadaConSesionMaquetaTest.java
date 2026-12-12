@@ -146,6 +146,44 @@ class PortadaConSesionMaquetaTest {
     }
   }
 
+  /** Cada área vuelve a su inicio, y la página que es una sección de su menú queda marcada. */
+  @Test
+  void lasInformativasVuelvenAlInicioDelAreaYMarcanSuSeccion() throws Exception {
+    mvc.perform(get("/publico-para-donantes?escenario=con-sesion"))
+        .andExpect(content().string(containsString("href=\"/donante-inicio\">Volver a mi inicio")))
+        .andExpect(
+            content()
+                .string(
+                    matchesPattern(
+                        "(?s).*href=\"/publico-para-donantes\"\\s+aria-current=\"page\".*")));
+    mvc.perform(get("/publico-para-entidades?escenario=con-sesion&area=entidad"))
+        .andExpect(content().string(containsString("href=\"/entidad-inicio\">Volver a mi inicio")))
+        .andExpect(
+            content()
+                .string(
+                    matchesPattern(
+                        "(?s).*href=\"/publico-para-entidades\"\\s+aria-current=\"page\".*")));
+    // La administración no tiene estas páginas en su menú: su marco, sin sección marcada.
+    mvc.perform(get("/publico-nosotros?escenario=con-sesion&area=admin"))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("class=\"raices-privado\"")))
+        .andExpect(content().string(containsString("href=\"/admin-inicio\">Volver a mi inicio")))
+        .andExpect(content().string(not(containsString("aria-current=\"page\""))));
+  }
+
+  /**
+   * Entregas y las pantallas de la organización cuentan las confirmadas en una frase, sin frutos.
+   */
+  @Test
+  void laCuentaDeConfirmadasVaEnUnaFraseSinFrutos() throws Exception {
+    for (String pantalla : List.of("publico-donaciones", "entidad-inicio", "entidad-seguimiento")) {
+      mvc.perform(get("/" + pantalla))
+          .andExpect(status().isOk())
+          .andExpect(content().string(containsString("entregas confirmadas</strong>")))
+          .andExpect(content().string(not(containsString("class=\"huerta-frutos\""))));
+    }
+  }
+
   @Test
   void contactoSigueConElMarcoPrivadoDelRol() throws Exception {
     mvc.perform(get("/publico-contacto?escenario=con-sesion"))
