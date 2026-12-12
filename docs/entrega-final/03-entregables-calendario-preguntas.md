@@ -55,6 +55,20 @@ para el caso en que tres o cuatro personas lleven el armado y el resto solo grab
 | mar 15 | Margen. Último día para enviar. | |
 | mié 16, jue 17 | Defensa presencial, los nueve. | |
 
+### Calendario decidido en la reunión del 2026-12-11
+
+`[OBSERVED]` Lo decidió el grupo y reemplaza la tabla de arriba desde el viernes 11:
+
+| Día | Qué | Quién |
+|---|---|---|
+| vie 11 y sáb 12 | Despliegue en Azure (plan de estudiantes), con Docker Swarm | Belén y Tade |
+| Hasta el sáb 12 a la tarde | Revisión del sitio antes de grabar | Sin asignar |
+| sáb 12 a la noche | Grabación de pantalla, sobre los [casos de prueba](04-casos-de-prueba.md) | Nico, en su PC |
+| dom 13 | Voz y cámara de cada bloque, y montaje | Los nueve; el montaje, sin asignar |
+| lun 14 | Enviar el correo con los cuatro enlaces | Sin asignar |
+
+Sin resolver: quién del grupo rinde el recuperatorio y cómo se cruza con la defensa.
+
 ## Preguntas al profesor
 
 1. ¿Qué duración espera para el video? ¿Hay un máximo? El grupo estima 30 minutos.

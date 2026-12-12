@@ -1,9 +1,11 @@
 # Casos de prueba de la entrega final
 
-> **Estado:** `[PROPOSED]` preparación de las pruebas, sin ejecutar. Cada caso se armó leyendo el
-> código y los datos de demo (`[OBSERVED]`, rama `ENTREGA_7` en el commit `0b97e2a6c`): nadie lo
-> corrió todavía. La [planilla de ejecución](#planilla-de-ejecución) está vacía a propósito: se
-> completa al grabar. Lo que hay que confirmar en la primera corrida está marcado con «A confirmar».
+> **Estado:** preparación de las pruebas, sin ejecutar. Cada caso se armó leyendo el código y los
+> datos de demo: nadie lo corrió todavía. La [planilla de ejecución](#planilla-de-ejecución) está
+> vacía a propósito: se completa al grabar. Lo que hay que confirmar en la primera corrida está
+> marcado con «A confirmar».
+>
+> Para el grupo: se cotejó contra la rama `ENTREGA_7`, commit `0b97e2a6c`.
 
 El profesor pidió tener documentadas las pruebas que después se ejecutan y se muestran en el video.
 Este documento es esa preparación y, a la vez, el guion de la demo: los casos van en el orden en que
@@ -19,9 +21,8 @@ Hay dos grupos:
 
 ### Entorno
 
-Los casos CP están preparados para el entorno de desarrollo con Docker Compose, que es donde corre el
-cargador de datos de demo. Las direcciones de abajo son las de ese entorno; en otro despliegue cambia
-solo la dirección base.
+Los casos CP sirven en cualquiera de los dos entornos, con los datos de demo cargados. Las direcciones
+de abajo son las del entorno local; en el servidor cambia solo la dirección base.
 
 | Pieza | Dirección | En este documento |
 |---|---|---|
@@ -29,21 +30,29 @@ solo la dirección base.
 | Ingreso (Keycloak) | `http://localhost:8180` | Se abre solo al ingresar |
 | Gateway | `http://localhost:8086` | Solo en las pruebas automáticas |
 
-Los casos CA-02 a CA-05 corren sobre el despliegue en Docker Swarm con dos réplicas, que es otro
-entorno. **El cargador de datos de demo no tiene una forma documentada de correr contra Swarm:** si
-la demo se graba sobre Swarm o sobre un servidor en la nube, primero hay que resolver cómo se cargan
-los datos.
+Los casos CA-02 a CA-05 corren sobre el despliegue en Docker Swarm con dos réplicas.
 
 ### Datos de demo
 
 Con la base vacía y el sistema levantado, el cargador crea seis meses de historia y lo que pasa
 «hoy». Según su guía, tarda unos tres minutos.
 
+En el entorno local, con Docker Compose:
+
 ```bash
 docker compose down -v
 docker compose up -d --build --wait
 DEMO_PASSWORD='<clave de la demo>' docker compose -f docker-compose.yml -f docker-compose.seed.yml run --rm seeder
 ```
+
+Sobre el despliegue en Docker Swarm, recién desplegado:
+
+```bash
+scripts/swarm/sembrar.sh
+```
+
+Lee la clave de la demo y la dirección pública del archivo `.env` con el que se desplegó. Este segundo
+camino es nuevo y todavía no se corrió contra un despliegue real.
 
 Lo que deja preparado para hoy:
 
@@ -59,6 +68,7 @@ Para volver a sacar un camión a la calle sin borrar nada:
 
 ```bash
 DEMO_PASSWORD='<clave de la demo>' docker compose -f docker-compose.yml -f docker-compose.seed.yml run --rm seeder vivo
+scripts/swarm/sembrar.sh vivo    # en Swarm
 ```
 
 Se puede hasta dos veces después de la carga completa, una por camión libre.
@@ -86,7 +96,8 @@ y grabar con otra.
 |---|---|---|
 | CP-01, CP-03, CP-04, CP-13 | Nada: solo leen | — |
 | CP-05 | Nada, pero **va antes que CP-12**: el enlace al camión solo aparece mientras la entrega está en camino | `seeder vivo` |
-| CP-02, CP-06, CP-09, CP-10, CP-11, CP-15 | Nada: crean datos nuevos y se pueden repetir | — |
+| CP-02, CP-06, CP-10, CP-11, CP-15 | Nada: crean datos nuevos y se pueden repetir | — |
+| CP-09 | Los tres donantes del archivo | Otro archivo, con otros documentos y correos |
 | CP-07 | Una propuesta pendiente (hay varias) | Correr la asignación de nuevo o carga completa |
 | CP-08 | La única organización pendiente | Carga completa |
 | CP-12 | El camión en la puerta | `seeder vivo`, hasta dos veces |
@@ -186,8 +197,9 @@ verse clasificada, porque la clasificación corre aparte.
 2. Tocar «Correr la asignación».
 3. En una propuesta pendiente, tocar «Aprobar».
 
-**Resultado esperado:** después de correr, el aviso «La asignación generó *N* propuestas nuevas.» o
-«La asignación no encontró donaciones para ninguna necesidad nueva.». Después de aprobar, el aviso
+**Resultado esperado:** después de correr, el aviso «La asignación generó *N* propuestas nuevas.»
+(con una sola, «La asignación generó 1 propuesta nueva.») o «La asignación no encontró donaciones para
+ninguna necesidad nueva.». Después de aprobar, el aviso
 «Aprobaste la propuesta para *organización*. Las donaciones quedaron asignadas y salen del depósito
 cuando se arme la ruta.». La propuesta deja de estar entre las pendientes.
 
@@ -219,14 +231,15 @@ HUMANA,Diego,Sosa,1988-09-30,DNI,90310002,diego.sosa@demo.donatrack.test,1155550
 HUMANA,Rocío,Luna,30/02/1990,DNI,90310003,rocio.luna@demo.donatrack.test,1155550503
 ```
 
-1. Ir a Donantes, elegir el archivo y tocar «Importar».
-2. Esperar a que termine o volver más tarde desde la pestaña Importaciones.
-3. Abrir el resultado.
+1. Ir a Donantes y tocar «Importar CSV»: se abre «Importar donantes desde un archivo».
+2. Elegir el archivo y tocar «Importar».
+3. Esperar a que termine o volver más tarde desde la pestaña Importaciones.
+4. Abrir el resultado.
 
 **Resultado esperado:** al subirlo, el aviso «Recibimos el archivo. Podés seguir usando el sitio
 mientras se importa.». Al terminar, «Terminó la importación de *archivo*.», con dos donantes creados
 y una fila con error que se puede descargar. **A confirmar:** el motivo que informa para la fila
-inválida.
+inválida, y qué pasa si se sube dos veces el mismo archivo.
 
 ### CP-10 · Agregar un camión
 
@@ -275,8 +288,8 @@ tus fotos y la fecha.». En Entregas, la entrega pasa a «Confirmadas».
 1. Ingresar como Escuela. El inicio muestra un aviso de la entrega con problema.
 2. Abrir el aviso.
 
-**Resultado esperado:** la página de la entrega con problema dice qué pasó, muestra «Qué sigue» con
-«Sale de nuevo: Todavía sin fecha de nueva salida» y el recorrido paso a paso. **A confirmar:** si muestra el motivo cargado, «No había nadie
+**Resultado esperado:** la página de la entrega con problema dice qué pasó, muestra «Qué sigue», donde «Sale de nuevo» dice
+«Todavía sin fecha de nueva salida», y el recorrido paso a paso. **A confirmar:** si muestra el motivo cargado, «No había nadie
 en la sede para recibir».
 
 ### CP-14 · La donante se entera de que su donación llegó
@@ -310,17 +323,17 @@ correo.». **A confirmar:** que el mensaje aparece en las novedades de administr
 
 ## Pruebas automáticas
 
-Cada una se corre con un comando y termina con un mensaje. Los casos CA-02 a CA-04 necesitan el
-despliegue en Docker Swarm con dos réplicas; los demás, el entorno de Compose.
+Cada una se corre con un comando y termina con un mensaje. Los casos CA-02 a CA-05 necesitan el
+despliegue en Docker Swarm con dos réplicas; CA-01 y CA-06, el entorno de Compose.
 
 | Caso | Qué se prueba | Comando | Antes hace falta | Termina bien si dice |
 |---|---|---|---|---|
-| CA-01 | Humo, contratos, integración y recorrido completo de una donación entre los cuatro servicios | `./run-preprod-tests.sh` | Java 21, Maven y Docker; levanta y baja su propio entorno | «Suite de validación pre-producción APROBADA.» |
-| CA-02 | Que cada servicio rechaza un pedido sin token (401), acepta uno de administración (200) y rechaza uno sin permiso (403), y que el gateway pone los encabezados de seguridad | `scripts/swarm/humo-jwt.sh` | Sistema desplegado con la seguridad encendida | «La cadena JWT responde 401, 200 y 403 y el gateway pone sus encabezados de seguridad» |
+| CA-01 | Humo, contratos, integración y recorrido completo de una donación entre los cuatro servicios | `./run-preprod-tests.sh` | Java 21, Maven, Docker y Python 3; levanta y baja su propio entorno | «Suite de validación pre-producción APROBADA.» |
+| CA-02 | Que cada servicio rechaza un pedido sin token (401), acepta uno de administración (200) y rechaza uno sin permiso (403), y que el gateway pone los encabezados de seguridad | `scripts/swarm/humo-jwt.sh` | Sistema desplegado con la seguridad encendida, y el `.env` de ese despliegue con `PRUEBAS_CLIENT_SECRET` y `CLIENTE_LIVIANO_SECRET` | «La cadena JWT responde 401, 200 y 403 y el gateway pone sus encabezados de seguridad» |
 | CA-03 | Que el límite de pedidos se respeta y se comparte entre las dos réplicas del gateway | `scripts/swarm/probar-rate-limit.sh` | Swarm con dos réplicas del gateway | «Las tres demostraciones se cumplieron» |
 | CA-04 | Que si una réplica se cae, Swarm la reemplaza y el servicio sigue respondiendo | `scripts/swarm/caos.sh incentivos-service matar` | Swarm con todas las réplicas en marcha | «Todo OK» |
 | CA-05 | Que un pedido se puede seguir entre servicios por su identificador de traza | Ver abajo | Swarm con la observabilidad levantada | El mismo identificador aparece en el gateway y en Donaciones |
-| CA-06 | Recuperar la contraseña: enlace de un solo uso, y una cuenta que no existe recibe la misma respuesta sin correo | `python scripts/e2e_correo_de_cuenta.py` | Entorno de Compose levantado | «PASS: *n* \| FAIL: 0» |
+| CA-06 | Recuperar la contraseña: enlace de un solo uso, y una cuenta que no existe recibe la misma respuesta sin correo | `python scripts/e2e_correo_de_cuenta.py` | Entorno de Compose levantado, y el `.env` de la raíz con `KC_BOOTSTRAP_ADMIN_PASSWORD` y `RABBITMQ_PASS` | «PASS: *n* \| FAIL: 0» |
 
 CA-02, CA-03 y CA-04 dejan además un archivo de evidencia en `target/swarm/`.
 
