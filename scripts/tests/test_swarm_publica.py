@@ -34,7 +34,8 @@ printf '%s\\n' "$*" >> "$FAKE_LOG"
 case "$1" in
   network) [ "${FAKE_SIN_RED:-}" = 1 ] && exit 1 ;;
   compose) echo '{"name": "donatrack", "services": {}}' ;;
-  run) printf '%s|%s|%s' "$DEMO_PASSWORD" "$AUTH_ADMIN_PASSWORD" "$SEEDER_FOTOS_URL_BASE" > "$FAKE_ENV" ;;
+  run) printf '%s|%s|%s' "$DEMO_PASSWORD" "$AUTH_ADMIN_PASSWORD" "$SEEDER_FOTOS_URL_BASE" > "$FAKE_ENV"
+       printf '%s' "${SEEDER_SEGUIMIENTO_URL_BASE-sin definir}" > "$FAKE_SEGUIMIENTO" ;;
 esac
 exit 0
 """
@@ -51,6 +52,7 @@ class ConDockerFalso(unittest.TestCase):
         os.chmod(docker, os.stat(docker).st_mode | stat.S_IEXEC)
         self.log = os.path.join(self.tmp, "docker.log")
         self.llego = os.path.join(self.tmp, "env.txt")
+        self.seguimiento = os.path.join(self.tmp, "seguimiento.txt")
         self.env_file = os.path.join(self.tmp, ".env")
         self.escribir_env("PUBLICA_URL_GATEWAY=https://demo.example.test:8444\n")
 
@@ -64,10 +66,10 @@ class ConDockerFalso(unittest.TestCase):
     def correr(self, *args, script=SEMBRAR, **extra):
         env = dict(os.environ)
         for v in ("SEEDER_FOTOS_URL_BASE", "PUBLICA_URL_GATEWAY", "DEMO_PASSWORD", "STACK", "RED",
-                  "DONATRACK_PUBLICA", "KC_HOSTNAME"):
+                  "DONATRACK_PUBLICA", "KC_HOSTNAME", "CLIENTE_LIVIANO_BASE_URL", "SEEDER_SEGUIMIENTO_URL_BASE"):
             env.pop(v, None)
         env.update({"PATH": self.bin + os.pathsep + env["PATH"], "FAKE_LOG": self.log,
-                    "FAKE_ENV": self.llego, "ENV_FILE": self.env_file})
+                    "FAKE_ENV": self.llego, "FAKE_SEGUIMIENTO": self.seguimiento, "ENV_FILE": self.env_file})
         env.update(extra)
         return subprocess.run([BASH, script, *args], capture_output=True, text=True, timeout=60, env=env)
 
@@ -104,6 +106,29 @@ class SembrarTests(ConDockerFalso):
             self.assertIn("-e %s " % variable, self.leer(self.log))
         self.assertEqual(self.leer(self.llego),
                          "%s|%s|https://demo.example.test:8444" % (CLAVE_DEMO, CLAVE_ADMIN))
+
+    def test_el_enlace_de_seguimiento_de_los_avisos_sale_de_la_direccion_del_sitio(self):
+        # Sin esto, los avisos sembrados en el servidor público enlazaban a localhost:8090.
+        self.escribir_env("PUBLICA_URL_GATEWAY=https://demo.example.test:8444\n"
+                          "CLIENTE_LIVIANO_BASE_URL=https://demo.example.test/\n")
+        r = self.correr()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("-e SEEDER_SEGUIMIENTO_URL_BASE ", self.leer(self.log))
+        self.assertEqual(self.leer(self.seguimiento), "https://demo.example.test/seguimiento")
+
+    def test_el_enlace_de_seguimiento_explicito_gana(self):
+        self.escribir_env("PUBLICA_URL_GATEWAY=https://demo.example.test:8444\n"
+                          "CLIENTE_LIVIANO_BASE_URL=https://demo.example.test\n"
+                          "SEEDER_SEGUIMIENTO_URL_BASE=https://otro.example.test/seguimiento\n")
+        r = self.correr()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("-e SEEDER_SEGUIMIENTO_URL_BASE ", self.leer(self.log))
+        self.assertEqual(self.leer(self.seguimiento), "https://otro.example.test/seguimiento")
+
+    def test_sin_la_direccion_del_sitio_el_seeder_usa_su_valor_por_defecto(self):
+        r = self.correr()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.leer(self.seguimiento), "sin definir")
 
     def test_sin_la_direccion_publica_de_las_fotos_no_corre(self):
         self.escribir_env("")
