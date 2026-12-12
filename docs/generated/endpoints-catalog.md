@@ -123,7 +123,7 @@
 | `PATCH` | `/api/entregas/{id}/estado` | `cambiarEstadoEntrega` | `CambioEstadoEntregaRequestDTO` | `200 (EntregaResponseDTO), 400 (-), 404 (-)` |
 | `PATCH` | `/api/entregas/{id}/fotos` | `adjuntarFotoRecepcion` | `AdjuntarFotoRecepcionRequestDTO` | `200 (EntregaResponseDTO), 400 (-), 404 (-)` |
 | `POST` | `/api/entregas/{id}/fotos` | `subirFotosRecepcion` | `-` | `201 (FotoRecepcionSubidaDTO), 400 (-), 404 (-), 409 (-), 413 (-), 415 (-)` |
-| `GET` | `/api/entregas/{id}/fotos/{fotoId}` | `leerFotoRecepcion` | `-` | `302 (-), 404 (-)` |
+| `GET` | `/api/entregas/{id}/fotos/{fotoId}` | `leerFotoRecepcion` | `-` | `302 (-), 403 (-), 404 (-)` |
 | `GET` | `/api/entregas/{id}/historial` | `obtenerHistorialEntrega` | `-` | `200 (CambioEstadoEntregaResponseDTO), 404 (-)` |
 | `GET` | `/api/rutas` | `listarRutas` | `-` | `200 (RutaResponseDTO)` |
 | `GET` | `/api/rutas/{id}` | `obtenerRutaPorId` | `-` | `200 (RutaResponseDTO), 404 (-)` |

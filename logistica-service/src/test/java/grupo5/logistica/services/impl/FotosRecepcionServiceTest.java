@@ -23,6 +23,10 @@ class FotosRecepcionServiceTest {
   private final FotosRecepcionService servicio =
       new FotosRecepcionService(entregas, mock(AlmacenFotosRecepcion.class), BASE);
 
+  private static String urlEstable(UUID entrega, UUID foto) {
+    return BASE + "/api/entregas/" + entrega + "/fotos/" + foto;
+  }
+
   private void laEntregaTieneLasFotos(String... urls) {
     Entrega entrega = mock(Entrega.class);
     when(entrega.getFotosRecepcion()).thenReturn(List.of(urls));
@@ -31,7 +35,7 @@ class FotosRecepcionServiceTest {
 
   @Test
   void laFotoEsPublicaCuandoLaEntregaSeConfirmoConElla() {
-    laEntregaTieneLasFotos(BASE + "/api/entregas/" + ENTREGA + "/fotos/" + FOTO);
+    laEntregaTieneLasFotos(urlEstable(ENTREGA, FOTO));
 
     assertThat(servicio.publicada(ENTREGA, FOTO)).isTrue();
   }
@@ -46,8 +50,8 @@ class FotosRecepcionServiceTest {
   @Test
   void laFotoDeOtraEntregaODeOtroIdNoCuenta() {
     laEntregaTieneLasFotos(
-        BASE + "/api/entregas/" + UUID.randomUUID() + "/fotos/" + FOTO,
-        BASE + "/api/entregas/" + ENTREGA + "/fotos/" + UUID.randomUUID(),
+        urlEstable(UUID.randomUUID(), FOTO),
+        urlEstable(ENTREGA, UUID.randomUUID()),
         "https://otro.example.test/evidencia.jpg");
 
     assertThat(servicio.publicada(ENTREGA, FOTO)).isFalse();

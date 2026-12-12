@@ -87,7 +87,7 @@ Escenario: la subida no queda abierta
 | --- | --- |
 | Publicada, sin publicar y subida | `SeguridadLogisticaTest` |
 | Cuándo una foto está publicada | `FotosRecepcionServiceTest` |
-| Cada ruta pública pasa el gateway sin token | `SeguridadGatewayTest` |
+| La foto pasa el gateway sin token con ids reales, y lo que cuelga al lado sigue en `401` | `SeguridadGatewayTest#unaRutaPublicaNoAbreLasQueCuelganDelMismoPrefijo` |
 | Las tres listas coinciden y el comodín tiene dueño | `scripts/tests/test_gateway_seguridad.py`, `scripts/tests/test_logistica_seguridad.py` |
 
 En esos dos scripts cambia una guarda y se reemplaza una comprobación:
@@ -105,6 +105,10 @@ Sin probar: el flujo de punta a punta con un Keycloak real y un navegador.
     la foto esté publicada y que la lectura de una entrega no confirmada es de su entidad; el del
     gateway, que la ruta de una pantalla pública entra a la allowlist en el mismo cambio.
   - Sin ADR nuevo. Los dos ADR siguen `proposed`.
+  - `[OBSERVED]` Divergencia con una nota del ADR del gateway (2026-11-11): dice que un test estático
+    exige que la allowlist sea «exactamente» los endpoints `@PreAuthorize(PUBLICO)`. Desde SPEC-11 suma
+    la ruta de GraphQL y, con esta spec, la de la foto: las dos con regla propia. El ADR no se edita;
+    queda para quien lo revise.
 - **Plan de tests:** `SeguridadLogisticaTest` (tres casos nuevos; los de la entidad dueña no cambian),
   `FotosRecepcionServiceTest` y los dos scripts estáticos.
 - **Código:**
