@@ -122,6 +122,7 @@ class SembrarTests(ConDockerFalso):
                           "SEEDER_SEGUIMIENTO_URL_BASE=https://otro.example.test/seguimiento\n")
         r = self.correr()
         self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("-e SEEDER_SEGUIMIENTO_URL_BASE ", self.leer(self.log))
         self.assertEqual(self.leer(self.seguimiento), "https://otro.example.test/seguimiento")
 
     def test_sin_la_direccion_del_sitio_el_seeder_usa_su_valor_por_defecto(self):
