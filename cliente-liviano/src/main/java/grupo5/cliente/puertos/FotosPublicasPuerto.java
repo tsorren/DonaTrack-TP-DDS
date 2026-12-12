@@ -5,8 +5,8 @@ import java.util.UUID;
 import org.springframework.http.MediaType;
 
 /**
- * Las fotos de recepción que se pueden mostrar sin sesión: las de una entrega confirmada sin
- * reporte. Lo implementa el adaptador REST; la maqueta usa sus imágenes de ejemplo.
+ * Las fotos de recepción que se pueden mostrar sin sesión: las de una entrega confirmada (lo decide
+ * Logística, SPEC-12). Lo implementa el adaptador REST; la maqueta usa sus imágenes de ejemplo.
  */
 public interface FotosPublicasPuerto {
 
