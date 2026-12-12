@@ -35,7 +35,7 @@ cambiadas:
 - Las escenas no coincidían con el reparto equitativo. Acá hay un bloque por persona; Tade tiene dos
   cortos.
 - No hay minutos. Nadie midió su ritmo, así que cada bloque se mide en palabras: entre 300 y 370 por
-  persona, unas 2.950 en total.
+  persona, unas 3.000 en total.
 
 ## Hoja de tomas
 
@@ -87,7 +87,7 @@ veces, CP-05 va antes que CP-12 y CP-14 va después.
 
 | Toma | Caso | Cuenta | Qué se hace | Tiene que quedar a la vista | Se gasta | Bloque |
 |---|---|---|---|---|---|---|
-| `A-01` | CP-01 | Ninguna | Portada; Entregas, cambiando el período; Mapa; Organizaciones | Las cifras de la portada, el mapa con marcas, la barra de direcciones sin sesión | No | 0 y 1 |
+| `A-01` | CP-01 | Ninguna | Portada; Entregas, cambiando el período; Mapa; Organizaciones | Las cifras de la portada, el mapa con marcas, la barra de direcciones sin sesión | No | 0, 1 y 9 |
 | `A-02` | CP-15, primera parte | Ninguna | Contacto: elegir «Una entrega», escribir y enviar | El aviso con el número del mensaje | No | 7 |
 | `A-03` | CP-02 | Una nueva | «Quiero donar», registro, perfil, «Guardar mi perfil» | El inicio de quien dona, con su nombre | No | 2 |
 | `A-04` | CP-03 | Lucía | Escribir `/admin-inicio` en la barra | «Esta página no es para tu cuenta» | No | 2 |
@@ -105,7 +105,7 @@ veces, CP-05 va antes que CP-12 y CP-14 va después.
 | `A-16` | CP-11 | Comedor | Necesidades, «Publicar otra necesidad», tres pasos; cerrar sesión; buscar al comedor en Organizaciones | El aviso y la necesidad en lo público | No | 1 |
 | `A-17` | Sin caso | Ninguna | Portada y Entregas, después de `A-15` | La entrega recién confirmada con su foto. **A confirmar en el ensayo** | No | 5 |
 | `A-18` | CP-13 | Escuela | Abrir el aviso de la entrega con problema | Qué pasó y «Qué sigue» | No | 5 |
-| `A-19` | CP-14 | Lucía | Campanita; donación de hoy; Misiones | La novedad sin leer y la parte del comedor como entregada | No, pero va después de `A-15` | 6, 7 y 8 |
+| `A-19` | CP-14 | Lucía | Campanita; donación de hoy; Misiones | La novedad sin leer y la parte del comedor como entregada | No, pero va después de `A-15` | 7 |
 
 En `A-03` la clave se escribe en un campo que la tapa: se puede grabar. En `A-07`, `A-08` y `A-14` el
 ingreso es parte del caso; la toma arranca cuando la clave ya está escrita.
@@ -197,12 +197,12 @@ y el rótulo con el nombre de quien habla.
 | 0 | Tade | El producto y el mapa | El sitio | 200 |
 | 1 | Nico | El sitio, el gateway y GraphQL | Código | 330 |
 | 2 | Miri | Ingreso, permisos y límite de pedidos | Una terminal | 370 |
-| 3 | Sofi | Quién usa el sistema, y Donaciones | Un documento | 328 |
-| 4 | Belén | Asignación | La demo | 304 |
-| 5 | Martín | Logística | Una lámina de datos | 314 |
+| 3 | Sofi | Quién usa el sistema, y Donaciones | Un documento | 331 |
+| 4 | Belén | Asignación | La demo | 320 |
+| 5 | Martín | Logística | Una lámina de datos | 313 |
 | 6 | Tade | El mensaje que cruza el mapa | El mapa | 151 |
-| 7 | Anush | Notificaciones | La campanita | 308 |
-| 8 | Ber | Incentivos y despliegue | Una lámina de clases | 314 |
+| 7 | Anush | Notificaciones | La campanita | 318 |
+| 8 | Ber | Incentivos y despliegue | Una lámina de clases | 328 |
 | 9 | Aylén | Tableros, pruebas y cierre | Grafana | 338 |
 
 `[PROPOSED]` El reparto sale de la columna «Equitativo» de [01](01-opciones-video.md#5-reparto-de-los-bloques).
@@ -397,8 +397,8 @@ recuadro en el `if` y en `registrarEvento`.
 >
 > «La donación independiente tiene una vida más larga: en depósito, asignada, lista para entregar, en
 > traslado, en la puerta, entregada, fallida o vencida. Acá usamos el patrón State. Cada estado es una
-> clase y solo escribe lo que se puede hacer desde ahí. Desde "en traslado" se puede llegar a la puerta o
-> confirmar la entrega. Lo que una clase no escribe, es inválido.»
+> clase y solo escribe lo que se puede hacer desde ahí. Desde "en traslado" se puede llegar a la puerta,
+> confirmar la entrega o registrar que falló. Lo que una clase no escribe, es inválido.»
 
 **Se ve:** `donaciones-tablas`.
 
@@ -455,11 +455,11 @@ recuadro en el `if` y en `registrarEvento`.
 **Se ve:** `K-11`.
 
 > «Un gestor corre los dos algoritmos y junta los resultados. Si los dos proponen algo para la misma
-> necesidad, queda una sola propuesta, con la marca de que la sugirieron los dos. Si no coinciden en
-> ninguna, quedan todas.»
+> necesidad, se queda con esas propuestas y les anota que coincidieron los dos; las demás no pasan. Si
+> no coinciden en ninguna, quedan todas.»
 >
-> «Sumar un tercer algoritmo es escribir una clase nueva con su forma de ordenar y de filtrar. El
-> esqueleto y el stock ya están.»
+> «Un algoritmo nuevo sería una clase más, con su forma de ordenar y de filtrar: el esqueleto y el
+> stock ya están. Hoy el gestor corre dos, así que para sumar un tercero habría que tocarlo también.»
 
 **Se ve:** `A-11`, desde «Aprobar». **Marca:** recuadro en el aviso.
 
@@ -502,8 +502,8 @@ recuadro en el `if` y en `registrarEvento`.
 
 > «Para repartir hacen falta camiones. Acá administración agrega uno.»
 >
-> «Todas las madrugadas, a las dos, un proceso junta las entregas pendientes y las reparte entre los
-> camiones según el peso y el volumen. El armado de la ruta se le pide a un planificador, que contesta
+> «Todas las madrugadas, a las dos, un proceso junta las entregas pendientes y se las manda en lotes a
+> un planificador. El planificador las reparte entre los camiones según el peso y el volumen, y contesta
 > más tarde con una llamada de vuelta. Hoy ese planificador es simulado, y el orden de las paradas es
 > simple, no geográfico.»
 
@@ -539,8 +539,10 @@ recuadro en el `if` y en `registrarEvento`.
   (aceptada); `…/infrastructure/LogisticaEventPublisher.java:141-151`;
   `docs/specs/active/SPEC-12-fotos-de-recepcion-publicas-al-confirmar.md`.
 - **Si preguntan:** el planificador simulado está en
-  `…/infrastructure/clients/ProveedorExternoPlanificacionSimulado.java` y el orden de las paradas, en
-  `AlgoritmoOrdenadorSimple.java`. La planificación de la madrugada no se muestra: los datos de demo
+  `…/infrastructure/clients/ProveedorExternoPlanificacionSimulado.java`; el reparto por peso y volumen,
+  en `…/models/entities/planificacion/AsignadorDeEntregasPorDimension.java` (lo llama
+  `PlanificadorDeRutas.java:48`); los lotes se cortan por cantidad (`GeneradorLotesSimple.java`) y el
+  orden de las paradas está en `AlgoritmoOrdenadorSimple.java`. La planificación de la madrugada no se muestra: los datos de demo
   arman la ruta de hoy por su cuenta. Qué muestra el seguimiento para la parte que fue a la escuela se
   confirma en el ensayo.
 
@@ -602,9 +604,10 @@ Donaciones, Notificaciones e Incentivos.
 
 **Se ve:** `K-16`.
 
-> «Por dónde sale cada aviso lo decide el propio medio. Un correo va por correo. Un teléfono va por
-> WhatsApp o por SMS, según su tipo. Así no hay un "si es correo, hacé esto" repartido por el código. Los
-> envíos de verdad hoy están simulados: hay un adaptador por canal, y falta conectar un proveedor.»
+> «La notificación no pregunta qué tipo de medio tiene adelante. Le dice al medio "mandá esto", y el
+> medio se presenta ante este enrutador como correo o como teléfono. El enrutador elige el canal: un
+> correo va por correo; un teléfono, por WhatsApp o por SMS según su tipo. Los envíos de verdad hoy
+> están simulados: hay un adaptador por canal, y falta conectar un proveedor.»
 
 **Se ve:** `K-17`. **Marca:** recuadro en la consulta.
 
@@ -621,18 +624,20 @@ Donaciones, Notificaciones e Incentivos.
 > que nadie abuse hay un tope: cinco mensajes por hora por correo y veinte por día por dirección IP. El
 > mensaje le llega a administración.»
 >
-> «En total escucha a tres: Donaciones, Incentivos y Keycloak, que le pide mandar los correos para
+> «Además de Donaciones y de Incentivos, escucha a Keycloak, que le pide mandar los correos para
 > recuperar una cuenta.»
 
 - **De dónde sale:** `notificaciones-service/…/models/entities/notificaciones/Notificacion.java:125-161`;
   `…/infrastructure/NotificacionRouter.java:10-36`; `…/infrastructure/adapters/` (los tres `*Simulado`);
   `…/services/impl/NotificacionService.java:199-218`; `…/config/RabbitMQConfig.java:36-37,48-55`;
   `observabilidad/grafana/provisioning/alerting/donatrack-alertas.yaml:10`;
-  `…/services/impl/ContactoService.java:44-45`; `…/infrastructure/amqp/` (los tres `*EventListener`).
+  `…/services/impl/ContactoService.java:44-45`; `…/infrastructure/amqp/` (los tres `*EventListener`);
+  `…/models/entities/personas/Correo.java:14-15` y `Telefono.java:17-18`.
 - **Si preguntan:** la copia de personas llega por `persona.sincronizada`
   (`…/infrastructure/amqp/DonacionEventListener.java:110-118`) y los tipos de aviso están en
-  `…/models/entities/notificaciones/eventos/`. Un mensaje que llega sin identificador se procesa sin
-  revisar si está repetido
+  `…/models/entities/notificaciones/eventos/`. En esa carpeta hay un cuarto oyente, `NotificacionRabbitListener`, de una cola
+  anterior (`cola.eventos.notificaciones`): sigue en el código. Un mensaje que llega sin identificador
+  se procesa sin revisar si está repetido
   (`NotificacionService.java:203-206`). Los textos de los avisos están escritos en cada tipo de evento;
   no hay motor de plantillas. El texto exacto de la novedad y si el mensaje de contacto aparece en
   Novedades se confirman en el ensayo.
@@ -669,16 +674,16 @@ Donaciones, Notificaciones e Incentivos.
 **Se ve:** `despliegue`. **Marca:** foco en el nodo, después en las copias de un servicio.
 
 > «Incentivos es también el servicio que usamos para probar el despliegue. Todo corre en contenedores,
-> sobre Docker Swarm, en un solo servidor. El sitio, el gateway y los cuatro servicios tienen dos copias
-> cada uno.»
+> sobre Docker Swarm, en un solo servidor. Cuántas copias hay de cada servicio se elige al desplegar:
+> acá, el sitio, el gateway y los cuatro servicios tienen dos cada uno.»
 
 **Se ve:** `B-03`. **Marca:** recuadro en la copia que cae y en «Todo OK».
 
 > «Acá matamos una copia de Incentivos mientras le seguimos mandando pedidos. Swarm se da cuenta y
 > levanta otra. Mientras tanto atiende la copia que quedó.»
 >
-> «Antes de Swarm probamos Kubernetes, y volvimos atrás: para un solo servidor era más de lo que
-> necesitábamos.»
+> «El plan original era Kubernetes. Lo revisamos y lo cambiamos por Swarm: para un solo servidor era
+> más de lo que necesitábamos.»
 
 **Se ve:** `despliegue`, entera.
 
@@ -768,7 +773,7 @@ Donaciones, Notificaciones e Incentivos.
 | Parte del video que pide la consigna | Dónde está |
 |---|---|
 | Requerimientos, diseño, decisiones y stack, mostrando documentación | Bloques 0 y 3 (requerimientos y decisiones); láminas y registros de decisión en los bloques 1, 3, 5 y 8; contrato de la API en el 1 |
-| Demo del producto desplegado | Tomas `A` en los bloques 0 a 5, 7 y 8 |
+| Demo del producto desplegado | Tomas `A` en los bloques 0 a 5, 7, 8 y 9 |
 | Recorrida por el código: arquitectura, integración, persistencia y organización | Arquitectura en 1 y 2; integración en 4, 6 y 7; persistencia en 3 y 5; organización en 9 |
 
 ### Los casos de prueba
@@ -777,9 +782,9 @@ Los quince casos del sitio y los seis automáticos tienen toma.
 
 | Caso | Toma | Bloque | Caso | Toma | Bloque |
 |---|---|---|---|---|---|
-| CP-01 | `A-01` | 0 y 1 | CP-12 | `A-15` | 5 |
+| CP-01 | `A-01` | 0, 1 y 9 | CP-12 | `A-15` | 5 |
 | CP-02 | `A-03` | 2 | CP-13 | `A-18` | 5 |
-| CP-03 | `A-04` | 2 | CP-14 | `A-19` | 7 y 8 |
+| CP-03 | `A-04` | 2 | CP-14 | `A-19` | 7 |
 | CP-04 | `A-05` | 8 | CP-15 | `A-02`, `A-09` | 7 |
 | CP-05 | `A-06` | 5 | CA-01 | `B-06` | 9 |
 | CP-06 | `A-10` | 3 | CA-02 | `B-01` | 2 |
