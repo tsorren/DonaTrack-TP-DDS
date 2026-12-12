@@ -35,9 +35,10 @@ class PublicoRest implements PublicoPuerto {
   private static final String ENTIDADES = "Organizaciones en el mapa";
   private static final String DONANTES = "Donantes con al menos una donación";
 
-  private static final String UUID = "([0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})";
+  private static final String PATRON_UUID =
+      "([0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})";
   private static final Pattern FOTO_DE_ENTREGA =
-      Pattern.compile("/api/entregas/" + UUID + "/fotos/" + UUID + "$");
+      Pattern.compile("/api/entregas/" + PATRON_UUID + "/fotos/" + PATRON_UUID + "$");
 
   private static final int DIAS_DEL_MES = 30;
   private static final int DIAS_DE_LA_SEMANA = 7;

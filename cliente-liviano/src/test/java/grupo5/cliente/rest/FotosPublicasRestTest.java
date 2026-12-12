@@ -1,17 +1,20 @@
 package grupo5.cliente.rest;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withResourceNotFound;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 import grupo5.cliente.puertos.FotosPublicasPuerto.Foto;
+import grupo5.cliente.web.TraceIdFiltro;
 import java.net.URI;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
@@ -47,6 +50,22 @@ class FotosPublicasRestTest {
     assertThat(foto).isPresent();
     assertThat(foto.get().contenido()).containsExactly(1, 2, 3);
     assertThat(foto.get().tipo()).isEqualTo(MediaType.IMAGE_JPEG);
+  }
+
+  /** Como las demás llamadas: sin la traza se corta el seguimiento del pedido (AGENTS.md §4.2). */
+  @Test
+  void elPedidoLlevaLaTraza() {
+    MDC.put(TraceIdFiltro.CLAVE, "traza-de-prueba");
+    try {
+      servidor
+          .expect(requestTo(RUTA))
+          .andExpect(header(TraceIdFiltro.CABECERA, "traza-de-prueba"))
+          .andRespond(withSuccess(new byte[] {1}, MediaType.IMAGE_PNG));
+
+      assertThat(adaptador.leer(ENTREGA, FOTO)).isPresent();
+    } finally {
+      MDC.remove(TraceIdFiltro.CLAVE);
+    }
   }
 
   @Test

@@ -44,8 +44,8 @@ Puntajes de 1 a 5, estimados por el agente (`[INFERRED]`).
 Se elige **A**. Lo aprobó el usuario el 2026-12-11.
 
 1. **Logística** suma `GET /api/entregas/{id}/fotos/{fotoId}/publica`, sin token. Responde `302`
-   hacia la misma URL firmada de 5 minutos, solo si la entrega está `ENTREGADA` y no tiene reporte
-   de recepción. En cualquier otro caso responde `404`, sin decir el motivo. La ruta con sesión
+   hacia la misma URL firmada de 5 minutos, solo si la entrega está `ENTREGADA`, no tiene reporte
+   de recepción y la foto quedó en su acta (`fotosRecepcion`). En cualquier otro caso responde `404`, sin decir el motivo. La ruta con sesión
    (`/api/entregas/{id}/fotos/{fotoId}`) no cambia.
 2. **Gateway y reglas de acceso:** la ruta entra en la lista pública de Logística
    (`ReglasDeAccesoLogistica`) y en la del gateway (`donatrack.gateway.rutas-publicas`), en el mismo
@@ -76,6 +76,9 @@ Se elige **A**. Lo aprobó el usuario el 2026-12-11.
 - Cada foto pasa por el cliente liviano (hasta 5 MB por foto): suma tráfico y memoria al cliente.
   Se compensa con una hora de caché en el navegador.
 - Hay dos rutas para la misma foto, con reglas distintas.
+- Cada foto es un pedido de lectura más al gateway. El cliente manda la IP del navegador
+  (`X-Forwarded-For`), así que cuenta contra el cupo de cada visitante (120 lecturas por minuto):
+  «Entregas» muestra hasta 50 fotos y las carga a medida que entran en pantalla.
 - Si una entrega confirmada pudiera recibir un reporte después, la foto ya guardada en el
   navegador seguiría visible hasta una hora.
 

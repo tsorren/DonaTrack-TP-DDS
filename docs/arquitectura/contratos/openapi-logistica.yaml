@@ -430,8 +430,8 @@ paths:
       summary: Leer sin sesión una foto de una entrega confirmada sin reporte
       description: >-
         Igual que la lectura con sesión (302 hacia una URL firmada de MinIO que vence a los 5
-        minutos), pero no pide token y solo responde por una entrega `ENTREGADA` sin reporte de
-        recepción. En cualquier otro caso responde 404, sin decir el motivo.
+        minutos), pero no pide token y solo responde por una foto del acta de una entrega
+        `ENTREGADA` sin reporte de recepción. En cualquier otro caso responde 404, sin decir el motivo.
       operationId: leerFotoRecepcionPublica
       parameters:
         - name: id

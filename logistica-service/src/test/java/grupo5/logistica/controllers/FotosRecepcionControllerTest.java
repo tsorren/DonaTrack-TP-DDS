@@ -25,6 +25,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import javax.imageio.ImageIO;
@@ -190,8 +191,10 @@ class FotosRecepcionControllerTest {
 
   @Test
   void leerPublica_deUnaEntregaConfirmadaSinReporte_redirigeALaUrlFirmada() throws Exception {
-    entregaEnEstado(EstadoEntrega.ENTREGADA);
     UUID fotoId = UUID.randomUUID();
+    Entrega entrega = entregaEnEstado(EstadoEntrega.ENTREGADA);
+    when(entrega.getFotosRecepcion())
+        .thenReturn(List.of("http://gateway.test" + RUTA + "/" + fotoId));
     almacen.guardar("entregas/" + ID + "/" + fotoId + ".jpg", new byte[] {1}, "image/jpeg");
 
     mockMvc
@@ -205,8 +208,20 @@ class FotosRecepcionControllerTest {
   }
 
   @Test
+  void leerPublica_deUnaFotoSubidaQueNoQuedoEnElActa_da404() throws Exception {
+    entregaEnEstado(EstadoEntrega.ENTREGADA);
+    UUID fotoId = UUID.randomUUID();
+    almacen.guardar("entregas/" + ID + "/" + fotoId + ".jpg", new byte[] {1}, "image/jpeg");
+
+    mockMvc.perform(get(RUTA + "/" + fotoId + "/publica")).andExpect(status().isNotFound());
+  }
+
+  @Test
   void leerPublica_deUnaEntregaSinConfirmar_da404() throws Exception {
     UUID fotoId = UUID.randomUUID();
+    Entrega entrega = entregaEnEstado(EstadoEntrega.EN_TRASLADO);
+    when(entrega.getFotosRecepcion())
+        .thenReturn(List.of("http://gateway.test" + RUTA + "/" + fotoId));
     almacen.guardar("entregas/" + ID + "/" + fotoId + ".jpg", new byte[] {1}, "image/jpeg");
 
     mockMvc.perform(get(RUTA + "/" + fotoId + "/publica")).andExpect(status().isNotFound());
@@ -219,6 +234,8 @@ class FotosRecepcionControllerTest {
     when(entrega.getReporteRecepcion()).thenReturn(mock(ReporteRecepcion.class));
     when(entregasRepository.findById(ID)).thenReturn(Optional.of(entrega));
     UUID fotoId = UUID.randomUUID();
+    when(entrega.getFotosRecepcion())
+        .thenReturn(List.of("http://gateway.test" + RUTA + "/" + fotoId));
     almacen.guardar("entregas/" + ID + "/" + fotoId + ".jpg", new byte[] {1}, "image/jpeg");
 
     mockMvc.perform(get(RUTA + "/" + fotoId + "/publica")).andExpect(status().isNotFound());
@@ -233,10 +250,11 @@ class FotosRecepcionControllerTest {
         .andExpect(status().isNotFound());
   }
 
-  private void entregaEnEstado(EstadoEntrega estado) {
+  private Entrega entregaEnEstado(EstadoEntrega estado) {
     Entrega entrega = mock(Entrega.class);
     when(entrega.getEstadoActual()).thenReturn(estado);
     when(entregasRepository.findById(ID)).thenReturn(Optional.of(entrega));
+    return entrega;
   }
 
   private static MockMultipartFile foto(String formato) throws IOException {

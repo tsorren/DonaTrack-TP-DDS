@@ -82,17 +82,20 @@ public class FotosRecepcionService {
   }
 
   /**
-   * La misma URL firmada, para quien no tiene sesión: solo de una entrega confirmada sin reporte
-   * (una entrega con problema no aporta fotos a lo público). En cualquier otro caso responde como
-   * si la foto no existiera, sin decir por qué.
+   * La misma URL firmada, para quien no tiene sesión: solo de una foto que quedó en el acta de una
+   * entrega confirmada sin reporte (una entrega con problema no aporta fotos a lo público, y una
+   * foto subida que no se usó al confirmar, tampoco). En cualquier otro caso responde como si la
+   * foto no existiera, sin decir por qué.
    */
   public String urlFirmadaPublica(UUID idEntrega, UUID fotoId) {
     Entrega entrega =
         entregasRepository
             .findById(idEntrega)
             .orElseThrow(() -> new RecursoNoEncontradoException(fotoId));
+    String enElActa = "/api/entregas/" + idEntrega + "/fotos/" + fotoId;
     if (entrega.getEstadoActual() != EstadoEntrega.ENTREGADA
-        || entrega.getReporteRecepcion() != null) {
+        || entrega.getReporteRecepcion() != null
+        || entrega.getFotosRecepcion().stream().noneMatch(url -> url.endsWith(enElActa))) {
       throw new RecursoNoEncontradoException(fotoId);
     }
     return urlFirmada(idEntrega, fotoId);
