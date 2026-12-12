@@ -175,14 +175,14 @@ Rutas desde la raíz del repositorio, en la rama `ENTREGA_7`. `…` abrevia `src
 |---|---|---|---|
 | `D-01` | `docs/adr/20261028-base-de-datos-por-servicio-en-el-mismo-motor-postgresql.md` | La tabla de alternativas | 0 |
 | `D-02` | `docs/arquitectura/contratos/openapi-logistica.yaml`, y el [mapa del sitio](../interfaz/mapa-del-sitio.md) | Una operación del contrato; el mapa entero | 1 |
-| `D-03` | `docs/entregas/1/diagramas/Diagrama de Casos de Uso.pdf` | Entero | 3 |
+| `D-03` | Las dos láminas de [casos de uso](07-casos-de-uso.md): `laminas/casos-de-uso-1.png` y `laminas/casos-de-uso-2.png` | Enteras, una después de la otra | 3 |
 | `D-04` | `docs/arquitectura/diagramas/donaciones/png/`, el diagrama completo de clases | Entero, sin zoom | 3 |
 | `D-05` | `docs/adr/logistica-service/20260630-manejo-de-transiciones-y-ciclo-de-vida-de-entrega.md` | Las alternativas | 5 |
 | `D-06` | La planilla de [04](04-casos-de-prueba.md#planilla-de-ejecución), ya completa | Entera | 9 |
 | `D-07` | `docs/requerimientos/requerimientos-e6.md` | La tabla de requerimientos por actor (líneas 192 a 213) | 3 |
 
-`D-03` es el diagrama de la entrega 1. En [03](03-entregables-calendario-preguntas.md#1-carpeta-de-drive-con-la-documentación)
-figura como «Rehacer»: si para el domingo hay uno al día, va ese.
+`D-03` son los casos de uso rehechos el 2026-12-12, con los cuatro tipos de usuario que nombra la voz.
+Dejan libre el cuadrado de la cámara, como las demás láminas.
 
 ### Láminas
 
@@ -402,7 +402,8 @@ datos.
 
 ### 3. Quién usa el sistema, y Donaciones · Sofi
 
-**Se ve:** `D-03`, y después `D-07`. **Marca:** foco en cada actor al nombrarlo.
+**Se ve:** `D-03` (primero visitante y donante, después organización y administración), y después
+`D-07`. **Marca:** foco en cada actor al nombrarlo.
 
 > «El sistema tiene cuatro tipos de usuario. El visitante, sin cuenta, ve las entregas y el mapa. La
 > persona donante sigue sus donaciones y recibe avisos. La organización publica lo que necesita y
@@ -847,4 +848,3 @@ Tres tomas no tienen caso: `A-17`, `B-05` y `B-08`.
    un Swarm local con la seguridad apagada.
 5. **Quién saca las capturas `K` y `D`,** para que salgan todas iguales.
 6. **Quién monta.** El calendario lo tiene sin asignar.
-7. **El diagrama de casos de uso** es el de la entrega 1.

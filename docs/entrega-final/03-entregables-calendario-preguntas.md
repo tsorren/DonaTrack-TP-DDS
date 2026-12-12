@@ -13,20 +13,24 @@
 
 | Pide | Hay | Falta | Estado |
 |---|---|---|---|
-| Modelo de casos de uso | El diagrama de la entrega 1, en PDF ([`docs/entregas/1/diagramas/`](../entregas/1/diagramas/)). | Ponerlo al día con lo que se construyó después. No hay fuente editable. | Rehacer |
+| Modelo de casos de uso | Dos diagramas nuevos, con cinco actores y 26 casos, y su tabla contra los requerimientos: [07-casos-de-uso.md](07-casos-de-uso.md). | Nada. | Listo (2026-12-12) |
 | Modelo de objetos | Ocho láminas de clases ([índice](../arquitectura/diagramas/README.md)). | Nada: el 2026-12-11 se decidió entregarlas como están ([02](02-diagramas.md#lo-que-se-decidió-y-lo-que-se-hizo)). | Listo |
 | Modelo de datos | Cinco láminas: tres relacionales, los documentos de Logística y las sesiones del cliente. | Nada: se entregan como están. | Listo |
 | Secuencia, componentes y despliegue | Cuatro secuencias, componentes y despliegue. | El profesor permitió omitir la secuencia ([respuestas](#respuestas-del-profesor-en-el-foro)) y el grupo la deja afuera. Componentes y despliegue se entregan como están. | Listo |
-| Documentación de API | Contratos OpenAPI de los cuatro servicios, esquema de GraphQL ([`docs/arquitectura/contratos/`](../arquitectura/contratos/)), [catálogo de endpoints](../generated/endpoints-catalog.md) y nueve flujos de Postman. | Exportarla a un formato que se lea sin abrir el repositorio. | Exportar |
-| Justificaciones de diseño | Unos 180 registros de decisión ([`docs/adr/`](../adr/README.md)), el documento de arquitectura de la entrega 4 y las justificaciones de la entrega 1. | Un documento corto con las diez o quince decisiones principales. | Resumir |
-| Bocetos de interfaz | Bocetos y mapa del sitio de la entrega 1, [mapa del sitio actual](../interfaz/mapa-del-sitio.md) y guía de pantallas. | Decidir si se suma el rediseño y juntarlo. | Juntar |
+| Documentación de API | Contratos OpenAPI de los cuatro servicios, esquema de GraphQL ([`docs/arquitectura/contratos/`](../arquitectura/contratos/)), [catálogo de endpoints](../generated/endpoints-catalog.md) y nueve flujos de Postman. | Nada: la guía está en [09-documentacion-de-la-api.md](09-documentacion-de-la-api.md) y el catálogo, regenerado, sale en PDF con la carpeta. | Listo (2026-12-12) |
+| Justificaciones de diseño | Unos 180 registros de decisión ([`docs/adr/`](../adr/README.md)), el documento de arquitectura de la entrega 4 y las justificaciones de la entrega 1. | Nada: el resumen de las doce principales está en [08-decisiones-de-diseno.md](08-decisiones-de-diseno.md). | Listo (2026-12-12) |
+| Bocetos de interfaz | Bocetos y mapa del sitio de la entrega 1, [mapa del sitio actual](../interfaz/mapa-del-sitio.md) y guía de pantallas. | Nada: el índice, con el rediseño y doce capturas del sitio, está en [10-bocetos-de-interfaz.md](10-bocetos-de-interfaz.md). | Listo (2026-12-12) |
 | Casos de prueba | Pruebas automatizadas de integración, de punta a punta, de contrato y de carga ([portal](../testing/README.md)). | Ejecutar los casos de [04-casos-de-prueba.md](04-casos-de-prueba.md), que es el documento de pruebas preparadas que pidió el profesor ([respuestas](#respuestas-del-profesor-en-el-foro)), y completar su planilla. | Escrito, sin ejecutar |
+
+La carpeta se arma con `node scripts/armar-carpeta-entrega.mjs <carpeta de salida>`: convierte a PDF los
+documentos 04 y 07 a 11 y los dos catálogos generados, y copia los diagramas, los contratos y los PDF de la entrega 1. El índice que va
+adentro es [11-indice-de-la-carpeta.md](11-indice-de-la-carpeta.md). Falta subirla a Drive.
 
 ### 2. Código
 
 | Pide | Hay | Falta | Estado |
 |---|---|---|---|
-| Enlace a Git | El repositorio. | Definir qué rama se entrega: `ENTREGA_7` tiene 404 commits que `main` no tiene. El `Readme.md` de la raíz marca el cliente liviano como carpeta reservada y su lista de tecnologías no incluye PostgreSQL, MongoDB, Keycloak, Redis ni GraphQL. | Ajustar |
+| Enlace a Git | El repositorio. | Definir qué rama se entrega: `ENTREGA_7` tiene más de 430 commits que `main` no tiene. El `Readme.md` de la raíz se puso al día el 2026-12-12 y ya no choca con el de `main` al fusionar. | Falta elegir la rama |
 | Script de la base con datos de prueba | Migraciones por servicio (Donaciones 27, Logística 12, Notificaciones 6, Incentivos 5), script de esquemas y roles en `persistencia/init-db/` y un cargador de datos de demo en `demo/seeder/`. | Un script único con estructura y datos. Logística usa MongoDB, así que son dos formatos. | Armar |
 
 ### 3. Software desplegado

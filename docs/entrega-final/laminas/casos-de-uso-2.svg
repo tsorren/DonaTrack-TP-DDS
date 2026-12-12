@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<title>Casos de uso de DonaTrack para la organización y el administrador</title>
+<rect width="1920" height="1080" fill="#FFFFFF"/>
+<text x="40" y="76" font-size="34" fill="#000000" font-weight="700" text-anchor="start">Casos de uso - Organización y administración</text>
+<rect x="330" y="130" width="1170" height="770" rx="8" fill="#F2F4F5" stroke="#AEB0B3" stroke-width="2"/>
+<text x="350" y="162" font-size="22" fill="#000000" font-weight="700" text-anchor="start">DonaTrack</text>
+
+<line x1="196" y1="454" x2="400" y2="250" stroke="#000000" stroke-width="2"/>
+<line x1="196" y1="454" x2="400" y2="400" stroke="#000000" stroke-width="2"/>
+<line x1="196" y1="454" x2="400" y2="550" stroke="#000000" stroke-width="2"/>
+<line x1="196" y1="454" x2="400" y2="700" stroke="#000000" stroke-width="2"/>
+<line x1="1614" y1="594" x2="1370" y2="210" stroke="#000000" stroke-width="2"/>
+<line x1="1614" y1="594" x2="1370" y2="290" stroke="#000000" stroke-width="2"/>
+<line x1="1614" y1="594" x2="1370" y2="370" stroke="#000000" stroke-width="2"/>
+<line x1="1614" y1="594" x2="1370" y2="450" stroke="#000000" stroke-width="2"/>
+<line x1="1614" y1="594" x2="1370" y2="530" stroke="#000000" stroke-width="2"/>
+<line x1="1614" y1="594" x2="1370" y2="610" stroke="#000000" stroke-width="2"/>
+<line x1="1614" y1="594" x2="1370" y2="690" stroke="#000000" stroke-width="2"/>
+<line x1="1614" y1="594" x2="1370" y2="770" stroke="#000000" stroke-width="2"/>
+<line x1="1614" y1="594" x2="1370" y2="850" stroke="#000000" stroke-width="2"/>
+
+<path d="M170 528 L170 964 L865 964" fill="none" stroke="#000000" stroke-width="2"/><path d="M885 964 L865 975 L865 953 Z" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<path d="M1640 668 L1640 964 L965 964" fill="none" stroke="#000000" stroke-width="2"/><path d="M945 964 L965 953 L965 975 Z" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<ellipse cx="570" cy="250" rx="170" ry="34" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="570" y="256" font-size="17" fill="#000000" text-anchor="middle" data-max="296">Publicar una necesidad</text>
+<ellipse cx="570" cy="400" rx="170" ry="34" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="570" y="406" font-size="17" fill="#000000" text-anchor="middle" data-max="296">Ver las donaciones recibidas</text>
+<ellipse cx="570" cy="550" rx="170" ry="34" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="570" y="545" font-size="17" fill="#000000" text-anchor="middle" data-max="262">Seguir las entregas</text><text x="570" y="566" font-size="17" fill="#000000" text-anchor="middle" data-max="262">que va a recibir</text>
+<ellipse cx="570" cy="700" rx="170" ry="34" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="570" y="695" font-size="17" fill="#000000" text-anchor="middle" data-max="262">Confirmar la recepción</text><text x="570" y="716" font-size="17" fill="#000000" text-anchor="middle" data-max="262">con fotos</text>
+<ellipse cx="1200" cy="210" rx="170" ry="32" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="1200" y="205" font-size="17" fill="#000000" text-anchor="middle" data-max="262">Registrar donantes</text><text x="1200" y="226" font-size="17" fill="#000000" text-anchor="middle" data-max="262">y organizaciones</text>
+<ellipse cx="1200" cy="290" rx="170" ry="32" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="1200" y="285" font-size="17" fill="#000000" text-anchor="middle" data-max="262">Importar donantes</text><text x="1200" y="306" font-size="17" fill="#000000" text-anchor="middle" data-max="262">desde un archivo</text>
+<ellipse cx="1200" cy="370" rx="170" ry="32" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="1200" y="365" font-size="17" fill="#000000" text-anchor="middle" data-max="262">Aprobar solicitudes</text><text x="1200" y="386" font-size="17" fill="#000000" text-anchor="middle" data-max="262">de organizaciones</text>
+<ellipse cx="1200" cy="450" rx="170" ry="32" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="1200" y="456" font-size="17" fill="#000000" text-anchor="middle" data-max="296">Registrar donaciones</text>
+<ellipse cx="1200" cy="530" rx="170" ry="32" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="1200" y="536" font-size="17" fill="#000000" text-anchor="middle" data-max="296">Marcar donaciones vencidas</text>
+<ellipse cx="1200" cy="610" rx="170" ry="32" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="1200" y="605" font-size="17" fill="#000000" text-anchor="middle" data-max="262">Aprobar propuestas</text><text x="1200" y="626" font-size="17" fill="#000000" text-anchor="middle" data-max="262">de asignación</text>
+<ellipse cx="1200" cy="690" rx="170" ry="32" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="1200" y="696" font-size="17" fill="#000000" text-anchor="middle" data-max="296">Administrar camiones</text>
+<ellipse cx="1200" cy="770" rx="170" ry="32" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="1200" y="776" font-size="17" fill="#000000" text-anchor="middle" data-max="296">Ver el ranking mensual</text>
+<ellipse cx="1200" cy="850" rx="170" ry="32" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="1200" y="845" font-size="17" fill="#000000" text-anchor="middle" data-max="262">Dar de alta administradores</text><text x="1200" y="866" font-size="17" fill="#000000" text-anchor="middle" data-max="262">y ver su actividad</text>
+<circle cx="170" cy="432" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="2"/><path d="M170 443 L170 470 M153 454 L187 454 M170 470 L156 492 M170 470 L184 492" stroke="#000000" stroke-width="2" fill="none"/><text x="170" y="516" font-size="18" fill="#000000" font-weight="700" text-anchor="middle" data-max="170">Organización</text>
+<circle cx="1640" cy="572" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="2"/><path d="M1640 583 L1640 610 M1623 594 L1657 594 M1640 610 L1626 632 M1640 610 L1654 632" stroke="#000000" stroke-width="2" fill="none"/><text x="1640" y="656" font-size="18" fill="#000000" font-weight="700" text-anchor="middle" data-max="170">Administrador</text>
+<circle cx="915" cy="942" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="2"/><path d="M915 953 L915 980 M898 964 L932 964 M915 980 L901 1002 M915 980 L929 1002" stroke="#000000" stroke-width="2" fill="none"/><text x="915" y="1026" font-size="18" fill="#000000" font-weight="700" text-anchor="middle" data-max="200">Usuario con cuenta</text>
+</svg>
