@@ -31,6 +31,17 @@ lo que queda pendiente. El detalle de valores va en el código y en las capturas
 
 ## Decisiones
 
+### 2026-12-12 · publico-y-misiones · Salen los avisos «Todavía no mostramos…»
+
+- **Decisión:** Organizaciones, el Mapa y Misiones dejan de mostrar con datos reales el aviso de lo
+  que falta («Todavía no mostramos…»). Los adaptadores ya no mandan la nota; las plantillas
+  conservan el lugar, que sin nota no se dibuja.
+- **Por qué:** en la demo de la entrega final se leían como disculpas; el usuario eligió sacarlos.
+- **Alternativas:** reescribirlos en positivo, o corregir solo lo que ya no era cierto (el de
+  Organizaciones negaba la misión, que ya se muestra).
+- **Costo:** las fichas `raices-misiones` y `raices-publico-navegable` siguen listando el «Aviso de
+  lo que falta»; no se editan. Lo que falta mostrar queda para el guion de la defensa.
+
 ### 2026-12-11 · inicio-organizacion · La lámina pasa a ser una bandeja, sin la escena de la puerta
 
 - **Decisión:** la lámina principal del inicio de la organización (A09) deja el dibujo de la puerta

@@ -39,6 +39,13 @@ class FotosPublicasRedireccionTest {
           pedido.close();
         });
     servidor.createContext("/almacen/foto.jpg", FotosPublicasRedireccionTest::imagen);
+    // Cualquier otra entrega: Logística no la deja ver sin sesión y responde 403 (SPEC-12).
+    servidor.createContext(
+        "/",
+        pedido -> {
+          pedido.sendResponseHeaders(403, -1);
+          pedido.close();
+        });
     servidor.start();
     String url = "http://127.0.0.1:" + servidor.getAddress().getPort();
     adaptador = new FotosPublicasRest(url, Duration.ofSeconds(2), Duration.ofSeconds(2));
@@ -66,7 +73,7 @@ class FotosPublicasRedireccionTest {
   }
 
   @Test
-  void unaEntregaQueLogisticaNoConoceNoTraeFoto() {
+  void unaEntregaQueLogisticaNoDejaVerNoTraeFoto() {
     assertThat(adaptador.leer(UUID.fromString("00000000-0000-4000-8000-000000000009"), FOTO))
         .isEmpty();
   }

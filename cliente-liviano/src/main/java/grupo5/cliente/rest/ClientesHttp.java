@@ -155,7 +155,8 @@ class ClientesHttp {
 
   /**
    * La IP de quien le habla al cliente liviano, o null si la llamada no sale de un pedido del
-   * navegador. Es {@code getRemoteAddr()}: ningún despliegue pone un proxy delante del cliente.
+   * navegador. Es {@code getRemoteAddr()}: en el despliegue público, que pone un proxy delante, el
+   * servidor ya la resuelve desde las cabeceras del proxy (forward-headers-strategy).
    */
   static String ipDelNavegador() {
     return RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes pedido

@@ -83,7 +83,10 @@ class FotosPublicasRest implements FotosPublicasPuerto {
   private static Optional<Foto> leerRespuesta(ClientHttpResponse respuesta) throws IOException {
     HttpStatusCode estado = respuesta.getStatusCode();
     if (!estado.is2xxSuccessful()) {
-      if (estado.value() != HttpStatus.NOT_FOUND.value()) {
+      // 404: no existe. 403: Logística no la deja ver sin sesión (SPEC-12). Las dos son "no hay
+      // foto".
+      if (estado.value() != HttpStatus.NOT_FOUND.value()
+          && estado.value() != HttpStatus.FORBIDDEN.value()) {
         // Un 429 del gateway, por ejemplo: no es "no hay foto", es que no se pudo traer.
         log.warn("No se pudo traer una foto pública: respondió {}", estado.value());
       }

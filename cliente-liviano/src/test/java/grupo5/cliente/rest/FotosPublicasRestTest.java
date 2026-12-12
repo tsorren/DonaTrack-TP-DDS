@@ -2,6 +2,7 @@ package grupo5.cliente.rest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.headerDoesNotExist;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withResourceNotFound;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
@@ -15,6 +16,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
@@ -79,6 +81,8 @@ class FotosPublicasRestTest {
       servidor
           .expect(requestTo(RUTA))
           .andExpect(header(TraceIdFiltro.CABECERA, "traza-de-prueba"))
+          // Sin el token de nadie: el cliente no puede traer lo que Logística no da sin sesión.
+          .andExpect(headerDoesNotExist(HttpHeaders.AUTHORIZATION))
           .andRespond(withSuccess(new byte[] {1}, MediaType.IMAGE_PNG));
 
       assertThat(adaptador.leer(ENTREGA, FOTO)).isPresent();
@@ -99,6 +103,14 @@ class FotosPublicasRestTest {
   @Test
   void siLogisticaDiceQueNoExisteNoHayFoto() {
     servidor.expect(requestTo(RUTA)).andRespond(withResourceNotFound());
+
+    assertThat(adaptador.leer(ENTREGA, FOTO)).isEmpty();
+  }
+
+  /** Sin publicar o de una entrega que no existe, Logística responde 403 sin token (SPEC-12). */
+  @Test
+  void siLogisticaNoLaDejaVerNoHayFoto() {
+    servidor.expect(requestTo(RUTA)).andRespond(withStatus(HttpStatus.FORBIDDEN));
 
     assertThat(adaptador.leer(ENTREGA, FOTO)).isEmpty();
   }

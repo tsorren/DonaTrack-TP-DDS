@@ -91,7 +91,8 @@ class PublicoEntidadesRestTest {
     apis.verify();
     assertTrue(vista.conCategorias());
     assertFalse(vista.conEmergencias());
-    assertTrue(vista.nota().startsWith("Todavía no mostramos"));
+    // Sin nota: lo que falta mostrar no se anuncia en la pantalla.
+    assertNull(vista.nota());
     Entidad comedor = vista.entidades().getFirst();
     assertEquals("Comedor", comedor.tipo());
     assertEquals("alimentos", comedor.cat());
