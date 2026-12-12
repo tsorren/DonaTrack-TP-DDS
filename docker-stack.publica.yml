@@ -8,6 +8,11 @@
 #   KC_HOSTNAME               Keycloak: ingreso y emisor de los tokens
 #   PUBLICA_URL_MINIO         fotos con URL firmada (donaciones, incentivos, logística)
 #   PUBLICA_URL_GATEWAY       fotos de las actas de entrega
+# Además les da volumen a PostgreSQL, MongoDB y MinIO, con las mismas rutas que docker-compose.yml: en un
+# servidor que tiene que durar días, un reinicio no puede borrar el realm ni los datos. RabbitMQ sigue sin
+# volumen: [INFERRED] los servicios vuelven a declarar sus colas al reconectar. Para empezar de cero hay que borrar los tres
+# volúmenes (scripts/swarm/README.md).
+# Delante va el proxy HTTPS de docker-compose.proxy.yml.
 # [PROPOSED] Sin probar en un servidor: validado solo con `docker stack config`.
 version: "3.9"
 
@@ -36,3 +41,20 @@ services:
     environment:
       LOGISTICA_MINIO_PUBLIC_ENDPOINT: ${PUBLICA_URL_MINIO:?falta PUBLICA_URL_MINIO en el .env}
       LOGISTICA_FOTOS_URL_PUBLICA_BASE: ${PUBLICA_URL_GATEWAY:?falta PUBLICA_URL_GATEWAY en el .env}
+
+  postgres:
+    volumes:
+      - datos_postgres:/var/lib/postgresql/data
+
+  mongodb:
+    volumes:
+      - datos_mongodb:/data/db
+
+  minio:
+    volumes:
+      - datos_minio:/data
+
+volumes:
+  datos_postgres:
+  datos_mongodb:
+  datos_minio:

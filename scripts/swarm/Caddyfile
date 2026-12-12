@@ -1,0 +1,38 @@
+# Proxy HTTPS del stack de Swarm con dirección pública (docker-compose.proxy.yml,
+# ADR 20261211-proxy-https-y-volumenes-en-el-despliegue-publico-de-swarm).
+# Un origen por cada cosa que abre el navegador, como los cuatro túneles de docker-compose.tunel.yml.
+# El certificado lo pide Caddy solo, para PUBLICA_HOST: hacen falta los puertos 80 y 443 abiertos.
+# Caddy manda X-Forwarded-For, -Proto y -Host: Keycloak y el cliente liviano arman sus URL con ellos.
+
+# PROXY_OPCIONES va vacía en el servidor. Para probar en una PC, sin nombre público: PROXY_OPCIONES=local_certs
+# (certificados de una autoridad propia de Caddy, que el navegador no conoce).
+{
+	{$PROXY_OPCIONES}
+}
+
+# El sitio. El 80 queda para el pedido del certificado y para redirigir a https.
+{$PUBLICA_HOST} {
+	reverse_proxy cliente-liviano:8090
+}
+
+# Keycloak: ingreso, registro y emisor de los tokens (KC_HOSTNAME=https://PUBLICA_HOST:8443).
+{$PUBLICA_HOST}:8443 {
+	reverse_proxy keycloak:8080
+}
+
+# Fotos con URL firmada (PUBLICA_URL_MINIO=https://PUBLICA_HOST:9443). El Host llega tal cual: es parte de la firma.
+{$PUBLICA_HOST}:9443 {
+	reverse_proxy minio:9000
+}
+
+# Fotos de recepción (PUBLICA_URL_GATEWAY=https://PUBLICA_HOST:8444). Del gateway solo sale esa ruta:
+# el resto de la API no se abre a internet (el cliente liviano le habla por la red interna).
+{$PUBLICA_HOST}:8444 {
+	@foto path_regexp ^/api/entregas/[^/]+/fotos/[^/]+$
+	handle @foto {
+		reverse_proxy api-gateway:8086
+	}
+	handle {
+		respond 404
+	}
+}

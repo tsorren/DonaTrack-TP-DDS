@@ -1,5 +1,8 @@
 # Demo pública por túnel (E6)
 
+> Para desplegar en un servidor con Docker Swarm y una dirección fija, ver
+> [scripts/swarm/README.md](../../scripts/swarm/README.md#dirección-pública-y-datos-de-demo).
+
 Cómo publicar el stack completo de DonaTrack, con los datos del seeder, en una URL HTTPS que se abre desde
 cualquier red, sin servidor ni dominio: el stack corre en una PC con Docker y cuatro *Quick Tunnels* de
 Cloudflare lo exponen. Pensado para presentar la entrega; no es un entorno de producción.
