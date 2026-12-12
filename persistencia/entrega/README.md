@@ -17,8 +17,10 @@ Con Docker, sin instalar nada:
 scripts/base-de-datos/probar-carga.sh persistencia/entrega
 ```
 
-Levanta un PostgreSQL 16 y un MongoDB 7 descartables, carga los dos archivos, cuenta las filas de cada tabla y
-los documentos de cada colección, y borra los contenedores al terminar. Usa las imágenes `postgres:16-alpine` y
+Levanta un PostgreSQL 16 y un MongoDB 7 descartables, carga `donatrack.sql` y, si está, `logistica.archive.gz`,
+cuenta las filas de cada tabla y los documentos de cada colección, y borra los contenedores al terminar. Mientras
+falte el volcado, sale con «Falta …/donatrack.sql». Para probar solo la estructura, copiar `estructura.sql` como
+`donatrack.sql` en otra carpeta y pasarle esa carpeta. Usa las imágenes `postgres:16-alpine` y
 `mongo:7.0` que ya estén en la máquina.
 
 A mano, en un servidor propio:
@@ -28,11 +30,13 @@ psql -U postgres -f donatrack.sql
 mongorestore --archive=logistica.archive.gz --gzip
 ```
 
-[VERIFIED] 2026-12-12: `estructura.sql` carga sin errores con `probar-carga.sh` en `postgres:16-alpine` (16.16).
+[VERIFIED] 2026-12-12: `estructura.sql`, copiado como `donatrack.sql`, carga sin errores con `probar-carga.sh` en
+`postgres:16-alpine` (16.16) y deja las 53 tablas vacías.
 La carga a mano no se probó. Dos cosas pueden fallar fuera de ese contenedor:
 
-- El archivo trae las líneas `\restrict` y `\unrestrict`, que `pg_dump` agrega desde la versión 16.10. Un
-  `psql` anterior no las conoce. [INFERRED] Sin `ON_ERROR_STOP`, avisa un error en cada una y sigue.
+- El archivo trae las líneas `\restrict` y `\unrestrict`, que agregan las versiones recientes de `pg_dump` (este
+  se hizo con la 16.16). [INFERRED] Un `psql` más viejo no las conoce: sin `ON_ERROR_STOP`, avisa un error en
+  cada una y sigue.
 - Las bases se crean con `LOCALE = 'en_US.utf8'`. [INFERRED] Un PostgreSQL instalado en Windows nombra sus
   locales de otra forma y el `CREATE DATABASE` puede fallar.
 
@@ -42,6 +46,8 @@ La carga a mano no se probó. Dos cosas pueden fallar fuera de ese contenedor:
   se puede iniciar sesión: las cuentas de demo las crea `demo/seeder/`.
 - **La sesión del sitio** (base `cliente`): son datos de corta vida que crea la librería al arrancar.
 - **Las fotos y los padrones CSV,** que están en MinIO.
+- **La base `logistica` de PostgreSQL.** Existe para un perfil de Logística que los entornos no usan: Logística
+  corre con MongoDB.
 
 ## Cómo se vuelca
 
