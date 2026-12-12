@@ -2,7 +2,6 @@ package grupo5.cliente.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.stringContainsInOrder;
 import static org.mockito.ArgumentMatchers.any;
@@ -208,7 +207,7 @@ class DonanteInicioControllerTest {
   }
 
   /**
-   * La empresa, como la persona (A04): «Ya confirmadas en noviembre» muestra solo las que llegaron
+   * La empresa, como la persona (A04): "Ya confirmadas en noviembre" muestra solo las que llegaron
    * en noviembre, con el período del 1 a hoy; sin ninguna del mes, el texto de espera.
    */
   @Test
@@ -414,7 +413,7 @@ class DonanteInicioControllerTest {
   }
 
   @Test
-  void muestraUnFrutoPorEntregaConfirmadaDelMes() throws Exception {
+  void muestraLaCuentaDeEntregasConfirmadasDelMesSinFrutos() throws Exception {
     when(inicios.inicio(DONANTE)).thenReturn(inicio(List.of(ROPA, FIDEOS), 2));
 
     mvc.perform(get("/donante-inicio"))
@@ -423,15 +422,9 @@ class DonanteInicioControllerTest {
             content()
                 .string(
                     containsString(
-                        "<strong>2 entregas confirmadas</strong> del 1 al 7 de noviembre. Cada fruto es"
-                            + " una.")))
-        .andExpect(
-            content()
-                .string(
-                    matchesPattern(
-                        Pattern.compile(
-                            "(?s).*<ul class=\"huerta-frutos\" role=\"list\""
-                                + " aria-hidden=\"true\">\\s*<li></li>\\s*<li></li>\\s*</ul>.*"))))
+                        "<strong>2 entregas confirmadas</strong> del 1 al 7 de noviembre.</span>")))
+        // Pulido del 2026-12-12: los frutos salieron, queda solo la cuenta.
+        .andExpect(content().string(not(containsString("class=\"huerta-frutos\""))))
         .andExpect(
             content()
                 .string(
@@ -656,7 +649,7 @@ class DonanteInicioControllerTest {
   }
 
   /**
-   * «Ya confirmadas en noviembre» muestra solo las que llegaron en noviembre, las mismas que cuenta
+   * "Ya confirmadas en noviembre" muestra solo las que llegaron en noviembre, las mismas que cuenta
    * el adaptador; sin ninguna del mes, el texto de espera y el enlace a todas las confirmadas.
    */
   @Test
@@ -791,11 +784,8 @@ class DonanteInicioControllerTest {
         .contains(">+2<")
         .doesNotContain("planta-")
         .doesNotContain("<img");
-    // Un fruto por cada una de las 2 confirmadas de noviembre.
-    assertThat(almanaque)
-        .containsPattern(
-            "<ul class=\"huerta-frutos\" data-plantas role=\"list\" aria-hidden=\"true\">"
-                + "\\s*<li></li>\\s*<li></li>\\s*</ul>");
+    // Pulido del 2026-12-12: sin frutos; las confirmadas se cuentan en el texto de los lectores.
+    assertThat(almanaque).doesNotContain("huerta-frutos");
     assertThat(html).doesNotContain("id=\"mes-").doesNotContain("mes a mes");
     // El mes sin donaciones, tranquilo: sin marca de falta ni racha.
     assertThat(almanaque)

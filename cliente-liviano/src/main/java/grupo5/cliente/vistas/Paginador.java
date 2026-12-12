@@ -6,7 +6,7 @@ import java.util.function.IntFunction;
 
 /**
  * El paginador de una lista (R11-11, componente {@code componentes/paginas}; ficha
- * docs/interfaz/flujos/r11-p1-paginador.md): "« ‹ 1 2 3 … 9 › »" y, en el celular, "‹ 3 de 9 ›".
+ * docs/interfaz/flujos/r11-p1-paginador.md): "" ‹ 1 2 3 … 9 › "" y, en el celular, "‹ 3 de 9 ›".
  * {@code nombre} es el de la navegación para los lectores ("Páginas de donantes"); {@code primera},
  * {@code anterior}, {@code siguiente} y {@code ultima}, las direcciones de esas páginas con la
  * búsqueda y los filtros que había, o null cuando ya se está ahí. {@code tramos}: lo que va entre

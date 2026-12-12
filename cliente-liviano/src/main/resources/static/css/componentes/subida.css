@@ -1,4 +1,4 @@
-/* Bloque de subida de fotos (D33, B2-10; guía «Huerta y galpón», C1-13): un campo de formulario
+/* Bloque de subida de fotos (D33, B2-10; guía "Huerta y galpón", C1-13): un campo de formulario
    (`.campo`) que es una zona de carga, con el control nativo de archivos adentro (la cámara o la
    galería del celular, sin JavaScript) y, si hay JavaScript, la vista previa de lo elegido
    (`Alpine.data("subidaFotos")`). La vista previa nunca es lo esencial: el formulario manda los

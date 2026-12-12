@@ -1,4 +1,4 @@
-/* Bloque campo (D33, B2-02; guía «Huerta y galpón», C1-12): un campo de formulario. La etiqueta
+/* Bloque campo (D33, B2-02; guía "Huerta y galpón", C1-12): un campo de formulario. La etiqueta
    visible arriba, el control nativo, la ayuda (`small`) y, si falla, el error al lado
    (`.campo-error`). Se carga en la capa `bloques` desde app.css. Con un error, el campo lleva
    `data-estado="error"` y el control, `aria-invalid="true"`. Las opciones de radio y las casillas

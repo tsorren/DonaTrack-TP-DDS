@@ -77,6 +77,7 @@ public class AdminCamionesController {
     return Listado.en("camiones", base, "Filtrar los camiones")
         .oculto("estado", estado != null && ESTADOS.contains(estado) ? estado : "")
         .oculto("camion", pedido.getParameter("camion"))
+        .aLaVista("capacidad")
         .buscar(
             "Buscar por patente o nombre",
             buscar == null ? "" : buscar.strip(),

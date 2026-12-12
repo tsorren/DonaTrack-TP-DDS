@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<!--/* Por decidir, la mesa completa del admin (RF-17, R11-24; guía, arquetipo A03 «Bandeja», #bandeja;
+<!--/* Por decidir, la mesa completa del admin (RF-17, R11-24; guía, arquetipo A03 "Bandeja", #bandeja;
        ADM1-05, DA-25 y DA-26). Arriba, la cabecera de Por decidir (el título, la fecha, la última
-       asignación, «Correr la asignación» y «Registrar donación») y la barra de pestañas con su
+       asignación, "Correr la asignación" y "Registrar donación") y la barra de pestañas con su
        cuenta: Propuestas (a /admin-inicio, que abre Propuestas), Conflictos, Solicitudes (a
        /admin-entidades) y Por vencer (a /admin-donaciones?vence=pronto). Las dos son fragmentos que
        usa también /admin-inicio. Debajo, la vista pedida, con enlaces reales del servidor:
        Propuestas (de partida o ?pestana=propuestas), paginadas en la tabla con selección (P21), para
-       aprobar o descartar varias juntas, con el filtro «Ver» por algoritmo; Conflictos
+       aprobar o descartar varias juntas, con el filtro "Ver" por algoritmo; Conflictos
        (?pestana=conflictos), de a una, con su tarjeta y su franja; Destino (?pestana=destino y, con
        ?donacion=, todas las que piden esa donación); y Todas las decididas (?vista=decididas), de a
        20. Destino y las decididas se enlazan debajo de las pestañas. Todo llega paginado y contado
@@ -18,10 +18,10 @@
        Fragmentos:
        - hoja(accion): la pantalla entera; accion es '' (la lista), 'aprobada', 'descartada', 'error'
          o 'corrida'.
-       - cabecera(fecha, ultima, corriendo, volver): el título «Por decidir», la fecha (texto), la
+       - cabecera(fecha, ultima, corriendo, volver): el título "Por decidir", la fecha (texto), la
          frase de la última asignación (texto; '' o null no la dibuja) y las dos acciones; con
          corriendo, el botón de correr queda apagado y dice que está corriendo; volver es la pestaña
-         oculta a la que vuelve «Correr la asignación» ('propuestas' aquí, 'inicio' en /admin-inicio).
+         oculta a la que vuelve "Correr la asignación" ('propuestas' aquí, 'inicio' en /admin-inicio).
        - pestanas(actual, propuestas, conflictos): la barra de pestañas; actual es 'propuestas' o
          'conflictos' (la que queda marcada; otro valor no marca ninguna) y propuestas y conflictos,
          la cuenta de cada una (null no la dibuja). Solicitudes y Por vencer llevan la suya si quien
@@ -84,7 +84,7 @@
         th:text="${accion == 'aprobada'} ? 'Aprobaste la propuesta para Comedor Barrio Ejemplo. Las donaciones quedaron asignadas y salen del depósito cuando se arme la ruta.' : (${accion == 'descartada'} ? 'Descartaste la propuesta para Merendero Ejemplo Sur. Las donaciones siguen en el depósito para otra asignación.' : (${nuevas} ? 'La asignación generó 2 propuestas nuevas.' : 'La asignación no encontró donaciones para ninguna necesidad nueva.'))">La
       asignación no encontró donaciones para ninguna necesidad nueva.</p><button
         type="button" class="aviso-cerrar" data-cerrar aria-label="Cerrar el aviso">×</button></div></div>
-    <!--/* El envío que no se pudo hacer: el aviso del catálogo, sin código ni «Volver a cargar» (no es
+    <!--/* El envío que no se pudo hacer: el aviso del catálogo, sin código ni "Volver a cargar" (no es
            un error de carga). La propuesta que falló no entra en la aprobación juntas: acá se
            descarta. */-->
     <div th:if="${fallo != ''}" class="aviso" data-tipo="error" role="alert" tabindex="-1" autofocus>
@@ -327,8 +327,8 @@
 </th:block>
 
 <!--/* La cabecera de Por decidir (A03; DA-25): el título y, debajo, la fecha y la última asignación;
-       a la derecha (abajo en el celular), «Correr la asignación» (el POST de siempre) y «Registrar
-       donación». Ninguna va llena: la acción llena de la mesa es «Aprobar». */-->
+       a la derecha (abajo en el celular), "Correr la asignación" (el POST de siempre) y "Registrar
+       donación". Ninguna va llena: la acción llena de la mesa es "Aprobar". */-->
 <header th:fragment="cabecera(fecha, ultima, corriendo, volver)" class="racimo" data-alinea="entre arriba">
   <div class="pila" data-espacio="0">
     <h1>Por decidir</h1>
@@ -361,14 +361,14 @@
 </nav>
 
 <!--/* Las propuestas sin problemas en la tabla con selección (P21; DA-26): se eligen varias y se
-       aprueban o se descartan juntas. «Aprobar» es la única acción llena; «Descartar» manda el mismo
+       aprueban o se descartan juntas. "Aprobar" es la única acción llena; "Descartar" manda el mismo
        formulario a otra dirección (formaction), con el motivo opcional. Cada casilla manda una
        propuesta; el envío vuelve a la pestaña oculta (volver). En el celular se ven la casilla, la
        donación y para quién es; el resto, desde 56 em. Todo anda sin JavaScript: la casilla de elegir
        todas es un enlace que vuelve a la misma pantalla (/admin-inicio con volver 'inicio') con
        ?elegir=todas, que el servidor dibuja con todas marcadas, y la conserva con el filtro y la
-       página; marcada, el enlace las saca. La cuenta de las elegidas («Elegiste N de M.» y «Aprobar
-       las N», o «Aprobar la elegida» con una) la lleva la hoja de la tabla (un contador de CSS), así que no queda vieja si se destilda
+       página; marcada, el enlace las saca. La cuenta de las elegidas ("Elegiste N de M." y "Aprobar
+       las N", o "Aprobar la elegida" con una) la lleva la hoja de la tabla (un contador de CSS), así que no queda vieja si se destilda
        una. Por eso la barra va después de la tabla y la hoja la sube arriba. */-->
 <form th:fragment="propuestas(filas, volver)" class="pila" data-espacio="2" method="post"
       action="/admin-asignaciones-aprobada" th:action="@{/admin-asignaciones-aprobada}" hx-boost="true"
@@ -521,8 +521,8 @@
       <span th:if="${x.categoria != null}" class="chip" th:text="${x.categoria}">Alimentos</span></p>
     <small th:if="${x.quien != null}" th:text="${x.quien}">Aprobó Ana Pérez el 12 de noviembre de 2026, 10:15.</small>
     <small th:if="${x.motivo != null}"
-           th:text="${x.motivo == ''} ? 'Sin motivo anotado.' : |Motivo: «${x.motivo}»|">Motivo: «El merendero cerró
-      por vacaciones.»</small>
+           th:text="${x.motivo == ''} ? 'Sin motivo anotado.' : |Motivo: &quot;${x.motivo}&quot;|">Motivo: "El merendero cerró
+      por vacaciones."</small>
     <small th:unless="${#lists.isEmpty(x.cubria)}">La cubría: <th:block th:each="d, i : ${x.cubria}"><a
         href="/admin-donaciones?donacion=arroz" th:href="@{/admin-donaciones(donacion=${d.clave})}"
         th:text="${d.texto}">Arroz · 25 kg (de Ana Ejemplo)</a><th:block th:unless="${i.last}">, </th:block></th:block></small>

@@ -779,7 +779,7 @@ class AdminPersonasRestTest {
     donaciones.verify();
   }
 
-  /** R11-02: ningún código del servicio llega a la columna «Qué pasó». */
+  /** R11-02: ningún código del servicio llega a la columna "Qué pasó". */
   @Test
   void cadaMotivoDeUnaFilaConErrorSeLeeEnPalabrasYUnoDesconocidoComoElInesperado() {
     for (String motivo :

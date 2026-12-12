@@ -57,6 +57,15 @@ class ConsultaOrganizacionesTest {
   }
 
   @Test
+  void sinAgruparOrdenaPorNombre() {
+    ConsultaOrganizaciones c = new ConsultaOrganizaciones(null, null, null, false, 1);
+
+    assertThat(c.pagina(DATOS, 6, false).filas())
+        .extracting(Entidad::clave)
+        .containsExactly("otra", "club", "comedor", "hogar");
+  }
+
+  @Test
   void losFiltrosDejanSoloLasNecesidadesQueCumplenYPrimeroLasEmergencias() {
     ConsultaOrganizaciones c = new ConsultaOrganizaciones(" ", "alimentos", "", false, 1);
 

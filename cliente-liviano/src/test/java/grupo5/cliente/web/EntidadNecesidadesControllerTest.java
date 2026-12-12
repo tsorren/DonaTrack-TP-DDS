@@ -230,7 +230,7 @@ class EntidadNecesidadesControllerTest {
                 .param("entidad", "6f1c2c1e-0000-4000-8000-0000000000e1")
                 .param("necesidad", CLAVE))
         .andExpect(status().isOk())
-        // A02: el título, cuántas vigentes, «Lo que pediste» y las pestañas con su cuenta
+        // A02: el título, cuántas vigentes, "Lo que pediste" y las pestañas con su cuenta
         .andExpect(content().string(containsString("<h1>Necesidades</h1>")))
         .andExpect(content().string(containsString("2 vigentes al 8 de noviembre de 2026.")))
         .andExpect(content().string(containsString("Lo que pediste")))
@@ -248,7 +248,7 @@ class EntidadNecesidadesControllerTest {
                     containsString(
                         "1 entrega con un problema. Todavía sin fecha de nueva salida.")))
         .andExpect(content().string(containsString("class=\"sello-pedido\"")))
-        // Sin una entrega que confirmar no hay lámina protagonista (el estado «después»)
+        // Sin una entrega que confirmar no hay lámina protagonista (el estado "después")
         .andExpect(content().string(not(containsString("data-papel=\"protagonista\""))))
         .andExpect(
             content()

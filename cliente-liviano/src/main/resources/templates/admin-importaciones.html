@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <!--/* Importaciones de donantes del admin (R11-20), la pestaña de la sección Donantes: deriva del
-       arquetipo A03 de la guía «Huerta y galpón» (docs/interfaz/guia/partes/50-pantallas.html,
+       arquetipo A03 de la guía "Huerta y galpón" (docs/interfaz/guia/partes/50-pantallas.html,
        #bandeja; ADM2-03), en el galpón, hecha con las piezas del catálogo
        (docs/interfaz/componentes.md). Arriba, la cabecera del galpón: el título, cuántas siguen en
-       curso (un número de la fuente) y cuándo se leyeron las cifras, e «Importar CSV» (la única acción
+       curso (un número de la fuente) y cuándo se leyeron las cifras, e "Importar CSV" (la única acción
        llena); debajo, las pestañas Donantes · Importaciones (.segmentos). Después, la ayuda plegada
        (componente plegable, como Actividad); la búsqueda por nombre del archivo y los
-       filtros (Subida, de ?desde= a ?hasta=, Estado y Ordenar) en el componente listado, con «Ver solo las que están en curso» y «Actualizar
-       las cifras»; y la lista, de a 20, en la tabla del catálogo, con el paginador (componentes/paginas).
+       filtros (Subida, de ?desde= a ?hasta=, Estado y Ordenar) en el componente listado, con "Ver solo las que están en curso" y "Actualizar
+       las cifras"; y la lista, de a 20, en la tabla del catálogo, con el paginador (componentes/paginas).
        La lista llega ya buscada, filtrada y ordenada (adminImportaciones.importaciones, un
        vistas.Tramo): la plantilla no filtra ni cuenta. Cada fila lleva a su avance o a su resultado desde el nombre del archivo;
        la que no leyó ninguna fila dice por qué y no lleva a ningún lado. Las importaciones viejas, sin
@@ -101,7 +101,7 @@
            th:href="@{/admin-importaciones}">Sacar los filtros</a>
       </section>
 
-      <table th:if="${n > 0}" class="tabla">
+      <table th:if="${n > 0}" class="tabla" data-movil="plegable">
         <caption class="solo-lectores"
                  th:text="|Importaciones de donantes, página ${tramo.pagina} de ${tramo.paginas}|">Importaciones
           de donantes, página 1 de 2</caption>
@@ -127,7 +127,7 @@
                     datetime="2026-10-15T18:02:00">15 oct 2026, 18:02</time>
               <th:block th:if="${f.subido == null}">Sin fecha guardada</th:block>
             </td>
-            <td data-rotulo="Estado" th:text="${f.estado}">Terminada con filas con error</td>
+            <td data-rotulo="Estado" data-parte="estado" th:text="${f.estado}">Terminada con filas con error</td>
             <td data-rotulo="Filas">
               <th:block th:if="${f.filas != null}" th:text="${f.filas}">20.000 filas: 19.100 nuevos,
                 774 actualizados y 126 con error</th:block>

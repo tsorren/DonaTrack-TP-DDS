@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!--/* Confirmar recepción de la organización (RF-12, ORG-10): el arquetipo A12 de la guía «Huerta y
-       galpón» (docs/interfaz/guia/partes/50-pantallas.html, #confirmar), hecho con las piezas del
+<!--/* Confirmar recepción de la organización (RF-12, ORG-10): el arquetipo A12 de la guía "Huerta y
+       galpón" (docs/interfaz/guia/partes/50-pantallas.html, #confirmar), hecho con las piezas del
        catálogo (docs/interfaz/componentes.md). Es una pantalla de trabajo, sin dibujos: las migas
        (vive en Entregas), qué entrega es y cuándo llegó, el resumen de errores arriba si los hay, y
        el formulario en la columna del formulario: las fotos primero (al menos una), el remito, quién
@@ -20,9 +20,9 @@
          esperando).
        - acta(conError, problema): el acta entera; con conError, el error de datos de
          entidad-seguimiento-confirmar-error. Con problema, Llegó con un problema (deriva de A12;
-         docs/interfaz/flujos/raices-llego-con-un-problema.md): la misma acta con el grupo «Qué
-         pasó», que confirma y reporta en un solo envío; su error de datos es ?escenario=revisar.
-       - donante(e): quién donó, en una frase («Distribuidora Ejemplo SA»). */-->
+         docs/interfaz/flujos/raices-llego-con-un-problema.md): la misma acta con el grupo "Qué
+         pasó", que confirma y reporta en un solo envío; su error de datos es ?escenario=revisar.
+       - donante(e): quién donó, en una frase ("Distribuidora Ejemplo SA"). */-->
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout-privado :: pagina(~{::title}, 'entidad-seguimiento-confirmar', ~{::contenido})}">
 <head>
@@ -50,7 +50,7 @@
 <!--/* Quién donó. El nombre se ve, sea empresa o persona, salvo que quien donó lo haya ocultado en su
        perfil (dono null; donoTipo 'empresa' o, si falta, persona; usuario, 2026-11-02): entonces se
        ve su categoría del ranking de Incentivos, donoCategoria (review de Sofía, 2026-11-02). Si no
-       llega (?escenario=sin-categoria), «un donante» o «una empresa donante». */-->
+       llega (?escenario=sin-categoria), "un donante" o "una empresa donante". */-->
 <th:block th:fragment="donante(e)"
     th:with="cat=${escenario == 'sin-categoria' ? null : e['donoCategoria']},
              empresa=${e['donoTipo'] == 'empresa'}"
@@ -194,8 +194,8 @@
           entregas, con la ubicación aproximada. El remito no se publica.</p>
 
         <!--/* Llegó con un problema: el motivo, cuánto llegó y el detalle, los del reporte del
-               contrato de entregas. «Cuánto llegó» va siempre a la vista, para que lo esencial no
-               dependa de JavaScript: el servidor lo exige con «Llegó menos» y lo descarta con las
+               contrato de entregas. "Cuánto llegó" va siempre a la vista, para que lo esencial no
+               dependa de JavaScript: el servidor lo exige con "Llegó menos" y lo descarta con las
                otras. En la maqueta, ?escenario=revisar muestra la cantidad vacía y el remito. */-->
         <th:block th:if="${problema}">
           <div class="campo">

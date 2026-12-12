@@ -37,18 +37,18 @@ class ListadoEnLasPublicasTest {
   private static final String FRAZADAS = "Frazadas, 10 unidades";
   private static final String RECURRENTES = "Recurrentes, se repiten cada mes";
   private static final String EMERGENCIAS_PRENDIDA =
-      "(?s).*name=\"emergencia\"[^>]*checked=\"checked\".*";
+      "(?s).*href=\"/publico-entidades\" data-tono=\"emergencia\" aria-current=\"true\">.*";
 
   @Autowired private MockMvc mvc;
 
-  /** La opción {@code valor} del desplegable, elegida. */
+  /** La opción {@code valor} del menú o del panel (un radio), elegida. */
   private static Pattern elegida(String valor, String texto) {
     return Pattern.compile(
         "(?s).*value=\""
             + Pattern.quote(valor)
-            + "\"\\s+selected=\"selected\">"
+            + "\" checked=\"checked\"><span>"
             + Pattern.quote(texto)
-            + "</option>.*");
+            + "</span>.*");
   }
 
   @Test
@@ -135,17 +135,20 @@ class ListadoEnLasPublicasTest {
             .getContentAsString(StandardCharsets.UTF_8);
 
     assertThat(pagina)
-        .contains("class=\"etiqueta-entrega etiqueta-entrega--costado\"")
-        .contains("Recibió: Escuela Ejemplo N.º 12, el 14 de octubre de 2026.")
-        .contains("Recibió: Hogar Casa Ejemplo, el 7 de octubre de 2026.")
-        .contains("Recibió: Merendero Ejemplo Sur, el 9 de octubre de 2026.")
-        .contains("Recibió: " + COMEDOR + ", el 10 de octubre de 2026.")
+        .contains("class=\"etiqueta-entrega\"")
+        .doesNotContain("etiqueta-entrega--costado")
+        .contains("Recibió: Escuela Ejemplo N.º 12.")
+        .contains("Recibió: Hogar Casa Ejemplo.")
+        .contains("Recibió: Merendero Ejemplo Sur.")
+        .contains("Recibió: " + COMEDOR + ".")
+        // El sello dice la fecha (pulido del 2026-12-12); el lector oye "Entrega confirmada el".
+        .contains("<span class=\"solo-lectores\">Entrega confirmada el </span>14 de octubre</span>")
         .doesNotContain("Recibió Marta")
         .containsPattern("<span class=\"estado\" data-estado=\"entregada\">")
         .containsPattern(
             "<a class=\"boton\" data-tono=\"secundario\" href=\"/publico-mapa\">Ver dónde"
                 + " llegaron, en el mapa</a>");
-    assertThat(pagina.split("class=\"etiqueta-entrega ", -1))
+    assertThat(pagina.split("class=\"etiqueta-entrega\"", -1))
         .as("una etiqueta por cada una de las 10 entregas del mes")
         .hasSize(11);
   }

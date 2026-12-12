@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!--/* Entregas de la organización (RF-11 y RF-14): el arquetipo A10 de la guía «Huerta y galpón»
+<!--/* Entregas de la organización (RF-11 y RF-14): el arquetipo A10 de la guía "Huerta y galpón"
        (docs/interfaz/guia/partes/50-pantallas.html, #entregas), hecho con las piezas del catálogo
        (docs/interfaz/componentes.md). Funde Donaciones recibidas y Seguir entregas (DA-02):
        /entidad-recibidas redirige acá con la misma consulta. Dos estados, que decide el servidor con
-       lo asignado: con una entrega en la puerta, la lámina protagonista «Para confirmar» con la única
+       lo asignado: con una entrega en la puerta, la lámina protagonista "Para confirmar" con la única
        acción llena; sin ella, la lámina no está y la bajada lo dice. Debajo, tarjetas de un solo tema
        en un orden fijo: por llegar (primero la que tiene un problema, que lleva a su página,
        /entidad-entrega-problema; la nueva salida no llega: HG-01) y las confirmadas, con la cuenta
@@ -82,7 +82,7 @@
     </th:block>
 
     <th:block th:if="${conDatos}">
-      <!--/* Con un filtro puesto: cuál es. «Sacar los filtros» está en la barra. */-->
+      <!--/* Con un filtro puesto: cuál es. "Sacar los filtros" está en la barra. */-->
       <p th:if="${conFiltros and !#lists.isEmpty(encontradas)}" data-tono="suave"
          th:text="${soloEstado} ? |Mostrando: ${#strings.listJoin(elegidos.![clave == 'recibida' ? 'Confirmadas' : nombre], ', ')} (${paginada ? recibidas.total : #lists.size(encontradas)}).| : |Mostrando ${paginada ? recibidas.total : #lists.size(encontradas)} con esos filtros.|">Mostrando:
         En camino (1).</p>
@@ -161,7 +161,7 @@
       <!--/* Las confirmadas: la cuenta del mes, en una frase (D4), y la etiqueta de cada entrega (D3), de la última
              a la primera, con su foto y el vínculo a lo que quedó asentado (Recepción confirmada).
              Una foto de verdad es una dirección web; la maqueta trae el nombre de su escena de
-             ejemplo, con el rótulo «Foto de ejemplo». Sin foto (los datos reales: la guarda
+             ejemplo, con el rótulo "Foto de ejemplo". Sin foto (los datos reales: la guarda
              Logística), la misma tarjeta sin la imagen, como en Recepción confirmada. Quién recibió
              no llega del backend (HG-03): va el nombre de la organización. */-->
       <section th:unless="${#lists.isEmpty(confirmadas)}" class="pila" data-espacio="3"
@@ -180,10 +180,10 @@
                        real=${d.foto != null and (#strings.startsWith(d.foto, 'https://') or #strings.startsWith(d.foto, 'http://'))}">
             <th:block th:if="${real}"><article th:replace="~{componentes/etiqueta-entrega :: etiqueta-entrega(foto=${d.foto},
                   descripcion=|Foto de ${d.nombre} que subió ${cuenta.nombre}|, rotulo=null, titulo=${titulo},
-                  lugar=${de}, pie=${pie}, sello='Entrega confirmada', costado=true)}"></article></th:block>
+                  lugar=${de}, pie=${pie}, sello='Entrega confirmada', costado=true, fecha=null)}"></article></th:block>
             <th:block th:if="${d.foto != null and not real}"><article th:replace="~{componentes/etiqueta-entrega :: etiqueta-entrega(foto=@{|/img/ilustraciones/${d.foto}.svg|},
                   descripcion=|Foto de ejemplo de ${d.nombre}|, rotulo='Foto de ejemplo', titulo=${titulo},
-                  lugar=${de}, pie=${pie}, sello='Entrega confirmada', costado=true)}"></article></th:block>
+                  lugar=${de}, pie=${pie}, sello='Entrega confirmada', costado=true, fecha=null)}"></article></th:block>
             <article th:if="${d.foto == null}" class="tarjeta pila" data-espacio="1">
               <h3 th:text="${titulo}">Lentejas secas, 10 kg</h3>
               <p data-tono="suave" class="texto-chico" th:text="${de}">De Almacén Ejemplo SRL. Para tu

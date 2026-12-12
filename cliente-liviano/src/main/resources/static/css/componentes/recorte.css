@@ -1,6 +1,6 @@
 /* Bloque recorte (2026-11-09, noche): un texto largo recortado a tres renglones, que se desvanece abajo,
-   con «Leer más.» para verlo entero. Sin JavaScript: «Leer más.» es un `<details class="recorte-mas">`
-   vacío, después del texto; abierto, el texto se ve entero y dice «Leer menos.». El recorte es solo
+   con "Leer más." para verlo entero. Sin JavaScript: "Leer más." es un `<details class="recorte-mas">`
+   vacío, después del texto; abierto, el texto se ve entero y dice "Leer menos.". El recorte es solo
    visual: los lectores de pantalla leen el texto completo. Donde no hay `:has()`, queda recortado. Nació
    con la misión de la tarjeta de Entidades. Se carga en la capa `bloques` desde app.css. Catálogo:
    docs/interfaz/componentes.md. */

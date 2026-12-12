@@ -41,6 +41,7 @@ class PublicoRest implements PublicoPuerto {
       Pattern.compile("/api/entregas/" + PATRON_UUID + "/fotos/" + PATRON_UUID + "$");
 
   private static final int DIAS_DEL_MES = 30;
+  private static final int DIAS_DEL_ANIO = 365;
   private static final int DIAS_DE_LA_SEMANA = 7;
   private static final DateTimeFormatter ACTUALIZADO =
       DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy, HH:mm", Comun.ES_AR);
@@ -62,8 +63,15 @@ class PublicoRest implements PublicoPuerto {
    */
   @Override
   public PublicoEntregas entregasConfirmadas() {
+    return entregasConfirmadas("");
+  }
+
+  /** Las del último año ({@code periodo=ANIO} de Donaciones) o las del mes. */
+  @Override
+  public PublicoEntregas entregasConfirmadas(String periodo) {
+    boolean anio = ANIO.equals(periodo);
     MultiValueMap<String, String> filtros = new LinkedMultiValueMap<>();
-    filtros.add("periodo", "MES");
+    filtros.add("periodo", anio ? "ANIO" : "MES");
     filtros.add("limite", "50");
     LocalDateTime ahora = LocalDateTime.now(reloj);
     LocalDate hoy = ahora.toLocalDate();
@@ -79,7 +87,7 @@ class PublicoRest implements PublicoPuerto {
             .toList();
     return new PublicoEntregas(
         lista,
-        rango(hoy.minusDays(DIAS_DEL_MES), hoy),
+        rango(hoy.minusDays(anio ? DIAS_DEL_ANIO : DIAS_DEL_MES), hoy),
         rango(semana, hoy),
         ACTUALIZADO.format(ahora),
         total(respuesta, destacadas.size(), lista.size()));

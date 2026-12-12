@@ -5,7 +5,7 @@
    `.campanita-titulo` y la región que se anuncia, `.campanita-estado`), la carga
    (`.campanita-cargando`, solo mientras HTMX la pide), la cifra (`.campanita-cifra`), hasta 5 filas
    (`.campanita-filas`; cada una, un botón de formulario `.campanita-fila` con el punto, el título y
-   hace cuánto, `.campanita-cuando`) y «Ver todas» (`.campanita-todas`), siempre presente. En la
+   hace cuánto, `.campanita-cuando`) y "Ver todas" (`.campanita-todas`), siempre presente. En la
    computadora, 22 rem alineado a la derecha de la campana; en el celular, todo el ancho con 16 px
    de margen, pegado debajo de la cabecera. Fragmentos: templates/componentes/campanita.html. Se carga en la
    capa `bloques` desde app.css. Catálogo: docs/interfaz/componentes.md. */
@@ -18,7 +18,7 @@
   display: none;
 }
 
-/* La campana (C1-08; guía «Huerta y galpón», 10-componentes.css:340-341): un botón de ícono de
+/* La campana (C1-08; guía "Huerta y galpón", 10-componentes.css:340-341): un botón de ícono de
    48 px, sin borde ni fondo, con el fondo salvia bajo el cursor y mientras está abierta. El número
    de sin leer va en una pastilla de tinta arriba a la derecha, con un filete de papel que la separa
    del ícono. Hasta C1 estas reglas vivían en privado.css (usuario, 2026-11-08). */

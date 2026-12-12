@@ -1,15 +1,16 @@
 <!DOCTYPE html>
-<!--/* Entregas (RF-01, PUB1-03): deriva del arquetipo A10 de la guía «Huerta y galpón»
+<!--/* Entregas (RF-01, PUB1-03): deriva del arquetipo A10 de la guía "Huerta y galpón"
        (docs/interfaz/guia/partes/50-pantallas.html, #entregas), hecho con las piezas del catálogo
        (docs/interfaz/componentes.md). En lo público queda solo lo confirmado: cuántas entregas hubo en el
        período, en una frase, y la etiqueta de cada entrega
-       (componentes/etiqueta-entrega), con su foto, el sello de la entrega confirmada y quién la
-       recibió: la organización, nunca una persona (DA-10, HG-03). No se muestra quién donó.
+       (componentes/etiqueta-entrega), con su foto arriba, el sello de la entrega confirmada con su
+       fecha y quién la recibió: la organización, nunca una persona (DA-10, HG-03). No se muestra quién donó.
        El Mapa queda dentro de Entregas: esta pantalla lo enlaza y el Mapa vuelve por sus migas (DA-01).
-       El período va en la barra del componente listado (R11-B04, la arma PublicoDonacionesController),
-       como desplegable propio: el puerto trae el mes y la semana, no un rango de fechas.
+       La barra del componente listado (R11-B04, la arma PublicoDonacionesController): buscar,
+       Categoría y Período (mes, semana o año) a la vista; la organización, las fechas y el orden en
+       "Más filtros". El controller filtra sobre lo que trae el puerto y deja el resultado en filtro.
        La foto grande, en el popover de datos-publicos :: fotoVentana. Una foto que no es una dirección
-       web es de los datos de ejemplo: lleva el rótulo «Foto de ejemplo».
+       web es de los datos de ejemplo: lleva el rótulo "Foto de ejemplo".
        Estados: ?periodo=semana, ?escenario=vacio, lento, error y sin-foto (la primera foto no carga:
        se ve su texto alternativo). Datos: entregasConfirmadas, de PublicoPuerto (de ejemplo o las
        destacadas de Donaciones, HB-01); sin entregas, el estado vacío. */-->
@@ -26,17 +27,25 @@
 <th:block th:fragment="pantalla"
     th:with="entregas=${entregasConfirmadas.lista},
              escenario=${param.escenario != null ? param.escenario[0] : (entregas.isEmpty() ? 'vacio' : '')},
-             semana=${param.periodo != null and param.periodo[0] == 'semana'},
-             lista=${semana ? entregas.?[semana] : entregas},
-             cuantas=${semana ? #lists.size(lista) : entregasConfirmadas.total},
+             lista=${filtro.lista},
+             cuantas=${filtro.cuantas},
              conDatos=${escenario == '' or escenario == 'sin-foto'},
-             periodo=${semana ? 'la última semana' : 'el último mes'},
-             rango=${semana ? entregasConfirmadas.rangoSemana : entregasConfirmadas.rangoMes}">
+             periodo=${filtro.periodo},
+             rango=${filtro.rango}">
   <div class="pila" data-espacio="5" data-v="entregas">
-    <header class="pila" data-espacio="1">
-      <h1>Entregas</h1>
-      <p data-tono="suave">Cada entrega la confirmó la organización que la recibió, con la fecha y una foto de lo
-        entregado. Mostramos qué se donó, a qué organización llegó y cuándo; no mostramos quién donó.</p>
+    <!--/* La cabecera en dos columnas (pulido del 2026-12-12): el título y la bajada (80 %) y una vista
+           previa del mapa (20 %) que lleva a la sección del mapa. En el celular, apiladas. */-->
+    <header data-parte="cabecera-mapa">
+      <div class="pila" data-espacio="1">
+        <h1>Entregas</h1>
+        <p data-tono="suave">Cada entrega la confirmó la organización que la recibió, con la fecha y una foto de lo
+          entregado. Mostramos qué se donó, a qué organización llegó y cuándo; no mostramos quién donó.</p>
+      </div>
+      <a class="tarjeta" data-parte="vista-mapa" href="/publico-mapa" th:href="@{/publico-mapa}">
+        <img src="/img/ilustraciones/mapa-recorrido.svg" th:src="@{/img/ilustraciones/mapa-recorrido.svg}"
+             alt="" width="640" height="400">
+        <strong>Ver el mapa de entregas</strong>
+      </a>
     </header>
 
     <th:block th:if="${conDatos}"><form th:replace="~{componentes/listado :: listado(${listado})}"></form></th:block>
@@ -71,9 +80,11 @@
            th:href="@{/publico-mapa}">Ver dónde llegaron, en el mapa</a>
       </div>
       <div aria-live="polite" class="pila" data-espacio="1">
-        <p><strong th:text="${cuantas == 0} ? 'Todavía no hay entregas confirmadas'
+        <p><strong th:text="${cuantas == 0} ? (${filtro.filtrada} ? 'No hay entregas confirmadas con lo que elegiste' : 'Todavía no hay entregas confirmadas')
                            : (${cuantas == 1} ? '1 entrega confirmada' : |${cuantas} entregas confirmadas|)">2
             entregas confirmadas</strong> <th:block th:text="|${rango}.|">del 1 al 15 de octubre.</th:block></p>
+        <p th:if="${filtro.nota != null}" data-tono="suave" class="texto-chico" th:text="${filtro.nota}">Filtramos
+          entre las 50 entregas más recientes del período.</p>
         <p data-tono="suave" class="texto-chico"
            th:text="|Actualizado el ${entregasConfirmadas.actualizado}.|">Actualizado el 15 de octubre de 2026,
           14:30.</p>
@@ -87,17 +98,21 @@
                      lugar=${e.categoria == null ? barrio : (barrio == null ? e.categoria : e.categoria + ' · ' + barrio)}">
           <article th:replace="~{componentes/etiqueta-entrega :: etiqueta-entrega(foto=${foto},
                 descripcion=${e.alt}, rotulo=${real} ? null : 'Foto de ejemplo', titulo=${e.que},
-                lugar=${lugar}, pie=|Recibió: ${e.entidad}, el ${e.dia} de ${e.anio}.|,
-                sello='Entrega confirmada', costado=true)}"></article>
-          <button type="button" class="boton" data-tamano="chico" th:attr="popovertarget=${id}">Ver la foto de
-            la entrega<span class="solo-lectores" th:text="| de ${e.que}|"> de Sillas, 6 unidades</span></button>
+                lugar=${lugar}, pie=|Recibió: ${e.entidad}.|,
+                sello='Entrega confirmada', costado=false, fecha=${e.dia})}"></article>
+          <!--/* La etiqueta entera es el botón (pulido del 2026-12-12): el botón se tiende sobre ella
+                 (publico-donaciones.css) y abre la foto grande con su detalle. Su nombre, para los
+                 lectores. */-->
+          <button type="button" data-parte="abrir-foto" th:attr="popovertarget=${id}"><span
+              class="solo-lectores" th:text="|Ver la foto de la entrega de ${e.que}|">Ver la foto de la entrega de
+              Sillas, 6 unidades</span></button>
           <div th:replace="~{datos-publicos :: fotoVentana(${id}, ${e})}"></div>
         </li>
       </ol>
       <p th:unless="${#lists.isEmpty(lista)}" data-tono="suave" class="texto-chico"
          th:text="${#lists.size(lista) == 1} ? 'Mostrando 1 entrega confirmada.'
-                  : (${cuantas > #lists.size(lista)} ? |Mostrando las últimas ${#lists.size(lista)} de ${cuantas} entregas confirmadas, de la última a la primera.|
-                  : |Mostrando ${#lists.size(lista)} entregas confirmadas, de la última a la primera.|)">Mostrando
+                  : (${cuantas > #lists.size(lista)} ? |Mostrando las últimas ${#lists.size(lista)} de ${cuantas} entregas confirmadas, ${filtro.alReves ? 'de la primera a la última' : 'de la última a la primera'}.|
+                  : |Mostrando ${#lists.size(lista)} entregas confirmadas, ${filtro.alReves ? 'de la primera a la última' : 'de la última a la primera'}.|)">Mostrando
         10 entregas confirmadas, de la última a la primera.</p>
     </section>
 

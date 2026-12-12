@@ -20,7 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 /**
  * El sello, los avisos y el avance de una necesidad (C1-14 a C1-16): /estilos muestra los seis
- * estados de la guía con su signo y su palabra, la chapa «Espera tu confirmación», los tres estados
+ * estados de la guía con su signo y su palabra, la chapa "Espera tu confirmación", los tres estados
  * que van con el par neutro (DA-07), los nombres de estado de hoy, los cuatro avisos en la página y
  * el aviso breve.
  */
@@ -43,7 +43,7 @@ class EstilosEstadosTest {
           List.of("confirmada", "e-confirmada", "Entrega confirmada"),
           List.of("problema", "e-problema", "Con problema"));
 
-  /** DA-07: los tres que la guía no dibuja, con el par de «pendiente» y el signo de información. */
+  /** DA-07: los tres que la guía no dibuja, con el par de "pendiente" y el signo de información. */
   private static final List<List<String>> NEUTROS =
       List.of(
           List.of("vencida", "Vencida"),

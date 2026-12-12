@@ -1,32 +1,27 @@
 /* La etiqueta de una entrega (C1-18, D3 de la guía): esto se recibió. La foto, qué es, dónde y quién
-   lo recibió, recta y con su agujero, como un rótulo de herbario. Fragmento:
+   lo recibió. Desde el pulido del 2026-12-12 (opción A, "Lámina de álbum") es la lámina común del
+   sitio, con su filete fino y su radio (--radio-lamina): se soltó el rótulo de herbario (el filete de
+   tinta y el agujero). La foto va de borde a borde. Fragmento:
    templates/componentes/etiqueta-entrega.html. La foto va arriba, en 4:3; con
    `etiqueta-entrega--costado`, al costado del texto, y se apila sola cuando no hay lugar para los dos
    (sin media query: el texto pide 13,5 rem y la foto lo que sobre, desde 7,75 rem o el 38 %). Se carga
    en la capa `bloques` desde app.css. Catálogo: docs/interfaz/componentes.md. */
 
+/* Todas las etiquetas de una fila miden lo mismo (pulido del 2026-12-12): la etiqueta llena el alto
+   de su celda, que lo define la más alta de la fila; la foto llena su lugar recortada (cover), sin
+   huecos, y el bloque de texto (título, lugar, pie y sello) se centra en el alto que sobra, con el
+   aire repartido arriba y abajo. */
 .etiqueta-entrega {
   position: relative;
   display: grid;
-  align-content: start;
+  grid-template-rows: auto 1fr;
+  block-size: 100%;
+  box-sizing: border-box;
   min-width: 0;
-  border: var(--borde-tinta);
-  border-radius: var(--radio-estampa);
+  overflow: hidden;
+  border: var(--borde-fino);
+  border-radius: var(--radio-lamina);
   background: var(--color-superficie);
-}
-
-/* El agujero del rótulo, arriba a la derecha. */
-.etiqueta-entrega::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  top: var(--espacio-2);
-  right: var(--espacio-2);
-  width: 0.875rem;
-  aspect-ratio: 1;
-  border: var(--borde-tinta);
-  border-radius: var(--radio-pastilla);
-  background: var(--color-fondo-pagina);
 }
 
 /* La foto de la entrega: una imagen que llena su marco, recortada, sobre salvia mientras carga. */
@@ -36,7 +31,7 @@
   aspect-ratio: 4 / 3;
   max-width: 100%;
   margin: 0;
-  border-bottom: var(--borde-tinta);
+  border-bottom: var(--borde-fino);
   background: var(--color-salvia);
 }
 
@@ -49,7 +44,7 @@
   object-fit: cover;
 }
 
-/* «Foto de ejemplo»: el rótulo de los datos de ejemplo, abajo a la izquierda. */
+/* "Foto de ejemplo": el rótulo de los datos de ejemplo, abajo a la izquierda. */
 .etiqueta-entrega-rotulo {
   position: absolute;
   left: var(--espacio-0);
@@ -66,6 +61,7 @@
 .etiqueta-entrega-cuerpo {
   position: relative;
   display: grid;
+  align-content: center;
   gap: var(--espacio-0);
   min-width: 0;
   padding: var(--espacio-2) var(--espacio-3) var(--espacio-3);
@@ -75,18 +71,13 @@
   margin: 0;
 }
 
-/* El título deja libre el lugar del agujero. */
 .etiqueta-entrega-cuerpo h3 {
-  padding-right: var(--espacio-5);
   font-size: var(--tamano-grande);
 }
 
-/* Quién lo recibió y cuándo, sobre un filete punteado, en el renglón del texto chico. */
+/* Quién lo recibió (y cuándo, si el sello no lleva la fecha), en el renglón del texto chico. */
 .etiqueta-entrega-pie {
   max-width: var(--medida-texto-chico);
-  margin-top: var(--espacio-1);
-  padding-top: var(--espacio-1);
-  border-top: 1px dashed var(--color-borde-control);
   color: var(--color-texto-suave);
   font-size: var(--tamano-chico);
 }
@@ -99,7 +90,7 @@
   white-space: normal;
 }
 
-/* La foto al costado. El filete entre la foto y el texto es la sombra del cuerpo, arriba y a la
+/* La foto al costado. El filete fino entre la foto y el texto es la sombra del cuerpo, arriba y a la
    izquierda: con los dos en una fila, el de arriba cae sobre el borde de la etiqueta y se ve el de la
    izquierda; apilados, al revés. Así la misma regla sirve en los dos casos. */
 .etiqueta-entrega--costado {
@@ -115,5 +106,28 @@
 
 .etiqueta-entrega--costado > .etiqueta-entrega-cuerpo {
   flex: 999 1 13.5rem;
-  box-shadow: -1.5px -1.5px 0 var(--color-tinta);
+  box-shadow: -1px -1px 0 var(--color-filete);
+}
+
+/* La etiqueta que se abre (Entregas, pulido del 2026-12-12): la tapa un botón hermano que abre la foto
+   grande. Al pasar el puntero, el filete se entinta y se levanta con la sombra de papel, para que se
+   note que se toca. */
+.etiqueta-entrega:has(~ [popovertarget]:hover) {
+  border-color: var(--color-tinta);
+  box-shadow: var(--sombra-papel);
+}
+
+/* El botón que la abre: hermano de la etiqueta dentro de una celda con position: relative, tendido
+   encima, del mismo tamaño y con la misma curva (la de la lámina). No se ve: su nombre lo leen los
+   lectores. */
+[data-parte="abrir-foto"] {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio-lamina);
+  background: none;
+  cursor: pointer;
 }

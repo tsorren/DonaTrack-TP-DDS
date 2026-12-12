@@ -1,5 +1,5 @@
 /* Necesidades de la entidad, con el arquetipo A02 de la guía (ola ORG, ORG-04): la lámina
-   protagonista, «Lo que pediste» con sus pestañas y una tarjeta por necesidad vigente que se despliega
+   protagonista, "Lo que pediste" con sus pestañas y una tarjeta por necesidad vigente que se despliega
    en su detalle; la historia de cada necesidad que se repite, una barra por período (A/B 2, usuario,
    2026-11-01). Las piezas son del catálogo (tarjeta, plegable, pestañas, lista, progreso, sello,
    aviso, aviso breve); esta hoja solo dispone: sin colores, fuentes ni filetes. */
@@ -56,8 +56,8 @@
 }
 
 /* La tarjeta plegada (el .plegable del catálogo), como la de la guía: el nombre con su chapa en el
-   primer renglón y, debajo, si se repite, la barra, lo que llegó y sus entregas; al pie, «Ver el
-   detalle», con la flecha del catálogo. Las columnas del resumen las pone la pantalla. */
+   primer renglón y, debajo, si se repite, la barra, lo que llegó y sus entregas; al pie, "Ver el
+   detalle", con la flecha del catálogo. Las columnas del resumen las pone la pantalla. */
 .pedido > summary {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
@@ -118,8 +118,8 @@
   justify-self: start;
 }
 
-/* El enlace suelto de una parte («Ver en Seguir entregas»): el color y el subrayado son los de la
-   base; acá, solo su lugar para el dedo. «Ver los anteriores» es un botón chico del catálogo. */
+/* El enlace suelto de una parte ("Ver en Seguir entregas"): el color y el subrayado son los de la
+   base; acá, solo su lugar para el dedo. "Ver los anteriores" es un botón chico del catálogo. */
 .parte > a {
   display: inline-flex;
   align-items: center;

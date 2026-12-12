@@ -35,9 +35,9 @@
     </div>
 
     <th:block th:if="${guardado == 'oculto'}"><div
-        th:replace="~{donante-perfil :: aviso(|Listo. Las organizaciones ya no ven tu nombre: ven «${anonimo}».|)}"></div></th:block>
+        th:replace="~{donante-perfil :: aviso(|Listo. Las organizaciones ya no ven tu nombre: ven &quot;${anonimo}&quot;.|)}"></div></th:block>
     <th:block th:if="${guardado == 'visible'}"><div
-        th:replace="~{donante-perfil :: aviso(|Listo. Las organizaciones ven tu nombre: «${nombre}».|)}"></div></th:block>
+        th:replace="~{donante-perfil :: aviso(|Listo. Las organizaciones ven tu nombre: &quot;${nombre}&quot;.|)}"></div></th:block>
     <th:block th:if="${seccion == 'datos'}"><div
         th:replace="~{donante-perfil :: aviso('Listo. Guardamos los datos de tu cuenta.')}"></div></th:block>
     <th:block th:if="${seccion == 'avisos'}"><div
@@ -112,7 +112,7 @@
           <div class="pila" data-espacio="1">
             <h2 id="datos-titulo">Datos de tu cuenta</h2>
             <p class="texto-chico" data-tono="suave">Todos los datos son obligatorios, salvo los que
-              dicen «opcional».</p>
+              dicen "opcional".</p>
           </div>
           <div class="campo">
             <label for="nombre-persona">Nombre</label>

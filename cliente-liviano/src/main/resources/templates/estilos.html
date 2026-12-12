@@ -122,7 +122,7 @@
     <section class="pila" data-espacio="3" aria-labelledby="movimiento">
       <h2 id="movimiento">Movimiento</h2>
       <p data-tono="suave">Con <code>data-movimiento</code>; cada ejemplo se mueve una vez al abrir la página. Con
-        «reducir movimiento» en el sistema no se mueve nada en todo el sitio: los ejemplos quedan quietos y visibles.
+        "reducir movimiento" en el sistema no se mueve nada en todo el sitio: los ejemplos quedan quietos y visibles.
         <code>data-retraso</code> (entrada, trazo, sello o cierre) lo hace esperar.</p>
       <div class="grilla">
         <div th:replace="~{componentes/muestra :: muestra('data-movimiento=&quot;aparece&quot;', 'Se muestra con un fundido.', ~{::demo-aparece})}">
@@ -154,7 +154,7 @@
       <h3 id="animaciones-con-nombre">Animaciones con nombre</h3>
       <p data-tono="suave">En <code>movimiento.css</code>. Una hoja de pantalla las pide completas, por ejemplo
         <code>animation: var(--movimiento-animacion-registro)</code> o <code>transition: var(--movimiento-transicion-atenua)</code>; no
-        escribe <code>@keyframes</code>, duraciones ni curvas. Con «reducir movimiento» no existen y el elemento
+        escribe <code>@keyframes</code>, duraciones ni curvas. Con "reducir movimiento" no existen y el elemento
         no se anima.</p>
       <p data-tono="suave">Cada nombre de la lista lleva el prefijo <code>--movimiento-animacion-</code>, salvo
         <code>--movimiento-transicion-atenua</code>, <code>--movimiento-transicion-dialogo</code> y los dos <code>@keyframes</code> del final.</p>
@@ -183,7 +183,7 @@
 
     <section class="pila" data-espacio="3" aria-labelledby="tokens">
       <h2 id="tokens">Tokens</h2>
-      <p data-tono="suave">Los valores de la guía «Huerta y galpón», en <code>tokens.css</code>. Las hojas usan solo
+      <p data-tono="suave">Los valores de la guía "Huerta y galpón", en <code>tokens.css</code>. Las hojas usan solo
         estos nombres: ningún color, tamaño ni espacio se escribe a mano. Los valores de base
         (<code>--p-*</code>) quedan dentro de <code>tokens.css</code>.</p>
       <div class="grilla">
@@ -244,7 +244,7 @@
             </ul>
           </th:block>
         </div>
-        <div th:replace="~{componentes/muestra :: muestra('Color: estados de una donación', 'Siempre con su texto y su signo, nunca solo con el color. «Espera tu confirmación» es un pedido a quien mira, no un estado.', ~{::tokens-color-estados-de-una-donacion})}">
+        <div th:replace="~{componentes/muestra :: muestra('Color: estados de una donación', 'Siempre con su texto y su signo, nunca solo con el color. &quot;Espera tu confirmación&quot; es un pedido a quien mira, no un estado.', ~{::tokens-color-estados-de-una-donacion})}">
           <th:block th:fragment="tokens-color-estados-de-una-donacion">
             <ul class="muestra-tokens" role="list" data-tipo="color">
               <li data-token="color-pendiente-fondo"><code>--color-pendiente-fondo</code></li>
@@ -388,7 +388,7 @@
             </ul>
           </th:block>
         </div>
-        <div th:replace="~{componentes/muestra :: muestra('Movimiento', 'Solo para explicar un cambio. Los de la guía; el resto de las duraciones, esperas, curvas y distancias está en «Movimiento», más arriba.', ~{::tokens-movimiento})}">
+        <div th:replace="~{componentes/muestra :: muestra('Movimiento', 'Solo para explicar un cambio. Los de la guía; el resto de las duraciones, esperas, curvas y distancias está en &quot;Movimiento&quot;, más arriba.', ~{::tokens-movimiento})}">
           <th:block th:fragment="tokens-movimiento">
             <ul class="muestra-tokens" role="list" data-tipo="valor">
               <li><code>--movimiento-duracion-corta</code> 0,2&nbsp;s</li>
@@ -562,7 +562,7 @@
             </div>
           </th:block>
         </div>
-        <div th:replace="~{componentes/muestra :: muestra('.sello-pedido', 'Espera tu confirmación (componentes/sello :: pedido()): no es un estado, es un pedido a quien mira. Va en tinta llena, sin borde, con el signo de espera. Lo que no tiene nada que estampar, como «Sin entregas en curso», es texto.', ~{::demo-sello-pedido})}">
+        <div th:replace="~{componentes/muestra :: muestra('.sello-pedido', 'Espera tu confirmación (componentes/sello :: pedido()): no es un estado, es un pedido a quien mira. Va en tinta llena, sin borde, con el signo de espera. Lo que no tiene nada que estampar, como &quot;Sin entregas en curso&quot;, es texto.', ~{::demo-sello-pedido})}">
           <th:block th:fragment="demo-sello-pedido">
             <div class="racimo">
               <span th:replace="~{componentes/sello :: pedido()}"></span>
@@ -723,11 +723,16 @@
             </div>
           </th:block>
         </div>
-        <div th:replace="~{componentes/muestra :: muestra('.info', 'El ícono de información: un botón de 48 px que abre un globo (popover nativo) con más información y el enlace a la página completa. Anda con toque y teclado, sin JavaScript; con posicionamiento por ancla sale arriba del botón.', ~{::demo-info})}">
+        <div th:replace="~{componentes/muestra :: muestra('.info', 'El ícono de información: un botón de 48 px que abre un globo (popover nativo) con más información y el enlace a la página completa. Anda con toque y teclado, sin JavaScript; con posicionamiento por ancla sale arriba del botón. Con :: chip, el globo se abre desde una etiqueta (.info-chip, un .chip con el ícono chico al final, en un botón de 48 px de alto).', ~{::demo-info})}">
           <th:block th:fragment="demo-info">
             <p>Qué podés donar <span th:replace="~{componentes/info :: info('info-de-muestra', 'Qué podés donar', 'Qué podés donar',
                 'Alimentos envasados y sin vencer, ropa limpia y en buen estado, y muebles que se puedan usar.',
                 '/publico-para-donantes', 'Ver todo para donantes')}"></span></p>
+            <p class="racimo" data-espacio="1">Desde una etiqueta (:: chip, .info-chip): <span
+                th:replace="~{componentes/info :: chip('info-chip-de-muestra', 'Emergencia', 'emergencia', 'Qué es una emergencia',
+                'Una necesidad que la organización publicó por un hecho puntual, como un temporal o un incendio, y que le hace falta cuanto antes.',
+                'Ejemplo: el 3 de octubre un temporal tiró abajo casas del barrio.', '/publico-entidades?emergencia=si',
+                'Ver solo las emergencias')}"></span></p>
           </th:block>
         </div>
       </div>
@@ -834,7 +839,7 @@
             </details>
           </th:block>
         </div>
-        <div th:replace="~{componentes/muestra :: muestra('.campanita', 'La campanita de la cabecera privada de los tres roles (componentes/campanita :: campana(area, sinLeer), R11-29 y R11-30): la campana (.armazon-avisos) es un botón de ícono de 48 px, con el fondo salvia bajo el cursor y mientras está abierta, y el número de sin leer en una pastilla de tinta (.armazon-avisos-cuenta). Es el summary de un details y abre un desplegable (.campanita-panel) con la cabecera (.campanita-cabeza), hasta 5 sin leer (.campanita-filas: cada fila, un botón .campanita-fila con el título y hace cuánto) y siempre «Ver todas» (.campanita-todas). La lista la trae HTMX al abrir (componentes/campanita :: lista); acá se ve abierta con la lista de ejemplo, sin ninguna sin leer y con el error. En la cabecera, el desplegable cuelga de la campana (22 rem) y en el celular ocupa el ancho con 16 px de margen; acá queda debajo de la campana.', ~{::demo-campanita})}">
+        <div th:replace="~{componentes/muestra :: muestra('.campanita', 'La campanita de la cabecera privada de los tres roles (componentes/campanita :: campana(area, sinLeer), R11-29 y R11-30): la campana (.armazon-avisos) es un botón de ícono de 48 px, con el fondo salvia bajo el cursor y mientras está abierta, y el número de sin leer en una pastilla de tinta (.armazon-avisos-cuenta). Es el summary de un details y abre un desplegable (.campanita-panel) con la cabecera (.campanita-cabeza), hasta 5 sin leer (.campanita-filas: cada fila, un botón .campanita-fila con el título y hace cuánto) y siempre &quot;Ver todas&quot; (.campanita-todas). La lista la trae HTMX al abrir (componentes/campanita :: lista); acá se ve abierta con la lista de ejemplo, sin ninguna sin leer y con el error. En la cabecera, el desplegable cuelga de la campana (22 rem) y en el celular ocupa el ancho con 16 px de margen; acá queda debajo de la campana.', ~{::demo-campanita})}">
           <th:block th:fragment="demo-campanita">
             <div class="pila" data-espacio="3">
               <!--/* Cerrada, como va en la barra: con 4 sin leer y sin ninguna. */-->
@@ -934,16 +939,31 @@
             </div>
           </th:block>
         </div>
-        <div th:replace="~{componentes/muestra :: muestra('.etiqueta-entrega', 'La etiqueta de una entrega (componentes/etiqueta-entrega): esto se recibió. La foto, qué se entregó, dónde y quién lo recibió, recta y con su agujero, como un rótulo de herbario; el sello de la entrega confirmada es opcional. La foto va arriba; con costado, al lado del texto, y se apila sola cuando no entran los dos (achicá la ventana). En los datos de ejemplo la foto lleva el rótulo «Foto de ejemplo».', ~{::demo-etiqueta-entrega})}">
+        <div th:replace="~{componentes/muestra :: muestra('.etiqueta-entrega', 'La etiqueta de una entrega (componentes/etiqueta-entrega): esto se recibió. La foto, qué se entregó, dónde y quién lo recibió, en una lámina común del sitio (pulido del 2026-12-12: se soltó el rótulo de herbario); el sello de la entrega confirmada es opcional y, con fecha, dice el día de la entrega (para los lectores, &quot;Entrega confirmada el&quot; y la fecha). La foto va arriba, de borde a borde; con costado, al lado del texto, y se apila sola cuando no entran los dos (achicá la ventana). En los datos de ejemplo la foto lleva el rótulo &quot;Foto de ejemplo&quot;.', ~{::demo-etiqueta-entrega})}">
           <th:block th:fragment="demo-etiqueta-entrega">
             <div class="pila" data-espacio="3">
-              <article th:replace="~{componentes/etiqueta-entrega :: etiqueta-entrega(foto=@{/img/ilustraciones/escena-estante.svg}, descripcion='Foto de ejemplo: paquetes de fideos y una caja en dos estantes', rotulo='Foto de ejemplo', titulo='Fideos secos, 8 kg', lugar='Comedor Barrio Ejemplo', pie='Recibió Marta el 5 de octubre', sello='Entrega confirmada', costado=false)}"></article>
+              <article th:replace="~{componentes/etiqueta-entrega :: etiqueta-entrega(foto=@{/img/ilustraciones/escena-estante.svg}, descripcion='Foto de ejemplo: paquetes de fideos y una caja en dos estantes', rotulo='Foto de ejemplo', titulo='Fideos secos, 8 kg', lugar='Comedor Barrio Ejemplo', pie='Recibió Marta el 5 de octubre', sello='Entrega confirmada', costado=false, fecha=null)}"></article>
+              <article th:replace="~{componentes/etiqueta-entrega :: etiqueta-entrega(foto=@{/img/ilustraciones/escena-bolsas.svg}, descripcion='Foto de ejemplo: bolsas apiladas en la entrada de una escuela', rotulo='Foto de ejemplo', titulo='Sillas, 6 unidades', lugar='Escolar · Barrio Ejemplo', pie='Recibió: Escuela Ejemplo N.º 12.', sello='Entrega confirmada', costado=false, fecha='14 de octubre')}"></article>
               <!--/* La foto al costado pide el ancho de una pantalla: en una celda angosta del catálogo se apila.
                      La ficha se desplaza de costado; con tabindex, también con el teclado. */-->
               <div class="pila" data-espacio="3" data-ancho="pantalla" tabindex="0" role="group" aria-label="Etiquetas con la foto al costado">
-              <article th:replace="~{componentes/etiqueta-entrega :: etiqueta-entrega(foto=@{/img/ilustraciones/escena-ropa.svg}, descripcion='Foto de ejemplo: dos pilas de ropa doblada sobre una mesa', rotulo='Foto de ejemplo', titulo='Ropa de abrigo, 12 prendas', lugar='Merendero Ejemplo Sur', pie='Recibió Inés el 9 de octubre', sello=null, costado=true)}"></article>
-              <article th:replace="~{componentes/etiqueta-entrega :: etiqueta-entrega(foto=@{/img/ilustraciones/escena-puerta.svg}, descripcion='Foto de ejemplo: tres bolsas y una caja junto a una puerta', rotulo='Foto de ejemplo', titulo='Lentejas secas, 10 kg', lugar=null, pie='Recibió Marta el 10 de octubre', sello='Entrega confirmada', costado=true)}"></article>
+              <article th:replace="~{componentes/etiqueta-entrega :: etiqueta-entrega(foto=@{/img/ilustraciones/escena-ropa.svg}, descripcion='Foto de ejemplo: dos pilas de ropa doblada sobre una mesa', rotulo='Foto de ejemplo', titulo='Ropa de abrigo, 12 prendas', lugar='Merendero Ejemplo Sur', pie='Recibió Inés el 9 de octubre', sello=null, costado=true, fecha=null)}"></article>
+              <article th:replace="~{componentes/etiqueta-entrega :: etiqueta-entrega(foto=@{/img/ilustraciones/escena-puerta.svg}, descripcion='Foto de ejemplo: tres bolsas y una caja junto a una puerta', rotulo='Foto de ejemplo', titulo='Lentejas secas, 10 kg', lugar=null, pie='Recibió Marta el 10 de octubre', sello='Entrega confirmada', costado=true, fecha=null)}"></article>
               </div>
+            </div>
+          </th:block>
+        </div>
+        <div th:replace="~{componentes/muestra :: muestra('.deslizador', 'El deslizador de pasos (componentes/deslizador, pulido del 2026-12-12): un recorrido que se mira de a un paso. Mové el selector (con el mouse o con las flechas) o tocá un número: cambian el dibujo y el texto del paso. Sin JavaScript queda el paso 1 y la lista de los pasos. Abajo, la lámina suelta (deslizador :: lamina), la que en Cómo funciona queda fija al bajar.', ~{::demo-deslizador})}">
+          <th:block th:fragment="demo-deslizador">
+            <div class="pila" data-espacio="3"
+                 th:with="pasos=${ {
+                   {nombre: 'Llevás tu donación', corto: 'Llevás', detalle: 'Al depósito. El equipo la registra a tu nombre.', dibujo: 'paso-1-semillas', alt: 'Semillas en la tierra'},
+                   {nombre: 'Se asigna', corto: 'Se asigna', detalle: 'A una organización que pidió eso mismo.', dibujo: 'paso-2-maceta', alt: 'Una maceta con tierra'},
+                   {nombre: 'Se prepara', corto: 'Se prepara', detalle: 'En el depósito, para salir en el próximo viaje.', dibujo: 'paso-3-brote', alt: 'Un brote'},
+                   {nombre: 'Viaja', corto: 'Viaja', detalle: 'Ves en tu cuenta por dónde anda el camión.', dibujo: 'brote-arbol', alt: 'Un arbolito'},
+                   {nombre: 'La confirman', corto: 'La confirman', detalle: 'La organización sube la foto y vos la ves.', dibujo: 'paso-4-arbol', alt: 'Un árbol con frutos'} } }">
+              <section th:replace="~{componentes/deslizador :: deslizador(id='muestra-recorrido', titulo='El recorrido de una donación', pasos=${pasos})}"></section>
+              <figure th:replace="~{componentes/deslizador :: lamina('paso-4-arbol', '')}"></figure>
             </div>
           </th:block>
         </div>
@@ -1073,7 +1093,7 @@
             </div>
           </th:block>
         </div>
-        <div th:replace="~{componentes/muestra :: muestra('.huerta-frutos', 'Los frutos de la guía (componentes/huerta :: frutos(cuenta, periodo, recien)): un fruto es una entrega confirmada, nunca una donación registrada. Van junto a su cifra y su período (.huerta-frutos-cuenta), así que la fila de frutos es decorativa (aria-hidden). Con 0 no hay frutos, solo el texto; con muchos, bajan de renglón. Con recien (data-recien), el último fruto brota una vez.', ~{::demo-huerta-frutos})}">
+        <div th:replace="~{componentes/muestra :: muestra('.huerta-frutos-cuenta', 'La cuenta de entregas confirmadas del período (componentes/huerta :: frutos(cuenta, periodo, recien)), en una frase. Los frutos que la acompañaban salieron en el pulido del 2026-12-12.', ~{::demo-huerta-frutos})}">
           <th:block th:fragment="demo-huerta-frutos">
             <div class="pila" data-espacio="2">
               <div th:replace="~{componentes/huerta :: frutos(0, 'del 1 al 15 de octubre', false)}"></div>
@@ -1083,7 +1103,7 @@
             </div>
           </th:block>
         </div>
-        <div th:replace="~{componentes/muestra :: muestra('.huerta-bajo', 'Bajo tierra (componentes/huerta :: raices, cuarta ronda): las raíces del dibujo de la diseñadora como SVG decorativo (.huerta-bajo-dibujo, con .huerta-bajo-raiz, -trazo, -punteada, -nudo y -halo pintados con los tokens de la tierra) y, encima, la lista real de categorías (.huerta-bajo-categoria) y tipos de organización (.huerta-bajo-entidad), puesta con data-lugar en porcentajes del dibujo. .huerta-bajo-tu es la invitación «Tu organización», que lleva al registro. Por debajo de 37,5 em el dibujo se oculta y la misma lista se ve como tres raíces apiladas. Achicá la ventana para verlo.', ~{::demo-huerta-bajo})}">
+        <div th:replace="~{componentes/muestra :: muestra('.huerta-bajo', 'Bajo tierra (componentes/huerta :: raices, cuarta ronda): las raíces del dibujo de la diseñadora como SVG decorativo (.huerta-bajo-dibujo, con .huerta-bajo-raiz, -trazo, -punteada, -nudo y -halo pintados con los tokens de la tierra) y, encima, la lista real de categorías (.huerta-bajo-categoria) y tipos de organización (.huerta-bajo-entidad), puesta con data-lugar en porcentajes del dibujo. .huerta-bajo-tu es la invitación &quot;Tu organización&quot;, que lleva al registro. Por debajo de 37,5 em el dibujo se oculta y la misma lista se ve como tres raíces apiladas. Achicá la ventana para verlo.', ~{::demo-huerta-bajo})}">
           <th:block th:fragment="demo-huerta-bajo">
             <div data-ancho="pantalla"><section th:replace="~{componentes/huerta :: raices}"></section></div>
             <!--/* La variante de la portada (2026-12-11): el dibujo a la derecha, el brote sobre el
@@ -1267,7 +1287,7 @@
             </ol>
           </th:block>
         </div>
-        <div th:replace="~{componentes/muestra :: muestra('.plegable', 'Una tarjeta que se despliega en el lugar (details nativo, sin JavaScript): plegada, el título, lo que la pantalla quiera mostrar y «Ver …»; desplegada, el cuerpo debajo. Abierta no lleva borde verde: la flecha sube. Puede llevar la foto (.plegable-foto) y una medida con su barra (.plegable-medida).', ~{::demo-plegable})}">
+        <div th:replace="~{componentes/muestra :: muestra('.plegable', 'Una tarjeta que se despliega en el lugar (details nativo, sin JavaScript): plegada, el título, lo que la pantalla quiera mostrar y &quot;Ver …&quot;; desplegada, el cuerpo debajo. Abierta no lleva borde verde: la flecha sube. Puede llevar la foto (.plegable-foto) y una medida con su barra (.plegable-medida).', ~{::demo-plegable})}">
           <th:block th:fragment="demo-plegable">
             <details class="plegable">
               <summary>
@@ -1298,7 +1318,17 @@
             </p>
           </th:block>
         </div>
-        <div th:replace="~{componentes/muestra :: muestra('.necesidad', 'Una necesidad de una organización: el ícono centrado en su caja (con data-tono=&quot;emergencia&quot;, el de alerta en los colores del problema), qué es, lo que falta y hasta cuándo, y la barra de lo que ya llegó. .necesidades las pone en una o dos columnas.', ~{::demo-necesidad})}">
+        <div th:replace="~{componentes/muestra :: muestra('.flecha-redonda', 'El botón redondo que despliega una tarjeta en el lugar: un círculo de 48 px con el filete de tinta y una flecha que baja plegada y sube abierta. Va como summary de un details (sin JavaScript) o como button con aria-expanded; su nombre, para lectores de pantalla. Plegada y abierta.', ~{::demo-flecha-redonda})}">
+          <th:block th:fragment="demo-flecha-redonda">
+            <div class="racimo" data-espacio="3">
+              <details><summary class="flecha-redonda"><span class="solo-lectores">Ejemplo: ver más, plegado</span></summary>
+                <p>Lo que se despliega.</p></details>
+              <details open><summary class="flecha-redonda"><span class="solo-lectores">Ejemplo: ver más, abierto</span></summary>
+                <p>Lo que se despliega.</p></details>
+            </div>
+          </th:block>
+        </div>
+        <div th:replace="~{componentes/muestra :: muestra('.necesidad', 'Una necesidad de una organización: el ícono centrado en su caja (con data-tono=&quot;emergencia&quot;, el de alerta en los colores del problema), qué es, lo que falta y hasta cuándo, y la barra de lo que ya llegó. .necesidades las pone en una o dos columnas; data-tamano=&quot;chico&quot;, apretadas; data-forma=&quot;avance&quot;, el ícono en un círculo del alto del nombre y la barra, la barra con tope de ancho y el porcentaje al lado (.necesidad-cifra).', ~{::demo-necesidad})}">
           <th:block th:fragment="demo-necesidad">
             <ul class="necesidades" role="list">
               <li class="necesidad"><span class="necesidad-icono"><svg viewBox="-14 -14 128 128" aria-hidden="true"
@@ -1321,9 +1351,26 @@
                   focusable="false"><use width="100" height="100" href="#cat-alimentos"/></svg></span>
                 <p class="necesidad-texto"><b>Leche en polvo</b> <span>Faltan 20 unidades · Hasta el 31 de octubre</span></p></li>
             </ul>
+            <ul class="necesidades" role="list" data-forma="avance" aria-label="Ejemplo: con su avance, con data-forma avance">
+              <li class="necesidad" data-tono="emergencia"><span class="necesidad-icono"><svg viewBox="0 0 24 24"
+                  aria-hidden="true" focusable="false"><path d="M12 3.5 2.5 20h19z" fill="none" stroke="currentColor"
+                  stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor"/></svg></span>
+                <p class="necesidad-texto"><b>Ropa de abrigo</b> <span>Faltan 25 de 30 unidades · Hasta el 15 de noviembre</span></p>
+                <progress class="progreso" max="30" value="5" aria-label="Ejemplo: faltan 25 de 30 unidades"></progress>
+                <span class="necesidad-cifra" aria-hidden="true">16 %</span></li>
+              <li class="necesidad"><span class="necesidad-icono"><svg viewBox="-14 -14 128 128" aria-hidden="true"
+                  focusable="false"><use width="100" height="100" href="#cat-alimentos"/></svg></span>
+                <p class="necesidad-texto"><b>Lentejas secas</b> <span>Faltan 30 de 40 kg este mes · Se repite cada mes</span></p>
+                <progress class="progreso" max="40" value="10" aria-label="Ejemplo: faltan 30 de 40 kg este mes"></progress>
+                <span class="necesidad-cifra" aria-hidden="true">25 %</span></li>
+              <li class="necesidad"><span class="necesidad-icono"><svg viewBox="-14 -14 128 128" aria-hidden="true"
+                  focusable="false"><use width="100" height="100" href="#cat-alimentos"/></svg></span>
+                <p class="necesidad-texto"><b>Aceite de girasol</b> <span>Faltan 20 litros · Hasta el 20 de octubre</span></p></li>
+            </ul>
           </th:block>
         </div>
-        <div th:replace="~{componentes/muestra :: muestra('.recorte', 'Un texto largo recortado a tres renglones, que se desvanece abajo, con «Leer más.» (details nativo, sin JavaScript) para verlo entero. Los lectores de pantalla leen el texto completo.', ~{::demo-recorte})}">
+        <div th:replace="~{componentes/muestra :: muestra('.recorte', 'Un texto largo recortado a tres renglones, que se desvanece abajo, con &quot;Leer más.&quot; (details nativo, sin JavaScript) para verlo entero. Los lectores de pantalla leen el texto completo.', ~{::demo-recorte})}">
           <th:block th:fragment="demo-recorte">
             <div class="recorte">
               <p class="recorte-texto"><b>Misión:</b> Damos el almuerzo de lunes a viernes a unas 120 personas del barrio,
@@ -1334,7 +1381,7 @@
             </div>
           </th:block>
         </div>
-        <div th:replace="~{componentes/muestra :: muestra('.buzon', 'La bandeja de notificaciones de los tres roles (componentes/buzon :: buzon, con la barra de «Todas | Sin leer», la búsqueda y las pastillas). Una lámina con la cabecera (.buzon-cabeza: «Seleccionar todas», que muestra Alpine, y «Marcar todas como leídas»), los títulos de las columnas (.buzon-columnas, en la computadora), los grupos por fecha (.buzon-grupo) y una fila por novedad (.buzon-fila, data-leida), la de la campana de la guía: el punto (lleno sin leer, hueco leída, con el borde de tinta), sin fondo propio por el estado y con el salvia al pasar o enfocar; la casilla (.buzon-casilla: el control nativo, transparente, de 48 × 48 px, encima de la casilla dibujada; lo mismo en «Seleccionar todas»), el ícono (.buzon-icono), el mensaje (.buzon-mensaje), a qué está asociada y hace cuánto (.buzon-meta, un .chip y un time) y el tilde de marcar como leída (.buzon-accion), que aparece al pasar o enfocar donde hay puntero. En el celular, cada fila se apila.', ~{::demo-buzon})}">
+        <div th:replace="~{componentes/muestra :: muestra('.buzon', 'La bandeja de notificaciones de los tres roles (componentes/buzon :: buzon, con la barra de &quot;Todas | Sin leer&quot;, la búsqueda y las pastillas). Una lámina con la cabecera (.buzon-cabeza: &quot;Seleccionar todas&quot;, que muestra Alpine, y &quot;Marcar todas como leídas&quot;), los títulos de las columnas (.buzon-columnas, en la computadora), los grupos por fecha (.buzon-grupo) y una fila por novedad (.buzon-fila, data-leida), la de la campana de la guía: el punto (lleno sin leer, hueco leída, con el borde de tinta), sin fondo propio por el estado y con el salvia al pasar o enfocar; la casilla (.buzon-casilla: el control nativo, transparente, de 48 × 48 px, encima de la casilla dibujada; lo mismo en &quot;Seleccionar todas&quot;), el ícono (.buzon-icono), el mensaje (.buzon-mensaje), a qué está asociada y hace cuánto (.buzon-meta, un .chip y un time) y el tilde de marcar como leída (.buzon-accion), que aparece al pasar o enfocar donde hay puntero. En el celular, cada fila se apila.', ~{::demo-buzon})}">
           <th:block th:fragment="demo-buzon"
               th:with="temasMuestra=${ {{valor: '', texto: 'Todas las categorías'}, {valor: 'camino', texto: 'Entregas en camino', icono: 'camion'},
                        {valor: 'recibidas', texto: 'Donaciones recibidas', icono: 'tilde'}} },
@@ -1361,7 +1408,7 @@
             </form>
           </th:block>
         </div>
-        <div th:replace="~{componentes/muestra :: muestra('.buzon-titulo', 'La fila de la bandeja paginada del donante y de la organización (componentes/buzon :: pagina y :: aviso, R11-14): el título (.buzon-titulo), en negrita solo si no se leyó y con «Sin leer: » o «Leída: » para el lector; el mensaje entero y el vínculo aparte (.buzon-vinculo), en peso normal y subrayado. La sin leer tiene el punto lleno; la leída, el punto hueco, en el tono apagado y con el sobre cerrado de «Marcar como no leída». Ninguna tiene fondo propio por su estado. Debajo, cuántas se muestran (.buzon-total, con .buzon-total-largo y .buzon-total-corto) y el paginador.', ~{::demo-buzon-bandeja})}">
+        <div th:replace="~{componentes/muestra :: muestra('.buzon-titulo', 'La fila de la bandeja paginada del donante y de la organización (componentes/buzon :: pagina y :: aviso, R11-14): el título (.buzon-titulo), en negrita solo si no se leyó y con &quot;Sin leer: &quot; o &quot;Leída: &quot; para el lector; el mensaje entero y el vínculo aparte (.buzon-vinculo), en peso normal y subrayado. La sin leer tiene el punto lleno; la leída, el punto hueco, en el tono apagado y con el sobre cerrado de &quot;Marcar como no leída&quot;. Ninguna tiene fondo propio por su estado. Debajo, cuántas se muestran (.buzon-total, con .buzon-total-largo y .buzon-total-corto) y el paginador.', ~{::demo-buzon-bandeja})}">
           <th:block th:fragment="demo-buzon-bandeja"
               th:with="temasMuestra=${ {{valor: '', texto: 'Todas las categorías'}, {valor: 'camino', texto: 'Donaciones en camino', icono: 'camion'},
                        {valor: 'entregadas', texto: 'Donaciones entregadas', icono: 'tilde'}} },
@@ -1586,7 +1633,7 @@
             </div>
           </th:block>
         </div>
-        <div th:replace="~{componentes/muestra :: muestra('escena-*','Las 7 escenas «foto de ejemplo» de la guía (C1-06): lo entregado y el lugar, sin personas, en 4:3 y recortadas para llenar su marco. Van donde iría la foto de una entrega en los datos de ejemplo, siempre con el rótulo «Foto de ejemplo» en el aria-label.', ~{::demo-escenas})}">
+        <div th:replace="~{componentes/muestra :: muestra('escena-*','Las 7 escenas &quot;foto de ejemplo&quot; de la guía (C1-06): lo entregado y el lugar, sin personas, en 4:3 y recortadas para llenar su marco. Van donde iría la foto de una entrega en los datos de ejemplo, siempre con el rótulo &quot;Foto de ejemplo&quot; en el aria-label.', ~{::demo-escenas})}">
           <th:block th:fragment="demo-escenas">
             <div class="grilla">
               <div class="pila" data-espacio="1">
@@ -1654,17 +1701,17 @@
         </th:block>
       </div>
       <!--/* Fuera de la grilla, a todo el ancho: desde la tableta grande la tabla necesita el ancho de una lista. */-->
-      <div th:replace="~{componentes/muestra :: muestra('.tabla', 'Una tabla de datos (caption y th scope) que se lee con aire y, en el celular, se apila: cada fila es un bloque entre filetes, con su título (th scope=&quot;row&quot;) arriba y cada dato con su rótulo a la vista (data-rotulo); no se esconde ninguna columna. Si la fila lleva al detalle, el enlace va en su título, de 48 px de alto. Lo secundario de una celda, en small: debajo, chico y suave. Desde 56 em, una tabla con el encabezado sobre un filete de tinta y filetes finos entre filas. Una fila apagada lleva data-atenuada=&quot;si&quot;. Achicá la ventana para verla apilada.', ~{::demo-tabla})}">
+      <div th:replace="~{componentes/muestra :: muestra('.tabla', 'Una tabla de datos (caption y th scope) que se lee con aire y, en el celular, se apila: cada fila es un bloque entre filetes, con su título (th scope=&quot;row&quot;) arriba y cada dato con su rótulo a la vista (data-rotulo); no se esconde ninguna columna. Si la fila lleva al detalle, el enlace va en su título, de 48 px de alto. Lo secundario de una celda, en small: debajo, chico y suave. Desde 56 em, una tabla con el encabezado sobre un filete de tinta y filetes finos entre filas. Una fila apagada lleva data-atenuada=&quot;si&quot;. Con data-movil=&quot;plegable&quot; (las tablas de más de 3 columnas, pulido del 2026-12-12), en el celular cada fila es un desplegable: se ven el título y el estado (td data-parte=&quot;estado&quot;) y el botón .tabla-plegar despliega el resto. Achicá la ventana para verla apilada.', ~{::demo-tabla})}">
         <th:block th:fragment="demo-tabla">
-          <table class="tabla" id="tabla-muestra">
+          <table class="tabla" id="tabla-muestra" data-movil="plegable">
             <caption>Donaciones de ejemplo</caption>
             <thead>
               <tr><th scope="col">Donación</th><th scope="col">Para</th><th scope="col">Estado</th><th scope="col">Lo último</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row"><a href="#tabla-muestra">Leche en polvo, 6 unidades</a><small>Donación 0043</small></th><td data-rotulo="Para">Comedor Barrio Ejemplo</td><td data-rotulo="Estado"><span class="estado" data-estado="pendiente"><th:block th:replace="~{componentes/sello :: sello('pendiente')}"></th:block>Pendiente</span><small>Paso 1 de 5</small></td><td data-rotulo="Lo último">14 de octubre, 12:15. Se registró.</td></tr>
-              <tr><th scope="row"><a href="#tabla-muestra">Lentejas secas, 15 kg</a><small>Donación 0041</small></th><td data-rotulo="Para">Comedor Barrio Ejemplo</td><td data-rotulo="Estado"><span class="estado" data-estado="en-camino"><th:block th:replace="~{componentes/sello :: sello('en-camino')}"></th:block>En camino</span><small>Paso 4 de 5</small></td><td data-rotulo="Lo último">Hoy, 14:30. Salió del depósito.</td></tr>
-              <tr data-atenuada="si"><th scope="row">Ropa de abrigo, 10 unidades<small>Donación 0039</small></th><td data-rotulo="Para">Escuela Ejemplo 12</td><td data-rotulo="Estado">Cancelada</td><td data-rotulo="Lo último">2 de octubre. La cancelaste.</td></tr>
+              <tr><th scope="row"><a href="#tabla-muestra">Leche en polvo, 6 unidades</a><small>Donación 0043</small></th><td data-rotulo="Para">Comedor Barrio Ejemplo</td><td data-rotulo="Estado" data-parte="estado"><span class="estado" data-estado="pendiente"><th:block th:replace="~{componentes/sello :: sello('pendiente')}"></th:block>Pendiente</span><small>Paso 1 de 5</small></td><td data-rotulo="Lo último">14 de octubre, 12:15. Se registró.</td></tr>
+              <tr><th scope="row"><a href="#tabla-muestra">Lentejas secas, 15 kg</a><small>Donación 0041</small></th><td data-rotulo="Para">Comedor Barrio Ejemplo</td><td data-rotulo="Estado" data-parte="estado"><span class="estado" data-estado="en-camino"><th:block th:replace="~{componentes/sello :: sello('en-camino')}"></th:block>En camino</span><small>Paso 4 de 5</small></td><td data-rotulo="Lo último">Hoy, 14:30. Salió del depósito.</td></tr>
+              <tr data-atenuada="si"><th scope="row">Ropa de abrigo, 10 unidades<small>Donación 0039</small></th><td data-rotulo="Para">Escuela Ejemplo 12</td><td data-rotulo="Estado" data-parte="estado">Cancelada</td><td data-rotulo="Lo último">2 de octubre. La cancelaste.</td></tr>
             </tbody>
           </table>
         </th:block>
@@ -1694,7 +1741,7 @@
         </th:block>
       </div>
       <!--/* Fuera de la grilla, a todo el ancho: la forma larga necesita el ancho de una lista. */-->
-      <div th:replace="~{componentes/muestra :: muestra('.paginas', 'El único paginador del sitio (componentes/paginas :: paginas(p), con p un vistas.Paginador que arma web.Paginadores.de), debajo de todo listado completo y centrado. Desde 37,5 em, la forma larga: « ‹ 1 2 3 … 9 › », con la primera y la última siempre (.paginas-extremo), tres números seguidos alrededor de la actual (.paginas-numero, la actual con aria-current=&quot;page&quot;, llena de tinta) y un hueco (.paginas-hueco) que nunca esconde una sola página. En el celular, o con data-forma=&quot;corta&quot; (componentes/paginas :: corta(p), para una columna angosta), ‹ 3 de 9 › (.paginas-lugar). Cada casilla, sin contorno y en letra grande, de 48 px o más; se pinta al pasar. Lo que no sigue se ve apagado (data-estado=&quot;apagado&quot;) y no es un enlace. Los enlaces son direcciones reales que conservan la búsqueda y los filtros: anda sin JavaScript. Con una sola página no se dibuja. Achicá la ventana para ver la forma corta; los de esta muestra vuelven acá.', ~{::demo-paginas})}">
+      <div th:replace="~{componentes/muestra :: muestra('.paginas', 'El único paginador del sitio (componentes/paginas :: paginas(p), con p un vistas.Paginador que arma web.Paginadores.de), debajo de todo listado completo y centrado. Desde 37,5 em, la forma larga: &quot; ‹ 1 2 3 … 9 › &quot;, con la primera y la última siempre (.paginas-extremo), tres números seguidos alrededor de la actual (.paginas-numero, la actual con aria-current=&quot;page&quot;, llena de tinta) y un hueco (.paginas-hueco) que nunca esconde una sola página. En el celular, o con data-forma=&quot;corta&quot; (componentes/paginas :: corta(p), para una columna angosta), ‹ 3 de 9 › (.paginas-lugar). Cada casilla, sin contorno y en letra grande, de 48 px o más; se pinta al pasar. Lo que no sigue se ve apagado (data-estado=&quot;apagado&quot;) y no es un enlace. Los enlaces son direcciones reales que conservan la búsqueda y los filtros: anda sin JavaScript. Con una sola página no se dibuja. Achicá la ventana para ver la forma corta; los de esta muestra vuelven acá.', ~{::demo-paginas})}">
         <th:block th:fragment="demo-paginas">
           <div id="paginas" class="pila" data-espacio="3">
             <p data-tono="suave">En la primera de 9:</p>

@@ -182,14 +182,14 @@ class PublicoPaginasControllerTest {
               content()
                   .string(
                       containsString("<b>5</b> <span>Donantes con al menos una donación</span>")))
-          // «Bajo tierra» cuenta las organizaciones con la cifra del mapa que da el puerto.
+          // "Bajo tierra" cuenta las organizaciones con la cifra del mapa que da el puerto.
           .andExpect(content().string(containsString("organizaciones: hoy son 3 en el mapa.")))
           .andExpect(content().string(not(containsString("1.284"))));
     }
   }
 
   /**
-   * La portada con las entregas del puerto: cada una con su foto real (sin «Foto de ejemplo») y
+   * La portada con las entregas del puerto: cada una con su foto real (sin "Foto de ejemplo") y
    * quien recibió es la organización (HG-03, DA-10); un fruto por entrega de la lista, con el
    * período y la fecha que trae el puerto. Sin entregas, el vacío.
    */
@@ -226,14 +226,15 @@ class PublicoPaginasControllerTest {
     mvc.perform(get("/publico-portada"))
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("src=\"https://fotos/2.jpg\"")))
+        // Quién recibió, en el pie; el día, en el sello (pulido del 2026-12-12).
+        .andExpect(content().string(containsString("Recibió: Comedor Barrio Ejemplo.")))
+        .andExpect(content().string(containsString("Recibió: Merendero Ejemplo Sur.")))
         .andExpect(
             content()
                 .string(
-                    containsString("Recibió: Comedor Barrio Ejemplo, el 9 de noviembre de 2026.")))
-        .andExpect(
-            content()
-                .string(
-                    containsString("Recibió: Merendero Ejemplo Sur, el 2 de noviembre de 2026.")))
+                    containsString(
+                        "<span class=\"solo-lectores\">Entrega confirmada el </span>"
+                            + "9 de noviembre</span>")))
         // Las del mes, con el lugar como en Entregas: la categoría (y el barrio, si llega).
         .andExpect(content().string(containsString("<p>Alimentos</p>")))
         .andExpect(content().string(containsString("2 entregas confirmadas")))

@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
  * Las dos entregas que esperan en la puerta del Comedor Barrio Ejemplo: las lentejas (hoy) y la
  * ropa (ayer, de quien ocultó su nombre: figura como Donante Sostenedor). {@code foto} es el nombre
  * de la foto de ejemplo, no una dirección: Recepción confirmada muestra en su lugar una escena
- * «Foto de ejemplo». Confirmar no guarda nada: en la maqueta el formulario lo atiende
+ * "Foto de ejemplo". Confirmar no guarda nada: en la maqueta el formulario lo atiende
  * SitioController.
  */
 @Component

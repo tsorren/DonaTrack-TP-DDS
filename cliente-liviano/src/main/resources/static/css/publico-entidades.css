@@ -19,19 +19,59 @@
   align-items: baseline;
 }
 
-/* Un renglón por organización (2026-12-11), de lado a lado. En el celular, sus partes van una
-   debajo de la otra; desde el quiebre medio, en tres columnas (el nombre, las necesidades a la vista y
-   lo cubierto del mes con el mapa) y el plegable con el resto ocupa todo el ancho, debajo. Sin pie
-   (con datos reales no llega lo cubierto ni el mapa), en dos columnas. */
+/* Una tarjeta desplegable por organización (prueba 4 de las ABC, opción A, 2026-12-12). La cabeza
+   es una grilla: en el celular, la imagen, el nombre y el lugar de la flecha en el primer renglón y,
+   debajo, a todo el ancho, las categorías, la misión (desplegada) y el mapa (plegada); desde el
+   quiebre chico, la imagen a la izquierda, el nombre con las categorías y la misión en el medio, y a
+   la derecha la flecha arriba y el mapa abajo. La flecha (el summary del details) va siempre arriba a
+   la derecha de la tarjeta; desplegada, el mapa de la cabeza se va y vuelve centrado debajo de las
+   necesidades. */
 [data-v="organizaciones"] {
-  gap: var(--espacio-2);
+  gap: var(--espacio-3);
 }
 
 [data-v="organizacion"] {
   --espacio-relleno: var(--espacio-3);
+  --medida-organizacion-foto: calc(var(--espacio-6) + var(--espacio-1));
+}
+
+[data-v="cabeza"] {
   display: grid;
-  gap: var(--espacio-2) var(--espacio-5);
+  grid-template-columns: auto minmax(0, 1fr) var(--medida-toque-minimo);
+  grid-template-areas:
+    "foto nombre ."
+    "chips chips chips"
+    "descripcion descripcion descripcion"
+    "mapa mapa mapa";
+  gap: var(--espacio-2) var(--espacio-3);
   align-items: center;
+}
+
+[data-v="foto"] {
+  grid-area: foto;
+  width: var(--medida-organizacion-foto);
+  aspect-ratio: 1;
+}
+
+[data-v="titulo"] {
+  display: contents;
+}
+
+[data-v="titulo"] > :first-child {
+  grid-area: nombre;
+}
+
+[data-v="chips"] {
+  grid-area: chips;
+}
+
+[data-v="descripcion"] {
+  grid-area: descripcion;
+}
+
+[data-v="cabeza"] > [data-v="mapa"] {
+  grid-area: mapa;
+  justify-self: stretch;
 }
 
 /* El nombre en su línea, cortando las palabras largas. */
@@ -40,23 +80,81 @@
   overflow-wrap: anywhere;
 }
 
-/* En el renglón, las necesidades a la vista (hasta dos) van en una columna; las del plegable,
-   como en el catálogo. Con dos van apretadas (necesidad.css, data-tamano="chico") para que entren
-   en el alto del nombre con sus categorías: el renglón no crece. */
-[data-v="organizacion"] > .necesidades {
-  grid-template-columns: minmax(0, 1fr);
+/* La flecha, arriba a la derecha, centrada con la imagen. */
+[data-v="mas"] > .flecha-redonda {
+  position: absolute;
+  inset-block-start: calc(
+    var(--espacio-relleno) + (var(--medida-organizacion-foto) - var(--medida-toque-minimo)) / 2
+  );
+  inset-inline-end: var(--espacio-relleno);
 }
 
-@media (min-width: 53.75em) {
+/* Plegada, sin misión; desplegada, sin el mapa de la cabeza. */
+[data-v="organizacion"]:not(:has(> [data-v="mas"][open])) [data-v="descripcion"],
+[data-v="organizacion"]:has(> [data-v="mas"][open]) [data-v="cabeza"] > [data-v="mapa"] {
+  display: none;
+}
+
+/* Desplegada: aire entre la cabeza y las necesidades (ajuste de la diseñadora) y el mapa centrado
+   abajo. */
+[data-v="cuerpo"] {
+  display: grid;
+  gap: var(--espacio-4);
+  margin-block-start: var(--espacio-5);
+}
+
+[data-v="cuerpo"] > [data-v="mapa"] {
+  justify-self: center;
+}
+
+@media (min-width: 37.5em) {
   [data-v="organizacion"] {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    --espacio-relleno: var(--espacio-4);
+    --medida-organizacion-foto: calc(var(--espacio-6) * 2 - var(--espacio-1));
   }
 
-  [data-v="organizacion"]:has(> [data-v="pie"]) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 0.9fr);
+  [data-v="cabeza"] {
+    grid-template-columns: auto minmax(0, 1fr) minmax(var(--medida-toque-minimo), auto);
+    grid-template-areas:
+      "foto titulo mapa"
+      "foto descripcion .";
+    grid-template-rows: auto 1fr;
+    gap: var(--espacio-2) var(--espacio-4);
+    align-items: start;
   }
 
-  [data-v="organizacion"] > [data-v="mas"] {
-    grid-column: 1 / -1;
+  [data-v="foto"] {
+    grid-row: 1 / -1;
+  }
+
+  [data-v="titulo"] {
+    display: grid;
+    grid-area: titulo;
+    gap: var(--espacio-2);
+    justify-items: start;
+    min-width: 0;
+  }
+
+  [data-v="titulo"] > :first-child,
+  [data-v="chips"] {
+    grid-area: auto;
+  }
+
+  [data-v="cabeza"] > [data-v="mapa"] {
+    grid-row: 1 / -1;
+    align-self: end;
+    justify-self: end;
+  }
+
+  [data-v="mas"] > .flecha-redonda {
+    inset-block-start: var(--espacio-relleno);
+  }
+
+  /* Desplegada, el nombre y las categorías en un renglón. */
+  [data-v="organizacion"]:has(> [data-v="mas"][open]) [data-v="titulo"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espacio-2) var(--espacio-3);
   }
 }

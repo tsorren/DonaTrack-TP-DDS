@@ -11,7 +11,14 @@
        - id: único en la página (lo usa popovertarget).
        - etiqueta: el nombre accesible del botón ("Qué podés donar").
        - titulo: el título del globo; cuerpo: un texto corto.
-       - enlace y enlaceTexto: la página con todo (pueden ser null). */-->
+       - enlace y enlaceTexto: la página con todo (pueden ser null).
+
+       chip(id, texto, tono, titulo, cuerpo, detalle, enlace, enlaceTexto) (2026-12-12): el mismo globo,
+       abierto desde una etiqueta (.chip) en lugar del ícono: el chip es el botón, con el ícono de
+       información chico al final. Lo usa "Emergencia" en las tarjetas de Organizaciones públicas.
+       - texto: lo que dice el chip; el nombre accesible suma ", qué significa".
+       - tono: el data-tono del chip ('emergencia'), o null.
+       - detalle: un segundo texto, más concreto (el motivo), o null. */-->
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
 <body>
 <span th:fragment="info(id, etiqueta, titulo, cuerpo, enlace, enlaceTexto)" class="info">
@@ -28,6 +35,24 @@
     <b class="info-titulo" id="info-muestra-titulo" th:id="|${id}-titulo|" th:text="${titulo}">Qué podés donar</b>
     <span th:text="${cuerpo}">Alimentos envasados y sin vencer, ropa limpia y en buen estado, y muebles que se puedan usar.</span>
     <a th:if="${enlace}" href="/publico-para-donantes" th:href="@{${enlace}}" th:text="${enlaceTexto}">Ver todo para donantes</a>
+  </span>
+</span>
+
+<span th:fragment="chip(id, texto, tono, titulo, cuerpo, detalle, enlace, enlaceTexto)" class="info">
+  <button type="button" class="info-chip" popovertarget="info-chip-muestra" th:popovertarget="${id}"><span
+      class="chip" data-tono="emergencia" th:attr="data-tono=${tono}"><th:block th:text="${texto}">Emergencia</th:block><svg
+      viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle class="info-circulo" cx="12" cy="12" r="11"/>
+      <circle class="info-letra" cx="12" cy="7.25" r="1.6"/>
+      <path class="info-letra" d="M10.4 10.5h2.9v6.6h1.3v1.9h-4.2v-1.9h1.1v-4.7h-1.1z"/>
+    </svg></span><span class="solo-lectores">, qué significa</span></button>
+  <span class="info-globo" id="info-chip-muestra" th:id="${id}" popover role="dialog"
+        aria-labelledby="info-chip-muestra-titulo" th:aria-labelledby="|${id}-titulo|">
+    <b class="info-titulo" id="info-chip-muestra-titulo" th:id="|${id}-titulo|" th:text="${titulo}">Emergencia</b>
+    <span th:text="${cuerpo}">La organización la publicó por un hecho puntual y la necesita cuanto antes.</span>
+    <span th:if="${detalle}" th:text="${detalle}">El 3 de octubre un temporal tiró abajo casas enteras del barrio.</span>
+    <a th:if="${enlace}" href="/publico-entidades?emergencia=si" th:href="@{${enlace}}" th:text="${enlaceTexto}">Ver solo
+      las emergencias</a>
   </span>
 </span>
 </body>

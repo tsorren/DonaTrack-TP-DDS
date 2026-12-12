@@ -154,7 +154,7 @@ class AdminAsignacionesEnvios {
         : propuesta.stream().filter(p -> p != null && !p.isBlank()).distinct().toList();
   }
 
-  /** Las palabras del aviso de un lote: «Aprobaste», «No se aprobó», «No se pudo aprobar». */
+  /** Las palabras del aviso de un lote: "Aprobaste", "No se aprobó", "No se pudo aprobar". */
   private record Lote(String hecho, String impersonal, String verbo) {}
 
   /**

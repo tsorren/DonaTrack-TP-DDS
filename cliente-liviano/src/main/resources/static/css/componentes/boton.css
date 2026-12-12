@@ -1,4 +1,4 @@
-/* Bloque botón (D33, B2-01; guía «Huerta y galpón», C1-11): el botón y el enlace con forma de botón
+/* Bloque botón (D33, B2-01; guía "Huerta y galpón", C1-11): el botón y el enlace con forma de botón
    (`<button class="boton">`, `<a class="boton">`). Se carga en la capa `bloques` desde app.css. Las
    variantes van por atributo, después de la base y en el mismo bloque: `data-tono` ("principal",
    "secundario", "quitar"), `data-tamano` ("chico"), `data-forma` ("foto") y `data-zona` ("suelo",
@@ -128,7 +128,7 @@
 }
 
 /* Cargando: el botón conserva su ancho, dice qué está haciendo y suma una ruedita que gira (la
-   animación con nombre de movimiento.css; con «reducir movimiento» queda quieta). La guía la dibuja
+   animación con nombre de movimiento.css; con "reducir movimiento" queda quieta). La guía la dibuja
    de 1 rem, con un trazo de 2,5 px. */
 .boton[aria-busy="true"] {
   cursor: progress;

@@ -83,7 +83,7 @@ class PublicoEntidadesControllerTest {
   void muestraLasEntidadesDelPuertoYDiceLoQueNoSabe() throws Exception {
     datos = conEntidades(parroquia("Parroquia Ejemplo", "Otra"));
 
-    mvc.perform(get("/publico-entidades"))
+    mvc.perform(get("/publico-entidades?agrupar=tipo"))
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("Otras organizaciones")))
         .andExpect(content().string(containsString("Parroquia Ejemplo")))
@@ -150,11 +150,22 @@ class PublicoEntidadesControllerTest {
         .andExpect(content().string(not(containsString("Página 1 de"))));
   }
 
+  /** Pulido del 2026-12-12: por defecto, la lista completa, sin los títulos de los grupos. */
+  @Test
+  void porDefectoEsLaListaCompletaSinGrupos() throws Exception {
+    datos = conEntidades(parroquia("Comedor del Sur", "Comedor"));
+
+    mvc.perform(get("/publico-entidades"))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("Comedor del Sur")))
+        .andExpect(content().string(not(containsString("data-v=\"grupo\""))));
+  }
+
   @Test
   void unaEntidadDeUnTipoConocidoVaEnSuGrupo() throws Exception {
     datos = conEntidades(parroquia("Comedor del Sur", "Comedor"));
 
-    mvc.perform(get("/publico-entidades"))
+    mvc.perform(get("/publico-entidades?agrupar=tipo"))
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("Comedores y merenderos")))
         .andExpect(content().string(not(containsString("Otras organizaciones"))));
@@ -164,7 +175,7 @@ class PublicoEntidadesControllerTest {
   void conUnNombreConApostrofoLaPaginaSigue() throws Exception {
     datos = conEntidades(parroquia("Hogar 'San José' \" __${1+1}__", "Hogar"));
 
-    mvc.perform(get("/publico-entidades?q=hogar"))
+    mvc.perform(get("/publico-entidades?q=hogar&agrupar=tipo"))
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("Hogares")))
         .andExpect(content().string(not(containsString("__2__"))));
@@ -175,12 +186,12 @@ class PublicoEntidadesControllerTest {
   }
 
   /**
-   * En renglones (2026-12-11): las dos primeras necesidades a la vista; la misión entera y el
-   * resto, en el plegable, que dice cuántas necesidades más hay. Una organización con una sola
-   * necesidad y sin misión va sin plegable.
+   * La tarjeta desplegable (prueba 4 de las ABC, opción A, 2026-12-12): en la cabeza, el nombre,
+   * las categorías y la misión (recortada, a la vista solo desplegada); en el details, con la
+   * flecha redonda, todas las necesidades con su avance. Con ?abrir=<clave>, llega desplegada.
    */
   @Test
-  void cadaRenglonMuestraDosNecesidadesYPliegaLaMisionYElResto() throws Exception {
+  void cadaTarjetaPliegaTodasSusNecesidadesDebajoDeLaFlecha() throws Exception {
     datos =
         conEntidades(
             new Entidad(
@@ -195,60 +206,61 @@ class PublicoEntidadesControllerTest {
                 List.of(
                     pide("Arroz", "alimentos"),
                     pide("Fideos", "alimentos"),
-                    pide("Camperas", "ropa"))),
+                    new Pedido(
+                        "Camperas",
+                        "ropa",
+                        "Faltan 15 de 20 unidades",
+                        "Hasta el 15 de noviembre",
+                        15,
+                        20,
+                        "extraordinaria",
+                        false))),
             parroquia("Parroquia Ejemplo", "Otra"));
 
     String pagina =
         mvc.perform(get("/publico-entidades"))
             .andExpect(status().isOk())
-            .andExpect(content().string(containsString("Ver 1 necesidad más")))
             .andExpect(
                 content()
                     .string(
-                        containsString("<span class=\"solo-lectores\"> de Comedor Ejemplo</span>")))
-            .andExpect(content().string(not(containsString("de Parroquia Ejemplo</span>"))))
-            .andExpect(content().string(not(containsString("Leer más"))))
+                        containsString(
+                            "<summary class=\"flecha-redonda\"><span class=\"solo-lectores\">Ver las"
+                                + " necesidades de Comedor Ejemplo</span></summary>")))
+            .andExpect(content().string(containsString("Ver las necesidades de Parroquia Ejemplo")))
+            .andExpect(content().string(containsString("data-forma=\"avance\"")))
+            .andExpect(content().string(not(containsString("necesidades más"))))
+            .andExpect(content().string(containsString("Leer más.")))
+            // HG-04: la barra y el porcentaje, solo si se sabe cuánto falta de cuánto
+            .andExpect(content().string(containsString("25 %</span>")))
             .andReturn()
             .getResponse()
             .getContentAsString();
-    int plegable = pagina.indexOf("<details class=\"plegable\" data-v=\"mas\"");
-    assertTrue(plegable > 0, "el plegable del comedor");
-    assertEquals(plegable, pagina.lastIndexOf("<details class=\"plegable\" data-v=\"mas\""));
-    assertTrue(pagina.indexOf("<b>Arroz</b>") < plegable, "la primera necesidad, a la vista");
-    assertTrue(pagina.indexOf("<b>Fideos</b>") < plegable, "la segunda, también a la vista");
-    assertTrue(pagina.indexOf("data-tamano=\"chico\"") < plegable, "las dos van apretadas");
-    assertTrue(pagina.indexOf("<b>Camperas</b>") > plegable, "la tercera, plegada");
-    assertTrue(
-        pagina.indexOf("Damos el almuerzo a 120 personas.") > plegable, "la misión, plegada");
-    assertTrue(pagina.indexOf("<b>Frazadas</b>") > plegable, "la parroquia va después");
+    int flecha = pagina.indexOf("<details data-v=\"mas\"");
+    assertTrue(flecha > 0, "el details del comedor");
+    int mision = pagina.indexOf("Damos el almuerzo a 120 personas.");
+    assertTrue(mision > 0 && mision < flecha, "la misión, en la cabeza");
+    assertTrue(pagina.indexOf("<b>Arroz</b>") > flecha, "la primera necesidad, plegada");
+    assertTrue(pagina.indexOf("<b>Camperas</b>") > flecha, "y la tercera también");
+    assertEquals(
+        1,
+        pagina.split("class=\"necesidad-cifra\"", -1).length - 1,
+        "solo las Camperas dicen de cuánto");
 
-    // Con ?abrir=<clave>, ese plegable llega abierto.
+    // Con ?abrir=<clave>, esa tarjeta llega desplegada.
     mvc.perform(get("/publico-entidades?abrir=comedor"))
-        .andExpect(
-            content()
-                .string(
-                    containsString("<details class=\"plegable\" data-v=\"mas\" open=\"open\"")));
+        .andExpect(content().string(containsString("<details data-v=\"mas\" open=\"open\"")));
   }
 
   /**
-   * Con una sola necesidad, el plegable se nombra por lo que trae: «Ver su misión» si hay misión;
-   * «Ver más» si solo queda la emergencia en palabras, que va adentro. Sin lo cubierto del mes ni
-   * el número del mapa (como llega de la API), el renglón va sin pie.
+   * La emergencia (prueba 2 de las ABC, opción C, con el ajuste de la diseñadora): el chip
+   * "Emergencia" de la cabeza abre el globo que la explica, con el motivo si la organización lo
+   * cuenta y "Ver solo las emergencias". Sin lo cubierto del mes ni el número del mapa (como llega
+   * de la API), la tarjeta va sin pie y sin el botón del mapa.
    */
   @Test
-  void conUnaSolaNecesidadElPlegableTraeLaMisionOLaEmergencia() throws Exception {
+  void elChipEmergenciaAbreElGloboConElMotivo() throws Exception {
     datos =
         conEntidades(
-            new Entidad(
-                "comedor",
-                "Comedor",
-                "Comedor Ejemplo",
-                "alimentos",
-                null,
-                null,
-                "Damos el almuerzo a 120 personas.",
-                null,
-                List.of(pide("Arroz", "alimentos"))),
             new Entidad(
                 "hogar",
                 "Hogar",
@@ -267,25 +279,32 @@ class PublicoEntidadesControllerTest {
                         null,
                         10,
                         "extraordinaria",
-                        true))));
+                        true))),
+            parroquia("Parroquia Ejemplo", "Otra"));
 
     String pagina =
         mvc.perform(get("/publico-entidades"))
             .andExpect(status().isOk())
-            .andExpect(content().string(not(containsString("necesidades más"))))
+            .andExpect(
+                content()
+                    .string(
+                        containsString("class=\"info-chip\" popovertarget=\"emergencia-hogar\"")))
+            .andExpect(content().string(containsString(", qué significa</span>")))
+            .andExpect(content().string(containsString("Qué es una emergencia")))
+            .andExpect(
+                content().string(containsString("href=\"/publico-entidades?emergencia=si\"")))
             .andExpect(content().string(not(containsString("data-v=\"pie\""))))
+            .andExpect(content().string(not(containsString("Ver entregas en el mapa"))))
             .andReturn()
             .getResponse()
             .getContentAsString();
-    int comedor = pagina.indexOf("Ver su misión");
-    int hogar = pagina.indexOf("Ver más");
-    assertTrue(comedor > 0, "el rótulo del comedor");
-    assertTrue(hogar > 0, "el rótulo del hogar");
-    assertTrue(pagina.indexOf("Damos el almuerzo a 120 personas.") > comedor, "la misión, plegada");
-    assertTrue(
-        pagina.indexOf("<b data-tono=\"error\">Emergencia:</b>") > hogar,
-        "la emergencia en palabras, plegada");
-    assertTrue(pagina.indexOf("Un temporal tiró abajo el techo.") > hogar, "y su texto");
+    int globo = pagina.indexOf("id=\"emergencia-hogar\"");
+    assertTrue(globo > 0, "el globo del hogar");
+    assertTrue(pagina.indexOf("Un temporal tiró abajo el techo.") > globo, "con el motivo");
+    assertEquals(
+        pagina.indexOf("class=\"info-chip\""),
+        pagina.lastIndexOf("class=\"info-chip\""),
+        "la parroquia, sin emergencia, no lleva el chip");
   }
 
   @Test

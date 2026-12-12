@@ -1,6 +1,6 @@
 /* Hoja compartida del admin: la importa admin-secciones.css, así que la ven todas sus pantallas.
-   Lo propio de «Por decidir» (admin-inicio; ADM1-09 y ADM1-10): la bandeja y el resumen «Cómo está
-   todo» son piezas del catálogo y acá solo se dispone el toque de sus salidas; los gráficos de los
+   Lo propio de "Por decidir" (admin-inicio; ADM1-09 y ADM1-10): la bandeja y el resumen "Cómo está
+   todo" son piezas del catálogo y acá solo se dispone el toque de sus salidas; los gráficos de los
    últimos 12 meses (R11-42) son parte de esta pantalla y viven acá (DA-30), cada uno en su lámina a
    todo el ancho con su tabla al lado. */
 @import url("entidad-comun.css");
@@ -99,7 +99,7 @@
   fill: var(--color-accion-primaria);
 }
 
-/* El mes en curso: en trazo punteado, además de la palabra «en curso» debajo. */
+/* El mes en curso: en trazo punteado, además de la palabra "en curso" debajo. */
 [data-parte="dibujo"] [data-curso] rect {
   stroke-dasharray: 3 2;
 }

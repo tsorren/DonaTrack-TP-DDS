@@ -9,7 +9,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * Los textos que llegan de las APIs se muestran sin el espacio que Donaciones deja al final de cada
- * bien: ni «Shampoo , 11 unidades» ni «Silla escolar . Motivo».
+ * bien: ni "Shampoo , 11 unidades" ni "Silla escolar . Motivo".
  */
 class ComunProlijoTest {
 

@@ -2,15 +2,15 @@
 <!--/* La portada (decisión del usuario, 2026-12-11, que revierte DA-22: docs/interfaz/bitacora.md):
        la composición de la variante K sobre el armazón de las públicas (layout-publico.html), con los
        datos de verdad. De arriba abajo, todas piezas de componentes/huerta: el encabezado con las
-       tres láminas y las abejas (hero); «Bajo tierra» con el texto a la izquierda, las raíces a la
+       tres láminas y las abejas (hero); "Bajo tierra" con el texto a la izquierda, las raíces a la
        derecha y un árbol a medio crecer sobre el borde (raices); las cifras, una por árbol (cifras);
        las entregas confirmadas del último mes, con su cuenta en frutos y hasta 3 etiquetas con foto;
        y el cierre con las dos acciones. Las abejas las mueve static/js/abejas.js; sin JavaScript,
-       con la pausa o con «reducir movimiento», quedan quietas.
+       con la pausa o con "reducir movimiento", quedan quietas.
        Datos: cifrasDePortada y entregasConfirmadas, de PublicoPuerto (el adaptador real trae hasta 50
        entregas del último mes y su total). Quién recibió no llega del backend (HG-03): en lo público
        va la organización (DA-10), nunca una persona. Una foto que no es de verdad (una de /img) lleva
-       el rótulo «Foto de ejemplo».
+       el rótulo "Foto de ejemplo".
        Estados: ?escenario=vacio, error y lento (en la maqueta); sin entregas en el mes (o sin la
        respuesta de las entregas), el vacío. */-->
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org"
@@ -52,16 +52,20 @@
       <th:block th:if="${conDatos}">
         <div th:replace="~{componentes/huerta :: frutos(${cuantas}, ${rango}, false)}"></div>
       </th:block>
-      <ul th:if="${conDatos}" class="grilla" data-espacio="4" role="list">
+      <!--/* En el celular las etiquetas pasan de costado, una tras otra (pulido del 2026-12-12,
+             publico-portada.css): la lista se desplaza y, para el teclado, se enfoca. */-->
+      <ul th:if="${conDatos}" class="grilla" data-espacio="4" role="list" data-parte="de-costado"
+          tabindex="0" aria-labelledby="portada-mes">
         <li th:each="e, vuelta : ${entregas}" th:if="${vuelta.index < 3}"
             th:with="barrio=${#strings.contains(e.lugar, ' · ')} ? ${#strings.substringAfter(e.lugar, ' · ')} : null,
                      lugar=${e.categoria == null ? barrio : (barrio == null ? e.categoria : e.categoria + ' · ' + barrio)}">
           <!--/* El lugar y el pie, armados como en Entregas (publico-donaciones.html): la misma entrega
-                 se ve igual en las dos pantallas. */-->
+                 se ve igual en las dos pantallas. El sello dice el día de la entrega (pulido del
+                 2026-12-12), así que el pie no lo repite. */-->
           <article th:replace="~{componentes/etiqueta-entrega :: etiqueta-entrega(foto=${e.foto},
               descripcion=${e.alt}, rotulo=(${#strings.startsWith(e.foto, '/img/')} ? 'Foto de ejemplo' : null),
-              titulo=${e.que}, lugar=${lugar}, pie=|Recibió: ${e.entidad}, el ${e.dia} de ${e.anio}.|,
-              sello='Entrega confirmada', costado=false)}"></article>
+              titulo=${e.que}, lugar=${lugar}, pie=|Recibió: ${e.entidad}.|,
+              sello='Entrega confirmada', costado=false, fecha=${e.dia})}"></article>
         </li>
       </ul>
       <div th:if="${sinEntregas}" class="vacio trama">
