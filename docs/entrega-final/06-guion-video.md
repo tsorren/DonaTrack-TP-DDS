@@ -803,9 +803,10 @@ local, se saca.
   servicios; `.github/workflows/main.yml`; `pom.xml:12-21`;
   `docs/arquitectura/principios-diseno-arquitectura.md:69`.
 - **Si preguntan:** «más de cuatro mil» sale de contar las anotaciones `@Test` del código el 2026-12-11:
-  4.117. El portal de pruebas todavía dice «más de 1.500», con un recuento del 2026-10-14. El script de la base que pide la consigna son las migraciones de cada servicio
-  (`*/src/main/resources/db/migration/`), los archivos de `persistencia/` y el cargador de
-  `demo/seeder/`. Las tomas de Grafana se graban sobre el despliegue: el entorno local de Compose no
+  4.117. El portal de pruebas todavía dice «más de 1.500», con un recuento del 2026-10-14. El script de la base que pide la consigna está en `persistencia/entrega/`:
+  la estructura de PostgreSQL y el volcado con datos que deja `scripts/base-de-datos/volcar.sh`. La
+  estructura sale de las migraciones de cada servicio (`*/src/main/resources/db/migration/`) y los datos, del
+  cargador de `demo/seeder/`. Las tomas de Grafana se graban sobre el despliegue: el entorno local de Compose no
   trae los tableros.
 
 ## Cobertura
