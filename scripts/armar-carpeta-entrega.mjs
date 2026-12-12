@@ -4,7 +4,7 @@
 // Chrome sin ventana. Manda el texto de los documentos a api.github.com: el repositorio es público.
 // Sale con 1 si falta una fuente, si un enlace relativo no existe o si un PDF sale vacío.
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -100,6 +100,8 @@ function aPdf(md, destino, apaisado) {
   const hoja = `@page { size: A4${apaisado ? ' landscape' : ''}; margin: 16mm; }${ESTILO}${apaisado ? ' th, td { overflow-wrap: anywhere; }' : ''}`;
   writeFileSync(pagina, `<!doctype html><html lang="es"><meta charset="utf-8"><style>${hoja}</style><body>${html}</body></html>`);
   const pdf = join(salida, destino);
+  // Sin borrar el de una corrida anterior, un Chrome que falla deja pasar el PDF viejo como bueno.
+  rmSync(pdf, { force: true });
   execFileSync(
     chrome,
     ['--headless=new', '--disable-gpu', '--no-first-run', `--user-data-dir=${join(tmpdir(), 'carpeta-chrome')}`, '--no-pdf-header-footer', `--print-to-pdf=${pdf}`, pathToFileURL(pagina).href],

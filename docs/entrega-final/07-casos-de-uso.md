@@ -50,7 +50,7 @@ solo para el donante que es una persona; una empresa no las ve.
 |---|---|---|---|---|
 | Publicar una necesidad | Organización | RF-10 | Necesidades | CP-11 |
 | Ver las donaciones recibidas | Organización | RF-11 | Donaciones recibidas | — |
-| Seguir las entregas que va a recibir | Organización | RF-14 | Seguir entregas | CP-13 |
+| Seguir las entregas que va a recibir | Organización | RF-14 | Seguir entregas | CP-13, en parte |
 | Confirmar la recepción con fotos | Organización | RF-12 | Confirmar recepción | CP-12 |
 | Registrar donantes y organizaciones | Administrador | RF-15 | Donantes, Organizaciones | — |
 | Importar donantes desde un archivo | Administrador | RF-20 | Importar CSV, Importaciones | CP-09 |
@@ -63,7 +63,8 @@ solo para el donante que es una persona; una empresa no las ve.
 | Dar de alta administradores y ver su actividad | Administrador | RF-AUTH-07 | Administradores, Actividad | — |
 
 Las pruebas `CP` y `CA` son las de [04-casos-de-prueba.md](04-casos-de-prueba.md). Un guion en esa
-columna quiere decir que el caso no tiene una prueba preparada para el video.
+columna quiere decir que el caso no tiene una prueba preparada para el video. CP-13 abre una entrega que no se
+pudo hacer: el mapa de las entregas en camino de la organización no tiene prueba.
 
 ## Qué cambió desde la entrega 1
 
