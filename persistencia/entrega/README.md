@@ -58,8 +58,9 @@ scripts/base-de-datos/volcar.sh persistencia/entrega
 Se corre en la máquina donde corre el sistema, con Compose o con Swarm. Busca los contenedores por nombre
 (`donatrack-postgres-local`, `donatrack-postgres` o `donatrack_postgres.1…`, y lo mismo con `mongodb`). En
 Swarm, `docker ps` solo ve los contenedores del nodo donde se corre: hay que correrlo en el nodo que tiene las
-tareas de `postgres` y `mongodb`. Las credenciales no pasan por el script: cada herramienta las lee del entorno
-de su contenedor.
+tareas de `postgres` y `mongodb`. Las credenciales no son argumentos del script ni quedan en un archivo: cada herramienta
+las lee del entorno de su contenedor. `mongodump` las recibe como argumento dentro del contenedor (igual que el
+chequeo de salud de `mongodb`), así que mientras corre se ven en la lista de procesos del servidor.
 
 **Cuándo volcar:** justo después de cargar los datos de demo (`scripts/swarm/sembrar.sh`) y antes de grabar o de
 abrir el sitio a otras personas. Lo que se carga después queda en el volcado, y el repositorio es público:
