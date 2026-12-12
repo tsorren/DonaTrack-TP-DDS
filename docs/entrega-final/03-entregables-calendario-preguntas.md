@@ -19,7 +19,7 @@
 | Documentación de API | Contratos OpenAPI de los cuatro servicios, esquema de GraphQL ([`docs/arquitectura/contratos/`](../arquitectura/contratos/)), [catálogo de endpoints](../generated/endpoints-catalog.md) y nueve flujos de Postman. | Exportarla a un formato que se lea sin abrir el repositorio. | Exportar |
 | Justificaciones de diseño | Unos 180 registros de decisión ([`docs/adr/`](../adr/README.md)), el documento de arquitectura de la entrega 4 y las justificaciones de la entrega 1. | Un documento corto con las diez o quince decisiones principales. | Resumir |
 | Bocetos de interfaz | Bocetos y mapa del sitio de la entrega 1, [mapa del sitio actual](../interfaz/mapa-del-sitio.md) y guía de pantallas. | Decidir si se suma el rediseño y juntarlo. | Juntar |
-| Casos de prueba | Pruebas automatizadas de integración, de punta a punta, de contrato y de carga ([portal](../testing/README.md)). | Un documento con las pruebas preparadas, que son las que después se ejecutan y se muestran en el video ([respuestas](#respuestas-del-profesor-en-el-foro)). No existe. | Escribir |
+| Casos de prueba | Pruebas automatizadas de integración, de punta a punta, de contrato y de carga ([portal](../testing/README.md)). | Ejecutar los casos de [04-casos-de-prueba.md](04-casos-de-prueba.md), que es el documento de pruebas preparadas que pidió el profesor ([respuestas](#respuestas-del-profesor-en-el-foro)), y completar su planilla. | Escrito, sin ejecutar |
 
 ### 2. Código
 

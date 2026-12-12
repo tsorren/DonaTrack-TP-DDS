@@ -157,7 +157,7 @@ docs/
 │   ├── arquitectura/diagramas/            # Borrador de componentes y despliegue en Docker Swarm (PlantUML + PNG)
 │   └── evidencia/                         # Evidencia de pruebas de E7 (O7: alertas; O5: punta a punta; S5: seguridad; I2: integración)
 │
-├── entrega-final/                         # Opciones para votar de la entrega final: video, diagramas, entregables y calendario
+├── entrega-final/                         # Entrega final: opciones de video, diagramas, entregables, calendario y casos de prueba
 │
 └── entregas/                              # 🔒 Enunciados oficiales y diagramas entregados
     ├── README.md                          # 🎓 Matriz curricular e índice de entregas 1 a 7
@@ -212,7 +212,7 @@ docs/
 * 🔗 **Evidencia de O5 (pedidos seguidos por trazas, logs y métricas en Swarm):** [entrega-7/evidencia/o5-verificacion-punta-a-punta.md](entrega-7/evidencia/o5-verificacion-punta-a-punta.md)
 * 🛡️ **Revisión de seguridad de S5 (Trivy, 401 de Keycloak y ADR del PR 1012), lista para el visto:** [entrega-7/evidencia/s5-revision-seguridad.md](entrega-7/evidencia/s5-revision-seguridad.md)
 * 🧪 **Integración final de E7 (I2), con la prueba de humo en Swarm (una réplica verificada; dos, parcial) y el diagnóstico de Postgres y de las réplicas en Swarm:** [entrega-7/evidencia/i2-integracion-y-humo.md](entrega-7/evidencia/i2-integracion-y-humo.md)
-* 🎬 **Entrega final, opciones para votar (video, diagramas, estado de los entregables y calendario):** [entrega-final/README.md](entrega-final/README.md)
+* 🎬 **Entrega final (opciones de video, diagramas, estado de los entregables, calendario y casos de prueba):** [entrega-final/README.md](entrega-final/README.md)
 * 🧭 **Plan de trabajo de E6 sin autenticación ni estilos:** [requerimientos/plan-e6-trabajo-sin-auth.md](requerimientos/plan-e6-trabajo-sin-auth.md)
 * 🔌 **Plan del cliente liviano con datos reales y gateway (alternativas y fases):** [requerimientos/plan-e6-cliente-datos-reales-y-gateway.md](requerimientos/plan-e6-cliente-datos-reales-y-gateway.md) · brechas por pantalla: [requerimientos/brechas-de-datos-por-pantalla-e6.md](requerimientos/brechas-de-datos-por-pantalla-e6.md)
 * 🎨 **Proceso de diseño de la interfaz (UX, identidad visual y vistas):** [interfaz/README.md](interfaz/README.md) · reglas del módulo: [../cliente-liviano/AGENTS.md](../cliente-liviano/AGENTS.md)

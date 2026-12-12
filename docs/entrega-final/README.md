@@ -18,7 +18,8 @@ abre con el enlace.
 |---|---|
 | [01-opciones-video.md](01-opciones-video.md) | Estructura del video (tres opciones con tiempos por escena), qué se ve en pantalla, recursos y transiciones, voces, reparto y edición. |
 | [02-diagramas.md](02-diagramas.md) | Diagnóstico de las 20 láminas, criterio para rehacerlas, plan de partición, herramientas comparadas y las 16 láminas hechas para el video. |
-| [03-entregables-calendario-preguntas.md](03-entregables-calendario-preguntas.md) | Estado de los cuatro enlaces, calendario hacia atrás y preguntas para el profesor y para el grupo. |
+| [03-entregables-calendario-preguntas.md](03-entregables-calendario-preguntas.md) | Estado de los cuatro enlaces, calendario hacia atrás, preguntas para el profesor y para el grupo, y las respuestas del profesor en el foro. |
+| [04-casos-de-prueba.md](04-casos-de-prueba.md) | Las pruebas preparadas para ejecutar y mostrar en el video: 15 casos sobre el sitio y 6 automáticas, con el orden de grabación y la planilla de ejecución, todavía vacía. |
 
 ## Qué pide la consigna
 
