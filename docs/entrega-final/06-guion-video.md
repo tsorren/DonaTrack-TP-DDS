@@ -13,14 +13,15 @@ Tiene dos partes, y se usan en días distintos:
 
 ## Con qué se armó
 
-Ninguna de estas decisiones se vuelve a abrir acá. Si alguna cambia, cambia el guion.
+Ninguna de estas decisiones se vuelve a abrir acá. Si alguna cambia, cambia el guion. Los votos los
+contó Tade en el grupo; el resultado no está en el repositorio.
 
 | Tema | Qué se tomó | De dónde sale |
 |---|---|---|
-| Estructura | Mapa y zoom: el diagrama de componentes es el índice y se vuelve a él entre bloques | Voto del grupo, 7 a 1 ([01](01-opciones-video.md#c-mapa-y-zoom)) |
-| Qué se ve | Material real con marcas: el sitio, el código, los documentos y las láminas, sin diapositivas | Voto del grupo, 8 de 8 |
+| Estructura | Mapa y zoom: el diagrama de componentes es el índice y se vuelve a él entre bloques | Voto del grupo del 2026-12-09 ([01](01-opciones-video.md#c-mapa-y-zoom)) |
+| Qué se ve | Material real con marcas: el sitio, el código, los documentos y las láminas, sin diapositivas | Voto del grupo del 2026-12-09 |
 | Voces | Hablan los nueve, con cámara durante todo su bloque, en un cuadrado en una esquina | Voto del grupo y pedido de Anush y Ber |
-| Reparto | Equitativo: todos dicen más o menos lo mismo | Voto del grupo, 8 de 8 ([01](01-opciones-video.md#5-reparto-de-los-bloques)) |
+| Reparto | Equitativo: todos dicen más o menos lo mismo | Voto del grupo del 2026-12-09 ([01](01-opciones-video.md#5-reparto-de-los-bloques)) |
 | Grabación | Primero la pantalla, sin audio; después la voz | Decidido antes de la votación |
 | Montaje | Por código, con una hoja de marcas | Decisión de Tade; el grupo había votado el grabador con zoom automático |
 | Duración | Sin tope | Respuesta del profesor en el foro ([03](03-entregables-calendario-preguntas.md#respuestas-del-profesor-en-el-foro)) |
@@ -77,8 +78,9 @@ montaje sobre la imagen fija.
 - [ ] El archivo de tres filas de CP-09 está guardado como `donantes-cp09.csv`.
 - [ ] Hay una foto de cajas o bolsas, sin personas, para CP-12.
 - [ ] La clave de las cuentas de demo le llegó a Nico por privado, no por el grupo.
-- [ ] Para las tomas `B-02` y `B-03`, el despliegue tiene dos copias de cada servicio
-      (`DONATRACK_REPLICAS=2`).
+- [ ] Para la toma `B-03`, el despliegue tiene dos copias de cada servicio (`DONATRACK_REPLICAS=2`).
+- [ ] Para la toma `B-02` hay un Swarm aparte, en una PC, con dos copias y la seguridad apagada. En el
+      servidor no se puede grabar: ver la nota de la tanda B.
 
 ### Tanda A: el sitio
 
@@ -115,7 +117,7 @@ ingreso es parte del caso; la toma arranca cuando la clave ya está escrita.
 | Toma | Caso | Dónde | Qué se corre | Tiene que quedar a la vista | Bloque |
 |---|---|---|---|---|---|
 | `B-01` | CA-02 | Servidor, por SSH | `scripts/swarm/humo-jwt.sh` | La línea final con 401, 200 y 403 | 2 |
-| `B-02` | CA-03 | Servidor, con dos copias del gateway | `scripts/swarm/probar-rate-limit.sh` | «Las tres demostraciones se cumplieron» | 2 |
+| `B-02` | CA-03 | **Swarm local**, con dos copias del gateway y `DONATRACK_SEGURIDAD=false` | `scripts/swarm/probar-rate-limit.sh` | «Las tres demostraciones se cumplieron» | 2 |
 | `B-03` | CA-04 | Servidor, con dos copias | `scripts/swarm/caos.sh incentivos-service matar` | La copia que cae, la que la reemplaza y «Todo OK» | 8 |
 | `B-04` | CA-05 | Servidor; Grafana por el túnel de [05](05-despliegue-azure.md) | El pedido con `X-Trace-Id` y la consulta en Grafana | El mismo identificador en una línea del gateway y en una de Donaciones | 9 |
 | `B-05` | Sin caso | Grafana | Tablero general, tablero de RabbitMQ y la lista de alertas | Los paneles con datos de las tomas `A` | 9 |
@@ -123,10 +125,17 @@ ingreso es parte del caso; la toma arranca cuando la clave ya está escrita.
 | `B-07` | CA-06 | PC local, con Compose levantado | `python scripts/e2e_correo_de_cuenta.py` | La línea final con `PASS:` y `FAIL: 0` | 9 |
 | `B-08` | Sin caso | Donde esté el gateway | La consulta pública `NecesidadesDeUnaCategoria` de [`donaciones-graphql.md`](../arquitectura/contratos/donaciones-graphql.md), con `curl` | La respuesta JSON | 1 |
 
+- **`B-02` no se graba en el servidor.** La prueba pide sin token una ruta que no es pública: con la
+  seguridad encendida recibe `401`, lo cuenta como error y no llega a «Las tres demostraciones se
+  cumplieron» (`scripts/swarm/README.md:341`, `scripts/swarm/probar-rate-limit.sh:51-52`). El servidor
+  público corre con la seguridad encendida y así tiene que quedar. Se graba en un Swarm local desplegado
+  con `DONATRACK_REPLICAS=2 DONATRACK_SEGURIDAD=false`.
 - **Antes de grabar `B-01` y `B-02`:** correrlas una vez sin grabar y leer la salida. Si imprime un token
   o un secreto, esa parte no entra al video.
 - `B-04` y `B-05` se graban con la sesión de Grafana ya iniciada.
-- `B-06` tarda varios minutos: se graba entera y se acelera en el montaje.
+- `B-06` tarda varios minutos: se graba entera y se acelera en el montaje. Al terminar baja su entorno
+  con los datos: si las tomas `A` se graban en local, `B-06` va antes de cargar los datos de demo o en
+  otra PC. `B-07` va con el entorno local levantado, antes o después de las tomas `A`.
 - `B-08` no es un caso de prueba. Si el grupo la quiere en la planilla, hay que sumarla a
   [04](04-casos-de-prueba.md).
 
@@ -146,7 +155,7 @@ Rutas desde la raíz del repositorio, en la rama `ENTREGA_7`. `…` abrevia `src
 | `K-08` | `donaciones-service/…/donaciones/models/entities/donaciones/Donacion.java` | 114 a 133 | 3 |
 | `K-09` | `donaciones-service/…/donaciones/models/entities/donacionesIndependientes/EnTraslado.java` | 9 a 31 | 3 |
 | `K-10` | `donaciones-service/…/donaciones/models/algoritmos/AlgoritmoAsignacion.java` | 26 a 45 | 4 |
-| `K-11` | `donaciones-service/…/donaciones/models/entities/propuestas/GestorPropuestasDeAsignacion.java` | 54 a 64 | 4 |
+| `K-11` | `donaciones-service/…/donaciones/models/entities/propuestas/GestorPropuestasDeAsignacion.java` | 54 a 64 y 86 a 110, en dos paneles | 4 |
 | `K-12` | `logistica-service/…/logistica/infrastructure/EntregaSolicitadaEventListener.java` | 42 a 55 | 5 |
 | `K-13` | `logistica-service/…/logistica/models/entities/entregas/Entrega.java` | 271 a 280 | 5 |
 | `K-14` | `donaciones-service/…/donaciones/infrastructure/outbox/LogisticaOutboxRelay.java` | 49 a 58 | 6 |
@@ -155,7 +164,7 @@ Rutas desde la raíz del repositorio, en la rama `ENTREGA_7`. `…` abrevia `src
 | `K-17` | `notificaciones-service/…/notificaciones/services/impl/NotificacionService.java` | 199 a 218 | 7 |
 | `K-18` | `incentivos-service/…/incentivos/models/entities/misiones/Mision.java` | 77 a 98 | 8 |
 | `K-19` | `incentivos-service/…/incentivos/models/entities/ranking/GestorDeRankings.java` | 19 a 33 | 8 |
-| `K-20` | El árbol de la raíz del repositorio, con los módulos | — | 9 |
+| `K-20` | El árbol de la raíz del repositorio, con los módulos y sin ningún archivo `.env` a la vista | — | 9 |
 
 | Captura | Documento | Qué parte | Bloque |
 |---|---|---|---|
@@ -165,6 +174,7 @@ Rutas desde la raíz del repositorio, en la rama `ENTREGA_7`. `…` abrevia `src
 | `D-04` | `docs/arquitectura/diagramas/donaciones/png/`, el diagrama completo de clases | Entero, sin zoom | 3 |
 | `D-05` | `docs/adr/logistica-service/20260630-manejo-de-transiciones-y-ciclo-de-vida-de-entrega.md` | Las alternativas | 5 |
 | `D-06` | La planilla de [04](04-casos-de-prueba.md#planilla-de-ejecución), ya completa | Entera | 9 |
+| `D-07` | `docs/requerimientos/requerimientos-e6.md` | La tabla de requerimientos por actor (líneas 192 a 213) | 3 |
 
 `D-03` es el diagrama de la entrega 1. En [03](03-entregables-calendario-preguntas.md#1-carpeta-de-drive-con-la-documentación)
 figura como «Rehacer»: si para el domingo hay uno al día, va ese.
@@ -194,14 +204,14 @@ y el rótulo con el nombre de quien habla.
 
 | # | Quién | Tema | Abre con | Palabras |
 |---|---|---|---|---:|
-| 0 | Tade | El producto y el mapa | El sitio | 200 |
-| 1 | Nico | El sitio, el gateway y GraphQL | Código | 330 |
-| 2 | Miri | Ingreso, permisos y límite de pedidos | Una terminal | 370 |
+| 0 | Tade | El producto y el mapa | El sitio | 215 |
+| 1 | Nico | El sitio, el gateway y GraphQL | Código | 331 |
+| 2 | Miri | Ingreso, permisos y límite de pedidos | Una terminal | 369 |
 | 3 | Sofi | Quién usa el sistema, y Donaciones | Un documento | 331 |
 | 4 | Belén | Asignación | La demo | 320 |
 | 5 | Martín | Logística | Una lámina de datos | 313 |
 | 6 | Tade | El mensaje que cruza el mapa | El mapa | 151 |
-| 7 | Anush | Notificaciones | La campanita | 318 |
+| 7 | Anush | Notificaciones | La campanita | 314 |
 | 8 | Ber | Incentivos y despliegue | Una lámina de clases | 328 |
 | 9 | Aylén | Tableros, pruebas y cierre | Grafana | 338 |
 
@@ -234,9 +244,11 @@ los cuatro servicios.
 > una base por servicio dentro del mismo motor. Descartamos una sola base con un esquema por servicio, y
 > también un motor distinto para cada uno.»
 >
-> «Hay otras dos que marcan todo lo que sigue. Los servicios se avisan por mensajes en lugar de
+> «Dos más, que se van a ver en todo el video. Los servicios se avisan por mensajes en lugar de
 > consultarse todo el tiempo. Y las pantallas se arman en el servidor: no hay una aplicación aparte
 > corriendo en el navegador.»
+>
+> «Todo está escrito en Java 21 con Spring Boot, y corre en contenedores.»
 
 **Se ve:** `componentes-entrada`. **Marca:** zoom al sitio y al gateway.
 
@@ -279,9 +291,9 @@ datos.
 `log.info`.
 
 > «Todo lo que el sitio pide pasa por el gateway. El gateway tiene una tabla fija de rutas: lo que no
-> está en la tabla responde 404. Antes de pasarle el pedido al servicio hace tres cosas, que están en
-> este método. Uno: lo cuenta contra el límite de pedidos. Dos: le pone el identificador de traza. Tres:
-> deja una línea en el registro.»
+> está en la tabla responde 404. Con cada pedido hace tres cosas, que están en este método. Antes de
+> pasarlo, lo cuenta contra el límite de pedidos y le pone el identificador de traza. Cuando el servicio
+> contesta, deja una línea en el registro.»
 
 **Se ve:** `K-04`. **Marca:** recuadro en la línea de las fotos.
 
@@ -304,7 +316,7 @@ datos.
   pertenencia»); `api-gateway/…/RutasGateway.java:93-121`; `api-gateway/src/main/resources/application.yml:77-89`;
   `donaciones-service/src/main/resources/graphql/donaciones.graphqls:21-45`;
   `docs/requerimientos/requerimientos-e7.md:26`; `OpenApiContractDriftTest` en los cuatro servicios.
-- **Si preguntan:** el sitio tiene 48 controladores y 112 plantillas (conteo del 2026-12-11). La decisión de GraphQL está en
+- **Si preguntan:** la decisión de GraphQL está en
   `docs/adr/donaciones-service/20261117-graphql-de-solo-lectura-en-donaciones.md` (propuesta); gRPC se
   descartó para esa entrega.
 
@@ -350,10 +362,13 @@ datos.
 **Se ve:** `B-02`, y `K-07` al nombrar los números.
 
 > «Lo último es el límite de pedidos. Con cuenta, el cupo es por cuenta: 300 lecturas y 60 escrituras
-> por minuto. Sin cuenta, es por dirección IP: 120 y 30. El contador está en Redis, así que las dos
-> copias del gateway llevan la misma cuenta; eso es lo que muestra esta prueba. Quien se pasa recibe un
-> 429 con el tiempo que tiene que esperar. Y si Redis no responde, el gateway deja pasar y avisa: lo
-> decidimos así para que el contador no pueda dejar al sitio sin servicio.»
+> por minuto. Sin cuenta, es por dirección IP: 120 y 30.»
+>
+> «El contador está en Redis, así que las dos copias del gateway llevan la misma cuenta. Eso es lo que
+> muestra esta prueba. Quien se pasa recibe un 429, con el tiempo que tiene que esperar.»
+>
+> «Si Redis no responde, el gateway deja pasar y avisa. Lo decidimos así para que el contador no pueda
+> dejar al sitio sin servicio.»
 
 - **De dónde sale:** `cliente-liviano/…/cuentas/PerfilService.java:27-37`;
   `auth-service/realm/donatrack-realm.json:10,16,54-57`; `cliente-liviano/…/sesion/SesionesJdbcConfig.java:22-35`
@@ -368,7 +383,7 @@ datos.
 
 ### 3. Quién usa el sistema, y Donaciones · Sofi
 
-**Se ve:** `D-03`. **Marca:** foco en cada actor al nombrarlo.
+**Se ve:** `D-03`, y después `D-07`. **Marca:** foco en cada actor al nombrarlo.
 
 > «El sistema tiene cuatro tipos de usuario. El visitante, sin cuenta, ve las entregas y el mapa. La
 > persona donante sigue sus donaciones y recibe avisos. La organización publica lo que necesita y
@@ -452,7 +467,7 @@ recuadro en el `if` y en `registrarEvento`.
 > sin tocar las donaciones. Así no ofrece dos veces la misma caja en una corrida. La otra opción era
 > modificar la donación y después deshacer; la descartamos.»
 
-**Se ve:** `K-11`.
+**Se ve:** `K-11`. **Marca:** recuadro en `consolidar`, y después en el `if` del segundo panel.
 
 > «Un gestor corre los dos algoritmos y junta los resultados. Si los dos proponen algo para la misma
 > necesidad, se queda con esas propuestas y les anota que coincidieron los dos; las demás no pasan. Si
@@ -555,7 +570,7 @@ recuadro en el `if` y en `registrarEvento`.
 
 **Se ve:** `K-14`. **Marca:** recuadro en `@Scheduled` y en `@SchedulerLock`.
 
-> «Este proceso revisa esa tabla cada diez segundos y manda lo pendiente a RabbitMQ. Si falla,
+> «Este proceso revisa esa tabla cada pocos segundos y manda lo pendiente a RabbitMQ. Si falla,
 > reintenta, hasta cinco veces. Con dos copias de Donaciones corriendo, un candado hace que solo una lo
 > ejecute a la vez. Es el patrón outbox. Lo usamos para los pedidos a Logística y para los avisos que
 > salen de Incentivos.»
@@ -575,7 +590,8 @@ Donaciones, Notificaciones e Incentivos.
   `incentivos-service/…/infrastructure/outbox/OutboxIncentivosRelay.java:35,59`;
   `docs/arquitectura/eventos-amqp.md:80-103`; `docs/arquitectura/contratos/schemas/`;
   `docs/arquitectura/logging-trazabilidad.md:59-66,93`.
-- **Si preguntan:** no todo sale por outbox. Los avisos de la carga (donación segmentada) se mandan
+- **Si preguntan:** el proceso corre cada diez segundos por defecto (`LogisticaOutboxRelay.java:53`) y
+  cada uno en el despliegue (`docker-compose.preprod.yml:138`). No todo sale por outbox. Los avisos de la carga (donación segmentada) se mandan
   después de confirmar la operación, sin tabla: si el servicio se cae justo ahí, ese aviso se pierde.
   Está anotado en `donaciones-service/…/infrastructure/events/DonacionesEventPublisher.java:90-94`.
   Logística tampoco tiene outbox. La decisión general está en
@@ -604,10 +620,12 @@ Donaciones, Notificaciones e Incentivos.
 
 **Se ve:** `K-16`.
 
-> «La notificación no pregunta qué tipo de medio tiene adelante. Le dice al medio "mandá esto", y el
-> medio se presenta ante este enrutador como correo o como teléfono. El enrutador elige el canal: un
-> correo va por correo; un teléfono, por WhatsApp o por SMS según su tipo. Los envíos de verdad hoy
-> están simulados: hay un adaptador por canal, y falta conectar un proveedor.»
+> «La notificación no pregunta qué tipo de medio tiene adelante. Le dice "mandá esto" y el medio llega
+> a esta clase, que elige el canal. Si es un correo, va por correo. Si es un teléfono, va por WhatsApp o
+> por SMS, según su tipo.»
+>
+> «Los envíos de verdad hoy están simulados. Hay un adaptador por canal, y falta conectar un
+> proveedor.»
 
 **Se ve:** `K-17`. **Marca:** recuadro en la consulta.
 
@@ -660,8 +678,8 @@ Donaciones, Notificaciones e Incentivos.
 
 **Se ve:** `A-05`, la parte de Misiones.
 
-> «Así lo ve Lucía: es Sostenedora, tiene sus insignias y le falta una donación para cumplir la misión
-> de constancia, que va en cinco de seis.»
+> «Así lo ve Lucía: es Sostenedora, tiene sus insignias y va en cinco de seis en la misión de
+> constancia, que pide donar seis meses seguidos.»
 >
 > «Cuando alguien gana una insignia, Incentivos le avisa además a un flujo de n8n pensado para
 > publicarla en redes. Hoy ese flujo está en modo de prueba.»
@@ -685,7 +703,9 @@ Donaciones, Notificaciones e Incentivos.
 > «El plan original era Kubernetes. Lo revisamos y lo cambiamos por Swarm: para un solo servidor era
 > más de lo que necesitábamos.»
 
-**Se ve:** `despliegue`, entera.
+**Se ve:** `despliegue`, entera. Este párrafo vale solo si el servidor está andando cuando se graba: hoy
+el despliegue público está preparado y sin probar ([05](05-despliegue-azure.md)). Si la demo se graba en
+local, se saca.
 
 > «Para esta entrega lo subimos a un servidor en la nube. Delante de todo hay un proxy que pone el
 > HTTPS, que en este dibujo no está. A internet salen solo el sitio, el ingreso y las fotos; la API y
@@ -698,8 +718,9 @@ Donaciones, Notificaciones e Incentivos.
   `docs/adr/20261118-despliegue-en-docker-swarm-de-un-nodo-con-replicas.md` y
   `docs/adr/20261211-proxy-https-y-volumenes-en-el-despliegue-publico-de-swarm.md` (propuestas).
 - **Si preguntan:** las categorías están en `…/models/entities/donante/CategoriaDonante.java` y el
-  ascenso en `DonanteIncentivos.java:138-142`; lo de n8n, en `n8n/README.md:3`. Que a Lucía «le falta
-  una donación» se confirma en el ensayo: depende de cómo cuente esa misión. El ranking se calcula en
+  ascenso en `DonanteIncentivos.java:138-142`; lo de n8n, en `n8n/README.md:3`. Que la misión de
+  constancia sea la de seis meses seguidos (`MisionRacha`, `MisionFactory.java:43`) se confirma en el
+  ensayo, mirando el texto de la misión en pantalla. El ranking se calcula en
   memoria. Hay un registro de decisión que proponía hacerlo
   con SQL (`docs/adr/incentivos-service/20260901-computo-escalable-de-ranking-mensual-con-funciones-de-ventana-sql.md`)
   y no se implementó. La frase «para un solo servidor era más de lo que necesitábamos» resume la
@@ -730,10 +751,11 @@ Donaciones, Notificaciones e Incentivos.
 > «Las pruebas. Esta corrida levanta el sistema completo en contenedores y sigue una donación por los
 > cuatro servicios, de punta a punta. Esta otra prueba recuperar una contraseña: que el enlace sirva
 > una sola vez y que una cuenta que no existe reciba la misma respuesta, para no revelar quién está
-> registrado. En total hay más de mil quinientas pruebas automáticas. Las más
-> chicas prueban una clase. Otras prueban que nadie se saltee las capas. Otras, que la API coincida con
-> su contrato. Corren solas en cada cambio, antes de integrarlo, junto con el control de formato y el análisis de
-> calidad del código.»
+> registrado.»
+>
+> «En total hay más de cuatro mil pruebas automáticas. Las más chicas prueban una clase. Otras prueban
+> que nadie se saltee las capas. Otras, que la API coincida con su contrato. Corren solas en cada
+> cambio, antes de integrarlo. En ese mismo paso se revisan el formato y la calidad del código.»
 
 **Se ve:** `D-06`.
 
@@ -757,11 +779,11 @@ Donaciones, Notificaciones e Incentivos.
 
 - **De dónde sale:** `docker-compose.preprod.yml:561-585`; `observabilidad/grafana/dashboards/` (nueve
   tableros); `observabilidad/grafana/provisioning/alerting/donatrack-alertas.yaml:10,66,116,171`;
-  `docs/testing/README.md:11`; `ArchitectureFitnessTest` y `OpenApiContractDriftTest` en los cuatro
+  `ArchitectureFitnessTest` y `OpenApiContractDriftTest` en los cuatro
   servicios; `.github/workflows/main.yml`; `pom.xml:12-21`;
   `docs/arquitectura/principios-diseno-arquitectura.md:69`.
-- **Si preguntan:** «más de 1.500 pruebas» es un recuento del 2026-10-14; conviene volver a contar antes
-  de grabar. El script de la base que pide la consigna son las migraciones de cada servicio
+- **Si preguntan:** «más de cuatro mil» sale de contar las anotaciones `@Test` del código el 2026-12-11:
+  4.117. El portal de pruebas todavía dice «más de 1.500», con un recuento del 2026-10-14. El script de la base que pide la consigna son las migraciones de cada servicio
   (`*/src/main/resources/db/migration/`), los archivos de `persistencia/` y el cargador de
   `demo/seeder/`. Las tomas de Grafana se graban sobre el despliegue: el entorno local de Compose no
   trae los tableros.
@@ -772,7 +794,7 @@ Donaciones, Notificaciones e Incentivos.
 
 | Parte del video que pide la consigna | Dónde está |
 |---|---|
-| Requerimientos, diseño, decisiones y stack, mostrando documentación | Bloques 0 y 3 (requerimientos y decisiones); láminas y registros de decisión en los bloques 1, 3, 5 y 8; contrato de la API en el 1 |
+| Requerimientos, diseño, decisiones y stack, mostrando documentación | Requerimientos en el bloque 3 (`D-03` y `D-07`); decisiones y stack en el 0 (`D-01`); láminas en los bloques 0, 3, 5, 7 y 8; otro registro de decisión en el 5 (`D-05`); contrato de la API y mapa del sitio en el 1 (`D-02`) |
 | Demo del producto desplegado | Tomas `A` en los bloques 0 a 5, 7, 8 y 9 |
 | Recorrida por el código: arquitectura, integración, persistencia y organización | Arquitectura en 1 y 2; integración en 4, 6 y 7; persistencia en 3 y 5; organización en 9 |
 
@@ -802,7 +824,8 @@ Tres tomas no tienen caso: `A-17`, `B-05` y `B-08`.
 2. **Dónde va la cámara sobre el sitio.** Las láminas dejan libre arriba a la derecha. En el sitio, esa
    esquina tiene el menú y la campanita: en las tomas `A` la cámara tendría que ir abajo.
 3. **Cómo le llegan las láminas a quien las necesita.** Están fuera del repositorio.
-4. **Quién graba las tomas `B`** y en qué despliegue, con dos copias.
+4. **Quién graba las tomas `B`.** Las del servidor piden dos copias de cada servicio; `B-02` pide además
+   un Swarm local con la seguridad apagada.
 5. **Quién saca las capturas `K` y `D`,** para que salgan todas iguales.
 6. **Quién monta.** El calendario lo tiene sin asignar.
 7. **El diagrama de casos de uso** es el de la entrega 1.
