@@ -19,11 +19,15 @@ const CAMPOS_QUE_SWARM_RECHAZA = ['build', 'depends_on', 'container_name', 'pull
 // con dos CMD-SHELL. El resto del healthcheck (interval, retries...) sí lo reemplaza el override.
 const TEST_EN_OVERRIDE = ['postgres'];
 
-function generarStack(compose, { publicarRabbitmq = false } = {}) {
+// Con dirección pública (DONATRACK_PUBLICA=true, docker-stack.publica.yml) el cliente liviano no reenvía el
+// emisor: su entrypoint corta si KEYCLOAK_LOCAL_FORWARD_TO está y el emisor no es http://localhost. Se borra
+// acá porque el override no puede: `docker stack` ignora un valor vacío y deja el del compose ([VERIFIED] 11/12).
+function generarStack(compose, { publicarRabbitmq = false, publica = false } = {}) {
   const c = structuredClone(compose);
   const quitados = [];
   const publicados = { ...PUERTOS_PUBLICADOS, ...(publicarRabbitmq ? PUERTOS_RABBITMQ : {}) };
   delete c.name;
+  if (publica) delete c.services['cliente-liviano']?.environment?.KEYCLOAK_LOCAL_FORWARD_TO;
   for (const [n, s] of Object.entries(c.services)) {
     if (s.profiles) { delete c.services[n]; quitados.push(`${n}: profiles`); continue; }
     for (const k of Object.keys(s)) if (s[k] === null) { delete s[k]; quitados.push(`${n}: ${k}=null`); }
@@ -57,6 +61,7 @@ if (require.main === module) {
   const entrada = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
   const { stack, quitados } = generarStack(entrada, {
     publicarRabbitmq: process.env.DONATRACK_PUBLICAR_RABBITMQ === 'true',
+    publica: process.env.DONATRACK_PUBLICA === 'true',
   });
   process.stderr.write(`quitado: ${quitados.join(', ')}\n`);
   process.stdout.write(JSON.stringify(stack, null, 1));

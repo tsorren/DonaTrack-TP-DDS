@@ -65,6 +65,7 @@ No se commitea ni se comparte.
 | `DONATRACK_REPLICAS` | 1 | Réplicas del gateway, el cliente liviano y los cuatro servicios (2 en la defensa) |
 | `DONATRACK_SEGURIDAD` | `true` | El gateway y los cuatro servicios validan el JWT de Keycloak (E7-S04 A). `false` la apaga. Pisa un `PREPROD_SEGURIDAD` del `.env` |
 | `DONATRACK_PUBLICAR_RABBITMQ` | `false` | Publica el 5672 (consumidor espía de las pruebas desde el host) |
+| `DONATRACK_PUBLICA` | `false` | Suma `docker-stack.publica.yml`: el sitio se abre desde afuera por las direcciones del `.env` (ver [Dirección pública y datos de demo](#dirección-pública-y-datos-de-demo)) |
 | `DONATRACK_BORRAR_COLAS_SAC` | `false` | Lugar del paso que borra las siete colas con *single active consumer* (decisión D8). Hoy solo avisa y corta: el paso lo documenta SL2 en `docs/arquitectura/eventos-amqp.md` |
 
 ## Qué está publicado
@@ -89,6 +90,40 @@ Los servicios y la infraestructura tampoco se publican. Postman, k6 o `curl` lle
 ```bash
 docker run --rm --network donatrack_preprod-network curlimages/curl -s http://api-gateway:8086/actuator/health
 ```
+
+## Dirección pública y datos de demo
+
+`[PROPOSED]` Para desplegar el stack en un servidor y abrirlo desde afuera. Sin probar en un servidor:
+validado con `docker stack config` y con `scripts/tests/test_swarm_publica.py` (un `docker` falso).
+
+```bash
+DONATRACK_PUBLICA=true DONATRACK_REPLICAS=2 ENV_FILE=.env.publica scripts/swarm/desplegar.sh
+ENV_FILE=.env.publica scripts/swarm/sembrar.sh          # datos de demo (stack recién desplegado)
+ENV_FILE=.env.publica scripts/swarm/sembrar.sh vivo     # otro camión a la calle, sin borrar nada
+```
+
+Con `DONATRACK_PUBLICA=true`:
+
+- `desplegar.sh` suma `docker-stack.publica.yml` como tercer archivo y corta si `KC_HOSTNAME` no empieza
+  con `https://`.
+- El `.env` tiene que traer las cuatro direcciones que abre el navegador: `CLIENTE_LIVIANO_BASE_URL` (el
+  sitio), `KC_HOSTNAME` (Keycloak), `PUBLICA_URL_MINIO` (fotos con URL firmada) y `PUBLICA_URL_GATEWAY`
+  (fotos de las actas). El realm lee las dos primeras solo con la base vacía.
+- Keycloak y el cliente liviano toman el esquema y el host de `X-Forwarded-*`: delante tiene que haber
+  algo que termine el TLS. Este repositorio no lo trae para Swarm.
+- `generar-stack.js` le quita `KEYCLOAK_LOCAL_FORWARD_TO` al cliente liviano, que entonces le habla a
+  Keycloak por `KC_HOSTNAME`: esa dirección tiene que llegar también desde adentro de los contenedores.
+  `[VERIFIED]` (11/12) Vaciarla en el override no alcanza: `docker stack config` deja el valor del compose,
+  y con ese valor y un emisor que no es `http://localhost` el contenedor del cliente no arranca.
+
+`sembrar.sh` corre el seeder de demo ([docs/testing/demo-seeder.md](../../docs/testing/demo-seeder.md)) como
+un contenedor suelto en la red del stack. Las claves le llegan por nombre de variable, no en los argumentos.
+Exige `DEMO_PASSWORD` y la dirección pública del gateway (`SEEDER_FOTOS_URL_BASE` o `PUBLICA_URL_GATEWAY`),
+porque queda guardada en las fotos sembradas.
+
+`[OBSERVED]` En este stack PostgreSQL, MongoDB, MinIO y RabbitMQ no tienen volumen
+(`target/swarm/stack.json`): si se reinicia una de esas tareas o el servidor, se pierden el realm y los
+datos, y hay que desplegar y sembrar de nuevo.
 
 ## Cadena JWT encendida (S3)
 

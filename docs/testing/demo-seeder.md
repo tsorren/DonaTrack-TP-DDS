@@ -28,6 +28,10 @@ DEMO_PASSWORD='una-clave-de-10+' docker compose -f docker-compose.yml -f docker-
 Las demás credenciales salen del `.env` del stack: `KC_BOOTSTRAP_ADMIN_*`, `AUTH_ADMIN_*`,
 `POSTGRES_PASSWORD`, `LOGISTICA_MONGO_*` y `LOGISTICA_MINIO_PASSWORD`.
 
+`[PROPOSED]` Sobre el stack de Docker Swarm, el seeder corre con `scripts/swarm/sembrar.sh [todo|vivo]`
+([scripts/swarm/README.md](../../scripts/swarm/README.md#dirección-pública-y-datos-de-demo)). Todavía no se
+corrió contra un stack real.
+
 Al final se imprime la tabla de cuentas. Los protagonistas son:
 
 | Rol | Cuenta | Para mostrar |
