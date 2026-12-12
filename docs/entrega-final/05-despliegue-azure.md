@@ -77,8 +77,8 @@ scripts/swarm/verificar-replicas.sh --sin-desplegar
 ENV_FILE=.env.publica scripts/swarm/sembrar.sh
 ```
 
-- El proxy va enseguida después de desplegar: el sitio no termina de arrancar hasta que llega a
-  Keycloak por el nombre público.
+- El proxy va enseguida después de desplegar: `[INFERRED]` el sitio no termina de arrancar hasta que
+  llega a Keycloak por el nombre público.
 - La tercera línea termina con «Todas las comprobaciones pasaron».
 - La cuarta carga seis meses de historia y lo de hoy. Pide la base vacía: corre una sola vez por
   despliegue.
@@ -88,7 +88,7 @@ ENV_FILE=.env.publica scripts/swarm/sembrar.sh
 
 ## 5. Comprobar
 
-1. El proxy consiguió el certificado: `docker compose -f docker-compose.proxy.yml logs proxy` no muestra
+1. El proxy consiguió el certificado: `docker compose --env-file .env.publica -f docker-compose.proxy.yml logs proxy` no muestra
    errores y `https://<nombre>` abre sin aviso del navegador. Si no lo consigue, ver
    [Si el certificado no sale](#si-el-certificado-no-sale).
 2. Desde adentro de la red, Keycloak responde por su dirección pública. Tiene que dar `200`:
@@ -109,7 +109,7 @@ El tablero de Grafana no sale a internet. Para verlo desde una PC del grupo:
 
 - **Otro camión en la calle**, sin borrar nada (hasta dos veces):
   `ENV_FILE=.env.publica scripts/swarm/sembrar.sh vivo`
-- **Si la máquina se reinició:** los datos están en los volúmenes. Mirar con `docker ps` que el proxy esté
+- **Si la máquina se reinició:** `[INFERRED]` los datos siguen en los volúmenes (sin probar). Mirar con `docker ps` que el proxy esté
   arriba; si no, levantarlo con la segunda línea del paso 4. Después, repetir el paso 5.
 - **Empezar de cero** (otra carga de datos, o cambió el nombre público):
 
@@ -136,14 +136,14 @@ El proxy prueba primero con Let's Encrypt y después con ZeroSSL
 comparte el cupo semanal de Let's Encrypt con todos los que usan `azure.com`, así que puede fallar sin
 que haya nada mal en la máquina.
 
-1. Leer el motivo: `docker compose -f docker-compose.proxy.yml logs proxy | grep -i error`.
+1. Leer el motivo: `docker compose --env-file .env.publica -f docker-compose.proxy.yml logs proxy | grep -i error`.
 2. Si dice que no pudo validar el nombre: revisar que el 80 y el 443 estén abiertos y que el nombre
    apunte a la máquina.
 3. Si dice que se pasó de un límite: esperar a que pruebe con la otra autoridad. Lo reintenta solo.
 4. Si ninguna lo emite: apuntar a la IP un nombre de otro dominio, cambiar el nombre en `.env.publica`
    y [empezar de cero](#6-antes-de-grabar-y-si-algo-se-cae).
 
-Sin certificado válido el ingreso no anda: el sitio le habla a Keycloak por HTTPS.
+`[INFERRED]` Sin certificado válido el ingreso no anda: el sitio le habla a Keycloak por HTTPS.
 
 ## Fotos de recepción
 

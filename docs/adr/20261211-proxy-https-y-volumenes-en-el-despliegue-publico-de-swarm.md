@@ -73,7 +73,7 @@ Se eligen **P1** y **V1**.
    | 443 | `cliente-liviano:8090` | El sitio |
    | 8443 | `keycloak:8080` | Ingreso, registro y emisor de los tokens |
    | 9443 | `minio:9000` | Fotos con URL firmada |
-   | 8444 | `api-gateway:8086`, solo `GET /api/entregas/{id}/fotos/{fotoId}` | Fotos de recepción |
+   | 8444 | `api-gateway:8086`, solo `GET /api/entregas/{id}/fotos/{fotoId}`; el resto, `404` | Fotos de recepción |
 
    El 80 queda para el pedido del certificado y para redirigir a HTTPS.
 2. **Certificado.** Lo pide y lo renueva Caddy. Se guarda en un volumen propio.
@@ -101,7 +101,8 @@ bases.
 - Las claves y los tokens viajan cifrados, y el navegador no bloquea fotos por contenido mixto.
 - De la API solo se abre una ruta de lectura. El límite de pedidos del gateway no queda expuesto a
   encabezados puestos desde afuera.
-- La dirección no cambia al reiniciar, y el realm y los datos sobreviven a un reinicio.
+- La dirección no cambia al reiniciar y, `[INFERRED]` con los volúmenes, el realm y los datos sobreviven
+  a un reinicio (sin probar).
 - El stack local, el del CI y el de la defensa en una PC no cambian.
 
 ### Negativas
@@ -127,7 +128,7 @@ bases.
 - `[VERIFIED]` (2026-12-11) `caddy validate` acepta `scripts/swarm/Caddyfile` con `caddy:2.10-alpine`.
 - `[VERIFIED]` (2026-12-11) Prueba local en Swarm, con cuatro servicios de mentira con los nombres del
   stack y certificados locales: cada puerto llega a su servicio; el 8444 responde `404` a todo lo que no
-  es una foto de recepción; el 80 redirige a HTTPS; y un contenedor de un servicio de la red llega al
+  es el `GET` de una foto de recepción; el 80 redirige a HTTPS; y un contenedor de un servicio de la red llega al
   proxy por el nombre público.
 - `[VERIFIED]` (2026-12-11) En la misma prueba, el proxy reemplaza un `X-Forwarded-For` inventado por
   quien pide: al servicio le llega la dirección desde la que se conectó.
@@ -138,7 +139,7 @@ bases.
 - Sin probar: el stack real detrás del proxy, el certificado de una autoridad pública, el ingreso de
   punta a punta y un reinicio con los volúmenes.
 
-## Pros y Contras de las Alternativas
+## Análisis por alternativa
 
 ### P1. Caddy como proxy inverso
 

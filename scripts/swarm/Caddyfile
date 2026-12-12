@@ -29,7 +29,10 @@
 # Fotos de recepción (PUBLICA_URL_GATEWAY=https://PUBLICA_HOST:8444). Del gateway solo sale esa ruta:
 # el resto de la API no se abre a internet (el cliente liviano le habla por la red interna).
 {$PUBLICA_HOST}:8444 {
-	@foto path_regexp ^/api/entregas/[^/]+/fotos/[^/]+$
+	@foto {
+		method GET
+		path_regexp ^/api/entregas/[^/]+/fotos/[^/]+$
+	}
 	handle @foto {
 		reverse_proxy api-gateway:8086
 	}

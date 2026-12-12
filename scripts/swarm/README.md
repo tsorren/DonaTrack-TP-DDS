@@ -83,7 +83,7 @@ toda consulta a los logs cuelga.
 `[PROPOSED]` El gateway no se publica (opción del ADR). Motivo:
 
 - `[DOCUMENTED]` Según el ADR, los compose del PR 986 confían en `X-Forwarded-For` si el pedido llega de `10.*`
-  (`GATEWAY_LIMITE_PROXIES_CONFIABLES`). Esa variable no está en esta rama.
+  (`GATEWAY_LIMITE_PROXIES_CONFIABLES`). `[OBSERVED]` (11/12) La variable ya está en `docker-compose.preprod.yml`.
 - `[VERIFIED]` en la prueba: el *routing mesh* cambia la IP de origen por `10.0.0.2`.
 - `[INFERRED]` Con el gateway publicado, cualquiera podría elegir su cubeta de rate limiting con ese encabezado.
 
@@ -145,8 +145,8 @@ abre cuatro orígenes sobre ese nombre:
   con Let's Encrypt y, si falla, con ZeroSSL ([documentación de Caddy](https://caddyserver.com/docs/automatic-https)).
   `PROXY_OPCIONES="email <correo>"` en el `.env` le pasa el correo que Caddy recomienda cargar; va entre
   comillas porque los scripts leen el `.env` con el shell.
-- `[VERIFIED]` (11/12) El proxy pisa el `X-Forwarded-For` que mande el visitante con la dirección desde la
-  que se conectó. `[OBSERVED]` El gateway confía en ese encabezado cuando el pedido le llega de una red
+- `[VERIFIED]` (11/12, prueba local: un pedido al 8444 con un `X-Forwarded-For` inventado) El proxy pisa
+  ese encabezado con la dirección desde la que se conectó el visitante. `[OBSERVED]` El gateway confía en ese encabezado cuando el pedido le llega de una red
   privada (`GATEWAY_LIMITE_PROXIES_CONFIABLES`), así que su límite de pedidos cuenta por visitante.
 - El proxy lleva `PUBLICA_HOST` como alias en la red del stack: el cliente liviano llega a Keycloak por
   `KC_HOSTNAME` sin salir a internet.
@@ -157,7 +157,7 @@ abre cuatro orígenes sobre ese nombre:
   3000) quedan cerrados: van en HTTP.
 
 `[VERIFIED]` (11/12) Prueba local en Swarm con cuatro servicios de mentira y `PROXY_OPCIONES=local_certs`:
-cada puerto llega a su servicio, el 8444 da `404` a lo que no es una foto, el 80 redirige y un contenedor de
+cada puerto llega a su servicio, el 8444 da `404` a lo que no es el `GET` de una foto, el 80 redirige y un contenedor de
 la red llega al proxy por el nombre público. Para repetirla en una PC, sin nombre público:
 
 ```bash
