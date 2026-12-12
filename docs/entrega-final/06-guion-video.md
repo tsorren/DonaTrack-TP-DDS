@@ -130,6 +130,11 @@ ingreso es parte del caso; la toma arranca cuando la clave ya está escrita.
   cumplieron» (`scripts/swarm/README.md:341`, `scripts/swarm/probar-rate-limit.sh:51-52`). El servidor
   público corre con la seguridad encendida y así tiene que quedar. Se graba en un Swarm local desplegado
   con `DONATRACK_REPLICAS=2 DONATRACK_SEGURIDAD=false`.
+- **`B-01` y `B-03` no pasan por el proxy.** Piden desde adentro de la red del stack, con un contenedor
+  auxiliar (`curlimages/curl`), a las direcciones internas (`scripts/swarm/humo-jwt.sh:30-31`,
+  `scripts/swarm/caos.sh:94`). Por eso el nombre público no debería cambiarles nada, pero ninguna de las
+  dos se corrió contra el despliegue público. Si alguna falla ahí, se graba en el Swarm local. Ojo: `B-01`
+  pide la seguridad encendida y `B-02` apagada, así que en local son dos despliegues, uno después del otro.
 - **Antes de grabar `B-01` y `B-02`:** correrlas una vez sin grabar y leer la salida. Si imprime un token
   o un secreto, esa parte no entra al video.
 - `B-04` y `B-05` se graban con la sesión de Grafana ya iniciada.
