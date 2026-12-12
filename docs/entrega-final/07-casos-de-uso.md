@@ -30,7 +30,7 @@ esa tabla tienen un caso.
 | Registrarse como donante | Visitante | RF-03 | Registro de donante | CP-02 |
 | Pedir el alta de una organización | Visitante | RF-03 | Registro de organización | — |
 | Enviar un mensaje de contacto | Visitante | HB-21 | Contacto | CP-15 |
-| Iniciar sesión | Usuario con cuenta | RF-04 | Iniciar sesión | CP-03 |
+| Iniciar sesión | Usuario con cuenta | RF-04 | Iniciar sesión | CP-03, en parte |
 | Recuperar la contraseña | Usuario con cuenta | RF-AUTH-13 | Recuperar contraseña | CA-06 |
 | Leer sus notificaciones | Usuario con cuenta | RF-08, RF-13 | Notificaciones | CP-14 |
 | Editar su perfil | Usuario con cuenta | — | Mi perfil | — |
@@ -63,7 +63,8 @@ solo para el donante que es una persona; una empresa no las ve.
 | Dar de alta administradores y ver su actividad | Administrador | RF-AUTH-07 | Administradores, Actividad | — |
 
 Las pruebas `CP` y `CA` son las de [04-casos-de-prueba.md](04-casos-de-prueba.md). Un guion en esa
-columna quiere decir que el caso no tiene una prueba preparada para el video. CP-13 abre una entrega que no se
+columna quiere decir que el caso no tiene una prueba preparada para el video. CP-03 inicia sesión para probar
+que una cuenta de donante no entra a la administración. CP-13 abre una entrega que no se
 pudo hacer: el mapa de las entregas en camino de la organización no tiene prueba.
 
 ## Qué cambió desde la entrega 1

@@ -55,7 +55,7 @@ esquemas JSON, en [`contratos/schemas/`](../arquitectura/contratos/schemas/).
 
 - **Postman:** nueve colecciones en [`postman/`](../../postman/README.md), una por recorrido. Casi todas
   crean sus propios datos; la octava pide los cuatro servicios levantados.
-- **Pruebas de contrato:** en Donaciones, Logística e Incentivos, una prueba arma respuestas del
+- **Pruebas de contrato:** en los cuatro servicios, una prueba arma respuestas del
   servicio y falla si no cumplen el contrato (`OpenApiContractDriftTest`). Otra, sobre el sistema
   levantado, valida las respuestas reales contra los contratos (`ContractIT`).
 
