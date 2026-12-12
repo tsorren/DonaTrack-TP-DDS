@@ -171,8 +171,9 @@ una lámina deja afuera a propósito sale listado; es la última columna.
 | `logistica-documentos` | `logistica/der-logistica.puml` | Las colecciones `entregas` y `rutas` con sus cinco subdocumentos | Siete filas de `entregas`, con la marca `...`, y las otras cinco colecciones |
 | `despliegue` | `sistema/despliegue.puml` | Los nodos del Swarm y 16 de las 22 rutas | Seis rutas: cliente liviano a Keycloak (OIDC), el JWKS de los servicios y las del borde hacia sus bases, el broker y la observabilidad |
 
-`[OBSERVED]` El generador, los datos y las salidas todavía no están en el repositorio: están en la
-carpeta de trabajo `.claude/entrega-final/laminas/`.
+`[OBSERVED]` Las diez láminas del video están en [`laminas/`](laminas/) desde el 2026-12-12, cada una
+con su `.svg` y su `.drawio`. El generador, los datos y las seis de secuencia siguen fuera del
+repositorio, en la carpeta de trabajo `.claude/entrega-final/laminas/`.
 
 Queda abierto:
 
