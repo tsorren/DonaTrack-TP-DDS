@@ -73,7 +73,8 @@ Se elige **A**. Lo aprobó el usuario el 2026-12-11.
 
 - Quien conozca el id de una entrega confirmada y el de su foto puede leerla sin sesión. Los dos
   son UUID al azar y solo se publican en las destacadas.
-- Cada foto pasa por el cliente liviano (hasta 5 MB por foto): suma tráfico y memoria al cliente.
+- Cada foto pasa por el cliente liviano: suma tráfico y memoria al cliente. El cliente corta la
+  lectura en 5 MB, el mismo tope de la subida; lo que lo pasa no se sirve.
   Se compensa con una hora de caché en el navegador.
 - Hay dos rutas para la misma foto, con reglas distintas.
 - Cada foto es un pedido de lectura más al gateway. El cliente manda la IP del navegador

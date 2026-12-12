@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.oauth2.core.AuthorizationGrantType.AUTHORIZATION_CODE;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
@@ -16,6 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import grupo5.cliente.cuentas.PerfilService;
+import grupo5.cliente.puertos.FotosPublicasPuerto;
 import grupo5.cliente.puertos.PublicoPuerto;
 import grupo5.cliente.puertos.SolicitudEntidadPuerto;
 import grupo5.cliente.web.AccesoController;
@@ -26,6 +28,7 @@ import grupo5.cliente.web.PublicoPortadaController;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +36,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
@@ -91,6 +95,7 @@ class SeguridadTest {
   }
 
   @MockitoBean private PerfilService perfiles;
+  @MockitoBean private FotosPublicasPuerto fotos;
   @MockitoBean private PublicoPuerto publico;
   @MockitoBean private SolicitudEntidadPuerto solicitudes;
   @Autowired private MockMvc mvc;
@@ -193,7 +198,7 @@ class SeguridadTest {
     mvc.perform(get("/inicio").with(como())).andExpect(redirectedUrl("/"));
   }
 
-  /** Las fotos de las páginas públicas no piden sesión (sin adaptador en este test: 404). */
+  /** Las fotos de las páginas públicas no piden sesión: sin foto, 404 y no un pase a ingresar. */
   @Test
   void lasFotosPublicasNoPidenSesion() throws Exception {
     mvc.perform(
@@ -201,6 +206,24 @@ class SeguridadTest {
                 "/fotos/00000000-0000-4000-8000-000000000001/"
                     + "00000000-0000-4000-8000-000000000002"))
         .andExpect(status().isNotFound());
+  }
+
+  /**
+   * Con la cadena de seguridad encendida, la foto sale con las cabeceras del controller: Spring
+   * Security no le pisa el permiso de guardarla una hora con su "no-store".
+   */
+  @Test
+  void laFotoPublicaSeDejaGuardarAunConLaCadenaDeSeguridad() throws Exception {
+    UUID entrega = UUID.fromString("00000000-0000-4000-8000-000000000001");
+    UUID foto = UUID.fromString("00000000-0000-4000-8000-000000000002");
+    when(fotos.leer(entrega, foto))
+        .thenReturn(
+            Optional.of(new FotosPublicasPuerto.Foto(new byte[] {1}, MediaType.IMAGE_JPEG)));
+
+    mvc.perform(get("/fotos/" + entrega + "/" + foto))
+        .andExpect(status().isOk())
+        .andExpect(header().string("Cache-Control", "max-age=3600, public"))
+        .andExpect(header().string("X-Content-Type-Options", "nosniff"));
   }
 
   /** El enlace de los avisos: cada área va a su seguimiento; sin sesión, a ingresar. */

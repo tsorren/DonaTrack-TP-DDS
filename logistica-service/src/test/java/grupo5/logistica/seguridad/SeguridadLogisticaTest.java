@@ -1,7 +1,10 @@
 package grupo5.logistica.seguridad;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -236,6 +239,17 @@ class SeguridadLogisticaTest {
     // La de siempre sigue pidiendo sesión
     pedir(get(ENTREGAS + "/" + ENTREGA_AJENA + "/fotos/" + FOTO), null)
         .andExpect(status().isUnauthorized());
+  }
+
+  /** La ruta pública solo se lee: abrirla sin token no deja escribir ni borrar por ella. */
+  @Test
+  void laFotoPublicaNoAceptaOtroMetodoSinToken() throws Exception {
+    String ruta = ENTREGAS + "/" + ENTREGA_AJENA + "/fotos/" + FOTO + "/publica";
+
+    pedir(post(ruta), null).andExpect(status().isMethodNotAllowed());
+    pedir(delete(ruta), null).andExpect(status().isMethodNotAllowed());
+    pedir(patch(ruta), null).andExpect(status().isMethodNotAllowed());
+    verify(fotosRecepcionService, never()).urlFirmadaPublica(ENTREGA_AJENA, FOTO);
   }
 
   @Test

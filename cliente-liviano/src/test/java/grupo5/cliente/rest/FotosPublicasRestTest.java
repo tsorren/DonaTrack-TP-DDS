@@ -52,6 +52,26 @@ class FotosPublicasRestTest {
     assertThat(foto.get().tipo()).isEqualTo(MediaType.IMAGE_JPEG);
   }
 
+  /** Lo que pasa el tope no se sirve: el cliente no carga en memoria una respuesta sin límite. */
+  @Test
+  void unaImagenQuePasaElTopeNoSeSirve() {
+    servidor
+        .expect(requestTo(RUTA))
+        .andRespond(
+            withSuccess(new byte[FotosPublicasRest.TOPE_EN_BYTES + 1], MediaType.IMAGE_JPEG));
+
+    assertThat(adaptador.leer(ENTREGA, FOTO)).isEmpty();
+  }
+
+  @Test
+  void unaImagenJustoEnElTopeSeSirve() {
+    servidor
+        .expect(requestTo(RUTA))
+        .andRespond(withSuccess(new byte[FotosPublicasRest.TOPE_EN_BYTES], MediaType.IMAGE_JPEG));
+
+    assertThat(adaptador.leer(ENTREGA, FOTO)).isPresent();
+  }
+
   /** Como las demás llamadas: sin la traza se corta el seguimiento del pedido (AGENTS.md §4.2). */
   @Test
   void elPedidoLlevaLaTraza() {

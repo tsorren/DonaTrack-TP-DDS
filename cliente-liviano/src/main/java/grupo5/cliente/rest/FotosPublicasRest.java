@@ -1,6 +1,7 @@
 package grupo5.cliente.rest;
 
 import grupo5.cliente.puertos.FotosPublicasPuerto;
+import java.io.IOException;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.List;
@@ -11,11 +12,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
@@ -24,7 +26,8 @@ import org.springframework.web.client.RestClientException;
  * URL firmada del almacén, que solo se alcanza desde adentro de la red: este cliente la sigue y
  * devuelve la imagen, así el navegador no necesita llegar ni al gateway ni al almacén. No lleva el
  * token de nadie (la ruta es pública), pero sí la traza y la IP del navegador, como las demás
- * llamadas: el gateway le cuenta los pedidos a cada visitante.
+ * llamadas: el gateway le cuenta los pedidos a cada visitante. Lo que pasa el tope de tamaño no se
+ * sirve.
  */
 @Component
 @ConditionalOnProperty(name = "cliente.datos.publico", havingValue = "rest")
@@ -33,6 +36,9 @@ class FotosPublicasRest implements FotosPublicasPuerto {
   private static final Logger log = LoggerFactory.getLogger(FotosPublicasRest.class);
 
   private static final List<MediaType> TIPOS = List.of(MediaType.IMAGE_JPEG, MediaType.IMAGE_PNG);
+
+  /** El mismo tope que Logística le pone a la foto al subirla (5 MB). */
+  static final int TOPE_EN_BYTES = 5 * 1024 * 1024;
 
   private final RestClient logistica;
 
@@ -63,29 +69,37 @@ class FotosPublicasRest implements FotosPublicasPuerto {
   @Override
   public Optional<Foto> leer(UUID entrega, UUID foto) {
     try {
-      ResponseEntity<byte[]> respuesta =
-          logistica
-              .get()
-              .uri("/api/entregas/{entrega}/fotos/{foto}/publica", entrega, foto)
-              .retrieve()
-              .toEntity(byte[].class);
-      MediaType tipo = respuesta.getHeaders().getContentType();
-      byte[] contenido = respuesta.getBody();
-      // Solo imágenes: lo que llegue con otro tipo no se sirve desde este dominio.
-      if (!respuesta.getStatusCode().is2xxSuccessful()
-          || contenido == null
-          || contenido.length == 0
-          || tipo == null
-          || TIPOS.stream().noneMatch(tipo::equalsTypeAndSubtype)) {
-        return Optional.empty();
-      }
-      return Optional.of(new Foto(contenido, tipo));
-    } catch (HttpClientErrorException.NotFound sinFoto) {
-      return Optional.empty();
+      return logistica
+          .get()
+          .uri("/api/entregas/{entrega}/fotos/{foto}/publica", entrega, foto)
+          .exchange((pedido, respuesta) -> leerRespuesta(respuesta));
     } catch (RestClientException falla) {
-      // Un 429 del gateway o Logística caída: la página muestra la foto rota, que quede el rastro.
+      // Logística o el almacén caídos: la página muestra la foto rota, que quede el rastro.
       log.warn("No se pudo traer una foto pública: {}", falla.getMessage());
       return Optional.empty();
     }
+  }
+
+  private static Optional<Foto> leerRespuesta(ClientHttpResponse respuesta) throws IOException {
+    HttpStatusCode estado = respuesta.getStatusCode();
+    if (!estado.is2xxSuccessful()) {
+      if (estado.value() != HttpStatus.NOT_FOUND.value()) {
+        // Un 429 del gateway, por ejemplo: no es "no hay foto", es que no se pudo traer.
+        log.warn("No se pudo traer una foto pública: respondió {}", estado.value());
+      }
+      return Optional.empty();
+    }
+    MediaType tipo = respuesta.getHeaders().getContentType();
+    // Solo imágenes: lo que llegue con otro tipo no se sirve desde este dominio.
+    if (tipo == null || TIPOS.stream().noneMatch(tipo::equalsTypeAndSubtype)) {
+      return Optional.empty();
+    }
+    // Se lee hasta el tope y un byte más: lo que lo pasa no se termina de cargar en memoria.
+    byte[] contenido = respuesta.getBody().readNBytes(TOPE_EN_BYTES + 1);
+    if (contenido.length > TOPE_EN_BYTES) {
+      log.warn("Una foto pública pasa el tope de {} bytes y no se sirve", TOPE_EN_BYTES);
+      return Optional.empty();
+    }
+    return contenido.length == 0 ? Optional.empty() : Optional.of(new Foto(contenido, tipo));
   }
 }
