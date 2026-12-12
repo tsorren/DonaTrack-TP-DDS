@@ -262,7 +262,8 @@ def _independiente(cur, config, donacion, ind: Independiente, entidades, subcate
            fecha_entrega, cancelacion_pedida) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,false)""",
         (ind.id, donacion.id, ind.estado_actual, ind.necesidad, ind.pasos[0].momento,
          entidades.get(ind.entidad), ind.periodo, len(ind.pasos) - 1, ind.cantidad_no_recibida,
-         ind.fecha_entrega))
+         # Como el sistema: una entrega con reporte no es destacada (sin fecha ni fotos, HB-01)
+         None if ind.reporte else ind.fecha_entrega))
     cur.execute(
         """INSERT INTO item_donacion_independiente (id, id_donacion_independiente,
            id_item_normalizado, cantidad, bien_descripcion, orden) VALUES (%s,%s,%s,%s,%s,0)""",
@@ -284,7 +285,8 @@ def _independiente(cur, config, donacion, ind: Independiente, entidades, subcate
                  paso.momento, _ACTORES.get(paso.actor, paso.actor), paso.justificacion))
         anterior = id_estado
     for orden, (_, url) in enumerate(urls_de_fotos(config, ind)
-                                     if ind.estado_actual == "ENTREGADA" else []):
+                                     if ind.estado_actual == "ENTREGADA" and not ind.reporte
+                                     else []):
         cur.execute(
             """INSERT INTO foto_recepcion_donacion_independiente (id_donacion_independiente,
                orden, url) VALUES (%s,%s,%s)""", (ind.id, orden, url))
