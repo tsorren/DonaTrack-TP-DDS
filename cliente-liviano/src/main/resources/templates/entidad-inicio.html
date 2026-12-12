@@ -157,7 +157,9 @@
               </g>
             </svg>
             <figcaption class="pila" data-espacio="1">
-              <div th:replace="~{componentes/huerta :: frutos(${frutos}, |por tu organización en ${mesRecibido}|, false)}"></div>
+              <p><strong th:text="${frutos == 0} ? 'Todavía no hay entregas confirmadas'
+                           : (${frutos == 1} ? '1 entrega confirmada' : |${frutos} entregas confirmadas|)">6
+            entregas confirmadas</strong> <th:block th:text="|por tu organización en ${mesRecibido}.|">por tu organización en octubre.</th:block></p>
               <p data-tono="suave" class="texto-chico" th:text="|Al ${inicio.al}.|">Al 15 de octubre, 18:30.</p>
             </figcaption>
           </figure>

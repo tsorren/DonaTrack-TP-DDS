@@ -169,7 +169,9 @@
         <h2 id="confirmadas-titulo"
             th:text="${paginada} ? 'Confirmadas' : |Confirmadas en ${recibidas.mes}|">Confirmadas en
           octubre</h2>
-        <div th:replace="~{componentes/huerta :: frutos(${frutos}, |por tu organización en ${recibidas.mes}|, false)}"></div>
+        <p><strong th:text="${frutos == 0} ? 'Todavía no hay entregas confirmadas'
+                           : (${frutos == 1} ? '1 entrega confirmada' : |${frutos} entregas confirmadas|)">6
+            entregas confirmadas</strong> <th:block th:text="|por tu organización en ${recibidas.mes}.|">por tu organización en octubre.</th:block></p>
         <ul class="lista" role="list">
           <li th:each="d : ${confirmadas}" th:id="|entrega-${d.clave}|" class="pila" data-espacio="1"
               th:with="titulo=|${d.nombre}, ${d.cuanto}|,
