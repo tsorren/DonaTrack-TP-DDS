@@ -204,7 +204,7 @@ y el rótulo con el nombre de quien habla.
 
 | # | Quién | Tema | Abre con | Palabras |
 |---|---|---|---|---:|
-| 0 | Tade | El producto y el mapa | El sitio | 215 |
+| 0 | Tade | El producto y el mapa | El sitio | 220 |
 | 1 | Nico | El sitio, el gateway y GraphQL | Código | 331 |
 | 2 | Miri | Ingreso, permisos y límite de pedidos | Una terminal | 369 |
 | 3 | Sofi | Quién usa el sistema, y Donaciones | Un documento | 331 |
@@ -248,7 +248,7 @@ los cuatro servicios.
 > consultarse todo el tiempo. Y las pantallas se arman en el servidor: no hay una aplicación aparte
 > corriendo en el navegador.»
 >
-> «Todo está escrito en Java 21 con Spring Boot, y corre en contenedores.»
+> «Los servicios y el sitio están escritos en Java 21 con Spring Boot, y todo corre en contenedores.»
 
 **Se ve:** `componentes-entrada`. **Marca:** zoom al sitio y al gateway.
 
