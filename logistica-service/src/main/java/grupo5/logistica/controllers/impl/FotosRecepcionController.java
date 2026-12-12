@@ -2,8 +2,7 @@ package grupo5.logistica.controllers.impl;
 
 import static grupo5.logistica.seguridad.Acceso.ADMIN;
 import static grupo5.logistica.seguridad.Acceso.CONFIRMAR_SU_ENTREGA;
-import static grupo5.logistica.seguridad.Acceso.PUBLICO;
-import static grupo5.logistica.seguridad.Acceso.VER_SU_ENTREGA;
+import static grupo5.logistica.seguridad.Acceso.VER_LA_FOTO_PUBLICADA_O_DE_SU_ENTREGA;
 
 import grupo5.common.exceptions.ErrorCatalog;
 import grupo5.common.exceptions.ValidationException;
@@ -54,22 +53,12 @@ public class FotosRecepcionController {
         .body(fotosRecepcionService.subir(id, contenidos));
   }
 
-  @PreAuthorize(VER_SU_ENTREGA)
+  @PreAuthorize(VER_LA_FOTO_PUBLICADA_O_DE_SU_ENTREGA)
   @GetMapping("/{fotoId}")
   public ResponseEntity<Void> leer(
       @PathVariable("id") UUID id, @PathVariable("fotoId") UUID fotoId) {
     return ResponseEntity.status(HttpStatus.FOUND)
         .location(URI.create(fotosRecepcionService.urlFirmada(id, fotoId)))
-        .build();
-  }
-
-  /** La foto de una entrega confirmada sin reporte, sin sesión: la portada y Entregas. */
-  @PreAuthorize(PUBLICO)
-  @GetMapping("/{fotoId}/publica")
-  public ResponseEntity<Void> leerPublica(
-      @PathVariable("id") UUID id, @PathVariable("fotoId") UUID fotoId) {
-    return ResponseEntity.status(HttpStatus.FOUND)
-        .location(URI.create(fotosRecepcionService.urlFirmadaPublica(id, fotoId)))
         .build();
   }
 

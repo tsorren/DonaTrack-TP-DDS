@@ -32,7 +32,7 @@ class FotosPublicasRedireccionTest {
   void levantar() throws IOException {
     servidor = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
     servidor.createContext(
-        "/api/entregas/" + ENTREGA + "/fotos/" + FOTO + "/publica",
+        "/api/entregas/" + ENTREGA + "/fotos/" + FOTO,
         pedido -> {
           pedido.getResponseHeaders().add("Location", "/almacen/foto.jpg?firma=de-prueba");
           pedido.sendResponseHeaders(302, -1);

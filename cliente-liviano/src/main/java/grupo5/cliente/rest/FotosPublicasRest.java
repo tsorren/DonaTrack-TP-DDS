@@ -22,12 +22,12 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 /**
- * Trae de Logística la foto pública de una entrega. Logística responde con una redirección a una
- * URL firmada del almacén, que solo se alcanza desde adentro de la red: este cliente la sigue y
- * devuelve la imagen, así el navegador no necesita llegar ni al gateway ni al almacén. No lleva el
- * token de nadie (la ruta es pública), pero sí la traza y la IP del navegador, como las demás
- * llamadas: el gateway le cuenta los pedidos a cada visitante. Lo que pasa el tope de tamaño no se
- * sirve.
+ * Trae de Logística la foto de una entrega confirmada, por la ruta estable que se lee sin token
+ * (SPEC-12). Logística responde con una redirección a una URL firmada del almacén, que solo se
+ * alcanza desde adentro de la red: este cliente la sigue y devuelve la imagen, así el navegador no
+ * necesita llegar ni al gateway ni al almacén. No lleva el token de nadie (la ruta es pública),
+ * pero sí la traza y la IP del navegador, como las demás llamadas: el gateway le cuenta los pedidos
+ * a cada visitante. Lo que pasa el tope de tamaño no se sirve.
  */
 @Component
 @ConditionalOnProperty(name = "cliente.datos.publico", havingValue = "rest")
@@ -71,7 +71,7 @@ class FotosPublicasRest implements FotosPublicasPuerto {
     try {
       return logistica
           .get()
-          .uri("/api/entregas/{entrega}/fotos/{foto}/publica", entrega, foto)
+          .uri("/api/entregas/{entrega}/fotos/{foto}", entrega, foto)
           .exchange((pedido, respuesta) -> leerRespuesta(respuesta));
     } catch (RestClientException falla) {
       // Logística o el almacén caídos: la página muestra la foto rota, que quede el rastro.

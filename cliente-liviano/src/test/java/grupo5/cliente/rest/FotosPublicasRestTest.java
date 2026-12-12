@@ -26,8 +26,7 @@ class FotosPublicasRestTest {
   private static final String LOGISTICA = "http://logistica";
   private static final UUID ENTREGA = UUID.fromString("00000000-0000-4000-8000-000000000001");
   private static final UUID FOTO = UUID.fromString("00000000-0000-4000-8000-000000000002");
-  private static final String RUTA =
-      LOGISTICA + "/api/entregas/" + ENTREGA + "/fotos/" + FOTO + "/publica";
+  private static final String RUTA = LOGISTICA + "/api/entregas/" + ENTREGA + "/fotos/" + FOTO;
 
   private MockRestServiceServer servidor;
   private FotosPublicasRest adaptador;

@@ -169,7 +169,8 @@ Escenario: pendientes del admin
 - **Huecos del sistema** que aparecieron en el relevamiento y quedan para sus dueños:
   - Logística no geocodifica, así que el seeder les pone coordenadas a mano a las entregas.
   - Con la seguridad encendida, la foto de una destacada da 403 a un visitante. Resuelto el
-    2026-12-11 para las páginas públicas
+    2026-12-11 por [SPEC-12](SPEC-12-fotos-de-recepcion-publicas-al-confirmar.md); las páginas
+    públicas la piden al cliente
     ([ADR](../../adr/20261211-lectura-publica-de-fotos-de-entregas-confirmadas.md), `proposed`).
   - Incentivos llama a Notificaciones sin token.
   - El gateway no tiene la ruta `/donaciones-independientes`. **Resuelto (2026-11-26):** el gateway la enruta tal cual, por el [ADR del 2026-11-26](../../adr/20261126-api-gateway-enruta-donaciones-independientes-sin-prefijo-api.md) (`accepted`).

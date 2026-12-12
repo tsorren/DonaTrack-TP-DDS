@@ -1,10 +1,7 @@
 package grupo5.logistica.seguridad;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -230,29 +227,6 @@ class SeguridadLogisticaTest {
   }
 
   @Test
-  void laFotoPublicaDeUnaEntregaNoPideToken() throws Exception {
-    when(fotosRecepcionService.urlFirmadaPublica(ENTREGA_AJENA, FOTO))
-        .thenReturn("http://minio.test/f");
-
-    pedir(get(ENTREGAS + "/" + ENTREGA_AJENA + "/fotos/" + FOTO + "/publica"), null)
-        .andExpect(status().isFound());
-    // La de siempre sigue pidiendo sesión
-    pedir(get(ENTREGAS + "/" + ENTREGA_AJENA + "/fotos/" + FOTO), null)
-        .andExpect(status().isUnauthorized());
-  }
-
-  /** La ruta pública solo se lee: abrirla sin token no deja escribir ni borrar por ella. */
-  @Test
-  void laFotoPublicaNoAceptaOtroMetodoSinToken() throws Exception {
-    String ruta = ENTREGAS + "/" + ENTREGA_AJENA + "/fotos/" + FOTO + "/publica";
-
-    pedir(post(ruta), null).andExpect(status().isMethodNotAllowed());
-    pedir(delete(ruta), null).andExpect(status().isMethodNotAllowed());
-    pedir(patch(ruta), null).andExpect(status().isMethodNotAllowed());
-    verify(fotosRecepcionService, never()).urlFirmadaPublica(ENTREGA_AJENA, FOTO);
-  }
-
-  @Test
   void laEntidadVeSuEntregaYSuHistorial() throws Exception {
     pedir(get(ENTREGAS + "/" + ENTREGA_PROPIA), "entidad").andExpect(status().isOk());
     pedir(get(ENTREGAS + "/" + ENTREGA_PROPIA + "/historial"), "entidad")
@@ -315,6 +289,33 @@ class SeguridadLogisticaTest {
     pedir(get(propia), "admin").andExpect(status().isFound());
     pedir(get(ajena), "entidad").andExpect(status().isForbidden());
     pedir(get(propia), "donante").andExpect(status().isForbidden());
+  }
+
+  @Test
+  void laFotoDeUnaEntregaConfirmadaSeVeSinToken() throws Exception {
+    when(fotosRecepcionService.publicada(ENTREGA_PROPIA, FOTO)).thenReturn(true);
+    String foto = ENTREGAS + "/" + ENTREGA_PROPIA + "/fotos/" + FOTO;
+
+    pedir(get(foto), null).andExpect(status().isFound());
+    pedir(get(foto), "donante").andExpect(status().isFound());
+  }
+
+  /**
+   * La ruta está abierta, así que sin token responde la regla (403), como en {@code /api/contacto}.
+   */
+  @Test
+  void laFotoDeUnaEntregaSinConfirmarNoSeVeSinToken() throws Exception {
+    pedir(get(ENTREGAS + "/" + ENTREGA_PROPIA + "/fotos/" + FOTO), null)
+        .andExpect(status().isForbidden());
+  }
+
+  @Test
+  void abrirLaLecturaDeLaFotoNoAbreLaSubidaNiElAdjunto() throws Exception {
+    when(fotosRecepcionService.publicada(ENTREGA_PROPIA, FOTO)).thenReturn(true);
+    String fotos = ENTREGAS + "/" + ENTREGA_PROPIA + "/fotos";
+
+    subirFotos(ENTREGA_PROPIA, null).andExpect(status().isUnauthorized());
+    pedir(conCuerpo(patch(fotos), foto()), null).andExpect(status().isUnauthorized());
   }
 
   @Test

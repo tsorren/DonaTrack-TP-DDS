@@ -64,10 +64,21 @@ public class FotosRecepcionService {
       almacen.guardar(
           clave(idEntrega, fotoId, foto.formato()), foto.contenido(), foto.formato().tipoContenido);
       subidas.add(
-          new FotoRecepcionSubidaDTO(
-              fotoId, urlPublicaBase + "/api/entregas/" + idEntrega + "/fotos/" + fotoId));
+          new FotoRecepcionSubidaDTO(fotoId, urlPublicaBase + rutaEstable(idEntrega, fotoId)));
     }
     return subidas;
+  }
+
+  /**
+   * La foto ya es pública: figura entre las fotos de recepción de la entrega, que solo se cargan al
+   * confirmarla o después (ADR-E6-08, HB-13). Falso si la entrega no existe.
+   */
+  public boolean publicada(UUID idEntrega, UUID fotoId) {
+    String ruta = rutaEstable(idEntrega, fotoId);
+    return entregasRepository
+        .findById(idEntrega)
+        .map(entrega -> entrega.getFotosRecepcion().stream().anyMatch(f -> f.endsWith(ruta)))
+        .orElse(false);
   }
 
   /** URL firmada de 5 minutos de la foto, para la redirección de la URL estable. */
@@ -81,24 +92,9 @@ public class FotosRecepcionService {
     throw new RecursoNoEncontradoException(fotoId);
   }
 
-  /**
-   * La misma URL firmada, para quien no tiene sesión: solo de una foto que quedó en el acta de una
-   * entrega confirmada sin reporte (una entrega con problema no aporta fotos a lo público, y una
-   * foto subida que no se usó al confirmar, tampoco). En cualquier otro caso responde como si la
-   * foto no existiera, sin decir por qué.
-   */
-  public String urlFirmadaPublica(UUID idEntrega, UUID fotoId) {
-    Entrega entrega =
-        entregasRepository
-            .findById(idEntrega)
-            .orElseThrow(() -> new RecursoNoEncontradoException(fotoId));
-    String enElActa = "/api/entregas/" + idEntrega + "/fotos/" + fotoId;
-    if (entrega.getEstadoActual() != EstadoEntrega.ENTREGADA
-        || entrega.getReporteRecepcion() != null
-        || entrega.getFotosRecepcion().stream().noneMatch(url -> url.endsWith(enElActa))) {
-      throw new RecursoNoEncontradoException(fotoId);
-    }
-    return urlFirmada(idEntrega, fotoId);
+  /** Ruta de la URL estable de una foto: la que devuelve la subida y la que atiende la lectura. */
+  private static String rutaEstable(UUID idEntrega, UUID fotoId) {
+    return "/api/entregas/" + idEntrega + "/fotos/" + fotoId;
   }
 
   /** {@code entregas/<idEntrega>/<fotoId>.<ext>}: los dos ids son UUID, sin datos del cliente. */

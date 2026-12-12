@@ -399,7 +399,8 @@ paths:
       description: >-
         URL estable de la foto (ADR-E6-08, RNF-PRIV-03). Responde 302 hacia una URL firmada de
         MinIO que vence a los 5 minutos. Es la URL que devuelve la subida y la que viaja en
-        `entrega.exitosa`.
+        `entrega.exitosa`. No pide token si la entrega ya se confirmó con esa foto; antes de
+        confirmar, solo la lee su entidad dueña (403 sin token o con el de otro).
       operationId: leerFotoRecepcion
       parameters:
         - name: id
@@ -423,40 +424,10 @@ paths:
               schema:
                 type: string
                 format: uri
+        '403':
+          description: La entrega todavía no se confirmó con esa foto y quien pide no es su entidad dueña
         '404':
           description: No hay una foto con ese id en esa entrega
-  /api/entregas/{id}/fotos/{fotoId}/publica:
-    get:
-      summary: Leer sin sesión una foto de una entrega confirmada sin reporte
-      description: >-
-        Igual que la lectura con sesión (302 hacia una URL firmada de MinIO que vence a los 5
-        minutos), pero no pide token y solo responde por una foto del acta de una entrega
-        `ENTREGADA` sin reporte de recepción. En cualquier otro caso responde 404, sin decir el motivo.
-      operationId: leerFotoRecepcionPublica
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: fotoId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '302':
-          description: Redirección a la URL firmada de la foto
-          headers:
-            Location:
-              description: URL firmada de lectura, válida 5 minutos
-              schema:
-                type: string
-                format: uri
-        '404':
-          description: No hay una foto pública con ese id en esa entrega
   /api/entregas/{id}/historial:
     get:
       summary: Consultar historial de cambios de estado de una entrega

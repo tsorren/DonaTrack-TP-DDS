@@ -83,6 +83,7 @@ Sin token, en cada servicio (las declara su `ReglasDeAcceso`):
 | Donaciones | `GET /api/entidades/publicas` | Listado público de entidades (HB-08, D26) |
 | Donaciones | `GET /api/necesidades/publicas` | Necesidades públicas (HB-08, D26) |
 | Logística | `GET /api/entregas/mapa` | Mapa de entregas de la portada (RF-02) |
+| Logística | `GET /api/entregas/{id}/fotos/{fotoId}` | Foto de recepción: el navegador la pide sin token (RF-01, RF-02). Se abre la ruta; la foto se entrega sin token solo si la entrega ya se confirmó con ella (ver §6) |
 | Notificaciones | `POST /api/contacto` | Formulario de contacto (HB-21); la regla es por ruta, así que leer los mensajes queda en el ADMIN por `@PreAuthorize` |
 | Donaciones | `GET /api/donaciones/destacadas` | Destacadas de la landing (HB-01, D26) |
 | Donaciones | `GET /api/donaciones/contadores` | Contadores de la landing (HB-02, D26) |
@@ -90,6 +91,8 @@ Sin token, en cada servicio (las declara su `ReglasDeAcceso`):
 | Todos | `/actuator/health`, `/swagger-ui/**`, `/v3/api-docs/**` | Healthcheck del compose y documentación en desarrollo |
 
 `[OBSERVED]` (2026-11-11) La allowlist del gateway (`donatrack.gateway.rutas-publicas`) es exactamente esta tabla sin la última fila: las seis rutas de las cuatro primeras filas. Un test estático (`scripts/tests/test_gateway_seguridad.py`) lo exige. El gateway abre la ruta sin distinguir método, así que `GET /api/contacto` pasa el gateway sin token y lo rechaza Notificaciones.
+
+`[OBSERVED]` (2026-12-11, [SPEC-12](../../specs/active/SPEC-12-fotos-de-recepcion-publicas-al-confirmar.md)) La allowlist suma `GET /api/entregas/*/fotos/*` y `ReglasDeAccesoLogistica` abre el mismo patrón: son ocho rutas. Es la única con comodines, uno por cada id de la ruta. Detrás no hay un `@PreAuthorize(PUBLICO)` sino una regla que se evalúa sin token (§6). El test estático exige que toda entrada con `*` corresponda a un endpoint así.
 
 `[OBSERVED]` (2026-11-20, rama `E7_graphql`) La allowlist suma `POST /api/donaciones/graphql` y `ReglasDeAccesoDonaciones` abre la misma ruta: son siete rutas. A diferencia de las otras, detrás no hay un endpoint REST con `@PreAuthorize(PUBLICO)`, sino seis métodos de resolver, cada uno con su constante de `Acceso` (una regla de ArchUnit lo exige). Como la ruta se abre sin distinguir método, `GET /api/donaciones/graphql` también pasa el gateway sin token. `[VERIFIED]` (2026-11-20, `python3 -m unittest`, 21 tests) `scripts/tests/test_gateway_seguridad.py` trata esta ruta como caso propio: la allowlist tiene que ser los endpoints `PUBLICO` más la ruta de GraphQL de un servicio que tenga algún resolver público, y ningún resolver puede quedar sin `@PreAuthorize`. Era el ítem 1 de [DTI-46](../../adr/DEUDA_TECNICA.md#dti-46), ya saldado.
 
@@ -151,7 +154,6 @@ En el cliente liviano son públicas la portada y las pantallas `publico-*` (dona
 | Método | Endpoint | Rol | Permiso | Pertenencia | Lo usa la UI |
 |---|---|---|---|---|---|
 | `GET` | `/api/entregas/mapa` | público | — | — | Público (mapa) |
-| `GET` | `/api/entregas/{id}/fotos/{fotoId}/publica` | público | — | — (solo entregas `ENTREGADA` sin reporte; si no, `404`) | Público (fotos de la portada y Entregas, por `/fotos/*/*` del cliente) |
 | `GET` | `/api/entregas/seguimiento/donaciones/{idDonacion}` | `DONANTE` | `VER_ENTREGAS` | dueño (donante de la donación, se consulta a Donaciones o por `donanteId` de HB-16) | Donante (seguimiento) |
 | `GET` | `/api/entregas/seguimiento/beneficiarios/{idBeneficiaria}` | `ENTIDAD` | `VER_ENTREGAS` | id | Entidad (seguimiento, recibidas) |
 | `GET` | `/api/entregas/{id}` | `ENTIDAD` | `VER_ENTREGAS` | dueño (`idBeneficiaria`) | Entidad (confirmar) |
@@ -160,7 +162,7 @@ En el cliente liviano son públicas la portada y las pantallas `publico-*` (dona
 | `GET` | `/api/entregas/{id}/historial` | `ENTIDAD` | `VER_ENTREGAS` | dueño (`idBeneficiaria`) | Entidad |
 | `GET` | `/api/entregas/seguimiento/donantes/{donanteId}` | `DONANTE` | `VER_ENTREGAS` | id | Donante (seguimiento, HB-16) `[PROPOSED]` |
 | `POST` | `/api/entregas/{id}/fotos` | `ENTIDAD` | `CONFIRMAR_RECEPCION` | dueño (`idBeneficiaria`) | Entidad (subir las fotos de recepción, HB-10) `[PROPOSED]` |
-| `GET` | `/api/entregas/{id}/fotos/{fotoId}` | `ENTIDAD` | `VER_ENTREGAS` | dueño (`idBeneficiaria`) | Entidad (ver la foto, HB-10) `[PROPOSED]` |
+| `GET` | `/api/entregas/{id}/fotos/{fotoId}` | público si la entrega se confirmó con esa foto; si no, `ENTIDAD` | `VER_ENTREGAS` (solo sin confirmar) | dueño (`idBeneficiaria`, solo sin confirmar) | Portada, historial del donante y recibidas de la entidad (HB-10, HB-13) `[PROPOSED]` |
 | `GET` | `/api/rutas/{id}` | `DONANTE`, `ENTIDAD` | `VER_RUTAS` | dueño (la ruta lleva una entrega de su organización) | Seguimiento con mapa |
 | `POST` | `/api/entregas` | ADMIN, `SERVICIO` | — | — | |
 | `GET` | `/api/entregas` | ADMIN | — | — | |
@@ -171,7 +173,9 @@ En el cliente liviano son públicas la portada y las pantallas `publico-*` (dona
 
 `[PROPOSED]` (2026-11-10, al implementar Logística) Las tres filas marcadas no estaban cuando se escribió la matriz: HB-16 y HB-10 son posteriores. Se les dio la regla de su par (`seguimiento/donaciones` y `PATCH /fotos`) para que no queden en el ADMIN por defecto. Falta decidir si el donante puede ver la foto de recepción de su donación.
 
-`[OBSERVED]` El dueño sale de la propia entrega (`beneficiariaDe`, `donanteDeDonacion`) y de las entregas de una ruta (`organizacionesDe`); un recurso inexistente no tiene dueño, así que quien no es admin recibe `403` y no puede averiguar qué ids existen. El donante de una entrega solo se conoce si ella llegó por mensajería: una entrega creada por `POST /api/entregas` no lo tiene y solo la ve el ADMIN. `GET /api/entregas/{id}/fotos/{fotoId}` responde `302` a una URL firmada: un `<img>` del navegador no manda el token, así que el cliente liviano tiene que pedirla por el servidor. Con `LOGISTICA_SEGURIDAD_HABILITADA=true`, los flujos 6, 8 y 9 de Postman y `LogisticaApiClient` de `integration-tests` llamaban sin token y recibirían `401`: desde la iteración 5 piden el token de `donatrack-pruebas` (M-07). `ProveedorLogisticaHttp` de Donaciones **no** entra en la lista (la versión anterior de esta nota lo incluía por error): habla con el proveedor externo, no con este servicio, porque el proveedor interno va por AMQP.
+`[PROPOSED]` (2026-12-11, [SPEC-12](../../specs/active/SPEC-12-fotos-de-recepcion-publicas-al-confirmar.md)) La lectura de la foto pasa de «solo la entidad dueña» a lo que dice el [ADR de las fotos de recepción](../../adr/logistica-service/20261106-fotos-de-recepcion-en-almacenamiento-de-objetos.md): la URL estable es pública mientras la foto esté publicada. Una foto está publicada cuando figura en la recepción confirmada de su entrega (`FotosRecepcionService.publicada`). Sin token y sin publicar responde `403`: la ruta está abierta y responde la regla, como en `GET /api/contacto`. El donante ve la foto publicada de su donación, como cualquiera; la que todavía no se publicó, no.
+
+`[OBSERVED]` El dueño sale de la propia entrega (`beneficiariaDe`, `donanteDeDonacion`) y de las entregas de una ruta (`organizacionesDe`); un recurso inexistente no tiene dueño, así que quien no es admin recibe `403` y no puede averiguar qué ids existen. El donante de una entrega solo se conoce si ella llegó por mensajería: una entrega creada por `POST /api/entregas` no lo tiene y solo la ve el ADMIN. `GET /api/entregas/{id}/fotos/{fotoId}` responde `302` a una URL firmada: un `<img>` del navegador no manda el token. `[PROPOSED]` (2026-12-11, SPEC-12) Por eso la foto publicada se lee sin token; antes de este cambio el sitio no podía mostrarla con la seguridad encendida. Con `LOGISTICA_SEGURIDAD_HABILITADA=true`, los flujos 6, 8 y 9 de Postman y `LogisticaApiClient` de `integration-tests` llamaban sin token y recibirían `401`: desde la iteración 5 piden el token de `donatrack-pruebas` (M-07). `ProveedorLogisticaHttp` de Donaciones **no** entra en la lista (la versión anterior de esta nota lo incluía por error): habla con el proveedor externo, no con este servicio, porque el proveedor interno va por AMQP.
 
 ## 7. Incentivos (lo que usa la UI y lo técnico)
 

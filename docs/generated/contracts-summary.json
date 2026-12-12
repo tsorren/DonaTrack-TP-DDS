@@ -1,17 +1,17 @@
 {
-  "generatedAt": "2026-12-12T00:00:17.686Z",
+  "generatedAt": "2026-11-12T15:14:40.731Z",
   "harnessVersion": "6.4.0",
   "stats": {
     "servicesCount": 4,
-    "endpointsCount": 135,
-    "schemasCount": 30,
+    "endpointsCount": 129,
+    "schemasCount": 28,
     "eventsCount": 9
   },
   "services": [
     {
       "title": "DonaTrack - Donaciones Service API",
       "fileName": "openapi-donaciones.yaml",
-      "version": "1.14.0",
+      "version": "1.11.0",
       "serverUrl": "http://localhost:8080",
       "endpoints": [
         {
@@ -91,18 +91,6 @@
           "requestBody": "-",
           "responses": {
             "200": "ResumenAdminDTO",
-            "401": "-",
-            "403": "-"
-          }
-        },
-        {
-          "path": "/api/donaciones/resumen/evolucion",
-          "method": "GET",
-          "summary": "Gráficos del inicio del administrador",
-          "operationId": "obtenerEvolucionAdmin",
-          "requestBody": "-",
-          "responses": {
-            "200": "EvolucionAdminDTO",
             "401": "-",
             "403": "-"
           }
@@ -290,7 +278,6 @@
           "requestBody": "-",
           "responses": {
             "200": "-",
-            "400": "-",
             "409": "-"
           }
         },
@@ -299,7 +286,7 @@
           "method": "POST",
           "summary": "Registrar entidad beneficiaria",
           "operationId": "registrarEntidadBeneficiaria",
-          "requestBody": "EntidadBeneficiariaInput",
+          "requestBody": "-",
           "responses": {
             "200": "-",
             "201": "-",
@@ -485,32 +472,6 @@
             "200": "FilaConErrorResponse",
             "400": "-",
             "404": "-"
-          }
-        },
-        {
-          "path": "/api/actividad",
-          "method": "GET",
-          "summary": "Listar el registro de actividad de administración (solo ADMIN)",
-          "operationId": "listarActividad",
-          "requestBody": "-",
-          "responses": {
-            "200": "ActividadResponse",
-            "400": "-",
-            "401": "-",
-            "403": "-"
-          }
-        },
-        {
-          "path": "/api/actividad",
-          "method": "POST",
-          "summary": "Anotar una acción de administración hecha fuera de Donaciones (solo ADMIN)",
-          "operationId": "anotarActividad",
-          "requestBody": "AnotacionActividad",
-          "responses": {
-            "201": "ActividadResponse",
-            "400": "-",
-            "401": "-",
-            "403": "-"
           }
         },
         {
@@ -746,35 +707,6 @@
             "400": "-",
             "403": "-",
             "404": "-"
-          }
-        },
-        {
-          "path": "/api/personas/{id}/solicitud-entidad",
-          "method": "GET",
-          "summary": "Consultar la solicitud de entidad que espera la aprobación",
-          "operationId": "consultarSolicitudEntidad",
-          "requestBody": "-",
-          "responses": {
-            "200": "SolicitudEntidadDTO",
-            "401": "-",
-            "403": "-",
-            "404": "-",
-            "409": "-"
-          }
-        },
-        {
-          "path": "/api/personas/{id}/solicitud-entidad",
-          "method": "PUT",
-          "summary": "Corregir la solicitud de entidad que espera la aprobación",
-          "operationId": "corregirSolicitudEntidad",
-          "requestBody": "SolicitudEntidadDTO",
-          "responses": {
-            "200": "SolicitudEntidadDTO",
-            "400": "-",
-            "401": "-",
-            "403": "-",
-            "404": "-",
-            "409": "-"
           }
         },
         {
@@ -1016,7 +948,7 @@
     {
       "title": "DonaTrack - Logística Service API",
       "fileName": "openapi-logistica.yaml",
-      "version": "1.13.0",
+      "version": "1.11.0",
       "serverUrl": "http://localhost:8083",
       "endpoints": [
         {
@@ -1143,17 +1075,7 @@
           "requestBody": "-",
           "responses": {
             "302": "-",
-            "404": "-"
-          }
-        },
-        {
-          "path": "/api/entregas/{id}/fotos/{fotoId}/publica",
-          "method": "GET",
-          "summary": "Leer sin sesión una foto de una entrega confirmada sin reporte",
-          "operationId": "leerFotoRecepcionPublica",
-          "requestBody": "-",
-          "responses": {
-            "302": "-",
+            "403": "-",
             "404": "-"
           }
         },
@@ -1380,7 +1302,7 @@
     {
       "title": "DonaTrack - Notificaciones Service API",
       "fileName": "openapi-notificaciones.yaml",
-      "version": "1.4.0",
+      "version": "1.3.0",
       "serverUrl": "http://localhost:8081",
       "endpoints": [
         {
@@ -1730,22 +1652,6 @@
       "subtypes": []
     },
     {
-      "fileName": "evento-cuenta-enlace-solicitado-v1.schema.json",
-      "title": "EventoCuentaEnlaceSolicitadoV1",
-      "description": "Evento publicado por el SPI de correo de Keycloak (auth-service) cuando una cuenta pide un enlace de un solo uso: recuperar la clave o verificar el email. Lleva un secreto (el enlace) y un dato personal (el destinatario): notificaciones-service no lo persiste ni lo loguea.",
-      "type": "object",
-      "required": [
-        "tipo",
-        "cuentaId",
-        "destinatario",
-        "enlace",
-        "venceEnMinutos",
-        "idioma",
-        "fecha"
-      ],
-      "subtypes": []
-    },
-    {
       "fileName": "evento-donacion-asignada-v1.schema.json",
       "title": "EventoDonacionAsignadaV1",
       "description": "Evento de dominio emitido por donaciones-service cuando una donación independiente es asignada a una entidad beneficiaria, consumido por notificaciones-service. Logística ya no lo consume: recibe el comando entrega.solicitada.<proveedorId>.v1 del broker (ADR 20261007-broker-de-integracion-con-logistica)",
@@ -1949,22 +1855,6 @@
         "destino",
         "pesoTotalKG",
         "volumenTotalM3",
-        "fecha"
-      ],
-      "subtypes": []
-    },
-    {
-      "fileName": "evento-importacion-terminada-v1.schema.json",
-      "title": "EventoImportacionTerminadaV1",
-      "description": "Evento de dominio emitido por donaciones-service una vez por importación de donantes, cuando termina o se corta, después de guardar el estado final del archivo (R11-30). No lleva el nombre del archivo ni datos de los donantes.",
-      "type": "object",
-      "required": [
-        "archivoId",
-        "resultado",
-        "procesadas",
-        "creadas",
-        "actualizadas",
-        "conError",
         "fecha"
       ],
       "subtypes": []

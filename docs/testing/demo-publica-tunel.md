@@ -1,5 +1,8 @@
 # Demo pública por túnel (E6)
 
+> Para desplegar en un servidor con Docker Swarm y una dirección fija, ver
+> [scripts/swarm/README.md](../../scripts/swarm/README.md#dirección-pública-y-datos-de-demo).
+
 Cómo publicar el stack completo de DonaTrack, con los datos del seeder, en una URL HTTPS que se abre desde
 cualquier red, sin servidor ni dominio: el stack corre en una PC con Docker y cuatro *Quick Tunnels* de
 Cloudflare lo exponen. Pensado para presentar la entrega; no es un entorno de producción.
@@ -71,12 +74,12 @@ Las cuentas de la demo están en [demo-seeder.md](demo-seeder.md); su clave es `
   ([docs de Cloudflare](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/)).
 - Mientras corre, el cliente liviano y Keycloak se hablan por la URL pública: si la PC pierde internet, el
   ingreso falla aunque el sitio local siga arriba.
-- Con la seguridad encendida, las fotos de las actas (`GET /api/entregas/{id}/fotos/{fotoId}`) dan 401: el sitio
-  las muestra con `<img>`, que no manda token, y la ruta no está en las rutas públicas del gateway ni de Logística
-  (`@PreAuthorize(VER_SU_ENTREGA)`). Para la demo del 2026-11-12 se abrió en un merge local. Desde el 2026-12-11 las páginas públicas
-  ya no usan esa ruta: piden la foto al cliente liviano (`/fotos/{entrega}/{foto}`), que la trae por la ruta
-  pública nueva de Logística ([ADR](../adr/20261211-lectura-publica-de-fotos-de-entregas-confirmadas.md)).
-  Las pantallas con sesión siguen sin mostrarla.
+- Las fotos de las actas (`GET /api/entregas/{id}/fotos/{fotoId}`) se ven sin token cuando la entrega ya se
+  confirmó con ellas ([SPEC-12](../specs/active/SPEC-12-fotos-de-recepcion-publicas-al-confirmar.md)). Hasta el
+  2026-12-11 daban 401 con la seguridad encendida, y para la demo del 2026-11-12 se abrieron en un merge local.
+  Las páginas públicas no le dan al navegador esa dirección: piden la foto al cliente liviano
+  (`/fotos/{entrega}/{foto}`), que la trae por esa misma ruta, porque el navegador no siempre llega al
+  almacén ([ADR](../adr/20261211-lectura-publica-de-fotos-de-entregas-confirmadas.md)).
 - Los nombres fijos de algunos contenedores (`container_name`) chocan con el stack de desarrollo: no correr
   los dos a la vez.
 

@@ -22,6 +22,8 @@ GW_JAVA = os.path.join(GATEWAY, "src", "main", "java", "grupo5", "gateway")
 SERVICIOS = ("donaciones-service", "incentivos-service", "logistica-service", "notificaciones-service")
 METODOS = ("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
 ACCESO_PUBLICO = ("PUBLICO", "Acceso.PUBLICO")
+# Reglas que se evalúan sin token (SPEC-12): la ruta se abre en las dos capas y el @PreAuthorize decide.
+ABIERTAS_CON_REGLA = ("VER_LA_FOTO_PUBLICADA_O_DE_SU_ENTREGA",)
 
 
 def leer(*partes):
@@ -40,6 +42,16 @@ def allowlist():
 
 def endpoints_publicos():
     """{(verbo, ruta completa)} de los endpoints con @PreAuthorize(PUBLICO) en los controllers de los servicios."""
+    return endpoints_con(("PUBLICO",))
+
+
+def endpoints_abiertos_con_regla():
+    """{(verbo, patrón)} de los endpoints de ABIERTAS_CON_REGLA, con cada {variable} de la ruta como `*`."""
+    return {(v, re.sub(r"\{\w+\}", "*", r)) for v, r in endpoints_con(ABIERTAS_CON_REGLA)}
+
+
+def endpoints_con(accesos):
+    """{(verbo, ruta completa)} de los endpoints cuyo @PreAuthorize es una de esas constantes."""
     salida = set()
     patron = re.compile(r"((?:  @\w+(?:\([^)]*\))?\n)+)  public [\s\S]*?\) \{\n")
     for servicio in SERVICIOS:
@@ -52,7 +64,7 @@ def endpoints_publicos():
             for m in patron.finditer(texto):
                 anotaciones = m.group(1)
                 mapeo = re.search(r"@(Get|Post|Put|Patch|Delete)Mapping(?:\(([^)]*)\))?", anotaciones)
-                if mapeo and "@PreAuthorize(PUBLICO)" in anotaciones:
+                if mapeo and any("@PreAuthorize(%s)" % a in anotaciones for a in accesos):
                     for sufijo in re.findall(r'"([^"]*)"', mapeo.group(2) or "") or [""]:
                         salida.add((mapeo.group(1).upper(), base + sufijo))
     return salida
@@ -191,12 +203,22 @@ class AllowlistTests(unittest.TestCase):
         for metodo, ruta in entradas:
             self.assertIn(metodo, METODOS)
             self.assertTrue(ruta.startswith("/api/"), ruta)
-            self.assertNotIn("*", ruta, "la allowlist es por ruta exacta, sin comodines")
+            self.assertNotIn("**", ruta, "la allowlist nunca abre todo lo que cuelga de un prefijo")
+            if "*" in ruta:
+                # Un `*` solo vale como segmento entero, en el lugar de una {variable} de un endpoint
+                # cuya regla se evalúa sin token (SPEC-12). El resto de la allowlist es por ruta exacta.
+                self.assertIn((metodo, ruta), endpoints_abiertos_con_regla())
+                self.assertTrue(all(s == "*" or "*" not in s for s in ruta.split("/")), ruta)
 
     def test_la_allowlist_es_exactamente_lo_que_los_servicios_marcan_como_publico(self):
         # Las dos capas coinciden: lo que el gateway abre sin token es lo que el servicio acepta sin token.
         # La ruta de GraphQL es la única que no es un endpoint REST: entra si tiene un resolver público.
-        self.assertEqual(set(allowlist()), endpoints_publicos() | rutas_graphql_publicas())
+        # Y la foto de recepción: su regla deja pasar sin token solo la de una entrega confirmada.
+        self.assertEqual(
+            set(allowlist()),
+            endpoints_publicos() | rutas_graphql_publicas() | endpoints_abiertos_con_regla(),
+        )
+        self.assertEqual(endpoints_abiertos_con_regla(), {("GET", "/api/entregas/*/fotos/*")})
 
     def test_la_ruta_de_graphql_esta_abierta_y_cada_resolver_declara_su_acceso(self):
         # El gateway y el servicio dejan pasar la ruta sin token: lo seguro depende de que ningún
