@@ -10,6 +10,8 @@
 #   RED       red del stack (${STACK}_preprod-network)
 #   SEEDER_FOTOS_URL_BASE  dirección con la que el navegador llega al gateway. Queda guardada en las fotos
 #                          sembradas: no tiene valor por defecto. Si falta, se usa PUBLICA_URL_GATEWAY.
+#   SEEDER_SEGUIMIENTO_URL_BASE  enlace «Seguí el recorrido» de los avisos sembrados. Si falta, sale de
+#                          CLIENTE_LIVIANO_BASE_URL, como el de Logística; sin las dos, el seeder usa localhost:8090.
 # Las claves pasan al contenedor por nombre de variable (-e NOMBRE): no quedan en los argumentos.
 set -euo pipefail
 
@@ -33,6 +35,9 @@ set -a
 set +a
 
 export SEEDER_FOTOS_URL_BASE="${SEEDER_FOTOS_URL_BASE:-${PUBLICA_URL_GATEWAY:-}}"
+sitio="${CLIENTE_LIVIANO_BASE_URL:-}"
+seguimiento="${SEEDER_SEGUIMIENTO_URL_BASE:-${sitio:+${sitio%/}/seguimiento}}"
+[ -z "$seguimiento" ] || export SEEDER_SEGUIMIENTO_URL_BASE="$seguimiento"
 [ -n "${DEMO_PASSWORD:-}" ] || { echo "Falta DEMO_PASSWORD en $env_file (10 caracteres o más, sin @)" >&2; exit 1; }
 [ -n "$SEEDER_FOTOS_URL_BASE" ] || {
   echo "Falta SEEDER_FOTOS_URL_BASE o PUBLICA_URL_GATEWAY: la dirección pública del gateway para las fotos" >&2
@@ -46,7 +51,7 @@ docker network inspect "$red" >/dev/null 2>&1 || {
 docker build -q -t donatrack/demo-seeder:local demo/seeder >/dev/null
 
 # Las variables que lee demo/seeder/seeder/config.py.
-variables=(DEMO_PASSWORD SEEDER_FOTOS_URL_BASE AUTH_ADMIN_EMAIL AUTH_ADMIN_PASSWORD
+variables=(DEMO_PASSWORD SEEDER_FOTOS_URL_BASE SEEDER_SEGUIMIENTO_URL_BASE AUTH_ADMIN_EMAIL AUTH_ADMIN_PASSWORD
   KC_BOOTSTRAP_ADMIN_USERNAME KC_BOOTSTRAP_ADMIN_PASSWORD POSTGRES_PASSWORD
   LOGISTICA_MONGO_USER LOGISTICA_MONGO_PASSWORD LOGISTICA_MINIO_PASSWORD)
 paso=()

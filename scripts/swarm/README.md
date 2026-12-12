@@ -126,7 +126,8 @@ Con `DONATRACK_PUBLICA=true`:
 `sembrar.sh` corre el seeder de demo ([docs/testing/demo-seeder.md](../../docs/testing/demo-seeder.md)) como
 un contenedor suelto en la red del stack. Las claves le llegan por nombre de variable, no en los argumentos.
 Exige `DEMO_PASSWORD` y la dirección pública del gateway (`SEEDER_FOTOS_URL_BASE` o `PUBLICA_URL_GATEWAY`),
-porque queda guardada en las fotos sembradas.
+porque queda guardada en las fotos sembradas. El enlace «Seguí el recorrido» de los avisos sembrados sale de
+`SEEDER_SEGUIMIENTO_URL_BASE` o, si falta, de `CLIENTE_LIVIANO_BASE_URL` más `/seguimiento`, igual que el de Logística.
 
 ### El proxy
 
