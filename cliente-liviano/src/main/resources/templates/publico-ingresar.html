@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--/* Ingresar (PUB1-06): deriva de A12 de la guía «Huerta y galpón» (Confirmar recepción,
+<!--/* Ingresar (PUB1-06): deriva de A12 de la guía "Huerta y galpón" (Confirmar recepción,
        docs/interfaz/guia/partes/50-pantallas.html#confirmar). La columna del formulario: el título y
        la bajada, los avisos de cada estado, los campos del catálogo y una sola acción llena
        (Ingresar); debajo, las cuentas de ejemplo de la maqueta en una lámina punteada, porque no son
@@ -101,7 +101,8 @@
         </div>
         <a href="/publico-recuperar" th:href="@{/publico-recuperar}">¿Olvidaste tu contraseña?</a>
       </div>
-      <div class="racimo">
+      <!--/* Las dos entradas y las dos preguntas, centradas en la columna (pulido del 2026-12-12). */-->
+      <div class="racimo" data-alinea="centro">
         <button class="boton" data-tono="principal" type="submit"
                 th:aria-busy="${lento} ? 'true' : null"
                 th:text="${lento} ? 'Ingresando…' : 'Ingresar'">Ingresar</button>
@@ -109,7 +110,7 @@
                 formnovalidate>Continuar con Google</button>
       </div>
       <p th:if="${lento}" class="solo-lectores" role="status">Ingresando…</p>
-      <div class="pila" data-espacio="1">
+      <div class="pila" data-espacio="1" data-parte="otras-entradas">
         <p>¿Primera vez? <a href="/publico-registro" th:href="@{/publico-registro}">Crear una cuenta</a></p>
         <p>¿Te crearon una cuenta? <a href="/publico-activar-pedir"
            th:href="@{/publico-activar-pedir}">Activala</a></p>

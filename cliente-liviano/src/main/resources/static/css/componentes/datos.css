@@ -2,7 +2,7 @@
    recibió, cuándo). Un `dl` con un `div` por dato: el rótulo (`dt`) a la izquierda, en la tinta
    suave, y el dato (`dd`) a la derecha, entre filetes finos. No se toca: no tiene estados. Fragmento:
    templates/componentes/datos.html. Se carga en la capa `bloques` desde app.css. Catálogo:
-   docs/interfaz/componentes.md. Como en la guía (15-pantallas.css, «Lista de datos»). */
+   docs/interfaz/componentes.md. Como en la guía (15-pantallas.css, "Lista de datos"). */
 
 .datos {
   margin: 0;

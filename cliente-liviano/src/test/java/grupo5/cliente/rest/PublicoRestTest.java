@@ -6,6 +6,7 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
+import grupo5.cliente.puertos.PublicoPuerto;
 import grupo5.cliente.vistas.PublicoCifra;
 import grupo5.cliente.vistas.PublicoEntregas;
 import java.time.Clock;
@@ -115,6 +116,17 @@ class PublicoRestTest {
     assertThat(adaptador.entregasConfirmadas().total()).isEqualTo(59);
     assertThat(adaptador.entregasConfirmadas().total()).isEqualTo(1);
     assertThat(adaptador.entregasConfirmadas().total()).isEqualTo(1);
+  }
+
+  /** Con el período del año, pide a Donaciones las del último año (periodo=ANIO). */
+  @Test
+  void conElPeriodoDelAnioPideLasDelUltimoAnio() {
+    servidor
+        .expect(requestTo(DONACIONES + "/api/donaciones/destacadas?periodo=ANIO&limite=50"))
+        .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
+
+    assertThat(adaptador.entregasConfirmadas(PublicoPuerto.ANIO).lista()).isEmpty();
+    servidor.verify();
   }
 
   /** La que vino sin foto no se muestra: tampoco se cuenta, ni hace creer que hay más viejas. */

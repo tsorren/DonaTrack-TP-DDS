@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--/* Mi perfil de quien dona, la empresa (DON-07): deriva de A12 de la guía «Huerta y galpón»
+<!--/* Mi perfil de quien dona, la empresa (DON-07): deriva de A12 de la guía "Huerta y galpón"
        (Confirmar recepción, docs/interfaz/guia/partes/50-pantallas.html#confirmar), como el de la
        organización (entidad-perfil). Un formulario por sección, en pestañas (Cómo te ven, Datos de
        la cuenta y Avisos), cada uno en la columna del formulario, con el título y el aviso de
@@ -52,9 +52,9 @@
     </div>
 
     <th:block th:if="${guardado == 'oculto'}"><div
-        th:replace="~{donante-perfil :: aviso(|Listo. Las organizaciones ya no ven tu nombre: ven «${anonimo}».|)}"></div></th:block>
+        th:replace="~{donante-perfil :: aviso(|Listo. Las organizaciones ya no ven tu nombre: ven &quot;${anonimo}&quot;.|)}"></div></th:block>
     <th:block th:if="${guardado == 'visible'}"><div
-        th:replace="~{donante-perfil :: aviso(|Listo. Las organizaciones ven tu nombre: «${nombre}».|)}"></div></th:block>
+        th:replace="~{donante-perfil :: aviso(|Listo. Las organizaciones ven tu nombre: &quot;${nombre}&quot;.|)}"></div></th:block>
     <th:block th:if="${seccion == 'datos'}"><div
         th:replace="~{donante-perfil :: aviso('Listo. Guardamos los datos de tu cuenta.')}"></div></th:block>
     <th:block th:if="${seccion == 'avisos'}"><div
@@ -130,7 +130,7 @@
           <div class="pila" data-espacio="1">
             <h2 id="datos-titulo">Datos de tu cuenta</h2>
             <p class="texto-chico" data-tono="suave">Todos los datos son obligatorios, salvo los que
-              dicen «opcional».</p>
+              dicen "opcional".</p>
           </div>
           <div class="campo">
             <label for="razon-social">Razón social</label>

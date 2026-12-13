@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--/* Misiones e insignias de la persona que dona (RF-07), según su ficha de la guía «Huerta y galpón»
+<!--/* Misiones e insignias de la persona que dona (RF-07), según su ficha de la guía "Huerta y galpón"
        (docs/interfaz/flujos/guia-don-misiones.md, DA-08), que hereda los datos, los estados y los
        textos de la anterior (raices-misiones.md). Solo para la cuenta de la persona (?cuenta=persona,
        en la sesión); la empresa ve "Sin permiso". Arriba, la categoría y la fecha del dato; después, la
@@ -116,9 +116,10 @@
            th:data-elegido="${elegido != null} ? ${elegido.clave} : null">
     <header class="pila" data-espacio="1">
       <h2 id="huerta-titulo">Tu huerta</h2>
-      <p th:text="|${conPlanta} de 8 macetas con planta. Cada misión completa hace crecer una; la que tiene un signo de pregunta todavía espera. Elegí una para ver cómo la conseguiste o qué le falta.|">3
-        de 8 macetas con planta. Cada misión completa hace crecer una; la que tiene un signo de pregunta
-        todavía espera. Elegí una para ver cómo la conseguiste o qué le falta.</p>
+      <p th:text="|${conPlanta} de 8 macetas con planta. Cada misión completa hace crecer una; la maceta con rayas está creciendo o espera su turno, y la que tiene un signo de pregunta viene más adelante. Elegí una para ver cómo la conseguiste o qué le falta.|">3
+        de 8 macetas con planta. Cada misión completa hace crecer una; la maceta con rayas está creciendo o
+        espera su turno, y la que tiene un signo de pregunta viene más adelante. Elegí una para ver cómo la
+        conseguiste o qué le falta.</p>
     </header>
 
     <!--/* La única lámina protagonista de la pantalla (P07). */-->
@@ -131,8 +132,9 @@
           <th:block th:each="k : ${pintura}"
                     th:with="l=${lugares.^[clave == #root.k]},
                              m=${l.tipo == 'mision' ? misiones.^[nombre == #root.l.titulo] : null},
-                             tiene=${l.tipo == 'bienvenida' or (l.tipo == 'final' and cuantas == 6) or (m != null and m.estado == 'completa')}">
-            <img th:src="${tiene} ? @{/img/ilustraciones/huerta/{k}.svg(k=${k})} : @{/img/ilustraciones/huerta/{k}-maceta.svg(k=${k})}"
+                             tiene=${l.tipo == 'bienvenida' or (l.tipo == 'final' and cuantas == 6) or (m != null and m.estado == 'completa')},
+                             vacia=${m != null and (m.estado == 'curso' or m.estado == 'espera')} ? 'rayas' : 'maceta'">
+            <img th:src="${tiene} ? @{/img/ilustraciones/huerta/{k}.svg(k=${k})} : @{/img/ilustraciones/huerta/{k}-{v}.svg(k=${k},v=${vacia})}"
                  src="/img/ilustraciones/huerta/piso-der.svg" alt="" th:data-lugar="${k}"
                  th:data-elegido="${elegido != null and elegido.clave == k} ? 'si' : null">
           </th:block>
@@ -144,7 +146,7 @@
                centrado en ella; en el celular, una columna de lugares debajo del dibujo, cada uno con
                su planta o su maceta, su nombre y, debajo, su estado en palabras con el sello del
                catálogo (las cerradas, sin sello: DA-08-misiones). El nombre del enlace: la misión y
-               cómo está («Gran Aporte, en curso»). */-->
+               cómo está ("Gran Aporte, en curso"). */-->
         <ol id="huerta-lugares" class="pila" data-espacio="1" role="list" aria-label="Las macetas de tu huerta">
           <li th:each="l : ${lugares}" th:data-lugar="${l.clave}"
               th:with="m=${l.tipo == 'mision' ? misiones.^[nombre == #root.l.titulo] : null},
@@ -158,7 +160,8 @@
                                 : @{/donante-misiones(lugar=${l.clave})} + '#huerta'"
                href="#" th:aria-label="|${nombre}, ${como}|"
                th:aria-current="${elegido != null and elegido.clave == l.clave} ? 'true' : null">
-              <img th:src="${tiene} ? @{/img/ilustraciones/huerta/{k}.svg(k=${l.clave})} : @{/img/ilustraciones/huerta/{k}-maceta.svg(k=${l.clave})}"
+              <img th:src="${tiene} ? @{/img/ilustraciones/huerta/{k}.svg(k=${l.clave})}
+                                   : @{/img/ilustraciones/huerta/{k}-{v}.svg(k=${l.clave},v=${como == 'más adelante' ? 'maceta' : 'rayas'})}"
                    src="/img/ilustraciones/huerta/estante-izq.svg" alt="">
               <b th:text="${nombre}">Racha Inicial</b>
               <span th:if="${como != 'más adelante'}" class="estado"
@@ -196,7 +199,7 @@
         <p th:if="${actual != null and actual.siguiente != null}"
            th:text="|Las misiones avanzan de a una, en orden. Al completar las ${#lists.size(misiones.?[categoria == #root.actual.nombre])}, pasás a ${actual.siguiente}.|">Las
           misiones avanzan de a una, en orden. Al completar las 2, pasás a Transformador.</p>
-        <p>Elegí una planta para ver cómo la conseguiste, o una maceta con signo de pregunta para ver qué le
+        <p>Elegí una planta para ver cómo la conseguiste, o una maceta para ver qué le
           falta.</p>
       </th:block>
 
@@ -257,8 +260,8 @@
         </th:block>
         <p th:if="${m != null and m.estado == 'cerrada' and !oculta}"
            th:text="|Para que salga la planta: ${#strings.toLowerCase(m.pide)}.|">Para que salga la planta: …</p>
-        <p th:if="${oculta}" th:text="|Su misión se ve cuando completes las de ${c.anterior}.|">Su misión se ve
-          cuando completes las de Sostenedor.</p>
+        <p th:if="${oculta}" th:text="|Para conseguir esta planta, hay que primero pasar a ser nivel ${m.categoria}.|">Para
+          conseguir esta planta, hay que primero pasar a ser nivel Transformador.</p>
         <p th:if="${l.tipo == 'final'}"
            th:text="|La planta colgante sale cuando completes las 6 misiones. Llevás ${cuantas}.|">La planta
           colgante sale cuando completes las 6 misiones. Llevás 2.</p>

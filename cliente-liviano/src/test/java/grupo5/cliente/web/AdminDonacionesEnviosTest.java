@@ -150,7 +150,8 @@ class AdminDonacionesEnviosTest {
     when(operacion.donaciones(any(), any())).thenAnswer(i -> pagina2(i.getArgument(0)));
     mvc.perform(get("/admin-donaciones?estado=deposito&pagina=2"))
         .andExpect(status().isOk())
-        .andExpect(content().string(containsString("<table class=\"tabla\">")))
+        .andExpect(
+            content().string(containsString("<table class=\"tabla\" data-movil=\"plegable\">")))
         .andExpect(
             content()
                 .string(containsString("href=\"/admin-donaciones-detalle?donacion=" + ID + "\"")))
@@ -161,7 +162,7 @@ class AdminDonacionesEnviosTest {
     verify(operacion, never()).donacion(any(), any());
   }
 
-  // ADM1-08: sin la ficha, ?donacion= (un enlace como «La cubría» de Decididas o la ficha de
+  // ADM1-08: sin la ficha, ?donacion= (un enlace como "La cubría" de Decididas o la ficha de
   // Donantes, que conserva el donante) muestra ahí mismo el detalle de esa donación, sin
   // redirigir (ningún enlace del sitio responde con una redirección); avisa si no existe
   @Test

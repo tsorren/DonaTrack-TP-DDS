@@ -101,10 +101,6 @@ public record AdminDonacionesVista(
   }
 
   /** Las opciones de la pastilla Vence. */
-  public static List<Opcion> vencimientos() {
-    return List.of(new Opcion("", "Cuando sea"), new Opcion("pronto", "En los próximos 7 días"));
-  }
-
   /** Las opciones de la pastilla Ordenar: los criterios de la fuente. */
   public List<Opcion> ordenes() {
     return criterios.stream().map(c -> new Opcion(c.valor(), c.texto())).toList();

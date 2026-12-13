@@ -1,13 +1,19 @@
 package grupo5.cliente.vistas;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -23,6 +29,13 @@ import java.util.stream.Stream;
  * "Sacar los filtros" (null, sin el enlace; solo se ve si hay algo buscado o elegido); {@code
  * indicador}, el aviso mientras HTMX trae la lista, para las fuentes que pueden tardar más de 300
  * ms (RNF-UI-06; null, sin aviso).
+ *
+ * <p>Cómo se ve (decisión de la diseñadora del 2026-12-12, "A, pero con los filtros más útiles y
+ * con el más filtros de B"): la búsqueda sola en su renglón; debajo, una sola línea con los
+ * desplegables de {@code aLaVista} (los parámetros que más se usan para encontrar algo; por defecto
+ * {@code estado} y {@code categoria}) como pastillas con menú, las casillas como botones que se
+ * prenden de un toque y "Más filtros", el panel con el resto: la fecha, quién, los demás
+ * desplegables y el orden.
  */
 public record Listado(
     String id,
@@ -38,7 +51,8 @@ public record Listado(
     Eleccion orden,
     List<Oculto> ocultos,
     String sacar,
-    Indicador indicador) {
+    Indicador indicador,
+    List<String> aLaVista) {
 
   /** El valor de {@code orden} para "Más antiguas primero"; '' es "Más recientes primero". */
   public static final String ANTIGUAS = "antiguas";
@@ -54,10 +68,19 @@ public record Listado(
       List.of(
           new Opcion("", "Más recientes primero"), new Opcion(ANTIGUAS, "Más antiguas primero"));
 
+  /** Los desplegables que van a la vista si la pantalla no dice otra cosa. */
+  public static final List<String> A_LA_VISTA_DE_SIEMPRE = List.of("estado", "categoria");
+
+  private static final DateTimeFormatter DIA_Y_MES =
+      DateTimeFormatter.ofPattern("d 'de' MMMM", Locale.forLanguageTag("es-AR"));
+  private static final DateTimeFormatter DIA_MES_Y_ANIO =
+      DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", Locale.forLanguageTag("es-AR"));
+
   public Listado {
     otras = List.copyOf(otras);
     casillas = List.copyOf(casillas);
     ocultos = List.copyOf(ocultos);
+    aLaVista = aLaVista == null ? A_LA_VISTA_DE_SIEMPRE : List.copyOf(aLaVista);
   }
 
   /** Una barra nueva para la lista de {@code ruta}, sin campos. */
@@ -67,8 +90,8 @@ public record Listado(
 
   /**
    * Cuántos filtros quedaron elegidos (la fecha cuenta una vez; la búsqueda no, porque se ve
-   * siempre; el orden, si no es el de partida): lo dice el botón que abre los filtros en el
-   * celular.
+   * siempre; el orden, si no es el de partida; Agrupar no, porque no filtra): si hay algo de esto,
+   * va "Sacar los filtros".
    */
   public int elegidos() {
     int n = fecha != null && fecha.elegida() ? 1 : 0;
@@ -105,7 +128,8 @@ public record Listado(
         orden,
         ocultos,
         sacar,
-        indicador);
+        indicador,
+        aLaVista);
   }
 
   /**
@@ -135,7 +159,8 @@ public record Listado(
         orden,
         ocultos,
         sacar,
-        indicador);
+        indicador,
+        aLaVista);
   }
 
   private static List<Opcion> deLaPlantilla(List<? extends Map<String, ?>> opciones) {
@@ -153,31 +178,134 @@ public record Listado(
   }
 
   /**
-   * Si en el celular los campos se pliegan debajo de un botón: solo con dos o más campos además de
-   * la búsqueda. Con uno solo (Período, Categoría) o ninguno, quedan a la vista.
+   * Si la barra es chica (solo la búsqueda, o la búsqueda y un campo): solo esa queda fija mientras
+   * se recorre su lista (decisión del usuario del 2026-12-11, que acota R11-33).
    */
-  public boolean conPliegue() {
-    return campos() >= 2;
+  public boolean chica() {
+    return campos() < 2;
+  }
+
+  /** Los desplegables que van en la línea, como pastillas con menú, en el orden de siempre. */
+  public List<Eleccion> principales() {
+    return elecciones().stream().filter(e -> aLaVista.contains(e.nombre())).toList();
+  }
+
+  /** Los desplegables que filtran y van al panel "Más filtros". */
+  public List<Eleccion> filtrosDelPanel() {
+    return elecciones().stream()
+        .filter(e -> !aLaVista.contains(e.nombre()) && e != orden && e.filtra())
+        .toList();
+  }
+
+  /** Lo del panel que cambia cómo se ve la lista: el orden y Agrupar. */
+  public List<Eleccion> vistaDelPanel() {
+    return elecciones().stream()
+        .filter(e -> !aLaVista.contains(e.nombre()) && (e == orden || !e.filtra()))
+        .toList();
+  }
+
+  /** Cuántas secciones tiene el panel (la fecha, quién y cada desplegable). */
+  public int seccionesDelPanel() {
+    return (fecha != null ? 1 : 0)
+        + (quien != null ? 1 : 0)
+        + filtrosDelPanel().size()
+        + vistaDelPanel().size();
+  }
+
+  /** Si va "Más filtros": hay algo que no entra en la línea. */
+  public boolean conPanel() {
+    return seccionesDelPanel() > 0;
   }
 
   /**
-   * El texto del botón que pliega los campos: «Filtros», «Orden» o «Filtros y orden», según lo que
-   * la barra tenga (Agrupar cuenta como orden: cambia cómo se ve la lista, no qué entra).
+   * Cuántas cosas del panel no están como al principio (la fecha cuenta una vez; también el orden y
+   * Agrupar): lo dice "Más filtros" y es lo que saca "Limpiar".
    */
-  public String rotuloDelPliegue() {
-    boolean filtros =
-        fecha != null
-            || quien != null
-            || !casillas.isEmpty()
-            || elecciones().stream().anyMatch(e -> e != orden && e.filtra());
-    boolean ordena = orden != null || otras.stream().anyMatch(e -> !e.filtra());
-    if (filtros && ordena) {
-      return "Filtros y orden";
-    }
-    return ordena ? "Orden" : "Filtros";
+  public int elegidosEnElPanel() {
+    int n = fecha != null && fecha.elegida() ? 1 : 0;
+    n += quien != null && !quien.valor().isEmpty() ? 1 : 0;
+    n +=
+        (int)
+            Stream.concat(filtrosDelPanel().stream(), vistaDelPanel().stream())
+                .filter(Eleccion::elegida)
+                .count();
+    return n;
   }
 
-  /** Si la barra es solo una búsqueda: el botón dice «Buscar» y el enlace, «Borrar la búsqueda». */
+  /**
+   * La dirección de la lista tal como está, sin los parámetros {@code nombres}: lo que hacen
+   * "Sacar" en el menú de una pastilla y "Limpiar" en el panel, sin JavaScript.
+   */
+  public String sin(String... nombres) {
+    Set<String> fuera = Set.of(nombres);
+    return direccion(aplicados().stream().filter(p -> !fuera.contains(p.nombre())).toList());
+  }
+
+  /** La dirección con la casilla {@code c} dada vuelta: el botón de sí o no que se prende. */
+  public String alternar(Casilla c) {
+    if (c.prendida()) {
+      return sin(c.nombre());
+    }
+    List<Oculto> con = new ArrayList<>(aplicados());
+    con.add(new Oculto(c.nombre(), c.valor()));
+    return direccion(con);
+  }
+
+  /** La dirección sin nada de lo del panel ("Limpiar"): la búsqueda y la línea quedan. */
+  public String sinElPanel() {
+    List<String> nombres = new ArrayList<>();
+    if (fecha != null) {
+      nombres.add("desde");
+      nombres.add("hasta");
+    }
+    if (quien != null) {
+      nombres.add(quien.nombre());
+    }
+    Stream.concat(filtrosDelPanel().stream(), vistaDelPanel().stream())
+        .forEach(e -> nombres.add(e.nombre()));
+    return sin(nombres.toArray(String[]::new));
+  }
+
+  /** Lo aplicado, como parámetros, en el orden de la barra (lo vacío no va). */
+  private List<Oculto> aplicados() {
+    List<Oculto> lista = new ArrayList<>(ocultos);
+    if (buscar != null && !buscar.valor().isEmpty()) {
+      lista.add(new Oculto(buscar.nombre(), buscar.valor()));
+    }
+    if (fecha != null && fecha.desde() != null) {
+      lista.add(new Oculto("desde", fecha.desde().toString()));
+    }
+    if (fecha != null && fecha.hasta() != null) {
+      lista.add(new Oculto("hasta", fecha.hasta().toString()));
+    }
+    if (quien != null && !quien.valor().isEmpty()) {
+      lista.add(new Oculto(quien.nombre(), quien.valor()));
+    }
+    elecciones().stream()
+        .filter(Eleccion::elegida)
+        .forEach(e -> lista.add(new Oculto(e.nombre(), e.elegido())));
+    casillas.stream()
+        .filter(Casilla::prendida)
+        .forEach(c -> lista.add(new Oculto(c.nombre(), c.valor())));
+    return lista;
+  }
+
+  private String direccion(List<Oculto> parametros) {
+    if (parametros.isEmpty()) {
+      return ruta;
+    }
+    return ruta
+        + "?"
+        + parametros.stream()
+            .map(p -> codificar(p.nombre()) + "=" + codificar(p.valor()))
+            .collect(Collectors.joining("&"));
+  }
+
+  private static String codificar(String texto) {
+    return URLEncoder.encode(texto, StandardCharsets.UTF_8);
+  }
+
+  /** Si la barra es solo una búsqueda: el botón dice "Buscar" y el enlace, "Borrar la búsqueda". */
   public boolean soloBusqueda() {
     return buscar != null && campos() == 0;
   }
@@ -297,6 +425,28 @@ public record Listado(
     public boolean elegida() {
       return desde != null || hasta != null;
     }
+
+    /**
+     * Lo elegido en palabras, para el renglón del panel: "Del 1 al 15 de octubre", "Desde el 1 de
+     * octubre", "Hasta el 15 de octubre"; sin nada, "Cualquier fecha". El año va si no es el mismo
+     * en los dos días.
+     */
+    public String texto() {
+      if (desde != null && hasta != null) {
+        if (desde.getYear() != hasta.getYear()) {
+          return "Del " + DIA_MES_Y_ANIO.format(desde) + " al " + DIA_MES_Y_ANIO.format(hasta);
+        }
+        String inicio =
+            desde.getMonth() == hasta.getMonth()
+                ? String.valueOf(desde.getDayOfMonth())
+                : DIA_Y_MES.format(desde);
+        return "Del " + inicio + " al " + DIA_Y_MES.format(hasta);
+      }
+      if (desde != null) {
+        return "Desde el " + DIA_Y_MES.format(desde);
+      }
+      return hasta != null ? "Hasta el " + DIA_Y_MES.format(hasta) : "Cualquier fecha";
+    }
   }
 
   /**
@@ -340,6 +490,23 @@ public record Listado(
           && Stream.concat(opciones.stream(), grupos.stream().flatMap(g -> g.opciones().stream()))
               .anyMatch(o -> o.valor().equals(elegido));
     }
+
+    /** El texto de la opción elegida, o el de la primera si no hay nada elegido. */
+    public String textoElegido() {
+      return Stream.concat(opciones.stream(), grupos.stream().flatMap(g -> g.opciones().stream()))
+          .filter(o -> o.valor().equals(elegida() ? elegido : ""))
+          .map(Opcion::texto)
+          .findFirst()
+          .orElse(rotulo);
+    }
+
+    /**
+     * Lo que dice la pastilla cerrada: la opción elegida ("Ropa") o, sin nada elegido, el nombre
+     * del filtro ("Categoría").
+     */
+    public String pastilla() {
+      return elegida() ? textoElegido() : rotulo;
+    }
   }
 
   /** Una opción de un desplegable: su valor en la dirección y su texto. */
@@ -352,8 +519,16 @@ public record Listado(
     }
   }
 
-  /** Un filtro de sí o no ("Ya doné"): su parámetro, su valor, su rótulo y si está prendido. */
-  public record Casilla(String nombre, String valor, String rotulo, boolean prendida) {}
+  /**
+   * Un filtro de sí o no ("Ya doné"): su parámetro, su valor, su rótulo, si está prendido y su tono
+   * ({@code "emergencia"}: con el ícono de alerta y en los colores del problema; null, el de
+   * siempre).
+   */
+  public record Casilla(String nombre, String valor, String rotulo, boolean prendida, String tono) {
+    public Casilla(String nombre, String valor, String rotulo, boolean prendida) {
+      this(nombre, valor, rotulo, prendida, null);
+    }
+  }
 
   /** Un parámetro que la lista conserva sin mostrarlo. */
   public record Oculto(String nombre, String valor) {}
@@ -377,6 +552,7 @@ public record Listado(
     private final List<Oculto> ocultos = new ArrayList<>();
     private String sacar;
     private Indicador indicador;
+    private List<String> aLaVista = A_LA_VISTA_DE_SIEMPRE;
 
     private Armado(String id, String ruta, String rotulo) {
       this.id = Objects.requireNonNull(id);
@@ -421,6 +597,22 @@ public record Listado(
       return this;
     }
 
+    /** Un filtro de sí o no de emergencia: con el ícono de alerta y en los colores del problema. */
+    public Armado casillaDeEmergencia(
+        String nombre, String valor, String rotulo, boolean prendida) {
+      casillas.add(new Casilla(nombre, valor, rotulo, prendida, "emergencia"));
+      return this;
+    }
+
+    /**
+     * Los desplegables que van en la línea, por su parámetro (los 2 o 3 que más se usan para
+     * encontrar algo en la pantalla). Sin llamarlo, {@code estado} y {@code categoria}.
+     */
+    public Armado aLaVista(String... nombres) {
+      this.aLaVista = Arrays.asList(nombres);
+      return this;
+    }
+
     public Armado orden(String elegido, List<Opcion> opciones) {
       this.orden = new Eleccion("orden", "Ordenar", elegido, opciones);
       return this;
@@ -449,7 +641,7 @@ public record Listado(
     public Listado listo() {
       return new Listado(
           id, ruta, rotulo, buscar, fecha, estado, categoria, quien, otras, casillas, orden,
-          ocultos, sacar, indicador);
+          ocultos, sacar, indicador, aLaVista);
     }
   }
 }

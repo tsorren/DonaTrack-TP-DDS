@@ -126,9 +126,9 @@ class AdminActividadDeEjemplo implements AdminActividadPuerto {
               .toList();
       if (coinciden.isEmpty()) {
         avisos.add(
-            "Ninguna cuenta de administración coincide con «"
+            "Ninguna cuenta de administración coincide con \""
                 + consulta.buscar()
-                + "». Te mostramos la actividad de todos.");
+                + "\". Te mostramos la actividad de todos.");
       } else {
         todas = todas.stream().filter(e -> coinciden.contains(e.autor())).toList();
       }

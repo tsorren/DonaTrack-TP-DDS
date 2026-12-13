@@ -1,59 +1,94 @@
 // Las abejas de la portada: las del hero, entre las tres láminas, y las de "Cómo funciona", que van
 // de maceta en maceta por los cuatro pasos.
-// - Hero (opción B de la prueba de abejas, elegida el 2026-11-09): cada abeja recorre un ciclo cerrado
-//   entre las tres láminas. Pasa por delante de las láminas en los tramos que el diseño dibuja llenos
-//   y por detrás en los punteados. Recorridos: docs/interfaz/identidad/fuentes/DonaTrack_Abeja1, 2 y 3.svg (línea media de cada
-//   tramo lleno, encadenada con los punteados, suavizada, remuestreada cada 2 unidades y llevada al
-//   encuadre de Abeja1: x de 4 a 254, y de 2 a 152, el de las láminas en componentes/huerta.css).
-//   Formato: `d` son las diferencias en décimas de unidad, de a pares x y; `adelante` son los rangos de
-//   puntos que van delante de las láminas.
+// - Hero (recorridos de la diseñadora del 2026-12-12: path-map.svg, con las tres láminas dibujadas, y
+//   path1, 2 y 3.svg con el rótulo de cada tramo): cada abeja da una vuelta cerrada y simple entre las
+//   tres láminas, sin rulos chicos. Cada recorrido es la línea media de los tramos rellenos del dibujo
+//   (trazos expandidos de unas 3 unidades), encadenada con las líneas finas, suavizada en las uniones,
+//   llevada al encuadre de las láminas (x de 4 a 254, y de 2 a 152, el de componentes/huerta.css; la
+//   lámina del medio del mapa, 187,61 × 234,54 en x 228,92 y 104,16, cae justo sobre la del hero) y
+//   remuestreada cada 2 unidades.
+//   Formato: RUTAS tiene un ciclo por abeja, en tramos; cada tramo dice su `capa` y en `d` trae los
+//   puntos en décimas de unidad, de a pares x y: el primero del ciclo es absoluto y los demás son
+//   diferencias con el anterior.
+// - Capas por lámina (data-capa, componentes/huerta.css): las láminas de los costados van en la capa
+//   1 y la del medio en la 3. Una abeja "debajo" (capa 0) pasa por detrás de las tres; "entre" (2), por
+//   delante de las de los costados y por detrás de la del medio; "encima" (4), por delante de todas.
+//   Verde (path1): "entre" en el tramo relleno y "debajo" en la línea fina. Turquesa (path2): "encima"
+//   en los dos rellenos y "debajo" en las dos líneas. Rosa (path3): "entre" toda la vuelta. Cada cambio
+//   de capa cae fuera de las láminas que hay entre una capa y la otra, con al menos 11 unidades de
+//   aire desde el centro de la abeja (más que media diagonal de su caja): la abeja nunca aparece ni
+//   desaparece sobre una lámina, la tapa el borde. Los seis cambios del dibujo quedaban algo cerca de
+//   alguna lámina y se corrieron de 2 a 8 unidades por el recorrido.
 // - Cómo funciona ([data-abejas-camino]): las abejas pasean sobre la copa del árbol del final de la
-//   sección con un vuelo como el del hero (vaivenes y algún rulo), más lento, cada una con su
-//   recorrido. La trayectoria se calcula con la posición real del árbol, así sirve en fila (pantalla
-//   ancha) y en columna.
+//   sección con un vaivén suave, más lento que el del hero, cada una con su recorrido. La trayectoria
+//   se calcula con la posición real del árbol, así sirve en fila (pantalla ancha) y en columna.
 // - Las del hero giran siguiendo el recorrido (docs/interfaz/identidad/fuentes/DonaTrack_Flight
 //   logic.svg): la cabeza apunta hacia donde vuelan, en cualquier ángulo, y las alas quedan siempre
-//   arriba (hacia la izquierda, el perfil se espeja de arriba abajo). En los tramos casi verticales
-//   se ve la abeja desde arriba con las alas abiertas (la pose "giro"), que tapa el cambio de lado.
+//   arriba (hacia la izquierda, el perfil se espeja de arriba abajo). En los tramos casi verticales se
+//   ve la abeja desde arriba con las alas abiertas (la pose "giro"), que tapa el cambio de lado. La
+//   vista que corresponde cambia con histéresis (entra pasados GIRO_ENTRA grados y sale debajo de
+//   GIRO_SALE) y el paso de una a la otra es un rolido falso en 3D de ROLIDO_S (pedido de la diseñadora,
+//   2026-12-12: que la de arriba no aparezca de golpe, sin fundidos): la que sale se aplasta hasta
+//   quedar de canto y la que entra se abre desde el canto, nunca las dos a la vez. Un morph de los
+//   trazos no sirve: las dos vistas son dibujos distintos (otras piezas, otros contornos compuestos,
+//   un ojo contra dos). En las vueltas muy cerradas el rolido se da vuelta a mitad de camino.
 //   Las de "Cómo funciona" se dan vuelta de lado a lado y se inclinan poco, como antes.
-// - El cuerpo se inclina según la concavidad del recorrido (abeja-partes.svg): la pose de "arriba"
-//   cuando la curva se abre hacia arriba, la de "abajo" cuando se cierra, con un paso suave.
-// - Fundido (R11-36): al pasar por detrás de una maceta (y al volver a salir) la abeja se desvanece
-//   hasta ser transparente justo donde cambia de capa, así nunca desaparece de golpe.
+// - El cuerpo se inclina según la concavidad del recorrido (abeja-partes.svg): es un solo cuerpo, el de
+//   "arriba", que gira unos 13° hasta la pose de "abajo" cuando la curva se cierra, con un paso suave.
+// - Sin fundidos (2026-12-12): la abeja se ve siempre entera; al cambiar de capa no se desvanece, la
+//   tarjeta la tapa o la deja ver.
 // - Mejora progresiva: sin JavaScript, con "reducir movimiento" o con la pausa, las abejas quedan
-//   quietas (las del hero, donde las pone la hoja de estilos, delante de las macetas; las del camino
-//   no se muestran).
+//   quietas (las del hero, donde las pone la hoja de estilos, sobre su recorrido y fuera de las
+//   láminas; las del camino no se muestran).
 // - Se ejecuta una sola vez: la portada lo carga dentro del main, que HTMX puede traer de nuevo.
 (() => {
   if (window.raicesAbejas) {
     return;
   }
   window.raicesAbejas = true;
+  /* Verde (path1), turquesa (path2) y rosa (path3), en el orden de las abejas del hero. */
   const RUTAS = [
-    { d: "815 736 -14 -15 -17 -10 -20 -4 -19 -7 -17 -9 -18 -9 -18 -9 -19 -8 -18 -7 -19 -7 -19 -6 -19 -5 -20 -5 -19 -4 -20 -3 -20 -3 -20 -1 -20 -1 -20 1 -20 1 -20 2 -20 4 -19 5 -19 5 -19 7 -19 7 -18 9 -17 10 -16 12 -16 12 -15 13 -14 14 -14 15 -13 15 -12 16 -11 17 -11 17 -10 17 -9 18 -8 18 -7 19 -7 19 -6 19 -5 19 -4 20 -3 19 -3 20 -2 20 0 20 0 20 0 20 2 20 2 20 4 20 4 19 5 20 5 19 7 19 7 19 8 18 9 18 10 17 10 17 11 17 13 16 13 15 14 14 16 13 16 11 18 10 18 8 18 7 19 6 20 6 19 4 20 3 20 3 20 1 20 1 20 0 20 -1 20 -1 20 -2 20 -3 19 -3 20 -3 19 -5 20 -4 19 -6 19 -5 20 -6 19 -6 18 -7 19 -7 19 -8 18 -7 19 -8 18 -8 18 -8 18 -9 18 -9 18 -8 18 -9 18 -9 18 -9 18 -9 18 -9 18 -8 19 -6 18 -9 16 -12 17 -10 18 -10 17 -10 18 -10 17 -10 17 -10 17 -10 17 -11 17 -10 17 -11 17 -10 17 -11 17 -11 17 -11 16 -11 17 -12 16 -11 16 -12 16 -12 16 -12 16 -13 15 -13 15 -13 15 -13 14 -14 14 -15 13 -15 13 -15 11 -17 11 -17 9 -18 6 -19 5 -19 4 -20 3 -19 2 -20 1 -20 1 -20 0 -20 0 -20 1 -20 0 -20 0 -20 0 -20 0 -20 0 -20 0 -20 1 -20 0 -20 0 -20 0 -20 0 -20 0 -20 0 -20 0 -20 0 -20 0 -20 0 -21 1 -19 3 -20 5 -20 7 -18 8 -18 11 -17 12 -16 14 -14 18 -9 18 -9 13 -14 14 -15 17 -10 19 -8 18 -7 19 -6 20 -5 19 -5 20 -4 20 -3 20 -2 20 0 20 1 19 3 20 5 18 8 17 10 17 11 14 14 14 14 13 16 12 16 10 17 11 17 9 18 5 19 1 20 0 20 9 17 9 18 8 19 2 20 1 20 0 20 0 20 -2 20 -3 19 -4 20 -6 19 -8 18 -9 18 -10 18 -10 17 -11 16 -12 17 -13 15 -13 15 -14 14 -15 14 -16 12 -16 11 -18 10 -18 8 -19 7 -19 5 -20 4 -20 1 -20 -1 -19 -4 -20 -5 -18 -9 -17 -10 -16 -12 -14 -15 -12 -16 -9 -17 -7 -19 -4 -20 -1 -20 2 -20 3 -19 6 -19 7 -19 9 -18 11 -17 12 -16 13 -15 14 -14 15 -13 16 -12 17 -11 18 -10 17 -9 19 -8 18 -7 19 -7 20 -5 19 -5 20 -4 19 -4 20 -2 20 -3 20 -2 20 -2 20 -1 19 5 19 5 20 3 19 -6 20 -4 19 1 20 4 19 6 19 6 18 8 18 10 17 10 16 13 15 13 14 14 12 16 12 16 10 18 8 18 7 18 6 20 4 19 2 20 0 20 -2 20 -4 20 -5 19 -10 17 -11 17 -8 18 -14 14 -16 12 -17 11 -17 10 -18 9 -19 7 -18 7 -19 7 -19 6 -20 5 -19 5 -20 5 -19 4 -20 5 -19 4 -20 4 -19 4 -20 4 -20 3 -19 4 -20 4 -19 5 -20 4 -19 5 -20 5 -19 6 -19 5 -19 6 -19 6 -20 6 -19 6 -19 5 -19 6 -19 6 -20 5 -19 6 -19 5 -19 5 -20 5 -19 4 -20 5 -20 4 -19 3 -20 4 -20 3 -20 2 -19 2 -20 2 -20 2 -20 0 -20 1 -20 0 -20 -1 -20 -1 -20 -1 -20 -2 -20 -2 -20 -3 -20 -4 -19 -3 -20 -5 -19 -4 -20 -5 -19 -6 -19 -6 -19 -6 -19 -7 -18 -7 -19 -8 -18 -8 -19 -8 -18 -8 -18 -9 -18 -9 -17 -9 -18 -10 -17 -10 -17 -10 -17 -11 -15 -13 -14 -14", adelante: [[0, 110], [179, 303]] },
-    { d: "2382 1004 19 -2 18 -10 16 -12 17 -10 16 -12 13 -15 10 -17 6 -19 1 -20 -3 -20 -7 -18 -12 -16 -15 -14 -17 -9 -19 -7 -20 -5 -20 -2 -20 0 -19 3 -20 4 -19 6 -19 8 -17 9 -18 10 -16 11 -17 12 -16 12 -15 12 -15 13 -16 13 -14 14 -15 14 -13 14 -14 15 -13 15 -12 16 -13 16 -12 16 -12 16 -11 16 -12 16 -11 17 -11 17 -11 16 -12 17 -11 16 -12 16 -12 16 -12 16 -13 15 -14 15 -13 15 -14 14 -14 14 -14 15 -15 13 -14 14 -15 14 -15 13 -15 13 -16 12 -16 12 -17 11 -16 11 -18 10 -17 10 -19 8 -18 8 -19 6 -19 5 -20 5 -20 2 -20 2 -20 -1 -20 -2 -19 -3 -20 -5 -19 -6 -18 -8 -17 -10 -15 -14 -11 -17 -7 -18 -3 -20 0 -20 2 -20 5 -19 6 -19 7 -19 12 -17 10 -16 6 -19 11 -17 12 -17 11 -16 12 -16 12 -16 12 -16 13 -15 13 -15 13 -15 14 -15 14 -15 14 -14 15 -13 15 -13 15 -13 16 -12 16 -12 17 -11 17 -10 19 -6 20 -4 20 -3 17 -9 15 -13 15 -14 14 -14 7 -18 -3 -19 -13 -15 -18 -10 -19 -7 -19 -3 -20 -1 -20 0 -20 0 -20 0 -20 0 -20 0 -20 -1 -20 -1 -20 -1 -20 -2 -20 -2 -20 -3 -20 -3 -19 -3 -20 -4 -20 -3 -19 -5 -20 -4 -19 -5 -19 -5 -20 -6 -19 -5 -19 -7 -19 -6 -19 -7 -18 -7 -19 -7 -19 -7 -18 -8 -18 -8 -19 -8 -18 -9 -18 -9 -18 -9 -17 -9 -18 -9 -18 -10 -17 -10 -17 -10 -18 -10 -17 -10 -17 -11 -17 -10 -16 -11 -17 -12 -16 -12 -16 -12 -16 -12 -15 -13 -15 -14 -14 -14 -14 -14 -13 -15 -13 -16 -12 -16 -10 -16 -10 -18 -9 -18 -8 -18 -6 -19 -4 -20 -3 -20 0 -20 2 -20 5 -19 7 -19 10 -17 13 -15 15 -13 17 -11 18 -8 19 -6 20 -5 19 1 19 6 19 7 20 1 19 3 19 7 16 12 12 16 7 19 2 19 -6 19 -13 15 -19 6 -19 -4 -16 -12 -9 -17 -4 -20 1 -20 6 -19 14 -13 19 -8 19 0 19 8 16 11 18 7 20 4 19 5 14 15 12 16 11 17 13 15 13 14 13 16 12 15 14 15 13 15 14 14 15 14 14 14 15 14 15 13 15 13 15 13 16 12 16 13 15 12 16 12 16 12 16 12 17 12 16 11 16 12 17 11 17 11 16 11 17 11 17 11 16 11 17 11 17 11 17 10 17 11 17 10 17 11 17 10 18 10 17 11 17 10 17 10 17 11 17 10 17 10 17 11 17 10 17 11 17 12 16 11 17 11 16 12 16 11 17 12 16 11 16 12 17 11 17 11 16 11 17 11 17 10 18 10 17 10 18 10 18 9 18 8 18 8 19 7 19 7 19 6 19 6 19 4 20 4 20 3 20 2 20 0 20 0 20 -1 20 -2 20 0", adelante: [[0, 91], [114, 228]] },
-    { d: "811 303 -15 -13 -19 -3 -20 -1 -20 -5 -19 -5 -20 -3 -19 -2 -20 -2 -20 0 -20 1 -20 3 -20 3 -19 5 -19 6 -19 7 -18 8 -18 10 -17 10 -16 12 -16 12 -15 13 -15 14 -13 14 -14 15 -12 16 -12 16 -12 16 -11 17 -10 17 -10 17 -10 18 -9 17 -9 18 -7 19 -8 18 -7 19 -6 19 -5 19 -5 20 -4 19 -3 20 -2 20 -1 20 -1 20 1 20 1 20 3 20 5 19 6 19 8 18 10 18 12 16 13 15 13 15 11 17 12 16 18 6 20 -2 19 -2 20 0 20 -3 19 -6 18 -9 17 -11 14 -13 12 -16 9 -18 3 -20 -3 -20 -8 -18 -13 -15 -16 -12 -18 -8 -20 -3 -20 2 -19 6 -17 10 -15 13 -13 15 -11 17 -13 15 -13 15 -12 16 2 20 3 20 2 19 0 20 2 20 3 20 5 19 7 19 9 18 10 17 11 17 13 15 14 14 16 13 17 10 18 9 19 6 19 4 20 3 20 0 20 0 20 -3 20 -3 19 -6 19 -6 18 -8 18 -8 18 -9 17 -10 17 -11 17 -11 16 -12 16 -12 16 -12 16 -12 15 -13 16 -13 15 -12 16 -12 17 -10 15 -13 15 -14 16 -12 16 -12 16 -11 17 -11 17 -11 17 -10 17 -10 18 -10 17 -10 18 -9 18 -9 18 -9 18 -9 18 -8 18 -8 19 -7 18 -8 19 -7 19 -6 19 -7 19 -6 19 -6 19 -5 19 -5 20 -5 19 -4 20 -4 20 -4 19 -3 20 -3 20 -2 20 -2 20 -2 20 -1 20 -1 20 0 20 0 20 0 20 1 20 2 19 2 20 2 20 3 20 3 19 4 19 8 18 8 19 3 20 -1 20 1 19 6 20 5 18 7 19 7 19 7 18 9 18 9 17 9 17 11 16 12 16 12 15 14 14 14 13 14 13 16 12 16 12 16 11 17 10 17 9 18 8 18 8 18 7 19 6 19 4 20 4 19 2 20 1 20 0 20 -1 20 -3 20 -4 19 -6 20 -7 18 -12 16 -14 14 -16 12 -17 10 -18 9 -19 8 -19 6 -19 6 -19 3 -20 3 -20 1 -20 1 -20 -1 -20 -3 -20 -3 -19 -4 -19 -6 -19 -7 -18 -8 -18 -9 -17 -10 -15 3 -5 -14 -12 -16 -10 -17 -8 -19 -6 -19 -5 -19 -4 -20 -3 -19 -3 -20 -3 -20 -3 -20 -4 -19 -5 -20 -5 -19 -7 -18 -10 -18 -12 -16 -14 -14 -15 -13 -17 -10 -19 -8 -18 -7 -20 -5 -19 -3 -20 -3 -20 -2 -20 -1 -20 0 -20 0 -20 1 -20 0 -20 1 -20 1 -20 0 -20 1 -20 0 -20 -1 -20 -1 -20 -3 -19 -4 -19 -6 -18 -9 -17 -10 -16 -12 -16 -13 -15 -13 -14 -14 -13 -15 -13 -16 -11 -16 -12 -16 -10 -17 -10 -18 -9 -18 -8 -18 -8 -18 -8 -18 -7 -19 -7 -19 -6 -19 -7 -19 -6 -19 -6 -19 -6 -19 -7 -19 -6 -19 -6 -19 -7 -18 -7 -19 -8 -19 -8 -18 -9 -18 -9 -17 -10 -18 -11 -16 -12 -17 -13 -15 -12 -15 -13 -16", adelante: [[0, 124], [172, 231]] },
+    [
+      { capa: "entre", d: "1783 1337 17 10 18 8 18 8 20 5 19 5 20 4 20 2 19 2 20 1 20 0 20 -2 20 -3 20 -4 19 -6 18 -8 17 -10 16 -13 14 -14 13 -15 10 -17 8 -19 7 -19 4 -19 3 -20 1 -20 0 -20 -2 -20 -2 -20 -4 -19 -4 -20 -5 -19 -6 -19 -6 -19 -7 -19 -8 -19 -8 -18 -9 -18 -9 -17 -10 -18 -10 -17 -11 -17 -11 -16 -12 -17 -12 -16 -13 -15 -13 -15 -13 -15 -14 -14 -15 -14 -15 -13 -15 -13 -16 -12 -17 -11 -16 -11 -18 -10 -18 -9 -18 -8 -19 -6 -19 -6 -20 -4 -20 -3 -19 -2 -20 0 -20 0 -20 2 -20 2 -20 2 -20 3 -20 4 -19 3 -20 5 -19 4 -20 5 -19 6 -19 5 -19 6 -19 6 -19 6 -19 7 -19 7 -19 7 -19 7 -18 7 -19 7 -18 8 -19 8 -18 7 -18 8 -19 8 -18 9 -18 8 -18 8 -18 9 -18 9 -18 8 -18 9 -18 9 -18 9 -18 9 -18 10 -17 9 -18 9 -17 10 -18 10 -17 9 -18 10 -17 10 -18 10 -17 10 -18 9 -17 10 -18 9 -18 8 -19 7 -19 8 -18 6 -19 7 -19 6 -20 5 -19 5 -19 5 -20 4 -20 3 -20 3 -19 2 -20 2 -20 0 -20 -1 -20 -1 -20 -3 -20 -4 -19 -5 -19 -7 -18 -9 -17 -9 -17 -12 -15 -13 -14 -14 -13 -15 -11 -17 -10 -17 -9 -18 -8 -18 -6 -19 -6 -20 -4 -19 -4 -20 -2 -20 -2 -19 -2 -20 0 -20 -1 -20 1 -20 0 -20 2 -20 1 -20 2 -20 3 -20 2 -20 4 -20 4 -19 4 -20 5 -19 6 -19 6 -19 7 -19 8 -18 8 -19 9 -17 11 -18 10 -16 12 -17 13 -15 13 -15 15 -14 15 -13 16 -12 16 -11 17 -11 18 -9 18 -8 19 -8 19 -6 19 -6 19 -6 19 -6 19 -5 20 -5 19 -4 20 -3 20 -3 20 -2 20 0 20 1 19 3 20 6 18 8 16 11 15 14 12 16" },
+      { capa: "debajo", d: "10 17 8 19 6 19 4 19 5 20 4 19 4 20 4 19 5 20 5 19 5 20 6 19 6 19 6 19 6 19 6 19 7 19 7 18 8 19 8 18 8 19 8 18 9 18 9 18 9 17 10 18 10 17 11 17 11 17 11 16 12 16 12 16 13 15 14 15 14 14 15 13 16 13 17 11 17 9 19 8 19 6 19 4 20 3 20 3 20 1 20 1 20 0 20 0 20 0 20 0 20 1 20 1 20 2 19 3 20 4 19 5 19 7 19 7 18 9 17 11 15 12 15 14 14 14 12 16 12 16 10 17 10 18 9 18 7 18 7 19 5 19 6 20 5 19 5 19 8 20 10 18 12 16 14 14" },
+    ],
+    [
+      { capa: "encima", d: "1914 296 -12 -15 -14 -15 -16 -12 -17 -11 -18 -8 -20 -5 -19 -2 -20 1 -20 3 -19 6 -19 7 -18 10 -17 10 -16 11 -16 12 -15 13 -15 13 -15 14 -14 14 -14 15 -13 15 -13 15 -13 15 -13 15 -13 16 -13 15 -14 15 -13 14 -15 14 -14 13 -16 13 -15 13 -16 12 -17 11 -17 10 -17 10 -18 9 -18 9 -19 8 -19 7 -19 6 -19 5 -19 5 -20 3 -20 3 -20 2 -20 1 -20 1 -20 -1 -20 -1 -19 -2 -20 -3 -20 -3 -20 -5 -19 -5 -19 -5 -19 -6 -19 -7 -18 -8 -18 -10 -17 -11 -15 -12 -15 -13 -14 -14 -14 -15 -12 -16 -12 -16 -10 -17 -10 -18 -9 -17 -9 -19 -7 -18 -7 -19 -6 -19 -5 -19 -5 -20 -4 -19 -3 -20 -3 -20 -2 -20 -1 -20 0 -20 1 -20 3 -20 3 -19 6 -19 7 -19 10 -18 11 -16 14 -15 15 -13 16 -11 18 -9 19 -7 19 -5 20 -3 20 0 20 2 19 5 19 7 18 9 17 10 16 11 16 13 14 14 14 14 13 16 12 16 11 17 10 17 9 18 7 18 6 20" },
+      { capa: "debajo", d: "4 19 2 20 1 20 1 20 0 20 2 20 2 20 2 20 3 19 4 20 4 20 4 19 5 20 6 19 5 19 7 19 6 19 7 19 7 19 7 18 7 19 8 18 8 18 9 19 9 18 9 17 9 18 10 17 11 17 11 17 12 15 13 16 14 14 14 15 14 14 15 13 15 14 15 12 16 13 16 12 16 11 17 11 18 10 17 9 18 9 18 8 19 8 19 6 19 6 19 5 20 4 20 3 20 2 20 1 20 1 20 0 20 1 20 1 19 2 20 3 20 2 20 4 19 4 20 4 19 5 20 4 19 6 19 5 20 5 19 6 19 5 20 5 19 5 19 5 20 4 19 4 20 3 20 3 20 2 20 1 20 1 20 -1 20 -2 20 -3 19 -4 19 -7 18 -9" },
+      { capa: "encima", d: "16 -11 15 -13 14 -15 12 -16 9 -18 5 -19 1 -20 -3 -20 -8 -18 -12 -16 -16 -13 -17 -9 -20 -5 -19 -2 -20 1 -20 3 -20 5 -18 6 -19 8 -18 9 -17 10 -17 11 -16 12 -15 13 -15 13 -14 14 -14 15 -13 15 -13 15 -13 16 -12 15 -11 17 -11 16 -11 17 -11 17 -11 17 -11 16 -12 17 -12 16 -12 15 -13 16 -13 15 -13 15 -13 15 -14 15 -13 14 -15 14 -15 14 -15 12 -16 12 -17 11 -17 10 -18 10 -18 9 -18 8 -19 7 -19 7 -19 6 -19 5 -19 4 -20 4 -20 3 -20 3 -20 1 -20 1 -20 0 -20 -1 -19 -2 -20 -4 -19 -6 -18 -8 -16 -12 -13 -16 -8 -18 -4 -19 -1 -20 3 -20 5 -19 7 -19 9 -18" },
+      { capa: "debajo", d: "10 -18 11 -16 12 -16 14 -15 13 -14 14 -15 14 -14 14 -14 14 -15 14 -14 13 -15 14 -15 13 -14 14 -15 13 -15 14 -15 13 -15 13 -15 13 -15 13 -15 13 -15 13 -16 13 -15 13 -15 13 -16 12 -15 13 -16 12 -16 12 -16 12 -15 12 -16 12 -17 12 -16 11 -16 12 -17 11 -16 11 -17 11 -17 10 -17 10 -17 10 -17 10 -18 9 -18 9 -18 8 -18 8 -18 7 -19 6 -19 6 -19 4 -20 3 -20 1 -19 -1 -20 -4 -20 -6 -19 -8 -20 -10 -18" },
+    ],
+    [
+      { capa: "entre", d: "1786 947 -20 3 -20 2 -20 2 -20 1 -20 1 -20 1 -20 1 -20 0 -20 -1 -20 0 -20 -1 -20 -2 -20 -2 -20 -2 -19 -3 -20 -3 -20 -4 -19 -4 -20 -4 -19 -5 -20 -5 -19 -5 -19 -5 -19 -6 -19 -6 -19 -7 -19 -6 -19 -7 -19 -7 -18 -8 -19 -7 -18 -8 -19 -8 -18 -8 -18 -8 -18 -9 -18 -8 -18 -9 -18 -9 -18 -9 -18 -9 -18 -9 -17 -10 -18 -9 -18 -10 -17 -9 -18 -8 -19 -8 -19 -6 -20 -4 -19 -3 -20 -1 -20 0 -20 2 -20 3 -20 4 -19 6 -19 6 -18 8 -18 9 -17 10 -17 11 -16 12 -16 13 -14 13 -14 15 -12 15 -12 17 -10 17 -9 18 -8 18 -6 19 -4 20 -3 19 -1 20 1 20 2 20 4 20 6 19 7 19 9 18 10 17 10 17 12 16 13 16 13 15 14 14 14 14 15 13 15 13 16 13 16 12 16 12 16 11 17 11 17 11 17 10 18 10 18 9 18 8 18 8 19 7 19 6 19 6 20 4 19 4 20 2 20 1 20 -1 20 -2 20 -3 19 -5 19 -7 18 -8 17 -10 17 -11 15 -13 15 -14 13 -15 11 -16 11 -18 8 -18 7 -18 5 -20 4 -19 3 -20 2 -20 3 -20 3 -20 4 -19 3 -20 4 -20 4 -19 5 -20 4 -19 5 -19 6 -20 6 -19 6 -19 6 -19 7 -18 8 -19 7 -19 8 -18 9 -18 8 -18 9 -18 9 -18 9 -18 9 -18 9 -17 9 -19 8 -18 8 -18 7 -19 7 -18 6 -19 6 -20 5 -19 5 -19 4 -20 3 -20 3 -20 3 -19 2 -20 1 -20 1 -20 1 -20 1 -20 0 -20 1 -20 1 -20 2 -20 3 -20 5 -19 6 -19 9 -18 11 -17 12 -15 15 -14 16 -12 18 -10 18 -8 19 -6 19 -6 20 -4 19 -3 20 -3 20 -1 20 -1 20 -1 20 0 20 1 20 1 20 1 20 2 20 2 20 3 19 3 20 4 19 4 20 5 19 6 19 7 18 7 18 9 18 9 17 10 17 11 16 12 16 13 14 13 14 15 13 15 11 16 11 17 10 18 9 18 8 18 6 19 6 19 5 20 3 19 3 20 1 20 1 20 0 20 -1 20 -2 20 -3 20 -3 19 -4 20 -5 19 -6 19 -6 19 -7 19 -8 19 -8 18 -9 18 -10 17 -10 17 -11 17 -11 17 -12 16 -13 15 -13 15 -14 14 -15 14 -15 13 -15 13 -16 12 -17 11 -17 10 -18 9 -18 8 -19 8 -19 6 -19 5 -20 5 -19 3" },
+    ],
   ];
+  /* Dónde arranca cada abeja del hero en su vuelta (fracción del ciclo): el mismo punto en que la
+     deja quieta la hoja de estilos (.huerta-abeja:nth-of-type), así al arrancar no salta. */
+  const FASES_HEROE = [0.5771, 0.0089, 0.4674];
   /* El tamaño de la abeja en unidades del dibujo; velocidad (unidades por segundo) e inclinación. */
   const ABEJA_ANCHO = 14;
   const ABEJA_ALTO = (ABEJA_ANCHO * 37) / 34;
   const VELOCIDAD = 34;
   const INCLINACION = 28;
   /* El giro del hero: RUMBO_S, cuánto tarda la abeja en acomodar la dirección; la pose de giro
-     aparece entre GIRO_DESDE y GIRO_HASTA grados de inclinación sobre la horizontal. */
+     aparece pasados GIRO_ENTRA grados de inclinación sobre la horizontal y se va debajo de
+     GIRO_SALE. GIRO_ENTRA era 80 y bajó a 74 con el rolido, así el canto cae antes de la vertical y
+     el perfil no llega a verse al revés. */
   const RUMBO_S = 0.12;
-  const GIRO_DESDE = 58;
-  const GIRO_HASTA = 78;
-  /* Espeja el perfil de arriba abajo sobre el centro del dibujo (alto 12,99). */
-  const ESPEJO = "matrix(1 0 0 -1 0 12.99)";
+  const GIRO_ENTRA = 74;
+  const GIRO_SALE = 60;
+  /* El paso de una vista a la otra es un rolido falso en 3D sobre el largo del cuerpo: la vista que
+     sale se aplasta de arriba abajo hasta quedar de canto y la que entra se abre desde el canto, como
+     si la abeja girara sobre sí misma. ROLIDO_S es lo que tarda el rolido entero (de perfil a vista
+     desde arriba); EJE_Y, la altura del eje en el dibujo (el centro, alto 12,99), la misma sobre la
+     que se espeja el perfil para volar hacia la izquierda. */
+  const ROLIDO_S = 0.22;
+  const EJE_Y = 12.99 / 2;
   /* CURVA es la curvatura (1/radio, en 1/unidad) a partir de la cual la pose es plena; POSE_S, cuánto
      tarda la pose en acomodarse; VECINO, cuántos puntos a cada lado miden la curva. */
   const CURVA = 1 / 90;
   const POSE_S = 0.18;
   const VECINO = 4;
-  /* El fundido de las abejas del hero al cambiar de capa: cuántos puntos del recorrido (de a 2
-     unidades) tarda en volver a verse entera a cada lado del cambio. */
-  const FUNDIDO = 10;
 
   const pausa = document.getElementById("pausar-movimiento");
   const reducir = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -87,27 +122,8 @@
     return poses;
   }
 
-  /* Cuánto se ve la abeja en cada punto: 0 donde cambia de capa y entera a FUNDIDO puntos de ahí.
-     El ciclo es cerrado: el último punto linda con el primero. */
-  function opacidades(delante) {
-    const n = delante.length;
-    const cambios = [];
-    for (let i = 0; i < n; i++) {
-      if (delante[i] !== delante[(i + 1) % n]) {
-        cambios.push(i + 0.5);
-      }
-    }
-    const opacidad = new Float32Array(n).fill(1);
-    for (let i = 0; i < n; i++) {
-      for (const c of cambios) {
-        const d = Math.min(Math.abs(i - c), n - Math.abs(i - c));
-        opacidad[i] = Math.min(opacidad[i], suave(0.5, FUNDIDO, d));
-      }
-    }
-    return opacidad;
-  }
-
-  /* Un punto del ciclo para la fracción t (0 a 1): posición, dirección, capa y pose. */
+  /* Un punto del ciclo para la fracción t (0 a 1): posición, dirección, capa y pose. La capa es la
+     del punto de atrás, sin mezclas: cambia de un cuadro al otro. */
   function punto(ruta, t) {
     const n = ruta.puntos.length;
     const f = (((t % 1) + 1) % 1) * n;
@@ -122,76 +138,99 @@
       y: ay + (by - ay) * u,
       dx: ruta.puntos[k][0] - ax,
       dy: ruta.puntos[k][1] - ay,
-      delante: ruta.delante ? ruta.delante[i] === 1 : true,
+      capa: ruta.capas ? ruta.capas[i] : null,
       pose: ruta.poses[i] + (ruta.poses[j] - ruta.poses[i]) * u,
-      opacidad: ruta.opacidades ? ruta.opacidades[i] + (ruta.opacidades[j] - ruta.opacidades[i]) * u : 1,
     };
   }
 
   /* La pose del cuerpo: 1 es la de "arriba" (abeja-arriba.svg), 0 la de "abajo". Las dos poses son el
-     mismo cuerpo inclinado unos 13° más o menos (la cola baja y la cabeza sube). Para que el paso sea
-     suave, los dos cuerpos giran juntos hacia la inclinación que corresponde y se funden: alineados,
-     uno tapa al otro sin que se vea doble. Las alas no cambian. */
+     mismo cuerpo inclinado unos 13° más o menos (la cola baja y la cabeza sube), así que se dibuja uno
+     solo, el de arriba, y se lo gira y corre hacia la de abajo: nunca hay dos cuerpos a la vez ni
+     transparencias. Las alas no cambian. */
   const GIRO = 13.3;
   const CENTRO_ARRIBA = "5.11 8.26";
-  const CENTRO_ABAJO = "5.02 9.12";
   const CORRIDA = [-0.1, 0.86];
   function posar(abeja, pose) {
-    const cuerpoArriba = abeja.querySelector('[data-cuerpo="arriba"]');
-    const cuerpoAbajo = abeja.querySelector('[data-cuerpo="abajo"]');
-    if (!cuerpoArriba || !cuerpoAbajo) {
+    const cuerpo = abeja.querySelector('[data-cuerpo="arriba"]');
+    if (!cuerpo) {
       return;
     }
     const resto = 1 - pose;
-    cuerpoArriba.setAttribute(
+    cuerpo.setAttribute(
       "transform",
       `translate(${(CORRIDA[0] * resto).toFixed(3)} ${(CORRIDA[1] * resto).toFixed(3)}) rotate(${(-GIRO * resto).toFixed(2)} ${CENTRO_ARRIBA})`,
     );
-    cuerpoAbajo.setAttribute(
-      "transform",
-      `translate(${(-CORRIDA[0] * pose).toFixed(3)} ${(-CORRIDA[1] * pose).toFixed(3)}) rotate(${(GIRO * pose).toFixed(2)} ${CENTRO_ABAJO})`,
-    );
-    /* El de arriba aparece encima mientras el de abajo sigue entero, y recién después se va el de
-       abajo: el cuerpo nunca se ve transparente y el borde doble dura un tramo corto. */
-    cuerpoArriba.style.opacity = suave(0.35, 0.6, pose).toFixed(3);
-    cuerpoAbajo.style.opacity = (1 - suave(0.6, 0.75, pose)).toFixed(3);
   }
 
-  /* Una abeja en reposo, como la deja la hoja de estilos: sin posición, giro, capa ni opacidad
-     puestos a mano y con la pose de "arriba". */
+  /* Una abeja en reposo, como la deja la hoja de estilos: sin posición, giro, capa ni vista puestos a
+     mano y con la pose de "arriba". */
   function reposo(abeja) {
     abeja.removeAttribute("style");
     delete abeja.dataset.capa;
-    abeja.querySelectorAll("[data-cuerpo]").forEach((cuerpo) => {
-      cuerpo.removeAttribute("transform");
-      cuerpo.style.removeProperty("opacity");
+    abeja.querySelectorAll("[data-cuerpo]").forEach((cuerpo) => cuerpo.removeAttribute("transform"));
+    abeja.querySelectorAll("[data-pose]").forEach((vista) => {
+      vista.removeAttribute("transform");
+      vista.style.removeProperty("opacity");
     });
   }
 
-  /* Una bandada: abejas que recorren rutas en un contenedor. `colocar(abeja, p)` las ubica (cada
-     bandada mide distinto); `rutas()` devuelve las rutas vigentes (se rehacen al cambiar el tamaño). */
-  /* La abeja apunta a `rumbo` (grados, 0 hacia la derecha, en sentido de las agujas). */
-  function girar(abeja, rumbo) {
+  /* Aplasta una vista de arriba abajo sobre el eje del cuerpo: 1 es la vista entera, 0 de canto y -1
+     espejada (el perfil hacia la izquierda). */
+  function aplastar(vista, escala) {
+    vista.setAttribute("transform", `matrix(1 0 0 ${escala.toFixed(3)} 0 ${(EJE_Y * (1 - escala)).toFixed(3)})`);
+  }
+
+  /* La abeja apunta a `rumbo` (grados, 0 hacia la derecha, en sentido de las agujas). `estado` guarda
+     la vista que corresponde (`giro`, con histéresis), el lado del perfil y el `rolido`: de 0 (de
+     perfil) a 1 (desde arriba), que avanza hacia la vista que corresponde en ROLIDO_S y, si la vuelta
+     es tan cerrada que la vista cambia otra vez antes de terminar, se da vuelta desde donde está, sin
+     saltos. Cada vista se ve con el alto del coseno del ángulo de rolido, como un giro parejo en 3D:
+     el perfil hasta la mitad y la de arriba desde la mitad, las dos de canto en el cambio, así nunca
+     se ven las dos a la vez ni hay transparencias a medias. */
+  function girar(abeja, rumbo, estado, dt) {
     const perfil = abeja.querySelector('[data-pose="perfil"]');
     const giro = abeja.querySelector('[data-pose="giro"]');
     const radianes = (rumbo * Math.PI) / 180;
-    const inclinacion = (Math.asin(Math.min(1, Math.abs(Math.sin(radianes)))) * 180) / Math.PI;
-    const peso = suave(GIRO_DESDE, GIRO_HASTA, inclinacion);
+    const coseno = Math.cos(radianes);
+    const inclinacion = (Math.acos(Math.min(1, Math.abs(coseno))) * 180) / Math.PI;
+    const izquierda = coseno < 0;
+    if (estado.giro === null) {
+      estado.giro = inclinacion > GIRO_ENTRA;
+      estado.izquierda = izquierda;
+      estado.rolido = estado.giro ? 1 : 0;
+    } else if (estado.giro ? inclinacion < GIRO_SALE : inclinacion > GIRO_ENTRA) {
+      estado.giro = !estado.giro;
+    }
+    /* Si el perfil quedó mirando al otro lado, rola al menos hasta ponerse de canto para darse
+       vuelta: un tonel, sin la vista de arriba si la vuelta no la pide. */
+    const objetivo = estado.giro || izquierda !== estado.izquierda ? 1 : 0;
+    const paso = dt / ROLIDO_S;
+    estado.rolido = objetivo > estado.rolido ? Math.min(objetivo, estado.rolido + paso) : Math.max(objetivo, estado.rolido - paso);
+    const deCanto = estado.rolido >= 0.5;
+    /* Con el perfil oculto, el lado sigue al rumbo sin que se vea. */
+    if (deCanto) {
+      estado.izquierda = izquierda;
+    }
+    const alto = Math.cos(Math.PI * estado.rolido);
     abeja.style.transform = `rotate(${rumbo.toFixed(2)}deg)`;
     if (perfil) {
-      perfil.setAttribute("transform", Math.cos(radianes) < 0 ? ESPEJO : "");
-      perfil.style.opacity = (1 - peso).toFixed(3);
+      aplastar(perfil, deCanto ? 0 : alto * (estado.izquierda ? -1 : 1));
+      perfil.style.opacity = deCanto ? "0" : "1";
     }
     if (giro) {
-      giro.style.opacity = peso.toFixed(3);
+      aplastar(giro, deCanto ? -alto : 0);
+      giro.style.opacity = deCanto ? "1" : "0";
     }
   }
 
-  /* `gira`: la abeja sigue el recorrido en cualquier ángulo (hero); si no, se da vuelta de lado a
-     lado y se inclina hasta INCLINACION. */
+  /* Una bandada: abejas que recorren rutas en un contenedor. `colocar(abeja, p)` las ubica (cada
+     bandada mide distinto); `rutas()` devuelve las rutas vigentes (se rehacen al cambiar el tamaño).
+     `gira`: la abeja sigue el recorrido en cualquier ángulo (hero); si no, se da vuelta de lado a lado
+     y se inclina hasta INCLINACION. */
   function bandada(contenedor, abejas, rutas, fases, colocar, gira = false) {
     const poses = abejas.map(() => null);
     const rumbos = abejas.map(() => null);
+    const vistas = abejas.map(() => ({ giro: null, izquierda: false, rolido: 0 }));
     let tiempo = 0;
     let anterior = null;
     let pedido = null;
@@ -212,15 +251,16 @@
           const diferencia = ((((hacia - rumbos[i]) % 360) + 540) % 360) - 180;
           rumbos[i] += diferencia * (1 - Math.exp(-dt / RUMBO_S));
         }
-        girar(abeja, rumbos[i]);
+        girar(abeja, rumbos[i], vistas[i], dt);
       } else {
         const haciaIzquierda = p.dx < 0;
         let angulo = (Math.atan2(p.dy, Math.abs(p.dx) || 0.001) * 180) / Math.PI;
         angulo = Math.max(-INCLINACION, Math.min(INCLINACION, angulo));
         abeja.style.transform = `scaleX(${haciaIzquierda ? -1 : 1}) rotate(${angulo}deg)`;
       }
-      abeja.dataset.capa = p.delante ? "delante" : "detras";
-      abeja.style.opacity = p.opacidad.toFixed(3);
+      if (p.capa) {
+        abeja.dataset.capa = p.capa;
+      }
       const pose = poses[i] === null ? p.pose : poses[i] + (p.pose - poses[i]) * (1 - Math.exp(-dt / POSE_S));
       poses[i] = pose;
       posar(abeja, pose);
@@ -245,11 +285,14 @@
           pedido = null;
           anterior = null;
         }
-        /* Con "reducir movimiento" quedan quietas delante, como las pone la hoja de estilos; con la
-           pausa, donde estaban. */
+        /* Con "reducir movimiento" quedan quietas donde las pone la hoja de estilos; con la pausa,
+           donde estaban. */
         if (reducir.matches) {
           abejas.forEach(reposo);
           poses.fill(null);
+          vistas.forEach((vista) => {
+            vista.giro = null;
+          });
           contenedor.dataset.abejas = "quietas";
         }
         return;
@@ -277,27 +320,28 @@
   const ALTO = 150;
   const laminas = document.querySelector("[data-abejas]");
   if (laminas) {
-    const rutasHeroe = RUTAS.map(({ d, adelante }) => {
-      const numeros = d.split(" ").map(Number);
+    const rutasHeroe = RUTAS.map((tramos) => {
       const puntos = [];
+      const capas = [];
       let x = 0;
       let y = 0;
-      for (let i = 0; i < numeros.length; i += 2) {
-        x += numeros[i];
-        y += numeros[i + 1];
-        puntos.push([x / 10, y / 10]);
-      }
-      const delante = new Uint8Array(puntos.length);
-      adelante.forEach(([desde, hasta]) => delante.fill(1, desde, hasta + 1));
+      tramos.forEach(({ capa, d }) => {
+        const numeros = d.split(" ").map(Number);
+        for (let i = 0; i < numeros.length; i += 2) {
+          x += numeros[i];
+          y += numeros[i + 1];
+          puntos.push([x / 10, y / 10]);
+          capas.push(capa);
+        }
+      });
       return {
         puntos,
-        delante,
+        capas,
         poses: concavidades(puntos),
-        opacidades: opacidades(delante),
         duracion: (puntos.length * 2) / VELOCIDAD,
       };
     });
-    bandada(laminas, [...laminas.querySelectorAll(".huerta-abeja")], () => rutasHeroe, [0, 0.35, 0.7], (abeja, p) => {
+    bandada(laminas, [...laminas.querySelectorAll(".huerta-abeja")], () => rutasHeroe, FASES_HEROE, (abeja, p) => {
       abeja.style.left = `${((p.x - X0 - ABEJA_ANCHO / 2) / ANCHO) * 100}%`;
       abeja.style.top = `${((p.y - Y0 - ABEJA_ALTO / 2) / ALTO) * 100}%`;
     }, true);
@@ -315,18 +359,15 @@
     const VELOCIDAD_CAMINO = 20;
     const FRENO_EN_CURVA = 0.45;
     /* Un recorrido por abeja, en unidades de la copa (de -1 a 1): un vaivén de lado a lado (el seno
-       de base) con armónicos que lo tuercen y rulos en dos puntos de la vuelta. Cada rulo es un giro
-       chico que solo actúa cerca de su ángulo (`en`), como los del hero. */
+       de base) con armónicos que lo tuercen. Sin rulos (2026-12-12), como las del hero. */
     const VUELOS = [
       {
         x: [[1, 0.82, 0], [3, 0.16, 1.1], [5, 0.06, 0.4]],
         y: [[2, 0.42, 0.3], [1, 0.22, 2.0], [3, 0.12, 0.9]],
-        rulos: [{ en: 1.3, radio: 0.13, vueltas: 1 }, { en: 4.4, radio: 0.11, vueltas: -1 }],
       },
       {
         x: [[1, 0.78, 2.4], [2, 0.14, 0.7], [4, 0.07, 1.9]],
         y: [[2, 0.38, 1.6], [1, 0.26, 0.2], [3, 0.1, 2.6]],
-        rulos: [{ en: 2.6, radio: 0.12, vueltas: -1 }, { en: 5.6, radio: 0.1, vueltas: 1 }],
       },
     ];
 
@@ -334,27 +375,15 @@
       return lista.reduce((suma, [k, amplitud, fase]) => suma + amplitud * Math.sin(k * a + fase), 0);
     }
 
-    /* Cuánto actúa un rulo en el ángulo a: 1 en su centro y nada a más de medio radián. */
-    function cerca(a, centro) {
-      const d = Math.atan2(Math.sin(a - centro), Math.cos(a - centro));
-      return Math.exp(-((d / 0.32) ** 2));
-    }
-
     /* El recorrido muestreado fino y después remuestreado por distancia: cada 2 unidades en lo recto
-       y más juntos en las curvas cerradas, así la abeja afloja en los rulos. */
+       y más juntos en las curvas cerradas, así la abeja afloja en las vueltas. */
     function vuelo(forma, centro, radioX, radioY) {
       const finos = [];
       const muestras = 900;
       for (let i = 0; i < muestras; i++) {
         const a = (i / muestras) * Math.PI * 2;
-        let x = armonicos(forma.x, a);
-        let y = armonicos(forma.y, a);
-        forma.rulos.forEach(({ en, radio, vueltas }) => {
-          const w = cerca(a, en);
-          const giro = (a - en) * 9 * vueltas;
-          x += w * radio * Math.sin(giro);
-          y += w * radio * (1 - Math.cos(giro)) * Math.sign(vueltas);
-        });
+        const x = armonicos(forma.x, a);
+        const y = armonicos(forma.y, a);
         finos.push([centro[0] + x * radioX, centro[1] + y * radioY]);
       }
       const puntos = [finos[0]];

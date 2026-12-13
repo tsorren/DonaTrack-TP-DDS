@@ -5,7 +5,7 @@
    `data-forma="punteado"` y `data-forma="hueco"` y `data-tamano="alto"` y `data-tamano="bajo"` en el
    esqueleto. Catálogo: docs/interfaz/componentes.md.
 
-   Como en la guía (10-componentes.css, «Estados de una lista»): el texto en la tinta suave, sin
+   Como en la guía (10-componentes.css, "Estados de una lista"): el texto en la tinta suave, sin
    dibujo, y el esqueleto como renglones de papel gris que laten (se aclaran y vuelven) mientras dura
    la carga. Sin movimiento si la persona lo pidió así: el papel queda quieto. */
 
@@ -38,7 +38,7 @@
   visibility: visible;
 }
 
-/* La lista que carga, como en la guía («Cargando», la misma caja que la lista vacía): la región con
+/* La lista que carga, como en la guía ("Cargando", la misma caja que la lista vacía): la región con
    aria-busy="true" que lleva el esqueleto con renglones, y adentro el .cargando, va en una caja de
    contorno punteado con la esquina de la lámina. */
 [aria-busy="true"]:has(> .esqueleto > i) {

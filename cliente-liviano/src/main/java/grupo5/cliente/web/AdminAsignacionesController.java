@@ -167,7 +167,7 @@ public class AdminAsignacionesController {
 
   /**
    * La fecha de la cabecera de Por decidir (A03, DA-25) cuando no llega la del inicio, en palabras:
-   * «Martes 24 de noviembre de 2026».
+   * "Martes 24 de noviembre de 2026".
    */
   static String hoy() {
     String fecha = LocalDate.now(ARGENTINA).format(FECHA);
@@ -203,6 +203,7 @@ public class AdminAsignacionesController {
   private static Listado propuestas(ConsultaAsignaciones c, AdminAsignacionesVista datos) {
     return Listado.en("propuestas", "/" + LISTA, "Qué algoritmo ver")
         .oculto("pestana", ConsultaAsignaciones.PROPUESTAS)
+        .aLaVista("algoritmo")
         .otra(
             new Listado.Eleccion(
                 "algoritmo", "Ver", c.algoritmo(), opciones(AdminAsignacionesVista.algoritmos())))

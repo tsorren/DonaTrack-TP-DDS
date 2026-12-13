@@ -123,7 +123,7 @@
   max-width: 22rem;
 }
 
-/* Las muestras de token de la sección «Tokens» de /estilos (C0-05): una lista `.muestra-tokens` por
+/* Las muestras de token de la sección "Tokens" de /estilos (C0-05): una lista `.muestra-tokens` por
    grupo, con `data-tipo` (color, espacio, radio, borde, sombra, letra o valor) y un `li` por token con
    `data-token` (el nombre sin los dos guiones). Desde C1-04 cada ficha es el fragmento
    `componentes/muestra :: muestra` y la lista es su cuerpo: el relleno lo pone `.muestra-demo`, no la

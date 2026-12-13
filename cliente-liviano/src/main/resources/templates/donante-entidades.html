@@ -1,25 +1,25 @@
 <!DOCTYPE html>
 <!--/* Organizaciones de quien dona (RF-06; ola DON, DON-06), derivada del arquetipo A02 de la guía
        (docs/interfaz/guia/partes/50-pantallas.html, #necesidades): arriba el título y la bajada;
-       después, el aviso de información «Cómo llega tu donación»; la barra del componente listado y,
+       después, el aviso de información "Cómo llega tu donación"; la barra del componente listado y,
        debajo, un renglón por organización con lo que pide (el bloque necesidad del catálogo) y el
        paginador. Sin lámina protagonista: la de A02 es la entrega en la puerta, que quien dona no
        tiene. Cada renglón (2026-12-11; antes, tarjetas en dos columnas): el nombre en su línea y
-       «Ya le donaste» en palabras (R11-18); la primera necesidad; las categorías en texto, y el
+       "Ya le donaste" en palabras (R11-18); la primera necesidad; las categorías en texto, y el
        resto de las necesidades en un plegable del catálogo, en el lugar y sin JavaScript.
        El avance de cada necesidad es la cuenta de hoy (HG-04): la barra (.progreso) solo cuando se
        sabe lo recibido (con datos reales no llega, HB-18, y la necesidad va sin barra), y la cuenta
        siempre en palabras.
        Búsqueda y filtros en el componente listado (R11-B04; lo arma DonanteEntidadesController): por
        nombre (?buscar=; ?nombre= sigue valiendo), categoría (?categoria=, una de las de la vista) y
-       «Ya doné» (?ya=si). Los resuelve el puerto sobre todas las organizaciones activas (R11-12): la
+       "Ya doné" (?ya=si). Los resuelve el puerto sobre todas las organizaciones activas (R11-12): la
        plantilla no vuelve a filtrar. Con una categoría elegida, sus necesidades van primero en cada
        tarjeta. Paginado de seis con componentes/paginas y ?escenario=vacio, error y lento. Sin
-       detalle ni botón «Donar»: la organización la elige el admin (RF-17).
+       detalle ni botón "Donar": la organización la elige el admin (RF-17).
        Fragmentos (los usa también persona/donante-entidades, que sigue a esta, DA-13):
        - hoja(lista, categorias, total, pagina, paginas, dibujada, actualizado, conDeposito, barra):
          la pantalla entera; barra es la del componente listado, que pasa cada plantilla.
-       - ayuda(conDeposito): «Cómo llega tu donación»; con el depósito de ejemplo solo en la maqueta.
+       - ayuda(conDeposito): "Cómo llega tu donación"; con el depósito de ejemplo solo en la maqueta.
        - organizacion(e, categorias, elegida): el renglón de una organización.
        - pedido(e, p): una necesidad. */-->
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org"
@@ -78,11 +78,11 @@
   </th:block>
 
   <th:block th:if="${escenario == '' and !sinEntidades}">
-    <!--/* El resultado, sobre el total que da el servidor (R11-12): la categoría y «Ya doné» filtran
+    <!--/* El resultado, sobre el total que da el servidor (R11-12): la categoría y "Ya doné" filtran
            todas las organizaciones activas, no la página. Al llegar desde el paginador, el foco va acá. */-->
     <p data-tono="suave" role="status" tabindex="-1" th:autofocus="${paginador != null and paginador.cambio}"
        th:text="${filtrado} ? (${total == 0} ? (${soloYa and categoria == '' and busca == ''} ? 'Todavía no le donaste a ninguna organización.' : 'Ninguna organización coincide con lo que elegiste.') : |${total} ${total == 1 ? 'organización coincide' : 'organizaciones coinciden'} con lo que elegiste. Página ${pagina} de ${paginas}.|)
-               : (${busca != ''} ? (${total == 0} ? 'Ninguna organización activa se llama así.' : |${total} ${total == 1 ? 'organización activa tiene' : 'organizaciones activas tienen'} «${busca}» en el nombre. Página ${pagina} de ${paginas}.|)
+               : (${busca != ''} ? (${total == 0} ? 'Ninguna organización activa se llama así.' : |${total} ${total == 1 ? 'organización activa tiene' : 'organizaciones activas tienen'} &quot;${busca}&quot; en el nombre. Página ${pagina} de ${paginas}.|)
                : |${activas}. Página ${pagina} de ${paginas}.|)">46
       organizaciones activas. Página 1 de 8.</p>
 
@@ -109,14 +109,14 @@
     </ul>
 
     <!--/* El paginador común (componentes/paginas, R11-11): conserva la búsqueda, la categoría y
-           «Ya doné» en la dirección (lo arma el controller); con una sola página no se dibuja. */-->
+           "Ya doné" en la dirección (lo arma el controller); con una sola página no se dibuja. */-->
     <nav th:replace="~{componentes/paginas :: paginas(${paginador})}"></nav>
   </th:block>
 </div>
 
-<!--/* «Cómo llega tu donación» (R11-28): el aviso de información del catálogo (.aviso, signo info),
+<!--/* "Cómo llega tu donación" (R11-28): el aviso de información del catálogo (.aviso, signo info),
        en todos los estados: es texto fijo. conDeposito: el depósito de ejemplo de la maqueta; sin
-       él, «Escribinos» (R11-09). «Ver tus donaciones» es un enlace en su renglón, de 48 px. */-->
+       él, "Escribinos" (R11-09). "Ver tus donaciones" es un enlace en su renglón, de 48 px. */-->
 <aside th:fragment="ayuda(conDeposito)" class="aviso" data-tipo="info" aria-labelledby="como-titulo">
   <svg th:replace="~{componentes/sello :: signo('info')}"></svg>
   <h2 class="aviso-titulo" id="como-titulo">Cómo llega tu donación</h2>
@@ -134,9 +134,9 @@
 </aside>
 
 <!--/* Una organización (R11-27), en un renglón (una tarjeta del catálogo de lado a lado; pedido del
-       usuario, 2026-12-11): la cabeza (el nombre en su línea y «Ya le donaste» en palabras, R11-18),
+       usuario, 2026-12-11): la cabeza (el nombre en su línea y "Ya le donaste" en palabras, R11-18),
        la primera necesidad (con una categoría elegida, las de esa categoría primero), las categorías
-       en texto («Otras» para una necesidad sin categoría conocida) y, debajo, el plegable con el
+       en texto ("Otras" para una necesidad sin categoría conocida) y, debajo, el plegable con el
        resto. Sin necesidades, sin categorías ni plegable. Van en dos tandas (primero y resto) para
        no armar listas en la plantilla. */-->
 <li th:fragment="organizacion(e, categorias, elegida)" class="tarjeta" data-v="organizacion"

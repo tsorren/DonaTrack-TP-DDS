@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <!--/* Donantes del admin (RF-15 y RF-20) y el avance de sus importaciones: derivan del arquetipo A03 de
-       la guía «Huerta y galpón» (docs/interfaz/guia/partes/50-pantallas.html, #bandeja; ADM2-01 y
+       la guía "Huerta y galpón" (docs/interfaz/guia/partes/50-pantallas.html, #bandeja; ADM2-01 y
        ADM2-02), en el galpón, hechos con las piezas del catálogo (docs/interfaz/componentes.md). Arriba,
-       la cabecera del galpón: el título, la cifra de activos con su fecha, «Registrar donante» (la
-       única acción llena) e «Importar CSV» (.racimo data-alinea="entre arriba", los botones chicos);
+       la cabecera del galpón: el título, la cifra de activos con su fecha, "Registrar donante" (la
+       única acción llena) e "Importar CSV" (.racimo data-alinea="entre arriba", los botones chicos);
        debajo, las pestañas Donantes · Importaciones (admin-importaciones :: pestanas, .segmentos).
        Si el admin subió un archivo en esta sesión y sigue importándose (o terminó y no abrió el
        resultado), un aviso en la página (.aviso) lleva a su avance o a su resultado.
-       Importar donantes desde un archivo va plegado: se abre con «Importar CSV», un enlace real
+       Importar donantes desde un archivo va plegado: se abre con "Importar CSV", un enlace real
        (?importar=abrir); abierto, su botón es la acción llena. El archivo que no se acepta es
        admin-donantes-importar-error: el mismo formulario con el resumen arriba (.aviso de error, con
        un enlace al campo) y el campo marcado (.campo-error).
@@ -25,15 +25,15 @@
        abre sola. La ficha muestra el contacto (d.contacto) y sus 3 donaciones más
        recientes con el total (susDonaciones, una página de 3 pedida aparte; si no cargó, lo dice),
        cada una en una fila de la lista del catálogo (.lista data-forma="filas") que lleva a su detalle
-       (admin-donaciones-detalle?donacion=<clave>); y lleva a «Ver sus donaciones»
-       (admin-donaciones?donante=<clave>) y a «Registrar una donación». El desplegable Alta (?alta=, un
+       (admin-donaciones-detalle?donacion=<clave>); y lleva a "Ver sus donaciones"
+       (admin-donaciones?donante=<clave>) y a "Registrar una donación". El desplegable Alta (?alta=, un
        período fijo) se dibuja solo si la fuente filtra por fecha de alta (opciones.altas).
        R11-02: la importación tiene su página aparte (admin-donantes-importando y
        admin-donantes-importado), sin la lista de donantes: las migas a Importaciones, la cabecera, las
        cifras, los avisos de cada etapa, las filas con error en la tabla del catálogo y el paginador.
        Mientras importa, con JavaScript, el bloque #avance se vuelve a pedir solo cada 3 s, únicamente
        con la pestaña a la vista (hx-get a la misma dirección con ?etapa=), y deja de pedirse al
-       terminar; sin JavaScript, «Ver el avance» vuelve a cargar la página. Los cambios de etapa se
+       terminar; sin JavaScript, "Ver el avance" vuelve a cargar la página. Los cambios de etapa se
        leen en #avance-etapa; si una actualización falla, quedan las cifras de antes y el aviso de
        #avance-aviso (fragmento no-actualizado).
        ?escenario=vacio, lento y error en la lista; en el avance de la maqueta, esperando, leyendo y
@@ -83,7 +83,7 @@
   <div class="pila" data-espacio="4" data-pantalla="donantes">
     <div class="pila" data-espacio="3">
       <!--/* La cabecera del galpón. La cifra es un número de la fuente, no el largo de la lista. Con
-             importar abierto, su botón es la acción llena y «Registrar donante» pasa a secundario. */-->
+             importar abierto, su botón es la acción llena y "Registrar donante" pasa a secundario. */-->
       <header class="racimo" data-alinea="entre arriba">
         <div class="pila" data-espacio="0">
           <h1>Donantes</h1>
@@ -140,7 +140,7 @@
       <p>Registrá el primero o importá un archivo con muchos.</p>
     </section>
 
-    <!--/* Importar: se abre con «Importar CSV» (un enlace real, ?importar=abrir), y abierto en el archivo
+    <!--/* Importar: se abre con "Importar CSV" (un enlace real, ?importar=abrir), y abierto en el archivo
            que no se aceptó, con el resumen arriba y el campo marcado. El avance y el resultado tienen
            su página. */-->
     <section th:if="${escenario != 'error' and abrirImportar}" id="importar" class="tarjeta pila"
@@ -200,7 +200,7 @@
         <a class="boton" data-tono="secundario" href="/admin-donantes" th:href="@{/admin-donantes}">Ver todos</a>
       </section>
       <!--/* La bandeja (R11-34). Sin JavaScript, el enlace recarga y el ancla lleva al renglón; con
-             HTMX, hx-get pide la misma dirección sin el ancla. Cada renglón y «Cerrar la ficha»
+             HTMX, hx-get pide la misma dirección sin el ancla. Cada renglón y "Cerrar la ficha"
              conservan la búsqueda, los filtros, el orden y la página.
              Si el pedido no está en la página (llega de un enlace), su ficha o el aviso de que no está
              van antes de los renglones: en el celular, arriba; desde la tableta, en su columna. */-->
@@ -239,7 +239,7 @@
 </th:block>
 
 <!--/* La ficha de un donante en la bandeja (R11-34): identidad, contacto, sus donaciones y las
-       acciones. «Cerrar la ficha» solo se ve en el celular: vuelve a la lista, en la misma página. */-->
+       acciones. "Cerrar la ficha" solo se ve en el celular: vuelve a la lista, en la misma página. */-->
 <section th:fragment="ficha(d, base)" id="ficha" class="tarjeta maestro-ficha" aria-labelledby="ficha-titulo"
          th:with="estados=${ {activo: 'Activo', pendiente: 'Sin activar su cuenta', baja: 'Dado de baja'} },
                   palabras=${ {deposito: 'En el depósito', asignada: 'Asignada', camino: 'En camino',
@@ -385,12 +385,12 @@
     <p th:unless="${etapa == 'esperando'}"
        th:text="|Donantes nuevos: ${imp.creadas} · Actualizados: ${imp.actualizadas} · Filas con error: ${imp.conError}|">Donantes
       nuevos: 7.950 · Actualizados: 410 · Filas con error: 40</p>
-    <!--/* «Se actualiza sola» solo cuando ya llegó una actualización sola (con JavaScript): sin él, la
+    <!--/* "Se actualiza sola" solo cuando ya llegó una actualización sola (con JavaScript): sin él, la
            página no se actualiza y no se promete. */-->
     <p class="texto-chico" data-tono="suave" th:text="${sondeo} ? |Actualizado a las ${imp.hora}. Se actualiza sola mientras importa.| : |Actualizado a las ${imp.hora}.|">Actualizado
       a las 18:34:12. Se actualiza sola mientras importa.</p>
     <noscript>
-      <p>Tocá «Ver el avance» para ver cómo sigue.</p>
+      <p>Tocá "Ver el avance" para ver cómo sigue.</p>
       <p><a class="boton" data-tono="secundario" data-tamano="chico" href="/admin-donantes-importando"
             th:href="@{${imp.avance}}">Ver el avance</a></p>
     </noscript>

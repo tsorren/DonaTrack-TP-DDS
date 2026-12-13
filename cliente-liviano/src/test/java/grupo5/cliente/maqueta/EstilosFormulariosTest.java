@@ -16,8 +16,8 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Los botones, los campos, la opción, la casilla y la zona para subir fotos de la guía «Huerta y
- * galpón» (ola C1, lote c1-formularios, ítems C1-11 a C1-13): el botón con su estado «cargando»,
+ * Los botones, los campos, la opción, la casilla y la zona para subir fotos de la guía "Huerta y
+ * galpón" (ola C1, lote c1-formularios, ítems C1-11 a C1-13): el botón con su estado "cargando",
  * los controles con el borde de control y el error en el color del problema, la opción como bloque
  * que se toca entero y la zona punteada con su botón de elegir.
  */

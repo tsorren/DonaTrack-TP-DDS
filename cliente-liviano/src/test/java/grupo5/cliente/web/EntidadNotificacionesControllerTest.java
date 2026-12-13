@@ -144,7 +144,7 @@ class EntidadNotificacionesControllerTest {
     mvc.perform(
             get(PANTALLA).param("entidad", "6f1c2c1e-0000-4000-8000-0000000000e1").session(sesion))
         .andExpect(status().isOk())
-        // La organización conserva «Tus novedades»; el rótulo y la pestaña dicen «Novedades»
+        // La organización conserva "Tus novedades"; el rótulo y la pestaña dicen "Novedades"
         // (ficha guia-org-buzon, sección 6).
         .andExpect(content().string(containsString("<p class=\"rotulo\">Novedades</p>")))
         .andExpect(content().string(containsString("<h1>Tus <em>novedades</em></h1>")))

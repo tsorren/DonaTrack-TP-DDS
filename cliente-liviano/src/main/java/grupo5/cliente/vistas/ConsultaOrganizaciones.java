@@ -2,6 +2,7 @@ package grupo5.cliente.vistas;
 
 import grupo5.cliente.vistas.PublicoEntidadesVista.Entidad;
 import grupo5.cliente.vistas.PublicoEntidadesVista.Pedido;
+import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -42,6 +43,18 @@ public record ConsultaOrganizaciones(
     return grupos;
   }
 
+  private static final Comparator<Entidad> POR_TIPO =
+      Comparator.comparingInt(ConsultaOrganizaciones::orden);
+
+  /** Por nombre como lo lee una persona: sin distinguir mayúsculas ni tildes. */
+  private static final Comparator<Entidad> POR_NOMBRE = porNombre();
+
+  private static Comparator<Entidad> porNombre() {
+    Collator collator = Collator.getInstance(Locale.forLanguageTag("es-AR"));
+    collator.setStrength(Collator.PRIMARY);
+    return Comparator.comparing(e -> e.nombre() == null ? "" : e.nombre(), collator);
+  }
+
   /** Si hay algún filtro (la búsqueda no cuenta: tiene su propio texto sin resultados). */
   public boolean filtrada() {
     return !categoria.isEmpty() || !pedido.isEmpty() || emergencias;
@@ -49,9 +62,18 @@ public record ConsultaOrganizaciones(
 
   /**
    * La página de las organizaciones que coinciden con la búsqueda y tienen alguna necesidad que
-   * cumple los filtros, cada una solo con esas necesidades, ordenadas por tipo.
+   * cumple los filtros, cada una solo con esas necesidades, ordenadas por tipo y, dentro de cada
+   * tipo, por nombre: el orden de la lista agrupada.
    */
   public Tramo<Entidad> pagina(PublicoEntidadesVista datos, int tamanio) {
+    return pagina(datos, tamanio, true);
+  }
+
+  /**
+   * La misma página; sin agrupar por tipo (pulido del 2026-12-12, la diseñadora: "pasar a orden
+   * alfabético"), las organizaciones van por nombre, sin mirar el tipo.
+   */
+  public Tramo<Entidad> pagina(PublicoEntidadesVista datos, int tamanio, boolean porTipo) {
     Predicate<Pedido> cumple =
         p ->
             (categoria.isEmpty() || categoria.equals(p.cat()))
@@ -64,14 +86,14 @@ public record ConsultaOrganizaciones(
                 e -> e.nombre() != null && e.nombre().toLowerCase(Locale.ROOT).contains(buscado))
             .map(e -> conPedidos(e, cumple))
             .filter(e -> !e.pedidos().isEmpty())
-            .sorted(Comparator.comparingInt(ConsultaOrganizaciones::orden))
+            .sorted(porTipo ? POR_TIPO.thenComparing(POR_NOMBRE) : POR_NOMBRE)
             .toList();
     return Tramo.de(visibles, pagina, tamanio);
   }
 
   /**
-   * Clave a la cantidad de necesidades vigentes de cada organización, sin filtrar: «Necesidades
-   * satisfechas» cuenta todas las del mes, no solo las que pasan el filtro.
+   * Clave a la cantidad de necesidades vigentes de cada organización, sin filtrar: "Necesidades
+   * satisfechas" cuenta todas las del mes, no solo las que pasan el filtro.
    */
   public static Map<String, Integer> vigentes(PublicoEntidadesVista datos) {
     Map<String, Integer> vigentes = new HashMap<>();

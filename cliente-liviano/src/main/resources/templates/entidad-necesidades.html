@@ -2,14 +2,14 @@
 <!--/* Necesidades de la entidad (RF-10), con el arquetipo A02 de la guía (docs/interfaz/guia/partes/
        50-pantallas.html, #necesidades; ola ORG, ORG-04 y ORG-05). Arriba, el título y cuántas hay
        vigentes; después, la lámina protagonista con la entrega que llegó y falta confirmar (el estado
-       «con una entrega en la puerta»: sin ella, nada ocupa su lugar, el estado «después de
-       confirmar»); al final, «Lo que pediste», con «Publicar otra necesidad» (una ventana en 3 pasos,
+       "con una entrega en la puerta": sin ella, nada ocupa su lugar, el estado "después de
+       confirmar"); al final, "Lo que pediste", con "Publicar otra necesidad" (una ventana en 3 pasos,
        r11-p2-ventanas.md) y las pestañas Vigentes y Cumplidas y terminadas. Cada necesidad vigente es
        una tarjeta plegada con su nombre, su chapa, la barra de lo que llegó y sus entregas; abierta,
        su detalle: por qué hace falta, las entregas para esa necesidad, quién donó, la historia de los
        períodos en barras (si se repite) y las acciones (cambiar y dar de baja, con su confirmación en
        un diálogo del navegador, sin JavaScript). Lo que llegó es la cuenta de hoy (HG-04); una entrega
-       con un problema dice «Todavía sin fecha de nueva salida» (HG-01). Los datos de
+       con un problema dice "Todavía sin fecha de nueva salida" (HG-01). Los datos de
        partida son los del primer prototipo de Necesidades, con las
        decisiones del 2026-11-02 (usuario): la cantidad en la unidad de la subcategoría del catálogo,
        se repite cada semana, quincena o mes, el cambio de cantidad vale para el período en curso, la
@@ -196,7 +196,9 @@
             <h3 id="vacio-titulo">No tenés necesidades vigentes.</h3>
             <p>Publicá lo que le hace falta a tu organización: lo ven los donantes y el catálogo público.</p>
           </section>
-          <ul th:unless="${#lists.isEmpty(vigentes)}" class="lista pedidos-lista" role="list">
+          <!--/* Cargando (pulido del 2026-12-12): los renglones del esqueleto en lugar de la lista. */-->
+          <div th:if="${escenario == 'lento'}" class="esqueleto" aria-hidden="true"><i></i><i></i><i></i></div>
+          <ul th:unless="${escenario == 'lento' or #lists.isEmpty(vigentes)}" class="lista pedidos-lista" role="list">
             <li th:each="n : ${vigentes}" th:id="${n.clave}">
               <details th:replace="~{entidad-necesidades :: pedido(${n})}"></details>
             </li>
@@ -313,7 +315,7 @@
         <p th:if="${#lists.isEmpty(n.donaron)}">Todavía no llegó nada.</p>
         <ul th:unless="${#lists.isEmpty(n.donaron)}" class="donaron" role="list">
           <!--/* Con el nombre oculto, la categoría del ranking; si no llega
-                 (?escenario=sin-categoria), «Un donante» o «Una empresa donante». */-->
+                 (?escenario=sin-categoria), "Un donante" o "Una empresa donante". */-->
           <li th:each="d : ${n.donaron}"
               th:with="cat=${escenario == 'sin-categoria' ? null : d['categoriaDonante']},
                        empresa=${d['tipo'] == 'empresa'}"

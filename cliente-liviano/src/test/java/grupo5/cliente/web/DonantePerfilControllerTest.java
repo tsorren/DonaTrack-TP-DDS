@@ -189,14 +189,14 @@ class DonantePerfilControllerTest {
     mvc.perform(
             get("/donante-perfil")
                 .flashAttr(
-                    Envios.AVISO, "Listo. Las organizaciones ven tu nombre: «Martina Ruiz»."))
+                    Envios.AVISO, "Listo. Las organizaciones ven tu nombre: \"Martina Ruiz\"."))
         .andExpect(status().isOk())
         .andExpect(
             content()
                 .string(
                     containsString(
                         "class=\"aviso-breve\" data-estado=\"hecho\">Listo. Las organizaciones ven"
-                            + " tu nombre: «Martina Ruiz».")));
+                            + " tu nombre: &quot;Martina Ruiz&quot;.")));
   }
 
   /**
@@ -219,8 +219,8 @@ class DonantePerfilControllerTest {
             content()
                 .string(
                     containsString(
-                        "<p>Listo. Las organizaciones ya no ven tu nombre: ven «Empresa donante ·"
-                            + " Sostenedor».</p>")));
+                        "<p>Listo. Las organizaciones ya no ven tu nombre: ven &quot;Empresa donante ·"
+                            + " Sostenedor&quot;.</p>")));
     mvc.perform(get("/donante-perfil-guardado").param("seccion", "datos"))
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("id=\"persona-perfil\"")))

@@ -117,6 +117,12 @@
   align-self: flex-start;
 }
 
+/* "Ver toda la huerta" (pulido del 2026-12-12): siempre al pie de la ficha y centrado. */
+#huerta-ficha > [data-suelta] {
+  align-self: center;
+  margin-block-start: auto;
+}
+
 #huerta-ficha .estado-sello,
 #huerta-hitos .estado-sello {
   flex: none;

@@ -34,14 +34,14 @@ class ListadoEnAdminRegistrosTest {
 
   @Autowired private MockMvc mvc;
 
-  /** La opción {@code valor} del desplegable, elegida. */
+  /** La opción {@code valor} del menú o del panel (un radio), elegida. */
   private static Pattern elegida(String valor, String texto) {
     return Pattern.compile(
         "(?s).*value=\""
             + Pattern.quote(valor)
-            + "\"\\s+selected=\"selected\">"
+            + "\" checked=\"checked\"><span>"
             + Pattern.quote(texto)
-            + "</option>.*");
+            + "</span>.*");
   }
 
   /** El día {@code dia} escrito en el campo {@code nombre} (desde o hasta) de la barra. */

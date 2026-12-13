@@ -131,6 +131,7 @@ public class AdminEntidadesController {
             paginada ? "Buscar por nombre" : "Buscar por nombre o localidad",
             buscar,
             "Por ejemplo: comedor")
+        .aLaVista("estado", "pedido")
         .estado(filtro.ver(), ESTADOS)
         .otra(new Listado.Eleccion("pedido", "Necesidades", filtro.pedidos(), NECESIDADES))
         .otra(new Listado.Eleccion("tipo", "Tipo", filtro.tipo(), TIPOS))

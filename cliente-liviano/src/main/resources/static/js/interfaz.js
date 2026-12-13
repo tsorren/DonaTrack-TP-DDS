@@ -456,7 +456,7 @@ document.addEventListener("alpine:init", () => {
   });
 
   // buzon (2026-11-10): las casillas de la bandeja de notificaciones (componentes/buzon). Muestra
-  // «Seleccionar todas» (sin JavaScript queda oculta: no podría marcar las demás), la prende, la
+  // "Seleccionar todas" (sin JavaScript queda oculta: no podría marcar las demás), la prende, la
   // apaga o la deja a medias según las casillas de las filas, y cambia el texto del botón de la
   // cabecera según cuántas se eligieron. Lo esencial es el formulario post: sin JavaScript, el botón
   // marca las elegidas o, si no se eligió ninguna, todas.
@@ -490,30 +490,6 @@ document.addEventListener("alpine:init", () => {
     get rotulo() {
       if (this.elegidas === 0) return "Marcar todas como leídas";
       return this.elegidas === 1 ? "Marcar 1 como leída" : `Marcar ${this.elegidas} como leídas`;
-    },
-  }));
-
-  // listado (R11-B04): la barra de búsqueda y filtros de las listas (componentes/listado). En el
-  // celular y la tableta pliega los campos debajo de su botón (la hoja solo los oculta por
-  // debajo de 68,75 em). Sin JavaScript los campos quedan abiertos y el botón, oculto: sinBoton es
-  // lo que lee x-bind:hidden (el build CSP solo nombra propiedades). Lo esencial es el formulario
-  // get: acá no se envía nada. Una barra sin pliegue (data-pliegue="no": solo la búsqueda o un
-  // campo) no tiene botón y nunca se pliega.
-  Alpine.data("listado", () => ({
-    sinBoton: false,
-    abierto: false,
-    sinPliegue: false,
-    init() {
-      this.sinPliegue = this.$el.dataset.pliegue === "no";
-    },
-    alternar() {
-      this.abierto = !this.abierto;
-    },
-    get plegado() {
-      return this.abierto || this.sinPliegue ? "no" : "si";
-    },
-    get expandido() {
-      return this.abierto ? "true" : "false";
     },
   }));
 });

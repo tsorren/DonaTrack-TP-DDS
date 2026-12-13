@@ -104,9 +104,71 @@
   font-weight: 400;
 }
 
+/* --- Plegable en el celular (pulido del 2026-12-12) ---------------------------------------------
+   Las tablas de datos de más de 3 columnas llevan data-movil="plegable": en el celular, cada fila es
+   un desplegable que muestra el título (la celda th) y, si tiene, el estado (la celda con
+   data-parte="estado"); el resto aparece al tocar el botón .tabla-plegar, que pone js/paneles.js.
+   Sin JavaScript la fila no se pliega. Desde 56 em, la tabla de siempre, sin botón. */
+.tabla[data-movil="plegable"] tbody th[scope="row"] {
+  position: relative;
+  min-height: var(--medida-toque-minimo);
+  padding-inline-end: calc(var(--medida-toque-minimo) + var(--espacio-2));
+}
+
+.tabla[data-movil="plegable"] tbody tr[data-plegada="si"] > td:not([data-parte="estado"]) {
+  display: none;
+}
+
+.tabla-plegar {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  inline-size: var(--medida-toque-minimo);
+  block-size: var(--medida-toque-minimo);
+  margin: 0;
+  padding: 0;
+  border: var(--borde-fino);
+  border-radius: var(--radio-pastilla);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  cursor: pointer;
+}
+
+/* La flecha, dibujada con el borde: hacia abajo plegada y hacia arriba desplegada. */
+.tabla-plegar::before {
+  content: "";
+  inline-size: var(--espacio-1);
+  block-size: var(--espacio-1);
+  border-block-end: 2px solid currentcolor;
+  border-inline-end: 2px solid currentcolor;
+  translate: 0 -25%;
+  rotate: 45deg;
+}
+
+.tabla-plegar[aria-expanded="true"]::before {
+  translate: 0 25%;
+  rotate: -135deg;
+}
+
 @media (min-width: 56em) {
   .tabla {
     display: table;
+  }
+
+  .tabla[data-movil="plegable"] tbody th[scope="row"] {
+    position: static;
+    min-height: 0;
+    padding-inline-end: var(--espacio-3);
+  }
+
+  .tabla[data-movil="plegable"] tbody tr[data-plegada="si"] > td:not([data-parte="estado"]) {
+    display: table-cell;
+  }
+
+  .tabla-plegar {
+    display: none;
   }
 
   .tabla thead {
@@ -375,9 +437,9 @@
   content: counter(tabla-elegidas);
 }
 
-/* La acción llena dice «Aprobar la elegida» con una y «Aprobar las N» con más (la guía): el mismo
-   contador, escrito con dos estilos de contador, porque el CSS no puede contar «exactamente una»
-   con :has() (no se anida). El artículo: «la» con 1 y «las» con más; el resto: «elegida» con 1 y
+/* La acción llena dice "Aprobar la elegida" con una y "Aprobar las N" con más (la guía): el mismo
+   contador, escrito con dos estilos de contador, porque el CSS no puede contar "exactamente una"
+   con :has() (no se anida). El artículo: "la" con 1 y "las" con más; el resto: "elegida" con 1 y
    el número con más. */
 @counter-style tabla-articulo-varias {
   system: cyclic;

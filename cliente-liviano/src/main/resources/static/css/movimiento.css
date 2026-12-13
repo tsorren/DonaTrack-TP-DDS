@@ -28,7 +28,7 @@
     --movimiento-animacion-registro: mov-registro var(--movimiento-duracion-larga) var(--movimiento-curva-entrada) var(--movimiento-retraso-entrada) both;
     --movimiento-animacion-registro-fino: mov-registro-fino var(--movimiento-duracion-media) var(--movimiento-curva-entrada) both;
     --movimiento-animacion-traza: mov-traza var(--movimiento-duracion-trazo) var(--movimiento-curva-enfasis) var(--movimiento-retraso-entrada) both;
-    /* El trazo de la raíz (guía «Huerta y galpón», C1-03): al llegar desde el formulario, el último
+    /* El trazo de la raíz (guía "Huerta y galpón", C1-03): al llegar desde el formulario, el último
        tramo se dibuja una vez; después asoma el nudo nuevo y brota el fruto. El estado de base es el
        dibujo completo (backwards: sin animación, queda dibujado). */
     --movimiento-animacion-traza-raiz: mov-traza var(--movimiento-duracion-trazo) var(--movimiento-curva-entrada) backwards;
@@ -307,7 +307,7 @@
   }
 }
 
-/* Movimiento reducido (guía «Huerta y galpón», C1-03): con esa preferencia nada gira, late ni se
+/* Movimiento reducido (guía "Huerta y galpón", C1-03): con esa preferencia nada gira, late ni se
    desliza en todo el sitio, tampoco lo que piden las hojas sin capa; los cambios son inmediatos. Va
    con !important porque tiene que ganarles a todas las capas y a las hojas de pantalla. */
 @media (prefers-reduced-motion: reduce) {

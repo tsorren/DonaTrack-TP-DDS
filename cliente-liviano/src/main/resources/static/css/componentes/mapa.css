@@ -327,7 +327,7 @@ figure.mapa-dibujo {
   }
 }
 
-/* Con "reducir movimiento", el aviso de «Usá Ctrl y la rueda» de MapLibre aparece sin fundido (la
+/* Con "reducir movimiento", el aviso de "Usá Ctrl y la rueda" de MapLibre aparece sin fundido (la
    biblioteca le pone su propia transición de opacidad, y su hoja va sin capa: solo el !important de una
    capa le gana). */
 @media (prefers-reduced-motion: reduce) {

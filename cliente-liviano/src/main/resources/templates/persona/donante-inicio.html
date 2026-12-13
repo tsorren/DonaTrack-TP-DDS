@@ -3,13 +3,13 @@
        manda sobre la de R11-06). Deriva del arquetipo A04 de la guía, como su gemela de la empresa
        (donante-inicio.html), con las mismas piezas del catálogo: el saludo y un aviso por donación con
        problema (la nueva salida no llega: HG-01); una sola lámina protagonista, la donación que viaja
-       hoy con «Seguir esta donación» (sin hora estimada: HG-02) o, sin ninguna en camino, la huerta con
-       «Ver mi huerta» (DON-P3); «También en curso» y «Ya confirmadas», con un fruto por entrega
+       hoy con "Seguir esta donación" (sin hora estimada: HG-02) o, sin ninguna en camino, la huerta con
+       "Ver mi huerta" (DON-P3); "También en curso" y "Ya confirmadas", con un fruto por entrega
        confirmada del mes (quién recibió no llega: HG-03, va la organización); la huerta como tarjeta
        chica si hay una en camino; su año en doce meses, con la cuenta de cada mes y un fruto por
        entrega confirmada (DON-P2: el almanaque chico, sin plantas ni lista mes por mes; los frutos
-       salen de las hasta 3 donaciones que trae cada mes, con «+N» por las demás), y las 3 últimas
-       novedades. Sin la razón social ni «Ver las 6 en una tabla», que son de la empresa. Sin tipo de
+       salen de las hasta 3 donaciones que trae cada mes, con "+N" por las demás), y las 3 últimas
+       novedades. Sin la razón social ni "Ver las 6 en una tabla", que son de la empresa. Sin tipo de
        cuenta, sin la huerta (R11-06). Todo sale de miInicio y miAnio (el controller).
        ?escenario=vacio, error, lento y, en la maqueta, sin-camino. */-->
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org"
@@ -175,7 +175,7 @@
           <th:block th:each="d, vuelta : ${confirmadasDelMes}" th:if="${vuelta.index < 2}"
                     th:with="recibio=|Recibió: ${d.destino != null ? d.destino : 'la organización'}${d.llego != null ? ', el ' + d.llego : ''}.|">
             <th:block th:if="${d.foto != null}">
-              <article th:replace="~{componentes/etiqueta-entrega :: etiqueta-entrega(${d.foto}, ${d.fotoAlt}, (${#strings.startsWith(d.foto, '/img/')} ? 'Foto de ejemplo' : null), |${d.titulo}, ${d.cantidad}|, null, ${recibio}, 'Entrega confirmada', true)}"></article>
+              <article th:replace="~{componentes/etiqueta-entrega :: etiqueta-entrega(${d.foto}, ${d.fotoAlt}, (${#strings.startsWith(d.foto, '/img/')} ? 'Foto de ejemplo' : null), |${d.titulo}, ${d.cantidad}|, null, ${recibio}, 'Entrega confirmada', true, null)}"></article>
             </th:block>
             <article th:if="${d.foto == null}" class="tarjeta pila" data-espacio="2">
               <h3 th:text="|${d.titulo}, ${d.cantidad}|">Arroz, 5 kg</h3>
@@ -197,7 +197,7 @@
     </th:block>
 
     <!--/* Su año en doce meses (DON-P2): el mes en que donó lleva a sus donaciones de ese mes, con la
-           cuenta y un fruto por entrega confirmada de las que trae (hasta 3; «+N» por las demás). El
+           cuenta y un fruto por entrega confirmada de las que trae (hasta 3; "+N" por las demás). El
            mes sin donaciones y el que viene se ven neutros, sin marca de falta. */-->
     <section th:if="${conDatos}" id="anio-meses" aria-labelledby="anio-titulo"
              th:with="cortos=${ {'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'} },
@@ -227,9 +227,6 @@
               <span><th:block th:text="${cuantas}">4</th:block><span class="solo-lectores"
                   th:text="|${cuantas == 1 ? ' donación' : ' donaciones'}${frutos == 0 ? '' : (frutos == 1 ? ', 1 con la entrega confirmada' : ', ' + frutos + ' con la entrega confirmada')}${resto > 0 and frutos > 0 ? ' entre las ' + #lists.size(m.primeras) + ' más recientes' : ''}|"> donaciones,
                   1 con la entrega confirmada entre las 3 más recientes</span></span>
-              <ul th:if="${frutos > 0}" class="huerta-frutos" data-plantas role="list" aria-hidden="true">
-                <li th:each="i : ${#numbers.sequence(1, frutos)}"></li>
-              </ul>
               <small th:if="${resto > 0}" aria-hidden="true" th:text="|+${resto}|">+1</small>
             </a>
             <div th:unless="${cuantas > 0}">
@@ -243,7 +240,7 @@
       </div>
     </section>
 
-    <!--/* Las 3 últimas novedades, con «Ver todas» al buzón. */-->
+    <!--/* Las 3 últimas novedades, con "Ver todas" al buzón. */-->
     <section th:if="${conDatos and !miInicio.avisos.isEmpty()}" aria-labelledby="novedades-titulo">
       <div class="pila" data-espacio="3">
         <h2 id="novedades-titulo">Últimas novedades</h2>
@@ -260,7 +257,7 @@
 
 <!--/* La huerta (R11-06): el invernadero de la diseñadora (img/ilustraciones/huerta/acceso.svg, sin el
        botón dibujado) con el botón real encima. Protagonista, sin nada en camino: la lámina principal
-       y «Ver mi huerta» llena; si no, una tarjeta chica con la acción secundaria (DON-P3). */-->
+       y "Ver mi huerta" llena; si no, una tarjeta chica con la acción secundaria (DON-P3). */-->
 <section th:fragment="huerta(protagonista)"
          id="anio-huerta" class="tarjeta huerta-caja" th:data-papel="${protagonista} ? 'protagonista' : null" aria-labelledby="huerta-acceso-titulo">
   <header class="huerta-cabeza">

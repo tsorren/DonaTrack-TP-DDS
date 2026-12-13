@@ -88,8 +88,8 @@ class EntidadPerfilControllerTest {
   }
 
   /**
-   * «Qué es» marca la opción con la que empieza el rubro y guarda el rubro entero; el que no
-   * empieza como ninguna queda en «Otra», con su texto; sin rubro no se marca nada.
+   * "Qué es" marca la opción con la que empieza el rubro y guarda el rubro entero; el que no
+   * empieza como ninguna queda en "Otra", con su texto; sin rubro no se marca nada.
    */
   @Test
   void queEsMarcaLaOpcionDelRubroSinRecortarlo() throws Exception {
