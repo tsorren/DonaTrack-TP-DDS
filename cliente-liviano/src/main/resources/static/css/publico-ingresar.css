@@ -10,6 +10,11 @@ main > .pila {
   margin-inline: auto;
 }
 
+/* "¿Primera vez?" y "¿Te crearon una cuenta?", centradas en la columna, como los botones de arriba. */
+[data-parte="otras-entradas"] {
+  text-align: center;
+}
+
 /* La contraseña ocupa el renglón y "Mostrar" queda a su lado. */
 main .campo > .racimo > input {
   flex: 1;

@@ -61,7 +61,7 @@
     <th:block th:each="e : ${l.principales()}"><th:block
         th:replace="~{componentes/listado :: pastilla(${l}, ${e})}"></th:block></th:block>
 
-    <a th:each="c : ${l.casillas}" class="listado-pastilla" href="/donante-entidades?ya=si"
+    <a th:each="c : ${l.casillas}" class="listado-pastilla"
        th:href="${l.alternar(c)}" th:data-tono="${c.tono}" th:aria-current="${c.prendida} ? 'true' : null"><svg
         th:if="${c.tono == 'emergencia'}" class="icono" data-forma="signo" viewBox="0 0 16 16" aria-hidden="true"
         focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"
@@ -104,14 +104,12 @@
             <legend class="solo-lectores" th:text="${l.fecha.rotulo}">Registrada</legend>
             <div class="campo">
               <label th:for="|${l.id}-desde|" for="donaciones-desde">Desde</label>
-              <input th:id="|${l.id}-desde|" id="donaciones-desde" name="desde" type="date"
-                     th:value="${l.fecha.desde}">
+              <input th:id="|${l.id}-desde|" id="donaciones-desde" name="desde" type="date" th:value="${l.fecha.desde}">
             </div>
             <span class="listado-guion" aria-hidden="true">–</span>
             <div class="campo">
               <label th:for="|${l.id}-hasta|" for="donaciones-hasta">Hasta</label>
-              <input th:id="|${l.id}-hasta|" id="donaciones-hasta" name="hasta" type="date"
-                     th:value="${l.fecha.hasta}">
+              <input th:id="|${l.id}-hasta|" id="donaciones-hasta" name="hasta" type="date" th:value="${l.fecha.hasta}">
             </div>
           </fieldset>
         </details>

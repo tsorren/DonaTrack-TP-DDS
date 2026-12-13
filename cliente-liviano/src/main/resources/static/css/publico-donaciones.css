@@ -37,7 +37,7 @@
   position: relative;
 }
 
-[aria-labelledby="confirmadas-titulo"] li > .etiqueta-entrega {
+[aria-labelledby="confirmadas-titulo"] li > article {
   flex: 1;
 }
 

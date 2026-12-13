@@ -413,10 +413,13 @@ class MisDonacionesControllerTest {
                     + DONANTE)
                 .session(sesion))
         .andExpect(status().isOk())
+        // La subcategoría va al panel "Más filtros" (pulido del 2026-12-12): su sección dice lo
+        // elegido
         .andExpect(
             content()
                 .string(
-                    containsString("<label for=\"donaciones-subcategoria\">Subcategoría</label>")))
+                    containsString(
+                        "<summary><span>Subcategoría</span><span class=\"listado-valor\">Arroz</span>")))
         .andExpect(content().string(matchesPattern(elegida("arroz", "Arroz"))))
         .andExpect(content().string(matchesPattern(elegida(ALIMENTOS, "Alimentos"))))
         .andExpect(content().string(containsString("Fideos secos")))

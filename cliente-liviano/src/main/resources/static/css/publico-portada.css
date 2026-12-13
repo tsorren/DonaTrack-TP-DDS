@@ -53,3 +53,9 @@
     padding-block-end: 0;
   }
 }
+
+/* La nota al pie de las entregas del mes ocupa todo el ancho de la columna, como el título y la
+   lista que acompaña (pulido del 2026-12-12): sin el tope de renglón del texto corrido. */
+#portada p[data-tono="suave"] {
+  max-width: none;
+}

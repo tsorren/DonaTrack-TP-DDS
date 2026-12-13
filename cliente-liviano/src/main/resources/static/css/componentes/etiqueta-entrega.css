@@ -82,9 +82,11 @@
   font-size: var(--tamano-chico);
 }
 
-/* El sello del estado, a la izquierda y sin pasarse del cuerpo: baja de renglón si no entra. */
+/* El sello del estado, a la izquierda y sin pasarse del cuerpo: baja de renglón si no entra. Con las
+   esquinas de pastilla, como las demás piezas redondeadas de la lámina (la diseñadora, 2026-12-12). */
 .etiqueta-entrega-cuerpo .estado {
   justify-self: start;
+  border-radius: var(--radio-pastilla);
   max-width: 100%;
   margin-top: var(--espacio-1);
   white-space: normal;

@@ -14,9 +14,10 @@
        - pie: quién lo recibió y cuándo ("Recibió Marta el 5 de octubre"); null, nada.
        - sello: la palabra del sello de la entrega confirmada; null, sin sello.
        - costado: true, la foto al costado del texto (se apila sola si no entran los dos).
-       - fecha: el día de la entrega confirmada ("14 de octubre"). Con fecha, el sello dice la fecha
-         en lugar de la palabra (la diseñadora, 2026-12-12) y los lectores oyen "Entrega confirmada
-         el 14 de octubre"; entonces el pie no repite la fecha. null, el sello dice `sello`.
+       - fecha: el día de la entrega confirmada ("14 de octubre"). Con fecha, el sello dice "Recibida
+         el 14 de octubre" en lugar de la palabra, en una pastilla redondeada (la diseñadora,
+         2026-12-12) y los lectores oyen antes "Entrega confirmada"; entonces el pie no repite la
+         fecha. null, el sello dice `sello`.
        No es una pantalla: SitioController solo sirve nombres con rol. */-->
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
 <body>
@@ -30,7 +31,7 @@
     <h3 th:text="${titulo}">Lo que se entregó</h3>
     <p th:if="${lugar != null}" th:text="${lugar}">Dónde se recibió</p>
     <p class="etiqueta-entrega-pie" th:if="${pie != null}" th:text="${pie}">Quién lo recibió</p>
-    <span class="estado" data-estado="entregada" th:if="${fecha != null}"><th:block th:replace="~{componentes/sello :: sello('entregada')}"></th:block><span class="solo-lectores">Entrega confirmada el </span><th:block th:text="${fecha}">14 de octubre</th:block></span>
+    <span class="estado" data-estado="entregada" th:if="${fecha != null}"><th:block th:replace="~{componentes/sello :: sello('entregada')}"></th:block><span class="solo-lectores">Entrega confirmada: </span><th:block th:text="|Recibida el ${fecha}|">Recibida el 14 de octubre</th:block></span>
     <span class="estado" data-estado="entregada" th:if="${fecha == null and sello != null}"><th:block th:replace="~{componentes/sello :: sello('entregada')}"></th:block><th:block th:text="${sello}">Entrega confirmada</th:block></span>
   </div>
 </article>

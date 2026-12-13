@@ -141,8 +141,10 @@ class ListadoEnLasPublicasTest {
         .contains("Recibió: Hogar Casa Ejemplo.")
         .contains("Recibió: Merendero Ejemplo Sur.")
         .contains("Recibió: " + COMEDOR + ".")
-        // El sello dice la fecha (pulido del 2026-12-12); el lector oye "Entrega confirmada el".
-        .contains("<span class=\"solo-lectores\">Entrega confirmada el </span>14 de octubre</span>")
+        // El sello dice "Recibida el" y la fecha (pulido del 2026-12-12); el lector oye antes
+        // "Entrega confirmada".
+        .contains(
+            "<span class=\"solo-lectores\">Entrega confirmada: </span>Recibida el 14 de octubre</span>")
         .doesNotContain("Recibió Marta")
         .containsPattern("<span class=\"estado\" data-estado=\"entregada\">")
         .containsPattern(

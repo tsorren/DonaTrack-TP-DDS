@@ -1281,8 +1281,8 @@ class SitioControllerTest {
     assertTrue(
         html.matches(
             "(?s).*<span class=\"estado\" data-estado=\"entregada\">.*?"
-                + "<span class=\"solo-lectores\">Entrega confirmada el </span>"
-                + "10 de octubre</span>.*"),
+                + "<span class=\"solo-lectores\">Entrega confirmada: </span>"
+                + "Recibida el 10 de octubre</span>.*"),
         "la fecha, en el sello");
     assertFalse(
         html.contains("<p>Comedor Barrio Ejemplo · Barrio Ejemplo</p>"),
@@ -3063,7 +3063,7 @@ class SitioControllerTest {
         // Cómo funciona (pulido del 2026-12-12, opción A): el recorrido es el deslizador de pasos,
         // con el paso 1 a la vista, la región que se anuncia y un número por paso.
         assertTrue(principal.contains("class=\"deslizador\""), pagina[0]);
-        assertTrue(principal.contains("<h3>Llevás tu donación</h3>"), pagina[0]);
+        assertTrue(principal.contains("<h3 x-ref=\"nombre\">Llevás tu donación</h3>"), pagina[0]);
         assertTrue(principal.contains("aria-valuetext=\"Paso 1 de 5: Llevás tu donación\""));
         assertTrue(principal.contains("class=\"deslizador-texto\" aria-live=\"polite\""));
         assertEquals(5, cuantasVeces(principal, " data-nombre=\""), pagina[0]);

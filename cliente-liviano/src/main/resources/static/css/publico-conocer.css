@@ -74,8 +74,12 @@ main .lectura:not([data-espacio]) > h2 {
     gap: var(--espacio-5);
   }
 
+  /* La columna de la lámina no estira la fila (pulido del 2026-12-12, sin el hueco antes de "Cómo
+     trabajamos"): no pide alto propio y toma el de la columna del texto, que es la que manda. */
   [data-parte="lamina-fija"] {
     order: 0;
+    block-size: 0;
+    min-block-size: 100%;
   }
 
   [data-parte="lamina-fija"] .deslizador-lamina {

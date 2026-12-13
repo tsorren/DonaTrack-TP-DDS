@@ -163,8 +163,12 @@ class ListadoEnLaMaquetaTest {
         .andExpect(content().string(containsString("href=\"/admin-donaciones?donante=ana\"")))
         .andExpect(content().string(matchesPattern(elegida("deposito", "En el depósito"))));
 
+    // "Vence pronto" es una pastilla de sí o no (pulido del 2026-12-12): prendida, lleva a la lista
+    // sin el filtro
     mvc.perform(get("/admin-donaciones?vence=pronto"))
-        .andExpect(content().string(matchesPattern(elegida("pronto", "En los próximos 7 días"))));
+        .andExpect(
+            content().string(containsString("href=\"/admin-donaciones\" aria-current=\"true\"")))
+        .andExpect(content().string(containsString(">Vence pronto</span>")));
   }
 
   /** Los filtros de Propuestas y de Destino pasaron de las pastillas a la misma barra. */
@@ -179,7 +183,7 @@ class ListadoEnLaMaquetaTest {
     String destino = pagina("/admin-asignaciones?pestana=destino");
     assertThat(destino)
         .contains("name=\"pestana\" value=\"destino\"")
-        .contains(">Todas las categorías</option>")
+        .contains(">Todas las categorías</span>")
         .doesNotContain("filtros-pildora");
   }
 
@@ -233,7 +237,7 @@ class ListadoEnLaMaquetaTest {
         .contains("name=\"orden\"");
 
     // Con una fecha y un orden elegidos: "Más filtros (2)" y "Limpiar (2)", que deja la línea
-    String elegidas = pagina("/admin-donaciones?desde=2026-10-01&orden=antiguas&estado=deposito");
+    String elegidas = pagina("/admin-donaciones?desde=2026-10-01&orden=antigua&estado=deposito");
     assertThat(elegidas)
         .contains("class=\"listado-contador\">2<")
         .contains(">Limpiar (2)</a>")

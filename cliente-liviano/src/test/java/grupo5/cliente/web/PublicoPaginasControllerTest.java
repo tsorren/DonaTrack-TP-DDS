@@ -233,8 +233,8 @@ class PublicoPaginasControllerTest {
             content()
                 .string(
                     containsString(
-                        "<span class=\"solo-lectores\">Entrega confirmada el </span>"
-                            + "9 de noviembre</span>")))
+                        "<span class=\"solo-lectores\">Entrega confirmada: </span>"
+                            + "Recibida el 9 de noviembre</span>")))
         // Las del mes, con el lugar como en Entregas: la categoría (y el barrio, si llega).
         .andExpect(content().string(containsString("<p>Alimentos</p>")))
         .andExpect(content().string(containsString("2 entregas confirmadas")))
