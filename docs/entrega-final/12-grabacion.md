@@ -1,7 +1,8 @@
 # Grabación de la pantalla con Claude Code
 
 > **Estado:** `[PROPOSED]`, 2026-12-12. Los programas están probados en la PC de Tade solo en lo que no pide el
-> sistema levantado: capturas fijas, láminas y la grabación de terminal `[VERIFIED]`. Las tomas del sitio no se
+> sistema levantado: capturas fijas, láminas, la grabación de terminal y las tomas `A-01` y `A-02` contra
+> el sitio con datos de ejemplo `[VERIFIED]`. Las tomas del sitio no se
 > pudieron correr contra datos reales: el stack no terminó de arrancar en esa PC (PostgreSQL se colgó al
 > apagarse después de su carga inicial). El primer ensayo en la Mac de Nico es la prueba real.
 
@@ -15,7 +16,7 @@ graba el Claude Code de Nico, solo, en su Mac, con todo el sistema en local. Azu
 | [`scripts/grabacion/grabar.sh`](../../scripts/grabacion/grabar.sh) | La única entrada. Despliega, siembra, baja el stack y lanza el programa de grabación |
 | [`scripts/grabacion/Grabacion.java`](../../scripts/grabacion/Grabacion.java) | Graba las tomas con Playwright, que ya está en el perfil `visual` del cliente liviano: ninguna dependencia nueva |
 | [`scripts/grabacion/docker-stack.grabacion.yml`](../../scripts/grabacion/docker-stack.grabacion.yml) | Publica el gateway (8086) y MinIO (9000) en `localhost` para que el navegador vea las fotos. Solo para grabar; Azure no lo usa |
-| [`scripts/grabacion/consulta-necesidades.json`](../../scripts/grabacion/consulta-necesidades.json) | La consulta GraphQL de `B-08` |
+| [`scripts/grabacion/consulta-necesidades.json`](../../scripts/grabacion/consulta-necesidades.json) | La consulta GraphQL de `B-08`, sin categoría: las categorías sembradas tienen identificadores al azar, así que lista todas las necesidades extraordinarias |
 
 Cómo graba cada tipo de toma (decidido por Tade el 2026-12-12):
 
@@ -94,7 +95,7 @@ CASO=CA-01 MAX_PAUSA_MS=1000 $g terminal B-06 'Suite de validación pre-producci
 CASO=CA-06 $g terminal B-07 'FAIL: 0' -- python3 scripts/e2e_correo_de_cuenta.py
 ```
 
-Las imágenes fijas (`grabar.sh capturas` y `grabar.sh laminas`) no necesitan el stack: Tade ya las sacó el
+Las imágenes fijas (`grabar.sh capturas` y `grabar.sh laminas`) no necesitan el stack (`D-02b` sí necesita internet: baja mermaid de jsDelivr): Tade ya las sacó el
 2026-12-12. Solo falta `D-06`, en el paso 8.
 
 ## Si una toma falla
@@ -117,9 +118,11 @@ Lo que el programa no puede controlar solo se mira en el video antes de dar la t
 | Toma | Qué se mira |
 |---|---|
 | `A-01` | Que las cifras de la portada tengan números |
+| `A-06` | Que la marca del mapa sea el camión y el estado sea el de la entrega de hoy |
 | `A-05` | Las insignias ganadas |
 | `A-11` | Que la propuesta aprobada deja de estar pendiente |
 | `A-12` | Que sean dos los donantes creados |
+| `A-17` | La entrega recién confirmada en `A-15`, con su foto |
 | `A-19` | La novedad sin leer, antes de abrirla |
 | `B-03` | La copia que cae y la que la reemplaza |
 | `B-04` | Que el identificador de la terminal es el mismo que muestra Grafana |

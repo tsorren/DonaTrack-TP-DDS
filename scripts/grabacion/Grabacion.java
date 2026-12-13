@@ -16,7 +16,7 @@ import java.util.regex.*;
  *   toma A-01 [A-02 ...]           tomas del sitio y de Grafana: target/grabacion/video/a01.webm
  *   terminal B-01 'texto final' -- comando...   corre el comando, guarda su salida y la graba: video/b01.webm
  *   capturas [K-01 D-01 ...]       capturas fijas K y D (sin argumentos, todas menos D-06): capturas/k01.png
- *   laminas                        las diez láminas a PNG: laminas/donacion.png
+ *   laminas                        las doce láminas (diez del video y dos de casos de uso) a PNG: laminas/donacion.png
  *
  * Cada toma deja un renglón en target/grabacion/resultados.tsv (toma, caso, resultado, fecha, detalle). Si lo que
  * «tiene que quedar a la vista» no aparece, la toma falla, deja una captura del error y el programa sale con 1.
@@ -153,10 +153,11 @@ public class Grabacion {
         p.waitForTimeout(1500);
         clic(p, p.getByText("Ver dónde está el camión").first());
         p.waitForTimeout(3000);
-        ver(p, "camión");
+        if (p.locator("span.estado[data-estado]").count() == 0) throw new AssertionError("No se ve el estado de la entrega");
+        if (p.locator(".maplibregl-marker").count() == 0) throw new AssertionError("El mapa no muestra el camión");
       });
       case "A-07" -> grabar(id, "CP-08 (1)", null, p -> {
-        ingresarEnVivo(p, "hogar.esperanza" + DEMO, ENV.get("DEMO_PASSWORD"));
+        ingresarEnVivo(p, "hogar.esperanza" + DEMO, clave("DEMO_PASSWORD"));
         ver(p, "Recibimos la solicitud");
       });
       case "A-08" -> grabar(id, "CP-08 (2-3)", "admin", p -> {
@@ -231,7 +232,7 @@ public class Grabacion {
         ver(p, patente);
       });
       case "A-14" -> grabar(id, "CP-08 (4)", null, p -> {
-        ingresarEnVivo(p, "hogar.esperanza" + DEMO, ENV.get("DEMO_PASSWORD"));
+        ingresarEnVivo(p, "hogar.esperanza" + DEMO, clave("DEMO_PASSWORD"));
         p.waitForTimeout(2000);
         if (p.getByText("Recibimos la solicitud").count() > 0) throw new AssertionError("El Hogar sigue pendiente");
         verRe(p, "(?i)esperanza");
@@ -328,7 +329,16 @@ public class Grabacion {
     Path tmp = SALIDA.resolve("tmp");
     Path destino = SALIDA.resolve("video/" + id.toLowerCase().replace("-", "") + ".webm");
     Browser.NewContextOptions o = opciones().setRecordVideoDir(tmp).setRecordVideoSize(1920, 1080);
-    if (cuenta != null) o.setStorageStatePath(sesion(cuenta));
+    if (cuenta != null) {
+      try {
+        o.setStorageStatePath(sesion(cuenta));
+      } catch (RuntimeException | AssertionError e) {
+        fallo = true;
+        anotar(id, caso, "Falló", "No se pudo ingresar con la cuenta «" + cuenta + "» fuera de cámara");
+        System.out.println(id + ": Falló — no se pudo ingresar con la cuenta «" + cuenta + "»");
+        return;
+      }
+    }
     BrowserContext ctx = navegador.newContext(o);
     ctx.addInitScript(CURSOR);
     Page p = ctx.newPage();
