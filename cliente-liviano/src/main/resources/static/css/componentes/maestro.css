@@ -249,4 +249,14 @@
     --espacio-relleno: var(--espacio-4);
     margin: 0;
   }
+
+  /* data-ficha="fija" (pulido del 2026-12-13, Donantes del admin): la ficha queda a la vista
+     mientras se recorre la lista, bajo la cabecera; si es más alta que la pantalla, se recorre por
+     dentro. */
+  .maestro[data-ficha="fija"] > li > .maestro-ficha {
+    position: sticky;
+    top: calc(var(--medida-cabecera-fija) + var(--espacio-3));
+    max-block-size: calc(100dvh - var(--medida-cabecera-fija) - var(--espacio-3) * 2);
+    overflow-y: auto;
+  }
 }

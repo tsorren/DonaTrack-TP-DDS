@@ -1,12 +1,17 @@
 /* Bloque flota (2026-11-10, Camiones del admin): una grilla de tarjetas para elegir de a un camión y su
    ficha, como un tablero de logística. `ul.flota` con un `li` por camión y, en él, el enlace real que
-   lo elige (`a`, con `aria-current="true"` el elegido): la patente grande, el estado en su pastilla,
-   los datos (`dl`) y el dibujo del camión (`svg.flota-dibujo`). La ficha (`section.flota-ficha`) va
+   lo elige (`a`, con `aria-current="true"` el elegido): la patente grande, el estado en su chapa, el
+   dibujo del camión según su estado (`svg.flota-dibujo`) o, en ruta, el mapa chico
+   (`[data-parte="mapa-chico"]`: `svg.flota-plano` con "Ver mapa" encima) y, abajo, qué hace ahora
+   (`[data-parte="ahora"]`); así el dashboard de camiones de la diseñadora (2026-12-13). La ficha (`section.flota-ficha`) va
    dentro del `li` elegido, después del enlace: en el celular, justo debajo de la tarjeta; desde la
    tableta, a la derecha de las tarjetas, de arriba abajo (el truco de `.maestro`: el `li` elegido se
    disuelve con display: contents). Arriba de las tarjetas, las cifras de la flota (`dl.flota-resumen`).
-   Las partes de la ficha, por atributo y sin clases nuevas: `[data-parte="identidad"]` (patente,
-   estado, nombre y el dibujo grande), las etapas (`ol.flota-etapas`, con `data-paso="hecho|actual|
+   Las partes de la ficha, por atributo y sin clases nuevas: `[data-parte="identidad"]` (la patente,
+   la chapa y el título grande), `[data-parte="capacidad"]` (total y en uso, con el dibujo lleno hasta
+   su porcentaje), `[data-parte="asignadas"]` (lo asignado, las primeras y "Ver todas" en un
+   `details`), `[data-parte="programa"]` (chofer, paradas, salida y llegada, en dos columnas),
+   `[data-parte="ver-ruta"]` (el botón que lleva al viaje), las etapas (`ol.flota-etapas`, con `data-paso="hecho|actual|
    falta"` en cada `li`), `[data-parte="tablero"]` (las cajas `viaje`, `mapa`, `carga` y `rendimiento`,
    en dos columnas cuando entran; el mapa y el rendimiento, a todo el ancho), las paradas como puntos (`[data-lista="paradas"]`, `data-hecha`),
    el rendimiento en barras (`svg.flota-barras`, la última en verde), `[data-parte="chofer"]` (las
@@ -54,11 +59,10 @@
 
 .flota > li > a {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
   align-content: start;
-  gap: var(--espacio-2) var(--espacio-2);
+  gap: var(--espacio-2);
   min-width: 0;
-  padding: var(--espacio-3) 0 0 var(--espacio-3);
+  padding: var(--espacio-3);
   overflow: hidden;
   border-radius: var(--radio-lamina);
   background: var(--color-superficie);
@@ -85,13 +89,9 @@
 .flota [data-parte="cabeza"] {
   display: flex;
   flex-wrap: wrap;
-  grid-column: 1 / -1;
   align-items: center;
   justify-content: space-between;
   gap: var(--espacio-1) var(--espacio-2);
-  margin-inline-end: var(--espacio-3);
-  padding-block-end: var(--espacio-2);
-  border-bottom: 1px solid var(--color-filete);
 }
 
 .flota [data-parte="patente"] {
@@ -107,36 +107,46 @@
   font-weight: 700;
 }
 
-.flota > li > a > dl {
-  display: grid;
-  gap: var(--espacio-2);
-  align-self: start;
-  margin: 0;
-  padding-block-end: var(--espacio-3);
-  font-size: var(--tamano-chico);
-}
-
-.flota > li > a dt {
+/* "Patente:", el rótulo chico delante de la patente, como en el wireframe. */
+.flota [data-parte="rotulo"] {
   color: var(--color-texto-suave);
-}
-
-.flota > li > a dd {
-  margin: 0;
+  font-size: var(--tamano-chico);
   font-weight: 700;
 }
 
-/* El dibujo, abajo a la derecha, cortado por el borde de la tarjeta como en la referencia. */
+/* El dibujo, centrado y a lo ancho de la tarjeta, hasta el ancho de un cajón. */
 .flota > li > a > .flota-dibujo {
-  align-self: end;
-  width: 7.5rem;
-  margin-inline-end: -1.25rem;
-  margin-block-end: var(--espacio-2);
+  justify-self: center;
+  width: 100%;
+  max-width: var(--medida-cajon);
 }
 
-/* Un camión deshabilitado, apagado: el dibujo en gris (el estado sigue en palabras). */
-:is(.flota > li > a, .flota-ficha)[data-estado="deshabilitado"] .flota-dibujo {
-  filter: grayscale(1);
-  opacity: 0.55;
+/* El mapa chico del camión en ruta: el plano dibujado y, encima, "Ver mapa" en una pastilla. */
+.flota [data-parte="mapa-chico"] {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: var(--borde-tinta);
+  border-radius: var(--radio-boton);
+}
+
+.flota [data-parte="mapa-chico"] > * {
+  grid-area: 1 / 1;
+}
+
+.flota [data-parte="ver-mapa"] {
+  padding: var(--espacio-1) var(--espacio-3);
+  border-radius: var(--radio-pastilla);
+  background: var(--color-tinta);
+  color: var(--color-superficie);
+  font-size: var(--tamano-chico);
+  font-weight: 700;
+}
+
+/* Qué hace ahora (o el motivo de la baja), en la letra chica. */
+.flota [data-parte="ahora"] {
+  color: var(--color-texto-suave);
+  font-size: var(--tamano-chico);
 }
 
 /* --- El dibujo del camión (componentes/flota :: dibujo) --------------------------------------- */
@@ -176,6 +186,93 @@
   stroke: none;
 }
 
+/* La carga: la caja llena en verde hasta su porcentaje, y la cifra adentro. */
+.flota-dibujo [data-parte="carga"] {
+  fill: var(--color-accion-primaria);
+  stroke: none;
+}
+
+.flota-dibujo [data-parte="porcentaje"] {
+  fill: var(--color-tinta);
+  stroke: none;
+  font-family: var(--fuente-cifra);
+  font-weight: 800;
+}
+
+/* Los bultos del camión en el depósito. */
+.flota-dibujo [data-parte="bulto"] {
+  fill: var(--color-tinta);
+  stroke: var(--color-superficie);
+  stroke-width: 1.5;
+}
+
+/* Deshabilitado: el camión en gris, apagado, y el disco del mecánico entero encima. */
+.flota-dibujo[data-estado="deshabilitado"] > :not([data-parte="mecanico"]) {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.flota-dibujo [data-parte="disco"],
+.flota-dibujo [data-parte="cara"] {
+  fill: var(--color-superficie);
+}
+
+.flota-dibujo [data-parte="disco"] {
+  stroke-width: 3;
+}
+
+.flota-dibujo [data-parte="figura"] {
+  fill: var(--color-tinta);
+  stroke: none;
+}
+
+.flota-dibujo [data-parte="llave"] {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+/* --- El plano del mapa chico (componentes/flota :: plano) ------------------------------------- */
+.flota-plano {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.flota-plano [data-parte="manzanas"] {
+  fill: var(--color-filete);
+}
+
+.flota-plano [data-parte="plaza"] {
+  fill: var(--color-salvia);
+}
+
+.flota-plano [data-parte="arroyo"] {
+  fill: none;
+  stroke: var(--color-agua);
+  stroke-width: 3;
+}
+
+.flota-plano [data-parte="calle"] {
+  fill: none;
+  stroke: var(--color-superficie);
+  stroke-width: 4;
+}
+
+.flota-plano [data-parte="recorrido"] {
+  fill: none;
+  stroke: var(--color-tinta);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.flota-plano [data-parte="camion"] {
+  fill: var(--color-accion-primaria);
+  stroke: var(--color-tinta);
+  stroke-width: 2;
+}
+
 /* --- La ficha --------------------------------------------------------------------------------- */
 .flota-ficha {
   display: grid;
@@ -195,30 +292,118 @@
 .flota-ficha > [data-parte="identidad"] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--espacio-2) var(--espacio-3);
+  gap: var(--espacio-3);
   align-items: center;
 }
 
+/* El título grande, centrado y a todo el ancho, debajo de la patente y la chapa. */
 .flota-ficha [data-parte="identidad"] h2 {
+  grid-column: 1 / -1;
   color: var(--color-tinta);
   font: 850 clamp(1.75rem, 1.4rem + 1vw, 2.25rem) / 1 var(--fuente-titulo);
   font-stretch: 125%;
   letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-
-.flota-ficha [data-parte="identidad"] > div {
-  display: grid;
-  gap: var(--espacio-2);
-  justify-items: start;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .flota-ficha [data-parte="identidad"] p {
   color: var(--color-texto-suave);
 }
 
-.flota-ficha [data-parte="identidad"] .flota-dibujo {
-  width: clamp(6rem, 24vw, 8.5rem);
+/* La capacidad: el total y lo que está en uso; a la derecha, el dibujo lleno hasta su porcentaje. */
+.flota-ficha > [data-parte="capacidad"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--espacio-3);
+  align-items: center;
+}
+
+.flota-ficha [data-parte="capacidad"] > div {
+  display: grid;
+  gap: var(--espacio-1);
+}
+
+.flota-ficha [data-parte="capacidad"] dl > div,
+.flota-ficha [data-parte="programa"] > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--espacio-1);
+}
+
+.flota-ficha [data-parte="capacidad"] dt::after {
+  content: ":";
+}
+
+.flota-ficha [data-parte="capacidad"] .flota-dibujo {
+  width: clamp(6rem, 36vw, 12rem);
+}
+
+/* Lo asignado y los datos del programa: separados por un filete, como en el wireframe. */
+.flota-ficha > :is([data-parte="asignadas"], [data-parte="programa"]) {
+  padding-block-start: var(--espacio-3);
+  border-top: 1px solid var(--color-filete);
+}
+
+.flota-ficha > [data-parte="asignadas"] {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.flota-ficha [data-parte="asignadas"] ul {
+  display: grid;
+  gap: var(--espacio-1);
+  margin: 0;
+  padding-inline-start: var(--espacio-4);
+}
+
+/* "Ver todas": el resumen del details, como un botón chico de tinta; abierto, el resto debajo. */
+.flota-ficha [data-parte="asignadas"] summary {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  width: fit-content;
+  min-height: var(--medida-toque-minimo);
+  padding: var(--espacio-1) var(--espacio-3);
+  border-radius: var(--radio-pastilla);
+  background: var(--color-tinta);
+  color: var(--color-superficie);
+  font-size: var(--tamano-chico);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.flota-ficha [data-parte="asignadas"] summary::-webkit-details-marker {
+  display: none;
+}
+
+.flota-ficha [data-parte="asignadas"] details {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.flota-ficha [data-parte="asignadas"] details[open] > ul {
+  margin-block-start: var(--espacio-2);
+}
+
+/* El programa: chofer, paradas, salida y llegada, en dos columnas; el rótulo en negrita arriba. */
+.flota-ficha > [data-parte="programa"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-3);
+}
+
+.flota-ficha [data-parte="programa"] > div {
+  flex-direction: column;
+}
+
+.flota-ficha [data-parte="programa"] dt {
+  color: var(--color-tinta);
+  font-weight: 800;
+}
+
+.flota-ficha > [data-parte="ver-ruta"] {
+  justify-self: center;
 }
 
 /* Las etapas del recorrido: un punto por etapa sobre una línea; lo hecho en tinta, la actual en verde
@@ -302,7 +487,7 @@
   border-radius: var(--radio-boton);
 }
 
-.flota-ficha [data-parte="tablero"] h3 {
+.flota-ficha :is([data-parte="tablero"], [data-parte="capacidad"], [data-parte="asignadas"]) h3 {
   color: var(--color-tinta);
   font: 800 var(--tamano-base) / 1.2 var(--fuente-titulo);
   font-stretch: 110%;
@@ -458,8 +643,8 @@
   }
 }
 
-/* Desde la tableta: las tarjetas en una columna a la izquierda y la ficha a la derecha, de arriba
-   abajo. Como en .maestro, la última fila (1fr) toma lo que la ficha mide de más y el espacio entre
+/* Desde la tableta, y en pantalla ancha también (el wireframe de la diseñadora, 2026-12-13): las
+   tarjetas en una columna a la izquierda y la ficha a la derecha, de arriba abajo. Como en .maestro, la última fila (1fr) toma lo que la ficha mide de más y el espacio entre
    tarjetas es su margen (sin row-gap: las filas vacías no suman aire). */
 @media (min-width: 53.75em) {
   .flota {
@@ -484,20 +669,5 @@
     grid-row: 1 / -1;
     align-self: start;
     margin-block-end: var(--espacio-3);
-  }
-}
-
-/* En pantalla ancha: dos columnas de tarjetas y la ficha en la tercera. */
-@media (min-width: 68.75em) {
-  .flota {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(28rem, 1.15fr);
-  }
-
-  .flota > li > a {
-    grid-column: auto;
-  }
-
-  .flota-ficha {
-    grid-column: 3;
   }
 }

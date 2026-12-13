@@ -88,7 +88,7 @@
          th:href="@{/admin-donaciones}">Volver a cargar</a>
     </div>
 
-    <section th:if="${escenario != 'error'}" class="pila" data-espacio="3" aria-labelledby="lista-titulo"
+    <section th:if="${escenario != 'error'}" class="pila" data-espacio="4" aria-labelledby="lista-titulo"
              th:aria-busy="${escenario == 'lento'} ? 'true' : null">
       <!--/* Al cambiar de página, el foco vuelve al título de la lista. */-->
       <h2 id="lista-titulo" tabindex="-1" th:autofocus="${paginador != null and paginador.cambio}"
@@ -128,7 +128,9 @@
       </section>
 
       <!--/* La tabla: una fila por donación, con su título (el enlace al detalle), quién donó, cuándo
-             se registró y el estado con su sello (y, si vence en 7 días, cuándo). El caption dice el
+             se registró, cuándo vence (la fecha más próxima de sus bienes; en el depósito, con cuánto falta;
+             columna pedida en el pulido del 2026-12-13, antes era una nota bajo el estado solo si vencía en 7
+             días) y el estado con su sello. El caption dice el
              orden, para lectores de pantalla. */-->
       <table th:if="${conDatos and !#lists.isEmpty(donaciones)}" class="tabla" data-movil="plegable">
         <caption class="solo-lectores"
@@ -139,6 +141,7 @@
             <th scope="col">Donación</th>
             <th scope="col">Donó</th>
             <th scope="col">Registrada</th>
+            <th scope="col">Vence</th>
             <th scope="col">Estado</th>
           </tr>
         </thead>
@@ -149,12 +152,11 @@
                 th:text="|${x.que} · ${x.corto}|">Leche en polvo · 10 u</a></th>
             <td data-rotulo="Donó" th:text="${x.donante}">Distribuidora Ejemplo SA</td>
             <td data-rotulo="Registrada" th:text="${x.registrada}">10 de octubre</td>
+            <td data-rotulo="Vence" th:text="${x.vence ?: '—'}">17 de octubre, en 2 días</td>
             <td data-rotulo="Estado" data-parte="estado"><span class="estado" th:data-estado="${sellos[x.estado]}"
                   data-estado="registrada"><th:block
                   th:replace="~{componentes/sello :: sello(${sellos[x.estado]})}"></th:block><th:block
-                  th:text="${palabras[x.estado]}">En depósito</th:block></span><small
-                th:if="${x.prontaAVencer and x.vence != null}" th:text="|Vence el ${x.vence}|">Vence el 17
-                de octubre, en 2 días</small></td>
+                  th:text="${palabras[x.estado]}">En depósito</th:block></span></td>
           </tr>
         </tbody>
       </table>

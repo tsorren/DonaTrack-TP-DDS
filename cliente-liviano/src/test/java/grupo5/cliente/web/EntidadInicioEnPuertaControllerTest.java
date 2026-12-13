@@ -2,6 +2,7 @@ package grupo5.cliente.web;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.stringContainsInOrder;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -113,9 +114,7 @@ class EntidadInicioEnPuertaControllerTest {
 
   @ParameterizedTest
   @ValueSource(
-      strings = {
-        "/entidad-inicio",
-        "/entidad-seguimiento?estado=en-tu-puerta",
+      strings = {"/entidad-seguimiento?estado=en-tu-puerta",
         "/entidad-seguimiento"
       })
   void laQueLlegoEsperaLaConfirmacionConElBotonAlActaDeEsaDonacion(String pantalla)
@@ -129,20 +128,30 @@ class EntidadInicioEnPuertaControllerTest {
         .andExpect(content().string(not(containsString("null"))));
   }
 
+  /**
+   * En Inicio, la que llegó es la primera ficha de "Para tener en cuenta" (la bandeja, prueba ABC
+   * del inicio de la empresa, 7 B): dice cuándo llegó, sin inventar el pedido, y lleva a confirmarla.
+   */
   @Test
-  void enInicioDiceCuandoLlegoSinInventarElPedido() throws Exception {
+  void enInicioLaQueLlegoLlevaAConfirmarlaYDiceCuandoLlegoSinInventarElPedido() throws Exception {
     mvc.perform(get("/entidad-inicio").param("entidad", ENTIDAD))
         .andExpect(status().isOk())
-        .andExpect(content().string(containsString("Llegó el 8 de noviembre, 18:20.")))
-        .andExpect(content().string(containsString("Llegó una entrega")))
-        // La bandeja: un renglón de la lista en filas por entrega, sin la escena de la puerta.
         .andExpect(
             content()
-                .string(containsString("class=\"lista\" data-forma=\"filas\" data-v=\"puerta\"")))
+                .string(
+                    stringContainsInOrder(
+                        ">Para tener en cuenta<",
+                        "class=\"bandeja-ficha\" href=\"/entidad-seguimiento-confirmar?entrega="
+                            + DONACION
+                            + "\"",
+                        "Lentejas secas",
+                        "data-estado=\"puerta\"",
+                        "Espera tu confirmación",
+                        "Llegó el 8 de noviembre, 18:20.")))
         .andExpect(content().string(not(containsString("puerta.svg"))))
-        .andExpect(content().string(containsString("data-papel=\"protagonista\"")))
-        .andExpect(content().string(containsString("Espera tu confirmación")))
+        .andExpect(content().string(not(containsString("data-papel=\"protagonista\""))))
         .andExpect(content().string(not(containsString("No tenés entregas para confirmar"))))
-        .andExpect(content().string(not(containsString("Para tu necesidad de"))));
+        .andExpect(content().string(not(containsString("Para tu necesidad de"))))
+        .andExpect(content().string(not(containsString("null"))));
   }
 }

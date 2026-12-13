@@ -4,13 +4,17 @@ import static grupo5.cliente.rest.Comun.DIA;
 import static grupo5.cliente.rest.Comun.DIA_Y_ANIO;
 
 import grupo5.cliente.rest.DonacionesApi.Categoria;
+import grupo5.cliente.rest.DonacionesApi.Destacada;
 import grupo5.cliente.rest.DonacionesApi.EntidadPublica;
 import grupo5.cliente.rest.DonacionesApi.NecesidadPublica;
 import grupo5.cliente.rest.DonacionesApi.Subcategoria;
 import grupo5.cliente.vistas.PublicoEntidadesVista;
 import grupo5.cliente.vistas.PublicoEntidadesVista.Entidad;
 import grupo5.cliente.vistas.PublicoEntidadesVista.Pedido;
+import grupo5.cliente.vistas.PublicoMapaVista.Entrega;
 import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -18,6 +22,9 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.http.ResponseEntity;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClientException;
 
 /**
@@ -26,11 +33,17 @@ import org.springframework.web.client.RestClientException;
  * del adaptador GraphQL de Entidades y necesidades). Lo que la API pública no da no se muestra: el
  * barrio, la misión, las emergencias, lo recibido de cada necesidad (HB-18) y qué entidades tienen
  * entregas en el mapa. La categoría y la unidad salen de las subcategorías, que piden sesión: sin
- * ella, los pedidos van sin categoría.
+ * ella, los pedidos van sin categoría. Las entregas confirmadas de cada entidad (prueba 6 de las
+ * ABC, 2026-12-13) salen de las destacadas del mes de Donaciones ({@code
+ * /api/donaciones/destacadas}, públicas): como mucho las 50 más recientes de todas las entidades,
+ * porque la API no filtra por entidad.
  */
 final class ArmadoDeEntidadesPublicas {
 
   private static final String OTRA = "Otra";
+
+  /** El máximo de destacadas que da Donaciones en una llamada. */
+  private static final String DESTACADAS = "50";
 
   /**
    * Palabras del rubro (texto libre) que ubican a la entidad en uno de los grupos de la pantalla.
@@ -44,12 +57,14 @@ final class ArmadoDeEntidadesPublicas {
    * La vista: las entidades, en el orden en que llegan, que tienen alguna necesidad vigente.
    *
    * @param total cuántas entidades activas hay, tengan o no pedidos
+   * @param entregas las entregas confirmadas de cada entidad, por su id ({@link #entregas})
    */
   static PublicoEntidadesVista vista(
       List<EntidadPublica> publicas,
       long total,
       List<NecesidadPublica> vigentes,
       Map<UUID, Subcategoria> subcategorias,
+      Map<String, List<Entrega>> entregas,
       LocalDate hoy) {
     Map<UUID, List<NecesidadPublica>> necesidades =
         vigentes.stream()
@@ -63,7 +78,53 @@ final class ArmadoDeEntidadesPublicas {
     boolean conCategorias =
         entidades.stream().flatMap(e -> e.pedidos().stream()).anyMatch(p -> p.cat() != null);
     return new PublicoEntidadesVista(
-        entidades, total, DIA_Y_ANIO.format(hoy), null, conCategorias, false, null);
+        entidades, total, DIA_Y_ANIO.format(hoy), null, conCategorias, false, null, entregas);
+  }
+
+  /**
+   * Las entregas confirmadas del mes de cada entidad, por su id, de la más reciente a la más vieja:
+   * las destacadas de Donaciones (públicas, hasta 50 en total). Si no llegan, ninguna: la pantalla
+   * muestra las tarjetas sin entregas, no una página de error.
+   */
+  static Map<String, List<Entrega>> entregas(DonacionesApi api) {
+    MultiValueMap<String, String> filtros = new LinkedMultiValueMap<>();
+    filtros.add("periodo", "MES");
+    filtros.add("limite", DESTACADAS);
+    try {
+      ResponseEntity<List<Destacada>> respuesta = api.destacadas(filtros);
+      List<Destacada> destacadas =
+          respuesta == null || respuesta.getBody() == null ? List.of() : respuesta.getBody();
+      return destacadas.stream()
+          .filter(d -> d.entidadId() != null && d.fechaEntrega() != null)
+          .sorted(Comparator.comparing(Destacada::fechaEntrega).reversed())
+          .collect(
+              Collectors.groupingBy(
+                  d -> d.entidadId().toString(),
+                  LinkedHashMap::new,
+                  Collectors.mapping(ArmadoDeEntidadesPublicas::entrega, Collectors.toList())));
+    } catch (RestClientException sinDestacadas) {
+      return Map.of();
+    }
+  }
+
+  /** Una destacada como entrega de la tarjeta: con su primera foto, si tiene. */
+  private static Entrega entrega(Destacada d) {
+    String que = PublicoRest.que(d);
+    String icono = d.categoria() == null ? null : Comun.icono(d.categoria());
+    LocalDate dia = d.fechaEntrega().toLocalDate();
+    boolean conFoto = d.fotos() != null && !d.fotos().isEmpty();
+    return new Entrega(
+        que,
+        icono == null ? null : icono.substring("cat-".length()),
+        d.categoria(),
+        DIA.format(dia),
+        String.valueOf(dia.getYear()),
+        dia.toString(),
+        d.entidad(),
+        conFoto ? PublicoRest.fotoPublica(d.fotos().getFirst()) : null,
+        conFoto
+            ? "Foto de " + que + " que subió " + d.entidad() + " al confirmar la entrega"
+            : null);
   }
 
   /**

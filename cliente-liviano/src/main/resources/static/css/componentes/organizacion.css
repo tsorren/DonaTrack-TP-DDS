@@ -43,16 +43,23 @@
   min-width: 0;
 }
 
-.organizacion-titulo > .racimo {
+/* El número, el nombre y la marca en un renglón: el nombre toma lo que queda y baja de renglón por
+   palabras; si no le quedan 8 rem, va entero debajo del número. */
+.organizacion-titulo > .racimo:first-child {
   align-items: center;
+  justify-self: stretch;
   min-width: 0;
 }
 
-/* El nombre en su línea, cortando las palabras largas. */
+.organizacion-titulo > .racimo:first-child > :not(.organizacion-nombre) {
+  flex: none;
+}
+
 .organizacion-nombre {
+  flex: 1 1 calc(var(--espacio-6) * 2);
   min-width: 0;
   margin: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .organizacion-descripcion,

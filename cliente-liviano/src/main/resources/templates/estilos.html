@@ -900,7 +900,7 @@
             </div>
           </th:block>
         </div>
-        <div th:replace="~{componentes/muestra :: muestra('.raices-pie', 'El pie de la huerta, el de todas las páginas (pie :: pie, C1-09): el corte de suelo, una franja lisa de tierra con la línea de paja arriba, las secciones (Cómo funciona, Cómo donar, Para organizaciones, Términos y privacidad y Contacto) en una fila que baja de renglón y la firma debajo. Los enlaces van subrayados, de 48 px de alto; el aro de foco, en paja. Acá, el mismo pie que cierra esta página.', ~{::demo-pie})}">
+        <div th:replace="~{componentes/muestra :: muestra('.raices-pie', 'El pie de la huerta, el de todas las páginas (pie :: pie, C1-09): el corte de suelo, una franja lisa de tierra con la línea de paja arriba, las secciones (Cómo funciona, Cómo donar, Cómo funciona de nuevo para las organizaciones, Términos y privacidad y Contacto) en una fila que baja de renglón y la firma debajo. Los enlaces van subrayados, de 48 px de alto; el aro de foco, en paja. Acá, el mismo pie que cierra esta página.', ~{::demo-pie})}">
           <th:block th:fragment="demo-pie">
             <footer th:replace="~{pie :: pie}"></footer>
           </th:block>
@@ -1303,6 +1303,38 @@
                 {cifra: 1, rotulo: 'Con un problema', detalle: 'Aceite de girasol', ruta: '/estilos#componentes', tono: 'error'} } })}"></ul>
           </th:block>
         </div>
+        <div th:replace="~{componentes/muestra :: muestra('.bandeja', 'Una bandeja en tres columnas que pesan igual (componentes/bandeja): lo que pide atención (.bandeja-columna con data-tono=&quot;problema&quot;), lo que se mueve (sin tono) y lo que ya llegó (data-tono=&quot;entregada&quot;). Cada columna lleva su título y su cuenta (:: cabeza, con .bandeja-cuenta) y hasta 3 fichas (.bandeja-fichas, :: ficha: .bandeja-ficha con la chapa del estado y .bandeja-detalle); sin fichas, una línea (.bandeja-vacia); si no se pudo leer, :: falla con Volver a intentar. Arriba, lo que queda fuera de las columnas (.bandeja-nota, con su signo). En el celular, una debajo de la otra; desde 53,75 em, lado a lado. La usan los inicios de la empresa, de la persona y de la organización.', ~{::demo-bandeja})}">
+          <th:block th:fragment="demo-bandeja">
+            <div class="pila" data-espacio="3" data-ancho="pantalla">
+              <p class="bandeja-nota"><svg th:replace="~{componentes/sello :: signo('caja')}"></svg><span>Además, <a href="#componentes">2 donaciones esperan destino en el depósito</a>.</span></p>
+              <div class="bandeja">
+                <section class="bandeja-columna" data-tono="problema" aria-labelledby="muestra-bandeja-tener">
+                  <header th:replace="~{componentes/bandeja :: cabeza('muestra-bandeja-tener', 'Para tener en cuenta', 1, '1 donación')}"></header>
+                  <ul class="bandeja-fichas" role="list">
+                    <li><a th:replace="~{componentes/bandeja :: ficha('#componentes', 'Útiles escolares, 2 cajas', 'problema', 'No pudo llegar', 'El camino estaba cortado. Todavía sin fecha de nueva salida.')}"></a></li>
+                  </ul>
+                </section>
+                <section class="bandeja-columna" aria-labelledby="muestra-bandeja-camino">
+                  <header th:replace="~{componentes/bandeja :: cabeza('muestra-bandeja-camino', 'En camino o por salir', 2, '2 donaciones')}"></header>
+                  <ul class="bandeja-fichas" role="list">
+                    <li><a th:replace="~{componentes/bandeja :: ficha('#componentes', 'Lentejas secas, 15 kg', 'en-camino', 'En camino', 'Para Comedor Barrio Ejemplo · paso 4 de 5 · desde las 14:30')}"></a></li>
+                    <li><a th:replace="~{componentes/bandeja :: ficha('#componentes', 'Leche en polvo, 6 kg', 'asignada', 'Asignada', 'Para Merendero Ejemplo Sur · paso 2 de 5 · Sale del depósito el 16 de octubre.')}"></a></li>
+                  </ul>
+                </section>
+                <section class="bandeja-columna" data-tono="entregada" aria-labelledby="muestra-bandeja-llego">
+                  <header th:replace="~{componentes/bandeja :: cabeza('muestra-bandeja-llego', 'Ya llegó', 0, '0 donaciones')}"></header>
+                  <p class="bandeja-vacia">Todavía no llegó ninguna. Cuando una organización confirme una entrega, la vas a ver acá.</p>
+                </section>
+              </div>
+              <div class="bandeja">
+                <section class="bandeja-columna" aria-labelledby="muestra-bandeja-falla">
+                  <header th:replace="~{componentes/bandeja :: cabeza('muestra-bandeja-falla', 'Columna que no se pudo leer', null, null)}"></header>
+                  <p th:replace="~{componentes/bandeja :: falla('#componentes')}"></p>
+                </section>
+              </div>
+            </div>
+          </th:block>
+        </div>
         <div th:replace="~{componentes/muestra :: muestra('.almanaque', 'Un año mes a mes, para la persona que dona. El mes con donaciones (data-mes=&quot;con&quot;) es un enlace a su lista con un círculo amarillo ([data-entregadas]) que dice solo cuántas entregas se confirmaron; el mes sin donaciones (sin) y el que viene (por-venir) se ven neutros, nunca como falta. El mes actual lleva data-hoy y su tarjeta va en otro color.', ~{::demo-almanaque})}">
           <th:block th:fragment="demo-almanaque">
             <ol class="almanaque" role="list" aria-label="Ejemplo: donaciones por mes" data-ancho="pantalla">
@@ -1356,7 +1388,31 @@
             </div>
           </th:block>
         </div>
-        <div th:replace="~{componentes/muestra :: muestra('.necesidad', 'Una necesidad de una organización: el ícono centrado en su caja (con data-tono=&quot;emergencia&quot;, el de alerta en los colores del problema), qué es, lo que falta y hasta cuándo, y la barra de lo que ya llegó. .necesidades las pone en una o dos columnas; data-tamano=&quot;chico&quot;, apretadas; data-forma=&quot;avance&quot;, el ícono en un círculo del alto del nombre y la barra, la barra con tope de ancho y el porcentaje al lado (.necesidad-cifra).', ~{::demo-necesidad})}">
+        <div th:replace="~{componentes/muestra :: muestra('.organizacion', 'La tarjeta desplegable de una organización con sus entregas (componentes/organizacion; prueba 6 de las ABC, opción A). Plegada: la imagen, el número del mapa en el círculo del marcador (.mapa-marcador data-tamano=&quot;chico&quot;), el nombre, lo que va debajo (los chips) y la flecha redonda. Desplegada: además la descripción y, bajo un filete, las entregas confirmadas, cada una con su ícono, qué y cuánto, la fecha en palabras y Ver foto, que abre la foto en grande; en el celular la fecha baja. La usan Organizaciones públicas y el Mapa. Plegada y desplegada.', ~{::demo-organizacion})}">
+          <th:block th:fragment="demo-organizacion">
+            <div class="pila" data-espacio="3"
+                th:with="entregas=${ {
+                  {que: 'Lentejas secas, 10 kg', cat: 'alimentos', dia: '10 de octubre', anio: '2026', fecha: '2026-10-10',
+                   entidad: 'Comedor Barrio Ejemplo', foto: '/img/ejemplo-entrega.svg', alt: 'Cajas con la donación junto a la puerta del comedor'},
+                  {que: 'Ropa de abrigo, 5 unidades', cat: 'ropa', dia: '8 de octubre', anio: '2026', fecha: '2026-10-08',
+                   entidad: 'Comedor Barrio Ejemplo', foto: null, alt: null} } }">
+              <article th:replace="~{componentes/organizacion :: organizacion(nombreId='muestra-organizacion-1',
+                  numero=2, nombre='Merendero Ejemplo Sur', icono='alimentos', ver='Ejemplo: ver las entregas de Merendero Ejemplo Sur',
+                  abierta=false, grupo=null, marca=null, chips=~{::demo-organizacion-chips}, descripcion=null, cuerpo=null,
+                  entregas=${entregas}, accion=null)}"></article>
+              <article th:replace="~{componentes/organizacion :: organizacion(nombreId='muestra-organizacion-2',
+                  numero=1, nombre='Comedor Barrio Ejemplo', icono='alimentos', ver='Ejemplo: ver las entregas de Comedor Barrio Ejemplo',
+                  abierta=true, grupo=null, marca=null, chips=~{::demo-organizacion-chips}, descripcion=~{::demo-organizacion-descripcion},
+                  cuerpo=null, entregas=${entregas}, accion=null)}"></article>
+            </div>
+          </th:block>
+          <span th:fragment="demo-organizacion-chips" class="racimo" data-espacio="1"><span class="chip"><svg
+              viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#cat-alimentos"/></svg>Alimentos</span><span
+              class="chip"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use
+              href="#cat-ropa"/></svg>Ropa</span></span>
+          <p th:fragment="demo-organizacion-descripcion">Damos el almuerzo de lunes a viernes a unas 120 personas del barrio.</p>
+        </div>
+        <div th:replace="~{componentes/muestra :: muestra('.necesidad', 'Una necesidad de una organización: el ícono centrado en su caja (con data-tono=&quot;emergencia&quot;, el de alerta en los colores del problema), qué es, lo que falta y hasta cuándo, y la barra de lo que ya llegó. .necesidades las pone en una o dos columnas; data-tamano=&quot;chico&quot;, apretadas; data-forma=&quot;avance&quot;, el ícono en un círculo del alto del nombre y la barra, la barra con tope de ancho y el porcentaje al lado (.necesidad-cifra); data-forma=&quot;destacada&quot;, una sola en grande, en una caja del papel de la página que toma el alto que le den, con su rótulo arriba (.necesidad-rotulo), la barra a todo el ancho y la cuenta debajo (la ficha de Organizaciones de quien dona).', ~{::demo-necesidad})}">
           <th:block th:fragment="demo-necesidad">
             <ul class="necesidades" role="list">
               <li class="necesidad"><span class="necesidad-icono"><svg viewBox="-14 -14 128 128" aria-hidden="true"
@@ -1395,6 +1451,13 @@
               <li class="necesidad"><span class="necesidad-icono"><svg viewBox="-14 -14 128 128" aria-hidden="true"
                   focusable="false"><use width="100" height="100" href="#cat-alimentos"/></svg></span>
                 <p class="necesidad-texto"><b>Aceite de girasol</b> <span>Faltan 20 litros · Hasta el 20 de octubre</span></p></li>
+            </ul>
+            <ul class="necesidades" role="list" data-forma="destacada" aria-label="Ejemplo: la destacada, con data-forma destacada">
+              <li class="necesidad"><span class="necesidad-rotulo">Lo que más falta</span><span class="necesidad-icono"><svg
+                  viewBox="-14 -14 128 128" aria-hidden="true" focusable="false"><use width="100" height="100"
+                  href="#cat-alimentos"/></svg></span>
+                <p class="necesidad-texto"><b>Lentejas secas</b> <span>Faltan 30 de 40 kg este mes · Se repite cada mes</span></p>
+                <progress class="progreso" max="40" value="10" aria-label="Ejemplo: faltan 30 de 40 kg este mes"></progress></li>
             </ul>
           </th:block>
         </div>
@@ -1535,7 +1598,7 @@
             </ul>
           </th:block>
         </div>
-        <div th:replace="~{componentes/muestra :: muestra('.flota', 'Una grilla de tarjetas para elegir de a un camión y su ficha (.flota-ficha), dentro del elegido: en el celular, justo debajo; desde la tableta, a la derecha de las tarjetas. Cada tarjeta: la patente grande, el estado en su pastilla, los datos y el dibujo (componentes/flota :: dibujo). La ficha: las etapas (.flota-etapas, data-paso), el tablero de cajas (data-parte: viaje, carga, mapa y rendimiento con .flota-barras), las paradas como puntos y el chofer. Arriba, las cifras (.flota-resumen).', ~{::demo-flota})}">
+        <div th:replace="~{componentes/muestra :: muestra('.flota', 'El dashboard de camiones (wireframe de la diseñadora, 2026-12-13): una columna de tarjetas para elegir de a un camión y su ficha (.flota-ficha), dentro del elegido: en el celular, justo debajo; desde la tableta, a la derecha. Cada tarjeta: Patente: y la patente, el estado en su chapa y el dibujo según el estado (componentes/flota :: dibujo(forma, estado, carga): con bultos en el depósito, vacío, gris con el mecánico si está deshabilitado, o lleno hasta su porcentaje) o, en ruta, el mapa chico (flota :: plano, .flota-plano) con Ver mapa. La ficha: identidad, capacidad con el dibujo lleno, Donaciones asignadas con Ver todas, el programa (chofer, paradas, salida y llegada) y Ver ruta; debajo, las etapas (.flota-etapas, data-paso), el tablero de cajas (data-parte: viaje, carga, mapa y rendimiento con .flota-barras), las paradas como puntos y el chofer. Arriba, las cifras (.flota-resumen).', ~{::demo-flota})}">
           <th:block th:fragment="demo-flota">
             <dl class="flota-resumen">
               <div><dt>Capacidad de la flota</dt> <dd>11.500 kg</dd></div>
@@ -1543,29 +1606,52 @@
             </dl>
             <ul class="flota" role="list" data-ancho="pantalla">
               <li>
-                <a href="/estilos" th:href="@{/estilos}" aria-current="true" data-estado="ruta">
-                  <span data-parte="cabeza"><span><b data-parte="patente">AB 123 CD</b>
-                    <span data-parte="nombre">Camión Norte</span></span>
-                    <span class="estado" data-estado="camino">En ruta</span></span>
-                  <dl>
-                    <div><dt>Capacidad</dt> <dd>3.500 kg · 18 m³</dd></div>
-                    <div><dt>Ahora</dt> <dd>En ruta a Comedor Barrio Ejemplo</dd></div>
-                  </dl>
-                  <svg th:replace="~{componentes/flota :: dibujo('camion')}"></svg>
+                <a href="/estilos" th:href="@{/estilos}" aria-current="true" data-estado="deposito">
+                  <span data-parte="cabeza"><span><span data-parte="rotulo">Patente:</span> <b data-parte="patente">AE 012 IJ</b>
+                    <span data-parte="nombre">Furgón Oeste</span></span>
+                    <span class="estado" data-estado="deposito"><th:block th:replace="~{componentes/sello :: sello('deposito')}"></th:block>En depósito</span></span>
+                  <svg th:replace="~{componentes/flota :: dibujo('camion', 'deposito', null)}"></svg>
+                  <span data-parte="ahora">En el depósito, con la carga de mañana</span>
                 </a>
-                <section class="flota-ficha" aria-labelledby="muestra-flota" data-estado="ruta">
+                <section class="flota-ficha" aria-labelledby="muestra-flota" data-estado="deposito">
                   <div data-parte="identidad">
-                    <div>
-                      <h2 id="muestra-flota">AB 123 CD</h2>
-                      <span class="estado" data-estado="camino">En ruta</span>
-                      <p>Camión Norte · 3.500 kg · 18 m³</p>
-                    </div>
-                    <svg th:replace="~{componentes/flota :: dibujo('camion')}"></svg>
+                    <p>Patente: AE 012 IJ</p>
+                    <span class="estado" data-estado="deposito"><th:block th:replace="~{componentes/sello :: sello('deposito')}"></th:block>En depósito</span>
+                    <h2 id="muestra-flota">Furgón Oeste</h2>
                   </div>
+                  <div data-parte="capacidad">
+                    <div>
+                      <h3 id="muestra-flota-capacidad">Capacidad</h3>
+                      <dl>
+                        <div><dt>Total</dt> <dd>1.500 kg · 9 m³</dd></div>
+                        <div><dt>Ya en uso</dt> <dd>1.170 kg (78 %)</dd></div>
+                      </dl>
+                    </div>
+                    <svg th:replace="~{componentes/flota :: dibujo('camion', 'deposito', 78)}"></svg>
+                  </div>
+                  <section data-parte="asignadas" aria-labelledby="muestra-flota-asignadas">
+                    <h3 id="muestra-flota-asignadas">Donaciones asignadas</h3>
+                    <ul>
+                      <li>10 kg de arroz · Comedor Barrio Ejemplo</li>
+                      <li>10 kg de arroz · Merendero Ejemplo Sur</li>
+                      <li>3 camisetas deportivas · Hogar Casa Ejemplo</li>
+                    </ul>
+                    <details>
+                      <summary>Ver todas (4)</summary>
+                      <ul><li>20 kg de lentejas · Comedor Barrio Ejemplo</li></ul>
+                    </details>
+                  </section>
+                  <dl data-parte="programa">
+                    <div><dt>Chofer asignado</dt> <dd>Diego Ejemplo</dd></div>
+                    <div><dt>Cantidad de paradas</dt> <dd>5</dd></div>
+                    <div><dt>Salida programada</dt> <dd>16 de octubre, 10:35</dd></div>
+                    <div><dt>Llegada programada</dt> <dd>16 de octubre, 15:35</dd></div>
+                  </dl>
+                  <a class="boton" data-tono="secundario" data-parte="ver-ruta" href="#muestra-flota-viaje">Ver ruta</a>
                   <ol class="flota-etapas" aria-label="Etapas del recorrido (muestra)">
-                    <li data-paso="hecho">En el depósito</li>
-                    <li data-paso="hecho">Cargando</li>
-                    <li data-paso="actual" aria-current="step">En ruta</li>
+                    <li data-paso="actual" aria-current="step">En el depósito</li>
+                    <li data-paso="falta">Cargando</li>
+                    <li data-paso="falta">En ruta</li>
                     <li data-paso="falta">Entregando</li>
                     <li data-paso="falta">De vuelta</li>
                   </ol>
@@ -1575,11 +1661,6 @@
                       <dl><div><dt>Paradas</dt> <dd><span data-lista="paradas" aria-hidden="true"><span data-hecha="si"></span><span data-hecha="si"></span><span></span><span></span></span>
                         Quedan 2 de 4</dd></div></dl>
                     </section>
-                    <section aria-labelledby="muestra-flota-carga">
-                      <h3 id="muestra-flota-carga">Carga</h3>
-                      <p><span data-parte="cifra">75 %</span> de la capacidad</p>
-                      <progress class="progreso" max="100" value="75" aria-label="Carga: 75 % de la capacidad">75 %</progress>
-                    </section>
                     <section data-parte="rendimiento" aria-labelledby="muestra-flota-rendimiento">
                       <h3 id="muestra-flota-rendimiento">Rendimiento <small>(del 16 de septiembre al 15 de octubre)</small></h3>
                       <svg th:replace="~{componentes/flota :: barras(${ {3, 5, 4, 6, 2, 5, 7, 4, 6, 5, 3, 6, 7, 5, 8} })}"></svg>
@@ -1587,18 +1668,37 @@
                     </section>
                   </div>
                   <div data-parte="chofer">
-                    <span data-parte="iniciales" aria-hidden="true">ME</span>
-                    <div><b>Martín Ejemplo</b> <small>Chofer de la ruta de hoy</small></div>
+                    <span data-parte="iniciales" aria-hidden="true">DE</span>
+                    <div><b>Diego Ejemplo</b> <small>Chofer de la próxima ruta</small></div>
                   </div>
                 </section>
               </li>
               <li>
+                <a href="/estilos" th:href="@{/estilos}" data-estado="ruta">
+                  <span data-parte="cabeza"><span><span data-parte="rotulo">Patente:</span> <b data-parte="patente">AB 123 CD</b>
+                    <span data-parte="nombre">Camión Norte</span></span>
+                    <span class="estado" data-estado="camino"><th:block th:replace="~{componentes/sello :: sello('camino')}"></th:block>En ruta</span></span>
+                  <span data-parte="mapa-chico">
+                    <svg th:replace="~{componentes/flota :: plano}"></svg>
+                    <span data-parte="ver-mapa">Ver mapa</span>
+                  </span>
+                  <span data-parte="ahora">En ruta a Comedor Barrio Ejemplo</span>
+                </a>
+              </li>
+              <li>
+                <a href="/estilos" th:href="@{/estilos}" data-estado="disponible">
+                  <span data-parte="cabeza"><span><span data-parte="rotulo">Patente:</span> <b data-parte="patente">AD 789 GH</b></span>
+                    <span class="estado" data-estado="recibida"><th:block th:replace="~{componentes/sello :: sello('recibida')}"></th:block>Disponible</span></span>
+                  <svg th:replace="~{componentes/flota :: dibujo('furgon', 'disponible', null)}"></svg>
+                  <span data-parte="ahora">En el depósito desde hoy, 12:40</span>
+                </a>
+              </li>
+              <li>
                 <a href="/estilos" th:href="@{/estilos}" data-estado="deshabilitado">
-                  <span data-parte="cabeza"><span><b data-parte="patente">AA 999 ZZ</b>
-                    <span data-parte="nombre">Furgón Este</span></span>
-                    <span class="estado" data-estado="inactiva">Deshabilitado</span></span>
-                  <dl><div><dt>Motivo</dt> <dd>En el taller desde el 12 de octubre.</dd></div></dl>
-                  <svg th:replace="~{componentes/flota :: dibujo('furgon')}"></svg>
+                  <span data-parte="cabeza"><span><span data-parte="rotulo">Patente:</span> <b data-parte="patente">AA 999 ZZ</b></span>
+                    <span class="estado" data-estado="cerrada"><th:block th:replace="~{componentes/sello :: sello('cerrada')}"></th:block>Deshabilitado</span></span>
+                  <svg th:replace="~{componentes/flota :: dibujo('camion', 'deshabilitado', null)}"></svg>
+                  <span data-parte="ahora">En el taller desde el 12 de octubre.</span>
                 </a>
               </li>
             </ul>
@@ -1754,17 +1854,17 @@
         </th:block>
       </div>
       <!--/* La tabla del galpón con selección (ADM1-04, DA-18 y DA-21), también a todo el ancho. */-->
-      <div th:replace="~{componentes/muestra :: muestra('.tabla[data-forma=&quot;seleccion&quot;], .tabla-casilla y .tabla-elegidas', 'La tabla del galpón con selección: densa y una tabla en todos los anchos. Cada fila empieza con su casilla sola de 48 × 48 px (label.tabla-casilla con el input checkbox, transparente, encima de la casilla dibujada); la fila elegida se pinta. En el encabezado, la casilla de elegir todas: un enlace a.tabla-casilla que vuelve a la pantalla con todas marcadas desde el servidor (data-estado=&quot;elegida&quot;, marcada). Arriba, la barra de las elegidas: cuenta las marcadas sin JavaScript (va después de la tabla y se dibuja arriba) y lleva sus acciones, una sola llena. Marcá y desmarcá para ver la cuenta. Las columnas con data-columna=&quot;ancha&quot; se esconden en el celular. Achicá la ventana para verlo.', ~{::demo-tabla-seleccion})}">
+      <div th:replace="~{componentes/muestra :: muestra('.tabla[data-forma=&quot;seleccion&quot;], .tabla-casilla y .tabla-elegidas', 'La tabla del galpón con selección: densa y una tabla en todos los anchos. Cada fila empieza con su casilla sola de 48 × 48 px (label.tabla-casilla con el input checkbox, transparente, encima de la casilla dibujada); la fila elegida se pinta. En el encabezado, la casilla de elegir todas: un enlace a.tabla-casilla que vuelve a la pantalla con todas marcadas desde el servidor (data-estado=&quot;elegida&quot;, marcada). Arriba, la barra de las elegidas: cuenta las marcadas sin JavaScript (va después de la tabla y se dibuja arriba) y lleva sus acciones, una sola llena. Marcá y desmarcá para ver la cuenta. Sin data-movil, las columnas con data-columna=&quot;ancha&quot; se esconden en el celular. Con data-movil=&quot;plegable&quot; (2026-12-13, como acá y en Pendientes del admin), en el celular se apila y cada fila es un desplegable: plegada, la casilla (que se marca sin desplegar) a la izquierda del título; el botón .tabla-plegar despliega el resto, cada dato con su rótulo (data-rotulo), y la casilla de elegir todas queda arriba. Achicá la ventana para verlo.', ~{::demo-tabla-seleccion})}">
         <th:block th:fragment="demo-tabla-seleccion">
           <form class="pila" data-espacio="2" action="#tabla-seleccion" aria-label="Propuestas de ejemplo">
-            <table class="tabla" data-forma="seleccion" id="tabla-seleccion">
+            <table class="tabla" data-forma="seleccion" data-movil="plegable" id="tabla-seleccion">
               <caption class="solo-lectores">Propuestas de ejemplo</caption>
               <thead>
                 <tr><th scope="col"><a class="tabla-casilla" href="#tabla-seleccion" aria-label="Elegir todas las propuestas"></a></th><th scope="col">Donación</th><th scope="col">Para</th><th scope="col" data-columna="ancha">Cubre</th><th scope="col" data-columna="ancha">Sugerida por</th></tr>
               </thead>
               <tbody>
-                <tr><td><label class="tabla-casilla"><input type="checkbox" name="muestra-propuesta" value="arroz" checked aria-label="Elegir: Arroz largo fino · 10 kg, para Comedor Barrio Ejemplo"></label></td><th scope="row">Arroz largo fino · 10 kg (de Distribuidora Ejemplo SA)</th><td>Comedor Barrio Ejemplo<small>Pide Arroz, 25 kg</small></td><td data-columna="ancha">Cubre 10 de 25 kg; el resto sigue pendiente.</td><td data-columna="ancha">Quienes menos recibieron · 1.º de 6</td></tr>
-                <tr><td><label class="tabla-casilla"><input type="checkbox" name="muestra-propuesta" value="yogur" aria-label="Elegir: Yogur · 24 unidades, para Merendero Ejemplo Sur"></label></td><th scope="row">Yogur · 24 unidades (de Fundación Ejemplo Sur)</th><td>Merendero Ejemplo Sur<small>Pide Yogur, 24 unidades</small></td><td data-columna="ancha">Cubre la necesidad completa.</td><td data-columna="ancha">Parecido con lo pedido · 2.º de 10</td></tr>
+                <tr><td><label class="tabla-casilla"><input type="checkbox" name="muestra-propuesta" value="arroz" checked aria-label="Elegir: Arroz largo fino · 10 kg, para Comedor Barrio Ejemplo"></label></td><th scope="row">Arroz largo fino · 10 kg (de Distribuidora Ejemplo SA)</th><td data-rotulo="Para">Comedor Barrio Ejemplo<small>Pide Arroz, 25 kg</small></td><td data-columna="ancha" data-rotulo="Cubre">Cubre 10 de 25 kg; el resto sigue pendiente.</td><td data-columna="ancha" data-rotulo="Sugerida por">Quienes menos recibieron · 1.º de 6</td></tr>
+                <tr><td><label class="tabla-casilla"><input type="checkbox" name="muestra-propuesta" value="yogur" aria-label="Elegir: Yogur · 24 unidades, para Merendero Ejemplo Sur"></label></td><th scope="row">Yogur · 24 unidades (de Fundación Ejemplo Sur)</th><td data-rotulo="Para">Merendero Ejemplo Sur<small>Pide Yogur, 24 unidades</small></td><td data-columna="ancha" data-rotulo="Cubre">Cubre la necesidad completa.</td><td data-columna="ancha" data-rotulo="Sugerida por">Parecido con lo pedido · 2.º de 10</td></tr>
               </tbody>
             </table>
             <div class="tabla-elegidas">

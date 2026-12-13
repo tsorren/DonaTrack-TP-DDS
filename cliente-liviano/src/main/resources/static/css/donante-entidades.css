@@ -41,6 +41,14 @@
   flex: 1;
 }
 
+/* Desde el quiebre chico, donde entran dos fichas o más, todas las filas de la grilla miden lo
+   mismo (la más alta), salvo con un plegable abierto: esa fila crece sola. */
+@media (min-width: 37.5em) {
+  [data-v="organizaciones"]:not(:has([open])) {
+    grid-auto-rows: 1fr;
+  }
+}
+
 /* Abierto "Ver N necesidades más", la ficha ocupa el ancho de la grilla y el plegable baja a su
    propio renglón del pie: el resto se lee en dos columnas desde el quiebre medio. */
 [data-v="organizacion"]:has(> [data-v="pie"] > [data-v="mas"][open]) {

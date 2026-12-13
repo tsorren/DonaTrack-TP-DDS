@@ -177,10 +177,10 @@ class AdminPersonasMaqueta implements AdminPersonasPuerto {
           .toList();
 
   /**
-   * De a 5 por página en la maqueta (en el sistema, de a 20): con sus 10 donantes de ejemplo, el
-   * paginador provisorio se ve y se puede probar.
+   * De a 20 por página, como en el sistema (pulido del 2026-12-13; antes de a 5 para ver el
+   * paginador): con sus 10 donantes de ejemplo la lista entra en una página.
    */
-  static final int POR_PAGINA = 5;
+  static final int POR_PAGINA = 20;
 
   private static final String IMPORTANDO = "importando";
   private static final String IMPORTADO = "importado";

@@ -307,7 +307,8 @@
       contenedor.querySelectorAll(".mapa-marcador").forEach(function (boton) {
         boton.toggleAttribute(
           "data-activo",
-          Boolean(elegido) && (boton === elegido.boton || (elegido.destino && boton === elegido.destino.boton)),
+          // Siempre un booleano: con undefined, toggleAttribute alterna en lugar de forzar.
+          Boolean(elegido && (boton === elegido.boton || (elegido.destino && boton === elegido.destino.boton))),
         );
       });
       if (mapa.getLayer("recorridos-hecho")) {

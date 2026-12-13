@@ -39,7 +39,9 @@ import org.springframework.web.client.RestClientException;
  * capacidades y el estado (con los deshabilitados, HB-23); de sus rutas ({@code /api/rutas}) y los
  * choferes ({@code /api/choferes}) salen el chofer y la última ruta (tablero de camiones, tanda 2,
  * 2026-12-13), y de la ruta en curso, el viaje: paradas, próxima parada, carga y la posición del
- * camión, del mismo seguimiento que ve quien dona. No da nombre, kilómetros, motivo ni rendimiento:
+ * camión, del mismo seguimiento que ve quien dona. Un camión disponible con una ruta pendiente que
+ * ya tiene entregas está "En depósito" (decisión de la diseñadora, 2026-12-13): su carga, sus
+ * paradas y lo asignado salen de esa ruta. No da nombre, kilómetros, motivo ni rendimiento:
  * quedan null y la pantalla no los muestra. Las asignaciones y las donaciones salen de Donaciones
  * (con {@link AdminOperacionAsignaciones} y {@link AdminOperacionDonaciones}).
  */
@@ -240,8 +242,10 @@ class AdminOperacionRest implements AdminOperacionPuerto {
   }
 
   /**
-   * El chofer de la ruta en curso o, sin ella, de la última completada; y "14 de octubre · 5
-   * paradas" de esa última, para el camión que no está en ruta.
+   * El chofer de la ruta en curso, de la pendiente con entregas o, sin ellas, de la última
+   * completada; y "14 de octubre · 5 paradas" de esa última, para el camión que no está en ruta. El
+   * disponible con una ruta pendiente que ya tiene entregas pasa a "En depósito", con esa ruta como
+   * viaje (la más próxima, si hay varias).
    */
   private Camion conRutas(
       Camion camion,
@@ -258,8 +262,16 @@ class AdminOperacionRest implements AdminOperacionPuerto {
         suyas.stream().filter(r -> "EN_TRASLADO".equals(r.estado())).findFirst();
     Optional<LogisticaApi.Ruta> ultima =
         suyas.stream().filter(r -> "COMPLETADA".equals(r.estado())).findFirst();
+    Optional<LogisticaApi.Ruta> pendiente =
+        "disponible".equals(camion.estado())
+            ? suyas.stream()
+                .filter(r -> "PENDIENTE".equals(r.estado()))
+                .filter(r -> r.entregaIds() != null && !r.entregaIds().isEmpty())
+                .min(Comparator.comparing(LogisticaApi.Ruta::fecha))
+            : Optional.empty();
     AdminCamionesVista.Chofer chofer =
         enCurso
+            .or(() -> pendiente)
             .or(() -> ultima)
             .map(LogisticaApi.Ruta::choferId)
             .map(choferes::get)
@@ -277,12 +289,15 @@ class AdminOperacionRest implements AdminOperacionPuerto {
         camion.capacidad(),
         camion.kg(),
         camion.tamano(),
-        camion.estado(),
-        camion.ahora(),
+        pendiente.isPresent() ? "deposito" : camion.estado(),
+        pendiente.isPresent() ? "En el depósito, con carga asignada" : camion.ahora(),
         camion.motivo(),
         ultimaTexto,
         chofer,
-        enCurso.map(r -> viaje(c, r, ahora)).orElse(null),
+        enCurso
+            .map(r -> viaje(c, r, ahora))
+            .or(() -> pendiente.map(r -> deposito(c, r)))
+            .orElse(null),
         camion.rendimiento(),
         camion.nuevo());
   }
@@ -317,7 +332,7 @@ class AdminOperacionRest implements AdminOperacionPuerto {
     int hechas = entregas.size() - faltan.size();
     LogisticaApi.Destino proxima = faltan.isEmpty() ? null : faltan.getFirst().destino();
     LogisticaApi.Posicion posicion = posicion(entregas);
-    double kg = faltan.stream().mapToDouble(e -> nada(e.pesoTotalKG())).sum();
+    double kg = kilos(faltan);
     double m3 = faltan.stream().mapToDouble(e -> nada(e.volumenTotalM3())).sum();
     double capacidadKg = nada(c.capacidadKG());
     return new AdminCamionesVista.Viaje(
@@ -337,7 +352,91 @@ class AdminOperacionRest implements AdminOperacionPuerto {
         cifra(kg) + " de " + cifra(capacidadKg) + " kg",
         cifra(m3) + " de " + cifra(c.capacidadVolumen()) + " m³",
         null,
-        List.of());
+        List.of(),
+        salida(conEntregas.horaInicioReal(), ahora),
+        null,
+        cifra(kg) + " kg",
+        asignadas(faltan));
+  }
+
+  /**
+   * La ruta pendiente del camión "En depósito": sus entregas en orden de visita, lo que suman sobre
+   * la capacidad y el día programado ({@code fecha}; Logística no da la hora de salida ni la de
+   * llegada). Si no se pueden leer las entregas, solo las paradas y el día.
+   */
+  private AdminCamionesVista.Viaje deposito(LogisticaApi.Camion c, LogisticaApi.Ruta ruta) {
+    List<LogisticaApi.Entrega> entregas;
+    try {
+      LogisticaApi.RutaConEntregas conEntregas = logistica.rutaConEntregas(ruta.id());
+      entregas =
+          conEntregas == null || conEntregas.entregas() == null
+              ? List.of()
+              : conEntregas.entregas().stream().filter(Objects::nonNull).toList();
+    } catch (RestClientException e) {
+      entregas = List.of();
+    }
+    boolean conCarga = !entregas.isEmpty();
+    double kg = kilos(entregas);
+    double m3 = entregas.stream().mapToDouble(e -> nada(e.volumenTotalM3())).sum();
+    double capacidadKg = nada(c.capacidadKG());
+    LogisticaApi.Destino primera = conCarga ? entregas.getFirst().destino() : null;
+    return new AdminCamionesVista.Viaje(
+        0,
+        null,
+        null,
+        null,
+        null,
+        primera == null ? null : direccion(primera),
+        conCarga ? entregas.size() : ruta.entregaIds().size(),
+        0,
+        null,
+        null,
+        null,
+        null,
+        conCarga && capacidadKg > 0
+            ? (int) Math.min(100, Math.round(kg * 100 / capacidadKg))
+            : null,
+        conCarga ? cifra(kg) + " de " + cifra(capacidadKg) + " kg" : null,
+        conCarga ? cifra(m3) + " de " + cifra(c.capacidadVolumen()) + " m³" : null,
+        null,
+        List.of(),
+        Comun.DIA.format(ruta.fecha()),
+        null,
+        conCarga ? cifra(kg) + " kg" : null,
+        asignadas(entregas));
+  }
+
+  private static double kilos(List<LogisticaApi.Entrega> entregas) {
+    return entregas.stream().mapToDouble(e -> nada(e.pesoTotalKG())).sum();
+  }
+
+  /**
+   * Una línea por entrega: "Av. Ejemplo 2300, Quilmes · 1.200 kg". Logística no da qué lleva ni a
+   * qué organización va: el destino y el peso, lo que haya ("Una entrega" sin ninguno).
+   */
+  private static List<String> asignadas(List<LogisticaApi.Entrega> entregas) {
+    return entregas.stream()
+        .map(
+            e -> {
+              String destino = lugar(e.destino());
+              String kg = nada(e.pesoTotalKG()) > 0 ? cifra(e.pesoTotalKG()) + " kg" : "";
+              if (destino.isEmpty() || kg.isEmpty()) {
+                return destino.isEmpty() && kg.isEmpty() ? "Una entrega" : destino + kg;
+              }
+              return destino + " · " + kg;
+            })
+        .toList();
+  }
+
+  /** "hoy, 14:30" o "14 de octubre, 14:30": la salida real; null si Logística no la da. */
+  private static String salida(LocalDateTime inicioUtc, ZonedDateTime ahora) {
+    if (inicioUtc == null) {
+      return null;
+    }
+    ZonedDateTime inicio = inicioUtc.atZone(ZoneOffset.UTC).withZoneSameInstant(Comun.ARGENTINA);
+    String dia =
+        inicio.toLocalDate().equals(ahora.toLocalDate()) ? "Hoy" : Comun.DIA.format(inicio);
+    return dia + ", " + HORA.format(inicio);
   }
 
   /** La última posición del camión, del seguimiento de la primera entrega con donación. */
@@ -372,12 +471,19 @@ class AdminOperacionRest implements AdminOperacionPuerto {
 
   /** "Av. Ejemplo 2300, Quilmes": calle, altura y localidad, lo que haya. */
   private static String direccion(LogisticaApi.Destino d) {
+    String texto = lugar(d);
+    return texto.isEmpty() ? "su próxima parada" : texto;
+  }
+
+  /** Calle, altura y localidad, lo que haya; vacío si no hay nada. */
+  private static String lugar(LogisticaApi.Destino d) {
+    if (d == null) {
+      return "";
+    }
     String calle =
         (Objects.toString(d.calle(), "") + " " + Objects.toString(d.altura(), "")).strip();
     String localidad = Objects.toString(d.localidad(), "").strip();
-    String texto =
-        calle.isEmpty() || localidad.isEmpty() ? calle + localidad : calle + ", " + localidad;
-    return texto.isEmpty() ? "su próxima parada" : texto;
+    return calle.isEmpty() || localidad.isEmpty() ? calle + localidad : calle + ", " + localidad;
   }
 
   private static double nada(Number n) {

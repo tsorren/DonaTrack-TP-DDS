@@ -24,7 +24,8 @@
   display: grid;
   gap: var(--espacio-2);
   min-width: 0;
-  margin: 0;
+  /* Arriba y abajo, el espacio de la pila que la contiene (pulido del 2026-12-13). */
+  margin-inline: 0;
 }
 
 /* --- La búsqueda ------------------------------------------------------------------------------ */

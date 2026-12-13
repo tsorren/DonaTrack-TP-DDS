@@ -3,8 +3,8 @@
 /* El Mapa (publico-mapa.html), derivado del arquetipo A07 de la guía. El marco, el reparto en dos
    columnas, la lista de fichas, el resalte cruzado y el mapa real (MapLibre) son el bloque
    `.mapa-cuerpo` (componentes/mapa.css, static/js/mapa.js); las migas, el listado y la carga, sus
-   componentes. Acá queda dónde va el listado y el número de las estaciones de la lista, que el sello
-   del catálogo (`.estacion-sello`) no dibuja. */
+   componentes; cada punto de la lista, la tarjeta de componentes/organizacion. Acá queda dónde va el
+   listado. */
 
 /* Los bloques del catálogo (el listado) se ponen margin: 0 en su capa: el aire entre las partes de
    la pantalla lo devuelve esta hoja, con la misma medida que Organizaciones (publico-entidades.css). */
@@ -26,14 +26,4 @@
    `top` lo corre hacia abajo, encima de los botones de salida. El mapa ya se queda con su columna. */
 [data-parte="mapa"] > .mapa-real {
   top: 0;
-}
-
-.estacion-numero {
-  fill: var(--color-tinta);
-  font: 800 24px var(--fuente-cifra);
-  text-anchor: middle;
-}
-
-.estacion-sello .estacion-numero {
-  font-size: 20px;
 }

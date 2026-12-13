@@ -11,6 +11,10 @@
          También escenario (?escenario=).
        - error(titulo, volver): el banner de error con el código para soporte.
        - aviso(a, sinLeer): con hoyIso y ayerIso definidos, una noticia, con su marca de leída, el sello de su donación y el enlace.
+       - bandeja(t, hoy): la bandeja del inicio de la empresa y de la persona (componentes/bandeja;
+         prueba ABC del inicio de la empresa, 7 B, 2026-12-13), con t, un vistas.DonanteTableroVista
+         (miTablero), y hoy, el día en palabras ("15 de octubre"). Arriba, cuántas esperan destino;
+         las tres columnas, con hasta 3 fichas cada una; al pie, "Ver todas en Donaciones".
        Dos textos de viaje-datos se muestran distinto (ficha, sección 6): "Escuela Ejemplo 12" se
        escribe "Escuela Ejemplo N.º 12" y la categoría Vestimenta, "Ropa". */-->
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
@@ -66,5 +70,60 @@
     14:30</time>
   <span class="noticia-donacion" th:text="|${a.d.titulo}, ${a.d.cantidad}|">Lentejas secas, 15 kg</span>
 </li>
+<!--/* La bandeja del donante: "Para tener en cuenta" (las que tuvieron un problema; la nueva salida
+       no llega del backend, HG-01), "En camino o por salir" (la que viaja lleva a su seguimiento; las
+       asignadas, a su detalle, con la salida que dice Logística) y "Ya llegó" (las confirmadas; quién
+       recibió no llega, HG-03: va la organización). Una columna en null no se pudo leer: lo dice y
+       las otras se ven. Las que esperan destino son una cifra, sin nombres (ficha r11-p2-tablero,
+       decisión 5). */-->
+<th:block th:fragment="bandeja(t, hoy)"
+    th:with="pasoEstado=${ {'registrada', 'asignada', 'preparada', 'en-camino', 'confirmada'} },
+             pasoTexto=${ {'Registrada', 'Asignada', 'Preparada', 'En camino', 'Entrega confirmada'} }">
+  <p th:if="${t.esperanDestino > 0}" class="bandeja-nota"><svg
+      th:replace="~{componentes/sello :: signo('caja')}"></svg><span>Además, <a
+      href="/donante-donaciones?estado=pendiente" th:href="@{/donante-donaciones(estado='pendiente')}"
+      th:text="${t.esperanDestino == 1} ? '1 donación espera destino en el depósito' : |${t.esperanDestino} donaciones esperan destino en el depósito|">2
+    donaciones esperan destino en el depósito</a>.</span></p>
+  <div class="bandeja">
+    <section class="bandeja-columna" data-tono="problema" aria-labelledby="bandeja-tener">
+      <header th:replace="~{componentes/bandeja :: cabeza('bandeja-tener', 'Para tener en cuenta', ${t.tener?.total}, ${t.tener?.total == 1 ? '1 donación' : t.tener?.total + ' donaciones'})}"></header>
+      <th:block th:if="${t.tener == null}"><p th:replace="~{componentes/bandeja :: falla(@{/donante-inicio})}"></p></th:block>
+      <th:block th:if="${t.tener != null}">
+        <ul th:unless="${t.tener.filas.isEmpty()}" class="bandeja-fichas" role="list">
+          <li th:each="d : ${t.tener.filas}"><a th:replace="~{componentes/bandeja :: ficha(@{/donante-donaciones-detalle(donacion=${d.clave})}, |${d.titulo}, ${d.cantidad}|, 'problema', 'No pudo llegar', |${d.seguimiento != null ? d.seguimiento + ' ' : ''}Todavía sin fecha de nueva salida.|)}"></a></li>
+        </ul>
+        <p th:if="${t.tener.filas.isEmpty()}" class="bandeja-vacia">Nada para tener en cuenta por ahora.</p>
+      </th:block>
+    </section>
+    <section class="bandeja-columna" aria-labelledby="bandeja-camino">
+      <header th:replace="~{componentes/bandeja :: cabeza('bandeja-camino', 'En camino o por salir', ${t.camino?.total}, ${t.camino?.total == 1 ? '1 donación' : t.camino?.total + ' donaciones'})}"></header>
+      <th:block th:if="${t.camino == null}"><p th:replace="~{componentes/bandeja :: falla(@{/donante-inicio})}"></p></th:block>
+      <th:block th:if="${t.camino != null}">
+        <ul th:unless="${t.camino.filas.isEmpty()}" class="bandeja-fichas" role="list">
+          <li th:each="d : ${t.camino.filas}"
+              th:with="paso=${#lists.size(d.pasos.?[avance.name() == 'HECHO']) + 1},
+                       viaja=${d.estado.name() == 'EN_CAMINO'},
+                       cuando=${viaja ? #strings.replace(#strings.replace(d.nota, 'Salió hoy a las ', 'desde las '), 'Salió el ', 'desde el ') : (d.seguimiento != null ? d.seguimiento : d.nota + '.')}"><a
+              th:replace="~{componentes/bandeja :: ficha(${viaja} ? @{/donante-seguimiento(donacion=${d.clave})} : @{/donante-donaciones-detalle(donacion=${d.clave})}, |${d.titulo}, ${d.cantidad}|, ${pasoEstado[paso - 1]}, ${pasoTexto[paso - 1]}, |${d.destino != null ? 'Para ' + d.destino + ' · ' : ''}paso ${paso} de 5 · ${cuando}|)}"></a></li>
+        </ul>
+        <p th:if="${t.camino.filas.isEmpty()}" class="bandeja-vacia"
+           th:text="|Ninguna en camino ni por salir hoy, ${hoy}.|">Ninguna en camino ni por salir hoy,
+          15 de octubre.</p>
+      </th:block>
+    </section>
+    <section class="bandeja-columna" data-tono="entregada" aria-labelledby="bandeja-llego">
+      <header th:replace="~{componentes/bandeja :: cabeza('bandeja-llego', 'Ya llegó', ${t.llego?.total}, ${t.llego?.total == 1 ? '1 donación' : t.llego?.total + ' donaciones'})}"></header>
+      <th:block th:if="${t.llego == null}"><p th:replace="~{componentes/bandeja :: falla(@{/donante-inicio})}"></p></th:block>
+      <th:block th:if="${t.llego != null}">
+        <ul th:unless="${t.llego.filas.isEmpty()}" class="bandeja-fichas" role="list">
+          <li th:each="d : ${t.llego.filas}"><a th:replace="~{componentes/bandeja :: ficha(@{/donante-donaciones-detalle(donacion=${d.clave})}, |${d.titulo}, ${d.cantidad}|, 'entregada', 'Entrega confirmada', |Recibió ${d.destino != null ? d.destino : 'la organización'}${d.llego != null ? ', el ' + d.llego : ''}.|)}"></a></li>
+        </ul>
+        <p th:if="${t.llego.filas.isEmpty()}" class="bandeja-vacia">Todavía no llegó ninguna. Cuando una
+          organización confirme una entrega, la vas a ver acá.</p>
+      </th:block>
+    </section>
+  </div>
+  <p><a href="/donante-donaciones" th:href="@{/donante-donaciones}">Ver todas en Donaciones</a></p>
+</th:block>
 </body>
 </html>

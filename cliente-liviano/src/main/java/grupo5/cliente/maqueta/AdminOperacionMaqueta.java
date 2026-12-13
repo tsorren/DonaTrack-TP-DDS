@@ -19,7 +19,8 @@ import org.springframework.stereotype.Component;
 /**
  * Los datos de ejemplo de la operación del admin (los que estaban en las plantillas). La pantalla
  * de resultado ({@code accion}) cambia lo que muestra: el camión que se deshabilitó, el que se
- * agregó. Los envíos no guardan nada: en la maqueta los atiende {@code SitioController}.
+ * agregó. Furgón Oeste está "En depósito": disponible, con la carga de su próxima ruta. Los envíos
+ * no guardan nada: en la maqueta los atiende {@code SitioController}.
  */
 @Component
 @ConditionalOnProperty(
@@ -129,7 +130,15 @@ class AdminOperacionMaqueta implements AdminOperacionPuerto {
                 "2.625 de 3.500 kg",
                 "13 de 18 m³",
                 54,
-                List.of("alimentos", "ropa", "escolares")),
+                List.of("alimentos", "ropa", "escolares"),
+                "Hoy, 14:30",
+                "Hoy, 19:00",
+                "2.625 kg",
+                List.of(
+                    "40 kg de arroz · Comedor Barrio Ejemplo",
+                    "25 abrigos · Comedor Barrio Ejemplo",
+                    "30 kg de lentejas · Merendero Ejemplo Sur",
+                    "12 cajas de útiles escolares · Hogar Casa Ejemplo")),
             new Rendimiento(
                 38, "94 %", "12 min", 1, barras(3, 5, 4, 6, 2, 5, 7, 4, 6, 5, 3, 6, 7, 5, 8)),
             false));
@@ -181,13 +190,39 @@ class AdminOperacionMaqueta implements AdminOperacionPuerto {
             CHICO,
             1500,
             "chico",
-            DISPONIBLE,
-            "En el depósito desde el 13 de octubre",
+            "deposito",
+            "En el depósito, con la carga de mañana",
             null,
             "13 de octubre · 4 paradas · 21 km",
             new Chofer(
                 "Diego Ejemplo", "DE", "+541155550104", "11 5555-0104", "diego.chofer@ejemplo.org"),
-            null,
+            new Viaje(
+                0,
+                null,
+                null,
+                null,
+                null,
+                "Comedor Barrio Ejemplo",
+                5,
+                0,
+                null,
+                null,
+                null,
+                null,
+                78,
+                "1.170 de 1.500 kg",
+                "7 de 9 m³",
+                32,
+                List.of("alimentos", "ropa"),
+                "16 de octubre, 10:35",
+                "16 de octubre, 15:35",
+                "1.170 kg",
+                List.of(
+                    "10 kg de arroz · Comedor Barrio Ejemplo",
+                    "10 kg de arroz · Merendero Ejemplo Sur",
+                    "3 camisetas deportivas · Hogar Casa Ejemplo",
+                    "20 kg de lentejas · Comedor Barrio Ejemplo",
+                    "15 abrigos · Merendero Ejemplo Sur")),
             new Rendimiento(
                 17, "100 %", "0 min", 0, barras(1, 2, 3, 2, 3, 1, 2, 4, 3, 2, 3, 2, 1, 3, 2)),
             false));

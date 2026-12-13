@@ -1,7 +1,7 @@
 /* Organizaciones, en lo público (publico-entidades.html; ola PUB1, PUB1-05; deriva del arquetipo A02
    de la guía, 50-pantallas.html, #necesidades, como Organizaciones de quien dona). Las piezas son del
-   catálogo (listado, tarjeta, chip, necesidad, progreso, plegable, lista, info, estado
-   vacío, carga y paginador); esta hoja solo dice dónde va cada una: sin colores, fuentes ni filetes.
+   catálogo (listado, organización, chip, necesidad, progreso, lista, info, estado vacío,
+   carga y paginador); esta hoja solo dice dónde va cada una: sin colores, fuentes ni filetes.
    El nombre de la hoja marca la sección en el menú público. */
 @import url("publico-paginas.css");
 
@@ -19,137 +19,14 @@
   align-items: baseline;
 }
 
-/* Una tarjeta desplegable por organización (prueba 4 de las ABC, opción A, 2026-12-12). La cabeza
-   es una grilla: en el celular (ajuste del 2026-12-13), la imagen del alto del nombre y las
-   categorías, el nombre con las categorías y el lugar de la flecha en el primer renglón y, debajo, a
-   todo el ancho, la misión (desplegada) y el mapa (plegada), sin renglones vacíos; desde el
-   quiebre chico, la imagen a la izquierda, el nombre con las categorías y la misión en el medio, y a
-   la derecha la flecha arriba y el mapa abajo. La flecha (el summary del details) va siempre arriba a
-   la derecha de la tarjeta; desplegada, el mapa de la cabeza se va y vuelve centrado debajo de las
-   necesidades. */
+/* Una tarjeta desplegable por organización (componentes/organizacion: prueba 4 de las ABC, opción A,
+   2026-12-12, y prueba 6, opción A, 2026-12-13). La disposición de la tarjeta es del componente;
+   acá, solo el aire entre las tarjetas. */
 [data-v="organizaciones"] {
   gap: var(--espacio-3);
 }
 
-[data-v="organizacion"] {
-  --espacio-relleno: var(--espacio-3);
-  --medida-organizacion-foto: calc(var(--espacio-6) + var(--espacio-1));
-}
-
-/* Solo el primer renglón es fijo: la misión y el mapa van en renglones que existen solo si se ven,
-   así la tarjeta sin mapa no deja un hueco abajo. */
-[data-v="cabeza"] {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) var(--medida-toque-minimo);
-  gap: var(--espacio-2) var(--espacio-3);
-  align-items: start;
-}
-
-/* La imagen mide lo que el nombre y las categorías: su alto lo da el renglón, no un cuadrado fijo. */
-[data-v="foto"] {
-  grid-row: 1;
-  grid-column: 1;
-  align-self: stretch;
-  width: var(--medida-organizacion-foto);
-  aspect-ratio: auto;
-  min-block-size: var(--medida-toque-minimo);
-}
-
-[data-v="titulo"] {
-  display: grid;
-  grid-row: 1;
-  grid-column: 2;
-  gap: var(--espacio-2);
-  justify-items: start;
-  min-width: 0;
-}
-
-[data-v="descripcion"],
-[data-v="cabeza"] > [data-v="mapa"] {
-  grid-column: 1 / -1;
-}
-
-[data-v="cabeza"] > [data-v="mapa"] {
+/* "Ver entregas en el mapa", plegada: en el celular, a todo el ancho de la tarjeta. */
+[data-v="organizacion"] .organizacion-cabeza [data-v="mapa"] {
   justify-self: stretch;
-}
-
-/* El nombre en su línea, cortando las palabras largas. */
-[data-v="nombre"] {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-/* La flecha, arriba a la derecha. */
-[data-v="mas"] > .flecha-redonda {
-  position: absolute;
-  inset-block-start: var(--espacio-relleno);
-  inset-inline-end: var(--espacio-relleno);
-}
-
-/* Plegada, sin misión; desplegada, sin el mapa de la cabeza. */
-[data-v="organizacion"]:not(:has(> [data-v="mas"][open])) [data-v="descripcion"],
-[data-v="organizacion"]:has(> [data-v="mas"][open]) [data-v="cabeza"] > [data-v="mapa"] {
-  display: none;
-}
-
-/* Desplegada: aire entre la cabeza y las necesidades (ajuste de la diseñadora) y el mapa centrado
-   abajo. */
-[data-v="cuerpo"] {
-  display: grid;
-  gap: var(--espacio-4);
-  margin-block-start: var(--espacio-5);
-}
-
-[data-v="cuerpo"] > [data-v="mapa"] {
-  justify-self: center;
-}
-
-@media (min-width: 37.5em) {
-  [data-v="organizacion"] {
-    --espacio-relleno: var(--espacio-4);
-    --medida-organizacion-foto: calc(var(--espacio-6) * 2 - var(--espacio-1));
-  }
-
-  /* El detalle (nombre, categorías y misión) se estira: sin "Ver entregas en el mapa", la tercera
-     columna es solo el lugar de la flecha (ajuste de la diseñadora del 2026-12-12). */
-  [data-v="cabeza"] {
-    grid-template-columns: auto minmax(0, 1fr) minmax(var(--medida-toque-minimo), auto);
-    grid-template-areas:
-      "foto titulo mapa"
-      "foto descripcion descripcion";
-    grid-template-rows: auto 1fr;
-    gap: var(--espacio-2) var(--espacio-4);
-    align-items: start;
-  }
-
-  /* La imagen, a lo alto de toda la cabeza. */
-  [data-v="foto"] {
-    grid-area: foto;
-    grid-row: 1 / -1;
-  }
-
-  [data-v="titulo"] {
-    grid-area: titulo;
-  }
-
-  [data-v="descripcion"] {
-    grid-area: descripcion;
-  }
-
-  /* Plegada, "Ver entregas en el mapa" va en el renglón de la flecha, a su izquierda. */
-  [data-v="cabeza"] > [data-v="mapa"] {
-    grid-area: mapa;
-    grid-row: 1;
-    align-self: start;
-    justify-self: end;
-    margin-inline-end: calc(var(--medida-toque-minimo) + var(--espacio-2));
-  }
-
-  /* Desplegada, el nombre y las categorías en un renglón. */
-  [data-v="organizacion"]:has(> [data-v="mas"][open]) [data-v="titulo"] {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--espacio-2) var(--espacio-3);
-  }
 }

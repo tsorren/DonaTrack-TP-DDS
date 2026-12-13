@@ -24,7 +24,8 @@ public class AdminCamionesController {
   private static final String PANTALLA = "admin-camiones";
 
   /** Las pestañas de estado ('' es Todos). */
-  private static final List<String> ESTADOS = List.of("ruta", "disponible", "deshabilitado");
+  private static final List<String> ESTADOS =
+      List.of("ruta", "deposito", "disponible", "deshabilitado");
 
   private static final List<Listado.Opcion> CAPACIDADES =
       List.of(

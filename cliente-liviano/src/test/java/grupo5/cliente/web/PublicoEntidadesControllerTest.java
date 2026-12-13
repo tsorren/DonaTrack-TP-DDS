@@ -13,7 +13,9 @@ import grupo5.cliente.puertos.PublicoEntidadesPuerto;
 import grupo5.cliente.vistas.PublicoEntidadesVista;
 import grupo5.cliente.vistas.PublicoEntidadesVista.Entidad;
 import grupo5.cliente.vistas.PublicoEntidadesVista.Pedido;
+import grupo5.cliente.vistas.PublicoMapaVista.Entrega;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -235,7 +237,7 @@ class PublicoEntidadesControllerTest {
             .andReturn()
             .getResponse()
             .getContentAsString();
-    int flecha = pagina.indexOf("<details data-v=\"mas\"");
+    int flecha = pagina.indexOf("<details class=\"organizacion-mas\"");
     assertTrue(flecha > 0, "el details del comedor");
     int mision = pagina.indexOf("Damos el almuerzo a 120 personas.");
     assertTrue(mision > 0 && mision < flecha, "la misión, en la cabeza");
@@ -248,7 +250,83 @@ class PublicoEntidadesControllerTest {
 
     // Con ?abrir=<clave>, esa tarjeta llega desplegada.
     mvc.perform(get("/publico-entidades?abrir=comedor"))
-        .andExpect(content().string(containsString("<details data-v=\"mas\" open=\"open\"")));
+        .andExpect(
+            content().string(containsString("<details class=\"organizacion-mas\" open=\"open\"")));
+  }
+
+  /**
+   * Las entregas dentro de la tarjeta (prueba 6 de las ABC, opción A): el número del mapa en el
+   * círculo del marcador y, desplegada, bajo un filete y después de las necesidades, cada entrega
+   * confirmada con su fecha y "Ver foto". Una organización sin entregas va sin filete.
+   */
+  @Test
+  void laTarjetaMuestraElNumeroDelMapaYLasEntregasConfirmadas() throws Exception {
+    datos =
+        new PublicoEntidadesVista(
+            List.of(
+                new Entidad(
+                    "comedor",
+                    "Comedor",
+                    "Comedor Ejemplo",
+                    "alimentos",
+                    1,
+                    null,
+                    null,
+                    null,
+                    List.of(pide("Arroz", "alimentos"))),
+                parroquia("Parroquia Ejemplo", "Otra")),
+            31,
+            "10 de noviembre de 2026",
+            null,
+            true,
+            false,
+            null,
+            Map.of(
+                "comedor",
+                List.of(
+                    new Entrega(
+                        "Fideos secos, 8 kg",
+                        "alimentos",
+                        "Alimentos",
+                        "5 de noviembre",
+                        "2026",
+                        "2026-11-05",
+                        "Comedor Ejemplo",
+                        "/fotos/una/foto",
+                        "Foto de los fideos"))));
+
+    String pagina =
+        mvc.perform(get("/publico-entidades"))
+            .andExpect(status().isOk())
+            .andExpect(
+                content()
+                    .string(
+                        containsString(
+                            "<span class=\"mapa-marcador\" data-tamano=\"chico\""
+                                + " aria-hidden=\"true\">1</span>")))
+            .andExpect(content().string(containsString("Número 1 en el mapa.")))
+            .andExpect(
+                content()
+                    .string(
+                        containsString("aria-label=\"Entregas confirmadas de Comedor Ejemplo\"")))
+            .andExpect(
+                content()
+                    .string(
+                        containsString("<time datetime=\"2026-11-05\">5 de noviembre</time>")))
+            .andExpect(
+                content()
+                    .string(
+                        containsString("popovertarget=\"entidad-comedor-foto-1\">Ver foto<span")))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    assertTrue(
+        pagina.indexOf("<b>Arroz</b>") < pagina.indexOf("<b>Fideos secos, 8 kg</b>"),
+        "las entregas, después de las necesidades");
+    assertEquals(
+        1,
+        pagina.split("class=\"organizacion-filete\"", -1).length - 1,
+        "la parroquia, sin entregas, va sin filete");
   }
 
   /**

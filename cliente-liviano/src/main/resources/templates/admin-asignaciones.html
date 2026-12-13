@@ -363,8 +363,11 @@
 <!--/* Las propuestas sin problemas en la tabla con selección (P21; DA-26): se eligen varias y se
        aprueban o se descartan juntas. "Aprobar" es la única acción llena; "Descartar" manda el mismo
        formulario a otra dirección (formaction), con el motivo opcional. Cada casilla manda una
-       propuesta; el envío vuelve a la pestaña oculta (volver). En el celular se ven la casilla, la
-       donación y para quién es; el resto, desde 56 em. Todo anda sin JavaScript: la casilla de elegir
+       propuesta; el envío vuelve a la pestaña oculta (volver). En el celular, una lista desplegable
+       (data-movil="plegable", 2026-12-13, como las demás tablas de más de 3 columnas): cada fila
+       plegada muestra la casilla, que se marca sin desplegar (o el estado de la que no se pudo
+       aprobar), y la donación; el botón de la fila despliega el resto con su rótulo. Desde 56 em, la
+       tabla entera. Todo anda sin JavaScript (sin él, las filas no se pliegan): la casilla de elegir
        todas es un enlace que vuelve a la misma pantalla (/admin-inicio con volver 'inicio') con
        ?elegir=todas, que el servidor dibuja con todas marcadas, y la conserva con el filtro y la
        página; marcada, el enlace las saca. La cuenta de las elegidas ("Elegiste N de M." y "Aprobar
@@ -382,7 +385,7 @@
                fallida=${fallo != null and fallo != '' and fallo != 'cambio' ? 'leche' : ''},
                m=${#lists.size(filas) - (fallida != '' and #lists.contains(filas.![clave], fallida) ? 1 : 0)}">
   <input type="hidden" name="pestana" th:value="${volver}" value="propuestas">
-  <table class="tabla" data-forma="seleccion">
+  <table class="tabla" data-forma="seleccion" data-movil="plegable">
     <caption class="solo-lectores">Propuestas sin problemas</caption>
     <thead>
       <tr>
@@ -403,19 +406,19 @@
         <td th:if="${p.clave != fallida}"><label class="tabla-casilla"><input type="checkbox" name="propuesta" value="lentejas" th:value="${p.clave}"
             th:checked="${todas}" th:aria-label="|Elegir: ${p.cubre}, para ${p.entidad}|"
             aria-label="Elegir: Lentejas · 15 kg (de Juan Ejemplo), para Comedor Barrio Ejemplo"></label></td>
-        <td th:if="${p.clave == fallida}"><span class="estado" data-estado="problema"><svg
+        <td th:if="${p.clave == fallida}" data-parte="estado"><span class="estado" data-estado="problema"><svg
             th:replace="~{componentes/sello :: sello('problema')}"></svg><span class="solo-lectores">No se pudo
             aprobar</span></span></td>
         <th scope="row"><th:block th:text="${p.cubre}">Lentejas · 15 kg (de Juan Ejemplo)</th:block><small
             th:if="${p.clave == fallida}">No se pudo aprobar: descartala en el aviso de arriba.</small></th>
-        <td><th:block th:text="${p.entidad}">Comedor Barrio Ejemplo</th:block><small
+        <td data-rotulo="Para"><th:block th:text="${p.entidad}">Comedor Barrio Ejemplo</th:block><small
             th:text="|Pide ${p.pide}|">Pide Lentejas, 15 kg</small></td>
-        <td data-columna="ancha" th:text="${p.alcance}">Cubre la necesidad completa.</td>
-        <td data-columna="ancha"><th:block th:each="s, i : ${p.sugeridaPor}"><th:block
+        <td data-columna="ancha" data-rotulo="Cubre" th:text="${p.alcance}">Cubre la necesidad completa.</td>
+        <td data-columna="ancha" data-rotulo="Sugerida por"><th:block th:each="s, i : ${p.sugeridaPor}"><th:block
             th:text="|${s.algoritmo} · ${s.puesto}|">Quienes menos recibieron · 1.º de 6</th:block><br
             th:unless="${i.last}"></th:block><small th:if="${p.nota != null}" th:text="${p.nota}">Las
             donaciones son las que eligió Quienes menos recibieron.</small></td>
-        <td data-columna="ancha" th:text="${p.nueva} ? |De ${p.cuando}| : |Del ${p.cuando}|">Del 15 de octubre</td>
+        <td data-columna="ancha" data-rotulo="Propuesta" th:text="${p.nueva} ? |De ${p.cuando}| : |Del ${p.cuando}|">Del 15 de octubre</td>
       </tr>
     </tbody>
   </table>

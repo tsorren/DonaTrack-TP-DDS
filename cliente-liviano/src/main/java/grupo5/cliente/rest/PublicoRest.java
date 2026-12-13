@@ -109,7 +109,11 @@ class PublicoRest implements PublicoPuerto {
     }
   }
 
-  private static PublicoEntregas.Entrega entrega(DonacionesApi.Destacada d, boolean semana) {
+  /**
+   * Qué se entregó y cuánto ("Sillas, 6 unidades"); sin cantidad, solo qué. Lo usa también
+   * Organizaciones públicas para las entregas de cada organización.
+   */
+  static String que(DonacionesApi.Destacada d) {
     String nombre = d.subcategoria() != null ? d.subcategoria() : d.categoria();
     String cantidad =
         d.cantidad() == null
@@ -117,11 +121,15 @@ class PublicoRest implements PublicoPuerto {
             : Comun.cantidad(
                 d.cantidad(),
                 new DonacionesApi.Categoria(null, null, d.unidad(), null, null, null));
-    String que = cantidad == null ? nombre : nombre + ", " + cantidad;
+    return cantidad == null ? nombre : nombre + ", " + cantidad;
+  }
+
+  private static PublicoEntregas.Entrega entrega(DonacionesApi.Destacada d, boolean semana) {
+    String entregado = que(d);
     String icono = d.categoria() == null ? null : Comun.icono(d.categoria());
     LocalDate dia = d.fechaEntrega().toLocalDate();
     return new PublicoEntregas.Entrega(
-        que,
+        entregado,
         icono == null ? null : icono.substring("cat-".length()),
         d.categoria(),
         d.entidad(),
@@ -131,7 +139,7 @@ class PublicoRest implements PublicoPuerto {
         dia.toString(),
         semana,
         fotoPublica(d.fotos().getFirst()),
-        "Foto de " + que + " que subió " + d.entidad() + " al confirmar la entrega");
+        "Foto de " + entregado + " que subió " + d.entidad() + " al confirmar la entrega");
   }
 
   /**

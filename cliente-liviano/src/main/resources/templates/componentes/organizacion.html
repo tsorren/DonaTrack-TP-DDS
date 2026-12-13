@@ -49,8 +49,8 @@
         mapa.</span>
       <th:block th:if="${chips != null}"><th:block th:replace="${chips}"></th:block></th:block>
     </div>
-    <div th:if="${descripcion != null}" class="organizacion-descripcion" th:insert="${descripcion}"></div>
-    <div th:if="${accion != null}" class="organizacion-accion" th:insert="${accion}"></div>
+    <th:block th:if="${descripcion != null}"><div class="organizacion-descripcion" th:insert="${descripcion}"></div></th:block>
+    <th:block th:if="${accion != null}"><div class="organizacion-accion" th:insert="${accion}"></div></th:block>
   </div>
 
   <details class="organizacion-mas" th:open="${abierta}" th:attr="name=${grupo}">
@@ -61,11 +61,12 @@
       <th:block th:if="${entregas != null and !entregas.isEmpty()}">
         <hr class="organizacion-filete">
         <ul class="organizacion-entregas" role="list" th:aria-label="|Entregas confirmadas de ${nombre}|">
-          <li th:each="f : ${entregas}"
-              th:replace="~{componentes/organizacion :: entrega(${nombreId + '-foto-' + fStat.count}, ${f})}"></li>
+          <th:block th:each="f, vuelta : ${entregas}">
+            <li th:replace="~{componentes/organizacion :: entrega(${nombreId + '-foto-' + vuelta.count}, ${f})}"></li>
+          </th:block>
         </ul>
       </th:block>
-      <div th:if="${accion != null}" class="organizacion-accion" th:insert="${accion}"></div>
+      <th:block th:if="${accion != null}"><div class="organizacion-accion" th:insert="${accion}"></div></th:block>
     </div>
   </details>
 </article>

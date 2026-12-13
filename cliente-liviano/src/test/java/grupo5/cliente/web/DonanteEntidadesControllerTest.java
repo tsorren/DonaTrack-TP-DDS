@@ -186,7 +186,10 @@ class DonanteEntidadesControllerTest {
         mvc.perform(get("/donante-entidades"))
             .andExpect(content().string(containsString("Todas las categorías")))
             .andExpect(content().string(not(containsString("data-v=\"grupo\""))))
-            .andExpect(content().string(containsString("Higiene · Ropa")))
+            .andExpect(
+                content()
+                    .string(containsString("<span class=\"solo-lectores\">Categorías: </span>")))
+            .andExpect(content().string(containsString("#cat-higiene")))
             .andReturn()
             .getResponse()
             .getContentAsString();
@@ -195,6 +198,8 @@ class DonanteEntidadesControllerTest {
     // A02: una tarjeta del catálogo por organización, con sus necesidades en el bloque necesidad
     assertThat(veces(todas, "<li class=\"tarjeta\" data-v=\"organizacion\"")).isEqualTo(2);
     assertThat(veces(todas, "<li class=\"necesidad\">")).isEqualTo(3);
+    // Las categorías de cada una en chips del catálogo: Higiene y Ropa en Hogar, Ropa en Club
+    assertThat(veces(todas, "<span class=\"chip\">")).isEqualTo(3);
     assertThat(todas.indexOf("Frazadas")).isLessThan(todas.indexOf("Jabón"));
 
     String higiene =
@@ -254,7 +259,8 @@ class DonanteEntidadesControllerTest {
     mvc.perform(get("/donante-entidades"))
         .andExpect(content().string(containsString("Pañales")))
         .andExpect(content().string(containsString("#cat-generico")))
-        .andExpect(content().string(containsString("Ropa · Otras")))
+        .andExpect(
+            content().string(containsString("<use href=\"#cat-generico\"/></svg>Otras</span>")))
         .andExpect(content().string(not(containsString("Otros pedidos"))));
   }
 
@@ -288,7 +294,7 @@ class DonanteEntidadesControllerTest {
                 content()
                     .string(
                         containsString(
-                            "<h2 data-v=\"nombre\">Comedor Ejemplo Este</h2><strong class=\"texto-chico\" data-tono=\"acento\">Ya le donaste</strong>")))
+                            "<h2 data-v=\"nombre\">Comedor Ejemplo Este</h2><span class=\"estado\" data-estado=\"confirmada\">")))
             .andExpect(content().string(containsString("Hoy no pide nada.")))
             .andReturn()
             .getResponse()
@@ -430,6 +436,57 @@ class DonanteEntidadesControllerTest {
         .andExpect(content().string(not(containsString("25 %"))));
   }
 
+  /**
+   * Prueba 8 de las ABC, opción A: al medio de la ficha, "Lo que más falta" es la primera
+   * necesidad en el bloque necesidad destacado, con su barra; el resto queda en el plegable del
+   * pie, junto a los chips; sin pedidos, ni chips ni plegable.
+   */
+  @Test
+  void laNecesidadPrincipalVaDestacadaYElRestoEnElPie() throws Exception {
+    when(cuentas.donante(any())).thenReturn(Optional.of(DONANTE));
+    Pedido lentejas =
+        new Pedido(
+            "Lentejas secas",
+            "alimentos",
+            "cat-alimentos",
+            "Faltan 30 de 40 kg este mes",
+            "Se repite cada mes",
+            10,
+            40);
+    when(entidades.entidades(eq(DONANTE), any()))
+        .thenReturn(
+            vista(
+                List.of(
+                    new Entidad("Hogar Ejemplo", true, List.of(lentejas, frazadas())),
+                    new Entidad("Comedor Ejemplo Este", false, List.of())),
+                2,
+                1,
+                1));
+
+    String pagina =
+        mvc.perform(get("/donante-entidades"))
+            .andExpect(
+                content()
+                    .string(
+                        containsString(
+                            "<ul class=\"necesidades\" data-forma=\"destacada\" role=\"list\""
+                                + " aria-label=\"Lo que más le falta a Hogar Ejemplo\">")))
+            .andExpect(
+                content()
+                    .string(
+                        containsString(
+                            "<span class=\"necesidad-rotulo\">Lo que más falta</span>")))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    assertThat(veces(pagina, "data-forma=\"destacada\"")).isEqualTo(1);
+    assertThat(veces(pagina, "data-v=\"pie\"")).isEqualTo(1);
+    int destacada = pagina.indexOf("data-forma=\"destacada\"");
+    int pie = pagina.indexOf("data-v=\"pie\"");
+    assertThat(pagina.indexOf("Lentejas secas", destacada)).isBetween(destacada, pie);
+    assertThat(pagina.indexOf("Frazadas", destacada)).isGreaterThan(pie);
+  }
+
   private static List<Pedido> pedidos(int cuantos) {
     return IntStream.rangeClosed(1, cuantos)
         .mapToObj(
@@ -447,7 +504,7 @@ class DonanteEntidadesControllerTest {
     return cuenta;
   }
 
-  /** R11-18: el nombre va en su propia línea y la marca debajo, en otro elemento. */
+  /** R11-18: el nombre va en su propio elemento y "Ya le donaste", en la chapa verde. */
   @Test
   void elNombreYLaMarcaVanSeparados() throws Exception {
     when(cuentas.donante(any())).thenReturn(Optional.of(DONANTE));
@@ -460,7 +517,7 @@ class DonanteEntidadesControllerTest {
             content()
                 .string(
                     containsString(
-                        "<h2 data-v=\"nombre\">Hogar Ejemplo</h2><strong class=\"texto-chico\" data-tono=\"acento\">Ya le donaste</strong>")));
+                        "<h2 data-v=\"nombre\">Hogar Ejemplo</h2><span class=\"estado\" data-estado=\"confirmada\">")));
   }
 
   @Test

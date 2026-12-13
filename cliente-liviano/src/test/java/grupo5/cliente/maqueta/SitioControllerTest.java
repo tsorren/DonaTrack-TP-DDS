@@ -458,17 +458,43 @@ class SitioControllerTest {
 
   @Test
   void elDonanteRecorreSuInicioSusDonacionesEntidadesYNotificaciones() throws Exception {
+    // La bandeja en tres columnas (prueba ABC del inicio de la empresa, 7 B): las siete de ejemplo.
     mvc.perform(get("/donante-inicio"))
         .andExpect(status().isOk())
         .andExpect(view().name("donante-inicio"))
-        .andExpect(content().string(containsString("Útiles escolares, 2 cajas: no pudo llegar")))
-        .andExpect(content().string(containsString("Seguir esta donación")))
+        .andExpect(
+            content()
+                .string(
+                    stringContainsInOrder(
+                        "2 donaciones esperan destino en el depósito",
+                        ">Para tener en cuenta<",
+                        "Útiles escolares, 2 cajas",
+                        ">En camino o por salir<",
+                        "Leche en polvo, 6 kg",
+                        "href=\"/donante-seguimiento?donacion=lentejas\"",
+                        ">Ya llegó<",
+                        "Ver todas en Donaciones")))
         .andExpect(content().string(containsString("aria-label=\"Notificaciones, 4 sin leer\"")));
     mvc.perform(get("/donante-inicio?escenario=lento"))
         .andExpect(content().string(containsString("aria-busy=\"true\"")));
     mvc.perform(get("/donante-inicio?escenario=sin-camino"))
-        .andExpect(content().string(containsString("Nada en camino ahora")))
-        .andExpect(content().string(not(containsString("Seguir esta donación"))));
+        .andExpect(content().string(containsString("Leche en polvo, 6 kg")))
+        .andExpect(
+            content()
+                .string(not(containsString("href=\"/donante-seguimiento?donacion=lentejas\""))));
+    // La persona de ejemplo: la misma bandeja arriba y, debajo, la huerta y su año.
+    mvc.perform(get("/donante-inicio?cuenta=persona"))
+        .andExpect(
+            content()
+                .string(
+                    stringContainsInOrder(
+                        "1 donación espera destino en el depósito",
+                        "Nada para tener en cuenta por ahora.",
+                        ">En camino o por salir<",
+                        "Ropa de abrigo, 12 prendas",
+                        ">Ya llegó<",
+                        "id=\"anio-huerta\"",
+                        "id=\"anio-meses\"")));
     mvc.perform(get("/donante-donaciones?estado=pendiente&categoria=alimentos"))
         .andExpect(content().string(containsString("2 donaciones con esos filtros.")))
         // Arroz sin destino va registrada; Leche, con destino, asignada, como en su detalle.
@@ -2417,9 +2443,11 @@ class SitioControllerTest {
             content()
                 .string(
                     matchesPattern(
-                        "(?s).*<span class=\"estado\" data-estado=\"deposito\">.*"
-                            + "En depósito</span><small>Vence el 17 de octubre, en 2"
-                            + " días</small>.*")))
+                        "(?s).*<td data-rotulo=\"Vence\">17 de octubre, en 2 días</td>\\s*"
+                            + "<td data-rotulo=\"Estado\" data-parte=\"estado\"><span class=\"estado\""
+                            + " data-estado=\"deposito\">.*En depósito</span></td>.*")))
+        // Vence es columna desde el pulido del 2026-12-13
+        .andExpect(content().string(containsString("<th scope=\"col\">Vence</th>")))
         .andExpect(content().string(not(containsString("class=\"maestro\""))))
         .andExpect(content().string(not(containsString("Cerrar la ficha"))))
         .andExpect(content().string(containsString("Buscar por lo que se donó")))
@@ -2730,7 +2758,9 @@ class SitioControllerTest {
         .andExpect(model().attribute("seccion", "Camiones"))
         .andExpect(
             content()
-                .string(containsString("5 camiones: 1 en ruta · 3 disponibles · 1 deshabilitado")))
+                .string(
+                    containsString(
+                        "5 camiones: 1 en ruta · 1 en depósito · 2 disponibles · 1 deshabilitado")))
         .andExpect(content().string(containsString("Al 15 de octubre de 2026, 18:30.")))
         .andExpect(content().string(containsString("En el taller desde el 12 de octubre.")))
         .andExpect(content().string(containsString("action=\"/admin-camiones-agregado\"")))
@@ -2750,7 +2780,9 @@ class SitioControllerTest {
         .andExpect(redirectedUrl("/admin-camiones-agregado"));
     mvc.perform(get("/admin-camiones-agregado"))
         .andExpect(content().string(containsString("Agregaste el camión AF 345 KL.")))
-        .andExpect(content().string(containsString("6 camiones: 1 en ruta · 4 disponibles")));
+        .andExpect(
+            content()
+                .string(containsString("6 camiones: 1 en ruta · 1 en depósito · 3 disponibles")));
     mvc.perform(get("/admin-camiones-agregar-error"))
         .andExpect(content().string(containsString("Revisá 2 datos para seguir.")))
         .andExpect(content().string(containsString("aria-invalid=\"true\"")));
@@ -3075,7 +3107,7 @@ class SitioControllerTest {
   /**
    * DA-05 (PUB1-07): Nosotros, Para donantes y Para organizaciones siguen en sus rutas y se llaman
    * "Cómo funciona", "Cómo donar" y, desde el 2026-12-13, "Cómo funciona" para organizaciones
-   * (antes "Ayuda"; su pestaña dice "Cómo funciona para organizaciones"). Derivan de A01: el título
+   * (antes "Ayuda"; su pestaña y el pie también dicen "Cómo funciona"). Derivan de A01: el título
    * sobre la trama, la raíz numerada de 5 pasos con el recorrido y una sola acción llena por
    * página. En Cómo funciona, desde el pulido del 2026-12-12, el recorrido es el deslizador de
    * pasos.
@@ -3087,7 +3119,7 @@ class SitioControllerTest {
             new String[] {"/publico-nosotros", "Cómo funciona"},
             new String[] {"/publico-para-donantes", "Cómo donar"},
             new String[] {
-              "/publico-para-entidades", "Cómo funciona", "Cómo funciona para organizaciones"
+              "/publico-para-entidades", "Cómo funciona"
             });
     for (String[] pagina : paginas) {
       String html =
@@ -3145,7 +3177,7 @@ class SitioControllerTest {
           List.of(
               "/publico-nosotros Cómo funciona",
               "/publico-para-donantes Cómo donar",
-              "/publico-para-entidades Para organizaciones",
+              "/publico-para-entidades Cómo funciona",
               "/publico-legales Términos y privacidad",
               "/publico-contacto Contacto"),
           enlaces,

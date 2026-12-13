@@ -182,7 +182,7 @@
       </form>
     </section>
 
-    <section th:if="${escenario != 'error' and !vacio}" class="pila" data-espacio="3"
+    <section th:if="${escenario != 'error' and !vacio}" class="pila" data-espacio="4"
              aria-labelledby="lista-titulo" th:aria-busy="${escenario == 'lento'} ? 'true' : null">
       <!--/* Al cambiar de página, el foco vuelve al título de la lista. */-->
       <h2 id="lista-titulo" tabindex="-1"
@@ -204,7 +204,7 @@
              conservan la búsqueda, los filtros, el orden y la página.
              Si el pedido no está en la página (llega de un enlace), su ficha o el aviso de que no está
              van antes de los renglones: en el celular, arriba; desde la tableta, en su columna. */-->
-      <ul th:if="${conDatos and n > 0}" class="maestro" role="list" th:with="base=${c.renglon(tramo.pagina)}">
+      <ul th:if="${conDatos and n > 0}" class="maestro" data-ficha="fija" role="list" th:with="base=${c.renglon(tramo.pagina)}">
         <li th:if="${fichaAviso != null}"><section
             th:replace="~{admin-donantes :: ficha-aviso(${fichaAviso})}"></section></li>
         <li th:if="${donanteFuera != null}"><section
