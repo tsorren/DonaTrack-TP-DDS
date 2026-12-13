@@ -455,7 +455,8 @@ class DonanteInicioMaqueta implements DonanteInicioPuerto {
         nombre,
         "2026-%02d".formatted(numero),
         delMes.size(),
-        delMes.stream().limit(DonanteAnioVista.POR_MES).toList());
+        delMes.stream().limit(DonanteAnioVista.POR_MES).toList(),
+        DonanteAnioVista.Mes.entregadas(delMes));
   }
 
   private static long contar(EstadoEntrega estado) {

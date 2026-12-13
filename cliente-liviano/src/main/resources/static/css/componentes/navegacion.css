@@ -478,7 +478,7 @@
 /* --- El cajón del galpón: el menú del admin (ADM1-01; guía, 10-componentes.css:417-427) -------- */
 /* `data-forma="cajon"`, solo dentro del armazón del galpón (`[data-armazon="galpon"]`, que lleva el
    admin; DA-18 y DA-27). Hasta 56 em es el menú del celular de arriba, con cuatro celdas: las
-   secciones con `data-celular="si"` (Por decidir, Donaciones y Camiones) y Más (`.navegacion-mas`),
+   secciones con `data-celular="si"` (Pendientes, Donaciones y Camiones) y Más (`.navegacion-mas`),
    que abre todas en el panel (`.navegacion-hoja`). Si la sección actual no está en la barra, Más
    queda en papel. Desde 56 em es el cajón: las seis secciones en columna, en la tierra, con su
    ícono, la actual en papel y la de debajo del cursor en la tierra media. La cuenta no va al pie

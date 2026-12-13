@@ -198,7 +198,7 @@ class AdminDonantesControllerTest {
     mvc.perform(get("/admin-donantes?alta=7-dias").with(admin()))
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("Sus donaciones · 12 registradas")))
-        .andExpect(content().string(containsString("Arroz · 25 kg — En el depósito")))
+        .andExpect(content().string(containsString("Arroz · 25 kg — En depósito")))
         .andExpect(content().string(containsString("Ver sus 12 donaciones")))
         .andExpect(content().string(not(containsString("null"))));
     verify(personas).donantes(new ConsultaDonantes("", null, null, null, null, 1, "7-dias"));

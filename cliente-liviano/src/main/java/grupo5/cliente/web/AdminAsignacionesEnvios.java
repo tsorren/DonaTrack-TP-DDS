@@ -16,7 +16,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  * aprobación que Donaciones rechaza (409: la necesidad ya no está activa, la donación es de la
  * misma organización o la propuesta cambió) vuelve con lo que pasó. El nombre de la organización
  * viaja oculto en el formulario de una sola propuesta (R11-24: no se pide la lista para buscarlo) y
- * se vuelve a la pestaña desde la que se decidió; con {@code pestana=inicio}, a Por decidir ({@code
+ * se vuelve a la pestaña desde la que se decidió; con {@code pestana=inicio}, a Pendientes ({@code
  * /admin-inicio}). La tabla con selección manda varias {@code propuesta} (DA-26): se deciden de a
  * una contra el puerto, en orden; si una falla, se para y el aviso dice cuántas se decidieron y por
  * qué no la siguiente. Con una sola, el aviso de siempre. En la maqueta los atiende {@code
@@ -183,7 +183,7 @@ class AdminAsignacionesEnvios {
   }
 
   /**
-   * La pestaña desde la que se decidió: {@code inicio} es Por decidir; un valor que no se entiende
+   * La pestaña desde la que se decidió: {@code inicio} es Pendientes; un valor que no se entiende
    * es Propuestas.
    */
   private static String volver(String pestana) {

@@ -585,6 +585,38 @@ class SitioControllerTest {
         .andExpect(content().string(containsString("aria-invalid=\"true\"")));
   }
 
+  /**
+   * "Ver lo que quedó asentado" de cada recibida de Entregas (tanda 2, 2026-12-13): cada enlace de
+   * la lista abre su Recepción confirmada, armada con los mismos datos, y ninguno dice "No
+   * encontramos esa entrega".
+   */
+  @Test
+  void cadaRecibidaAbreLoQueQuedoAsentado() throws Exception {
+    String lista =
+        mvc.perform(get("/entidad-seguimiento"))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString(StandardCharsets.UTF_8);
+    List<String> claves =
+        Pattern.compile("href=\"/entidad-seguimiento-sellada\\?entrega=(r\\d+)\"")
+            .matcher(lista)
+            .results()
+            .map(m -> m.group(1))
+            .distinct()
+            .toList();
+    assertFalse(claves.isEmpty(), "la lista enlaza lo asentado");
+    for (String clave : claves) {
+      mvc.perform(get("/entidad-seguimiento-sellada?entrega=" + clave))
+          .andExpect(status().isOk())
+          .andExpect(content().string(not(containsString("No encontramos esa entrega"))))
+          .andExpect(content().string(containsString("Lo que quedó asentado")));
+    }
+    mvc.perform(get("/entidad-seguimiento-sellada?entrega=r10"))
+        .andExpect(content().string(containsString("Lentejas secas, 10 kg")))
+        .andExpect(content().string(containsString("10 de octubre de 2026")));
+  }
+
   @Test
   void confirmarLlevaALaRaizCompletaYALaQueSigue() throws Exception {
     mvc.perform(post("/entidad-seguimiento-sellada-lentejas"))
@@ -625,11 +657,11 @@ class SitioControllerTest {
     mvc.perform(get("/entidad-necesidades"))
         .andExpect(status().isOk())
         .andExpect(model().attribute("seccion", "Necesidades"))
-        .andExpect(recibidos("10", "de 40 kg recibidos"))
+        .andExpect(recibidos("10", "de 40 kg"))
         .andExpect(content().string(containsString("Llegó una parte")))
         .andExpect(content().string(containsString("aria-current=\"true\"")))
         .andExpect(content().string(containsString("popover")))
-        .andExpect(content().string(containsString("action=\"/entidad-necesidades-publicada\"")))
+        .andExpect(content().string(containsString("href=\"/entidad-necesidades-publicar\"")))
         .andExpect(content().string(containsString("Cumplidas y terminadas (3)")));
     mvc.perform(get("/entidad-necesidades?escenario=vacio"))
         .andExpect(content().string(containsString("No tenés necesidades vigentes.")));
@@ -655,31 +687,30 @@ class SitioControllerTest {
   }
 
   /**
-   * R11-32 y R11-31 (ficha r11-p2-ventanas): las ventanas de la regla 4 llevan data-bloquea sobre
-   * el popover de hoy (sin JavaScript siguen andando igual); Publicar otra necesidad es un botón
-   * que abre la ventana en pasos, con los tres grupos y sin el formulario plegado.
+   * R11-32 (ficha r11-p2-ventanas): las ventanas de la regla 4 llevan data-bloquea sobre el popover
+   * de hoy (sin JavaScript siguen andando igual). Publicar otra necesidad lleva a su página, con el
+   * formulario y la vista previa (prueba ABC de Necesidades, 5.B, 2026-12-13).
    */
   @Test
-  void lasVentanasDeLaRegla4BloqueanYPublicarVaEnPasos() throws Exception {
+  void lasVentanasDeLaRegla4BloqueanYPublicarVaEnSuPagina() throws Exception {
     mvc.perform(get("/entidad-necesidades"))
         .andExpect(
             content()
                 .string(matchesPattern("(?s).*id=\"baja-lentejas\" popover[^>]*data-bloquea.*")))
-        .andExpect(content().string(containsString("popovertarget=\"publicar-ventana\"")))
-        .andExpect(
-            content().string(matchesPattern("(?s).*id=\"publicar-ventana\"[^>]*data-bloquea.*")))
-        .andExpect(content().string(containsString("data-forma=\"pasos\"")))
-        .andExpect(content().string(containsString("Paso 2 de 3: </span>Cuándo")))
-        .andExpect(content().string(containsString("Vas a publicar")))
-        .andExpect(content().string(containsString("Elegí qué hace falta.")))
-        .andExpect(content().string(containsString("No sabemos si se publicó.")))
-        .andExpect(content().string(not(containsString("id=\"publicar\""))));
-    // Sin vigentes o de vuelta con un error: el formulario en la página, sin ventana.
-    mvc.perform(get("/entidad-necesidades?escenario=vacio"))
-        .andExpect(content().string(containsString("Publicar una necesidad")))
+        .andExpect(content().string(containsString("href=\"/entidad-necesidades-publicar\"")))
         .andExpect(content().string(not(containsString("id=\"publicar-ventana\""))));
+    mvc.perform(get("/entidad-necesidades-publicar"))
+        .andExpect(content().string(containsString("<h1>Publicar una necesidad</h1>")))
+        .andExpect(content().string(containsString("Así la ven los donantes")))
+        .andExpect(content().string(containsString("Elegí qué hace falta.")))
+        .andExpect(content().string(containsString("Volver sin publicar")));
+    mvc.perform(get("/entidad-necesidades-publicar?escenario=sin-conexion"))
+        .andExpect(content().string(containsString("No sabemos si se publicó.")));
+    // Sin vigentes: los primeros pasos, con el enlace a publicar (6.C).
+    mvc.perform(get("/entidad-necesidades?escenario=vacio"))
+        .andExpect(content().string(containsString("Tu organización está activa.")))
+        .andExpect(content().string(containsString("Publicar una necesidad")));
     mvc.perform(get("/entidad-necesidades-publicar-error"))
-        .andExpect(content().string(not(containsString("id=\"publicar-ventana\""))))
         .andExpect(content().string(containsString("Revisá dos cosas antes de publicar")));
     mvc.perform(get("/admin-camiones"))
         .andExpect(
@@ -728,14 +759,15 @@ class SitioControllerTest {
         .andExpect(content().string(containsString("Guardamos los cambios de Lentejas secas.")))
         .andExpect(content().string(containsString("Cambiada hoy")))
         .andExpect(content().string(containsString("Hoy pasó de 40 a 45 kg por mes.")))
-        .andExpect(recibidos("10", "de 45 kg recibidos"));
+        .andExpect(recibidos("10", "de 45 kg"));
   }
 
   @Test
   void lasNecesidadesSiguenLoDecididoConElGrupo() throws Exception {
-    mvc.perform(get("/entidad-necesidades?necesidad=arroz"))
+    mvc.perform(get("/entidad-necesidades-publicar"))
         .andExpect(content().string(containsString("Cada quincena")))
-        .andExpect(content().string(containsString("Fideos secos (kg)")))
+        .andExpect(content().string(containsString("Fideos secos (kg)")));
+    mvc.perform(get("/entidad-necesidades?necesidad=arroz"))
         .andExpect(content().string(containsString("Cuánto, en kg")))
         .andExpect(content().string(containsString("Vale desde este período, octubre")))
         .andExpect(content().string(containsString("1 entrega ya salió del depósito")))
@@ -745,7 +777,7 @@ class SitioControllerTest {
     mvc.perform(get("/entidad-necesidades?necesidad=ropa"))
         .andExpect(content().string(containsString("Donante Sostenedor · 5 unidades")))
         .andExpect(content().string(containsString("Ver los anteriores")))
-        .andExpect(recibidos("0", "de 20 litros recibidos"))
+        .andExpect(recibidos("0", "de 20 litros"))
         .andExpect(content().string(containsString("Hasta el 20 de octubre")))
         .andExpect(content().string(not(containsString("20 litros · hasta"))))
         .andExpect(content().string(containsString("Desde junio de 2026")));
@@ -1797,7 +1829,7 @@ class SitioControllerTest {
   }
 
   /**
-   * "Por decidir" en la maqueta (ADM1-09, DA-04 y DA-25): la pestaña Propuestas abierta con las 4
+   * "Pendientes" en la maqueta (ADM1-09, DA-04 y DA-25): la pestaña Propuestas abierta con las 4
    * propuestas sin problemas de ejemplo y una casilla por fila; con ?escenario=vacio, todas las
    * cuentas en 0 y el vacío de la pestaña; con ?escenario=error-camiones, solo la fila de camiones
    * muestra su aviso.
@@ -1810,7 +1842,7 @@ class SitioControllerTest {
             .andReturn()
             .getResponse()
             .getContentAsString(StandardCharsets.UTF_8);
-    assertTrue(html.contains("<h1>Por decidir</h1>"), html);
+    assertTrue(html.contains("<h1>Pendientes</h1>"), html);
     assertTrue(
         Pattern.compile("aria-current=\"page\">Propuestas <b>4</b></a>").matcher(html).find(),
         "Propuestas con la cuenta de la tabla");
@@ -1818,7 +1850,7 @@ class SitioControllerTest {
     assertTrue(html.contains(">Solicitudes <b>3</b></a>"), "Solicitudes");
     assertTrue(html.contains(">Por vencer <b>4</b></a>"), "Por vencer");
     assertEquals(5, html.split("name=\"propuesta\"", -1).length, "una casilla por propuesta");
-    assertTrue(html.contains("name=\"pestana\" value=\"inicio\""), "vuelve a Por decidir");
+    assertTrue(html.contains("name=\"pestana\" value=\"inicio\""), "vuelve a Pendientes");
     assertFalse(html.contains("Entregas para mirar hoy"));
 
     mvc.perform(get("/admin-inicio?escenario=vacio"))
@@ -1844,14 +1876,14 @@ class SitioControllerTest {
   }
 
   /**
-   * El menú del admin (DA-04, DA-17 y DA-25): Por decidir, Donaciones, Donantes, Organizaciones,
-   * Camiones y Ranking. Por decidir lleva al inicio y queda marcada también en Asignar y en sus
+   * El menú del admin (DA-04, DA-17 y DA-25): Pendientes, Donaciones, Donantes, Organizaciones,
+   * Camiones y Ranking. Pendientes lleva al inicio y queda marcada también en Asignar y en sus
    * respuestas; ya no hay Inicio ni Asignar donaciones.
    */
   @Test
   void elMenuDelAdminEsElDelGalpon() throws Exception {
     List<String> textos =
-        List.of("Por decidir", "Donaciones", "Donantes", "Organizaciones", "Camiones", "Ranking");
+        List.of("Pendientes", "Donaciones", "Donantes", "Organizaciones", "Camiones", "Ranking");
     List<String> rutas =
         List.of(
             "/admin-inicio",
@@ -1865,7 +1897,7 @@ class SitioControllerTest {
       MvcResult resultado =
           mvc.perform(get(ruta))
               .andExpect(status().isOk())
-              .andExpect(model().attribute("seccion", "Por decidir"))
+              .andExpect(model().attribute("seccion", "Pendientes"))
               .andReturn();
       List<OpcionNavegacion> menu = menuDe(resultado);
       assertEquals(textos, menu.stream().map(OpcionNavegacion::texto).toList(), ruta);
@@ -1880,7 +1912,7 @@ class SitioControllerTest {
           Pattern.compile("<a\\s+href=\"/admin-inicio\"[^>]*aria-current=\"page\"")
               .matcher(nav)
               .find(),
-          ruta + ": Por decidir marcada");
+          ruta + ": Pendientes marcada");
       assertFalse(nav.contains("Asignar donaciones"), ruta);
       assertFalse(nav.contains("<span>Inicio</span>"), ruta);
     }
@@ -2206,7 +2238,7 @@ class SitioControllerTest {
             "(?s).*<a class=\"boton\" data-tono=\"principal\" data-tamano=\"chico\""
                 + " href=\"/admin-entidades-registrar\">Registrar organización</a>.*"),
         "la acción llena es Registrar organización");
-    // La pestaña Solicitudes de Por decidir (DA-25) llega a la lista sin parámetros
+    // La pestaña Solicitudes de Pendientes (DA-25) llega a la lista sin parámetros
     // La de partida se marca como elegida (aria-current) y no se abre sola en el celular, como en
     // Donantes; con una pedida, no es de partida. Sin filtros, cuántas se ven va debajo de la
     // lista.
@@ -2385,8 +2417,8 @@ class SitioControllerTest {
             content()
                 .string(
                     matchesPattern(
-                        "(?s).*<span class=\"estado\" data-estado=\"registrada\">.*"
-                            + "En el depósito</span><small>Vence el 17 de octubre, en 2"
+                        "(?s).*<span class=\"estado\" data-estado=\"deposito\">.*"
+                            + "En depósito</span><small>Vence el 17 de octubre, en 2"
                             + " días</small>.*")))
         .andExpect(content().string(not(containsString("class=\"maestro\""))))
         .andExpect(content().string(not(containsString("Cerrar la ficha"))))
@@ -2549,7 +2581,7 @@ class SitioControllerTest {
   @Test
   void lasPropuestasSeApruebanODescartan() throws Exception {
     mvc.perform(get("/admin-asignaciones"))
-        .andExpect(model().attribute("seccion", "Por decidir"))
+        .andExpect(model().attribute("seccion", "Pendientes"))
         .andExpect(content().string(containsString("Propuestas sin problemas · 4")))
         .andExpect(content().string(containsString("Cubre 10 de 12 unidades")))
         .andExpect(
@@ -2798,8 +2830,7 @@ class SitioControllerTest {
     return content()
         .string(
             matchesPattern(
-                Pattern.compile(
-                    "(?s).*<b>" + valor + "</b>\\s*<span>" + Pattern.quote(meta) + "</span>.*")));
+                Pattern.compile("(?s).*<b>" + valor + "</b>\\s*" + Pattern.quote(meta) + ".*")));
   }
 
   @Test
@@ -2818,16 +2849,18 @@ class SitioControllerTest {
         .andExpect(content().string(containsString("Completa el 3 de agosto de 2026")))
         .andExpect(
             content().string(containsString("Empieza a contar cuando completes Gran Aporte.")))
-        .andExpect(
-            content()
-                .string(containsString("Sus misiones se ven cuando completes las de Sostenedor.")))
+        .andExpect(content().string(containsString("Se ven cuando completes las de Sostenedor.")))
         .andExpect(content().string(containsString("aria-label=\"Tus insignias\"")))
         .andExpect(content().string(containsString("(2 de 6)")))
+        // Tus categorías (prueba ABC de niveles, A, 2026-12-13): una pestaña por categoría,
+        // que abre en la tuya
+        .andExpect(content().string(containsString("id=\"pestana-categoria-colaborador\"")))
+        .andExpect(content().string(containsString("Colaborador<small>completa</small>")))
         .andExpect(
             content()
-                .string(containsString("<details class=\"plegable\" data-categoria=\"completa\">")))
-        .andExpect(content().string(containsString("Colaborador · completa")))
-        .andExpect(content().string(containsString("Ver las misiones")))
+                .string(
+                    matchesPattern(
+                        "(?s).*id=\"pestana-categoria-sostenedor\"[^>]*data-inicial=\"true\".*")))
         .andExpect(content().string(containsString("Llevás 12 de 50.")))
         .andExpect(content().string(containsString("aria-label=\"Gran Aporte, en curso\"")))
         .andExpect(content().string(containsString("data-papel=\"hueco\"")))
@@ -3004,11 +3037,14 @@ class SitioControllerTest {
             .results()
             .map(m -> m.group(1))
             .toList();
-    assertEquals(List.of("Inicio", "Necesidades", "Entregas", "Ayuda"), secciones);
+    // "Ayuda" salió de la barra (tanda 2, 2026-12-13): es "Cómo funciona", en el menú de la cuenta.
+    assertEquals(List.of("Inicio", "Necesidades", "Entregas"), secciones);
     assertTrue(menu.contains("href=\"/entidad-seguimiento\""), menu);
-    assertTrue(menu.contains("href=\"/publico-para-entidades\""), menu);
-    assertTrue(menu.contains("#nav-ayuda"), menu);
+    assertFalse(menu.contains("href=\"/publico-para-entidades\""), menu);
     assertFalse(menu.contains("entidad-recibidas"), menu);
+    String cuenta = inicio.substring(inicio.indexOf("class=\"navegacion-cuenta-menu\""));
+    cuenta = cuenta.substring(0, cuenta.indexOf("</div>"));
+    assertTrue(cuenta.contains("href=\"/publico-para-entidades\">Cómo funciona</a>"), cuenta);
   }
 
   @Test
@@ -3038,9 +3074,11 @@ class SitioControllerTest {
 
   /**
    * DA-05 (PUB1-07): Nosotros, Para donantes y Para organizaciones siguen en sus rutas y se llaman
-   * "Cómo funciona", "Cómo donar" y "Ayuda". Derivan de A01: el título sobre la trama, la raíz
-   * numerada de 5 pasos con el recorrido y una sola acción llena por página. En Cómo funciona,
-   * desde el pulido del 2026-12-12, el recorrido es el deslizador de pasos.
+   * "Cómo funciona", "Cómo donar" y, desde el 2026-12-13, "Cómo funciona" para organizaciones
+   * (antes "Ayuda"; su pestaña dice "Cómo funciona para organizaciones"). Derivan de A01: el título
+   * sobre la trama, la raíz numerada de 5 pasos con el recorrido y una sola acción llena por
+   * página. En Cómo funciona, desde el pulido del 2026-12-12, el recorrido es el deslizador de
+   * pasos.
    */
   @Test
   void lasPaginasParaConocerTienenSuNombreNuevoYLaComposicionDeLaPortada() throws Exception {
@@ -3048,7 +3086,9 @@ class SitioControllerTest {
         List.of(
             new String[] {"/publico-nosotros", "Cómo funciona"},
             new String[] {"/publico-para-donantes", "Cómo donar"},
-            new String[] {"/publico-para-entidades", "Ayuda"});
+            new String[] {
+              "/publico-para-entidades", "Cómo funciona", "Cómo funciona para organizaciones"
+            });
     for (String[] pagina : paginas) {
       String html =
           mvc.perform(get(pagina[0]))
@@ -3058,7 +3098,8 @@ class SitioControllerTest {
               .getResponse()
               .getContentAsString(StandardCharsets.UTF_8);
       String principal = html.substring(html.indexOf("<main"), html.indexOf("</main>"));
-      assertTrue(html.contains("<title>" + pagina[1] + " - DonaTrack</title>"), pagina[0]);
+      String pestana = pagina.length > 2 ? pagina[2] : pagina[1];
+      assertTrue(html.contains("<title>" + pestana + " - DonaTrack</title>"), pagina[0]);
       assertTrue(principal.contains("<p class=\"huerta-rotulo\">" + pagina[1] + "</p>"), pagina[0]);
       assertTrue(principal.matches("(?s).*<div class=\"trama\">\\s*<h1>.*"), pagina[0]);
       if ("/publico-nosotros".equals(pagina[0])) {
@@ -3104,7 +3145,7 @@ class SitioControllerTest {
           List.of(
               "/publico-nosotros Cómo funciona",
               "/publico-para-donantes Cómo donar",
-              "/publico-para-entidades Ayuda",
+              "/publico-para-entidades Para organizaciones",
               "/publico-legales Términos y privacidad",
               "/publico-contacto Contacto"),
           enlaces,

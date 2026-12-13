@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!--/* Por decidir, la mesa completa del admin (RF-17, R11-24; guía, arquetipo A03 "Bandeja", #bandeja;
-       ADM1-05, DA-25 y DA-26). Arriba, la cabecera de Por decidir (el título, la fecha, la última
+<!--/* Pendientes, la mesa completa del admin (RF-17, R11-24; guía, arquetipo A03 "Bandeja", #bandeja;
+       ADM1-05, DA-25 y DA-26). Arriba, la cabecera de Pendientes (el título, la fecha, la última
        asignación, "Correr la asignación" y "Registrar donación") y la barra de pestañas con su
        cuenta: Propuestas (a /admin-inicio, que abre Propuestas), Conflictos, Solicitudes (a
        /admin-entidades) y Por vencer (a /admin-donaciones?vence=pronto). Las dos son fragmentos que
@@ -18,7 +18,7 @@
        Fragmentos:
        - hoja(accion): la pantalla entera; accion es '' (la lista), 'aprobada', 'descartada', 'error'
          o 'corrida'.
-       - cabecera(fecha, ultima, corriendo, volver): el título "Por decidir", la fecha (texto), la
+       - cabecera(fecha, ultima, corriendo, volver): el título "Pendientes", la fecha (texto), la
          frase de la última asignación (texto; '' o null no la dibuja) y las dos acciones; con
          corriendo, el botón de correr queda apagado y dice que está corriendo; volver es la pestaña
          oculta a la que vuelve "Correr la asignación" ('propuestas' aquí, 'inicio' en /admin-inicio).
@@ -39,7 +39,7 @@
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout-privado :: pagina(~{::title}, 'admin-secciones', ~{::contenido})}">
 <head>
-  <title>Por decidir - DonaTrack</title>
+  <title>Pendientes - DonaTrack</title>
 </head>
 <body>
 <th:block th:fragment="contenido">
@@ -326,12 +326,12 @@
   </div>
 </th:block>
 
-<!--/* La cabecera de Por decidir (A03; DA-25): el título y, debajo, la fecha y la última asignación;
+<!--/* La cabecera de Pendientes (A03; DA-25): el título y, debajo, la fecha y la última asignación;
        a la derecha (abajo en el celular), "Correr la asignación" (el POST de siempre) y "Registrar
        donación". Ninguna va llena: la acción llena de la mesa es "Aprobar". */-->
 <header th:fragment="cabecera(fecha, ultima, corriendo, volver)" class="racimo" data-alinea="entre arriba">
   <div class="pila" data-espacio="0">
-    <h1>Por decidir</h1>
+    <h1>Pendientes</h1>
     <p class="texto-chico" data-tono="suave"><th:block th:text="|${fecha}.|">Martes 24 de noviembre de 2026.</th:block><th:block
         th:if="${ultima != null and ultima != ''}" th:text="| ${ultima}|"> Última asignación: hoy, 0:00 · generó 12
       propuestas.</th:block></p>
@@ -351,9 +351,9 @@
   </div>
 </header>
 
-<!--/* La barra de pestañas de Por decidir (A03; DA-25), con la cuenta en b cuando llega. */-->
+<!--/* La barra de pestañas de Pendientes (A03; DA-25), con la cuenta en b cuando llega. */-->
 <nav th:fragment="pestanas(actual, propuestas, conflictos)" class="segmentos" data-forma="desliza"
-     aria-label="Qué hay por decidir">
+     aria-label="Qué hay pendiente">
   <a href="/admin-inicio" th:href="@{/admin-inicio}" th:attr="aria-current=${actual == 'propuestas'} ? 'page' : null">Propuestas<th:block th:if="${propuestas != null}"> <b th:text="${#numbers.formatInteger(propuestas, 1, 'POINT')}">4</b></th:block></a>
   <a href="/admin-asignaciones?pestana=conflictos" th:href="@{/admin-asignaciones(pestana='conflictos')}" th:attr="aria-current=${actual == 'conflictos'} ? 'page' : null" hx-boost="true">Conflictos<th:block th:if="${conflictos != null}"> <b th:text="${#numbers.formatInteger(conflictos, 1, 'POINT')}">4</b></th:block></a>
   <a href="/admin-entidades" th:href="@{/admin-entidades}">Solicitudes<th:block th:if="${cuentaSolicitudes != null}"> <b th:text="${#numbers.formatInteger(cuentaSolicitudes, 1, 'POINT')}">3</b></th:block></a>

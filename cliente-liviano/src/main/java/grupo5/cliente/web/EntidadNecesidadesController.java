@@ -12,7 +12,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 /**
  * Necesidades de la entidad (RF-10) con los datos del puerto, también las pantallas de después de
  * un envío en la maqueta ({@code -publicada}, {@code -cambiada}, {@code -baja} y {@code
- * -publicar-error}), que usan su mismo fragmento. Sin entidad, manda a ingresar.
+ * -publicar-error}), que usan su mismo fragmento, y la página de publicar ({@code -publicar}). Sin
+ * entidad, manda a ingresar.
  */
 @Controller
 public class EntidadNecesidadesController {
@@ -35,6 +36,7 @@ public class EntidadNecesidadesController {
     "/entidad-necesidades-publicada",
     "/entidad-necesidades-cambiada",
     "/entidad-necesidades-baja",
+    "/entidad-necesidades-publicar",
     "/entidad-necesidades-publicar-error"
   })
   String necesidades(Model model, HttpServletRequest pedido) {

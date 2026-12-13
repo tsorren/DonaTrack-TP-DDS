@@ -1,10 +1,11 @@
 /* Bloque almanaque (segunda ronda del 2026-11-09): un año en doce meses, para la persona que dona
    (usuaria: "las personas particulares no donan todos los días, es irrealista y culpabiliza"). Es un
    `<ol class="almanaque" role="list" aria-label>` con un `li` por mes y `data-mes`: "con" (donó ese
-   mes: un enlace a su lista, con el nombre, la cuenta y una planta por donación en `[data-plantas]`),
+   mes: un enlace a su lista, con el nombre y un círculo amarillo, `[data-entregadas]`, que ocupa la
+   tarjeta y dice solo cuántas entregas se confirmaron; tanda 2, 2026-12-13),
    "sin" (pasó sin donaciones) o "por-venir". El mes sin donaciones y el que viene se ven neutros, en
    papel: nunca como falta ni racha perdida; el texto para lectores lo dice tranquilo. El mes actual
-   lleva `data-hoy` en el `li` y la marca "Este mes" (`small[data-hoy]`). Sin borde de selección. Tres
+   lleva `data-hoy` en el `li` y su tarjeta va en otro color (salvia). Sin borde de selección. Tres
    columnas en el celular, cuatro desde 37,5 em y seis desde 68,75 em. Se carga en la capa `bloques`
    desde app.css. Catálogo: docs/interfaz/componentes.md. */
 .almanaque {
@@ -74,6 +75,31 @@
   height: 3rem;
   object-fit: contain;
   object-position: bottom;
+}
+
+/* El círculo del mes en que donó: amarillo (la raíz), todo el ancho de la tarjeta menos su relleno,
+   con el número de entregas confirmadas en el medio. */
+.almanaque [data-entregadas] {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  margin-top: auto;
+  border-radius: 50%;
+  background: var(--color-raiz);
+  color: var(--color-tinta);
+  font: 850 var(--tamano-titulo-2) / 1 var(--fuente-titulo);
+}
+
+/* El mes actual: la tarjeta en otro color. */
+.almanaque [data-hoy] > :is(a, div) {
+  background: var(--color-salvia);
+  color: var(--color-tinta);
+}
+
+.almanaque [data-hoy] b {
+  color: var(--color-tinta);
 }
 
 /* La marca del mes actual: una etiqueta de paja, redondeada. */

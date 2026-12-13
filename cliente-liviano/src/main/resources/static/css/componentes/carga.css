@@ -106,6 +106,37 @@
   }
 }
 
+/* Lo que se está reemplazando (`[data-esperando="si"]`, con aria-busy; static/js/paneles.js lo pone
+   cuando un pedido de HTMX tarda más de 300 ms y lo saca al llegar la respuesta): lo de adentro queda
+   oculto y encima van los renglones del esqueleto, hasta 24 rem de alto. Sin JavaScript no aparece:
+   la página se carga entera. */
+[data-esperando="si"] {
+  position: relative;
+}
+
+[data-esperando="si"] > * {
+  visibility: hidden;
+}
+
+[data-esperando="si"]::after {
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: min(100%, calc(var(--espacio-6) * 6));
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--color-pendiente-fondo) 0 var(--espacio-5),
+    transparent var(--espacio-5) calc(var(--espacio-5) + var(--espacio-2))
+  );
+  border-radius: var(--radio-boton);
+  content: "";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-esperando="si"]::after {
+    animation: var(--movimiento-animacion-late);
+  }
+}
+
 .esqueleto[data-forma="punteado"] {
   border: var(--borde-punteado);
 }

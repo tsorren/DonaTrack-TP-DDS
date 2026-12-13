@@ -226,6 +226,23 @@
   color: var(--color-problema-texto);
 }
 
+/* data-forma="centrado" (prueba ABC de Necesidades, 6.C, 2026-12-13): lo que no se pudo cargar ocupa
+   el lugar de la pantalla entera; todo centrado, también en la página, y el texto en el color del
+   problema. */
+.banner[data-forma="centrado"] {
+  justify-items: center;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.banner[data-forma="centrado"]::before {
+  background-position: center;
+}
+
+.banner[data-estado="error"][data-forma="centrado"] > p:not(.aviso-codigo) {
+  color: var(--color-problema-texto);
+}
+
 /* --- Aviso breve: aparece, cuenta cómo salió algo y se puede cerrar. No pide nada --------------- */
 /* El de la guía: papel claro con filete de tinta y la sombra de papel; el signo (si lo trae) a la
    izquierda, el texto al medio y el botón de cerrar a la derecha. La pista conserva el papel común. */

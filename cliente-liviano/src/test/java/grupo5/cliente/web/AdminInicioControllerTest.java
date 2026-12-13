@@ -45,8 +45,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.client.ResourceAccessException;
 
 /**
- * El inicio del admin, "Por decidir" (A03, DA-04 y DA-25): la cabecera y las pestañas de la mesa,
- * la primera página de las propuestas sin problemas en la tabla con selección y, debajo, "Cómo está
+ * El inicio del admin, "Pendientes" (A03, DA-04 y DA-25): la cabecera y las pestañas de la mesa, la
+ * primera página de las propuestas sin problemas en la tabla con selección y, debajo, "Cómo está
  * todo" como un solo resumen (DA-29) y los gráficos (R11-42, DA-30), con lo que dan las APIs y no
  * tiene la maqueta.
  */
@@ -148,8 +148,8 @@ class AdminInicioControllerTest {
 
     mvc.perform(get("/admin-inicio"))
         .andExpect(status().isOk())
-        .andExpect(content().string(containsString("<title>Por decidir - DonaTrack</title>")))
-        .andExpect(content().string(matchesPattern("(?s).*<h1[^>]*>Por decidir</h1>.*")))
+        .andExpect(content().string(containsString("<title>Pendientes - DonaTrack</title>")))
+        .andExpect(content().string(matchesPattern("(?s).*<h1[^>]*>Pendientes</h1>.*")))
         .andExpect(content().string(containsString("Martes 10 de noviembre de 2026.")))
         .andExpect(content().string(containsString("Última asignación: hoy, 0:00 · generó 7")))
         .andExpect(
@@ -235,7 +235,7 @@ class AdminInicioControllerTest {
 
     mvc.perform(get("/admin-inicio"))
         .andExpect(status().isOk())
-        .andExpect(content().string(matchesPattern("(?s).*<h1[^>]*>Por decidir</h1>.*")))
+        .andExpect(content().string(matchesPattern("(?s).*<h1[^>]*>Pendientes</h1>.*")))
         .andExpect(content().string(containsString("class=\"aviso\" data-tipo=\"error\"")))
         .andExpect(content().string(containsString("No pudimos cargar las propuestas.")))
         .andExpect(content().string(not(containsString("name=\"propuesta\""))))

@@ -232,12 +232,14 @@ figure.mapa-dibujo {
   gap: 0.25rem 0.75rem;
 }
 
-.estacion-entregas p {
+/* Solo lo de la fila (con >): la ventana de la foto va dentro del li y su botón Cerrar no tiene que
+   pasar a la segunda columna (rompía la ventana en dos columnas, tanda 1, 2026-12-13). */
+.estacion-entregas > li > p {
   margin: 0;
   color: var(--color-tinta);
 }
 
-.estacion-entregas .boton {
+.estacion-entregas > li > .boton {
   grid-column: 2;
 }
 

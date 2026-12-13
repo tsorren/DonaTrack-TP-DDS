@@ -46,9 +46,9 @@
              datos=${accion == '' ? adminDonaciones : null},
              c=${accion == '' ? datos.consulta : null},
              pronto=${accion == '' and c.pronto},
-             palabras=${ {deposito: 'En el depósito', asignada: 'Asignada', camino: 'En camino',
+             palabras=${ {deposito: 'En depósito', asignada: 'Asignada', camino: 'En camino',
                           entregada: 'Entregada', vencida: 'Vencida'} },
-             sellos=${ {deposito: 'registrada', asignada: 'asignada', camino: 'en-camino',
+             sellos=${ {deposito: 'deposito', asignada: 'asignada', camino: 'en-camino',
                         entregada: 'confirmada', vencida: 'vencida'} },
              tramo=${accion == '' ? datos.donaciones : null},
              donaciones=${escenario == 'vacio' or accion != '' ? {} : tramo.filas},
@@ -152,7 +152,7 @@
             <td data-rotulo="Estado" data-parte="estado"><span class="estado" th:data-estado="${sellos[x.estado]}"
                   data-estado="registrada"><th:block
                   th:replace="~{componentes/sello :: sello(${sellos[x.estado]})}"></th:block><th:block
-                  th:text="${palabras[x.estado]}">En el depósito</th:block></span><small
+                  th:text="${palabras[x.estado]}">En depósito</th:block></span><small
                 th:if="${x.prontaAVencer and x.vence != null}" th:text="|Vence el ${x.vence}|">Vence el 17
                 de octubre, en 2 días</small></td>
           </tr>
@@ -184,7 +184,7 @@
         </header>
         <span class="estado" th:data-estado="${sellos[d.estado]}" data-estado="registrada"><th:block
             th:replace="~{componentes/sello :: sello(${sellos[d.estado]})}"></th:block><th:block
-            th:text="${palabras[d.estado]}">En el depósito</th:block></span>
+            th:text="${palabras[d.estado]}">En depósito</th:block></span>
       </div>
     </div>
 

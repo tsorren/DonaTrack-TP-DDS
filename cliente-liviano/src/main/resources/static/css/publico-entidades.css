@@ -20,8 +20,9 @@
 }
 
 /* Una tarjeta desplegable por organización (prueba 4 de las ABC, opción A, 2026-12-12). La cabeza
-   es una grilla: en el celular, la imagen, el nombre y el lugar de la flecha en el primer renglón y,
-   debajo, a todo el ancho, las categorías, la misión (desplegada) y el mapa (plegada); desde el
+   es una grilla: en el celular (ajuste del 2026-12-13), la imagen del alto del nombre y las
+   categorías, el nombre con las categorías y el lugar de la flecha en el primer renglón y, debajo, a
+   todo el ancho, la misión (desplegada) y el mapa (plegada), sin renglones vacíos; desde el
    quiebre chico, la imagen a la izquierda, el nombre con las categorías y la misión en el medio, y a
    la derecha la flecha arriba y el mapa abajo. La flecha (el summary del details) va siempre arriba a
    la derecha de la tarjeta; desplegada, el mapa de la cabeza se va y vuelve centrado debajo de las
@@ -35,42 +36,40 @@
   --medida-organizacion-foto: calc(var(--espacio-6) + var(--espacio-1));
 }
 
+/* Solo el primer renglón es fijo: la misión y el mapa van en renglones que existen solo si se ven,
+   así la tarjeta sin mapa no deja un hueco abajo. */
 [data-v="cabeza"] {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) var(--medida-toque-minimo);
-  grid-template-areas:
-    "foto nombre ."
-    "chips chips chips"
-    "descripcion descripcion descripcion"
-    "mapa mapa mapa";
   gap: var(--espacio-2) var(--espacio-3);
-  align-items: center;
+  align-items: start;
 }
 
+/* La imagen mide lo que el nombre y las categorías: su alto lo da el renglón, no un cuadrado fijo. */
 [data-v="foto"] {
-  grid-area: foto;
+  grid-row: 1;
+  grid-column: 1;
+  align-self: stretch;
   width: var(--medida-organizacion-foto);
-  aspect-ratio: 1;
+  aspect-ratio: auto;
+  min-block-size: var(--medida-toque-minimo);
 }
 
 [data-v="titulo"] {
-  display: contents;
+  display: grid;
+  grid-row: 1;
+  grid-column: 2;
+  gap: var(--espacio-2);
+  justify-items: start;
+  min-width: 0;
 }
 
-[data-v="titulo"] > :first-child {
-  grid-area: nombre;
-}
-
-[data-v="chips"] {
-  grid-area: chips;
-}
-
-[data-v="descripcion"] {
-  grid-area: descripcion;
+[data-v="descripcion"],
+[data-v="cabeza"] > [data-v="mapa"] {
+  grid-column: 1 / -1;
 }
 
 [data-v="cabeza"] > [data-v="mapa"] {
-  grid-area: mapa;
   justify-self: stretch;
 }
 
@@ -80,12 +79,10 @@
   overflow-wrap: anywhere;
 }
 
-/* La flecha, arriba a la derecha, centrada con la imagen. */
+/* La flecha, arriba a la derecha. */
 [data-v="mas"] > .flecha-redonda {
   position: absolute;
-  inset-block-start: calc(
-    var(--espacio-relleno) + (var(--medida-organizacion-foto) - var(--medida-toque-minimo)) / 2
-  );
+  inset-block-start: var(--espacio-relleno);
   inset-inline-end: var(--espacio-relleno);
 }
 
@@ -125,37 +122,27 @@
     align-items: start;
   }
 
-  /* La imagen mide lo que el texto que la acompaña: su alto lo da la cabeza, no un cuadrado fijo. */
+  /* La imagen, a lo alto de toda la cabeza. */
   [data-v="foto"] {
+    grid-area: foto;
     grid-row: 1 / -1;
-    align-self: stretch;
-    aspect-ratio: auto;
-    min-block-size: var(--medida-toque-minimo);
   }
 
   [data-v="titulo"] {
-    display: grid;
     grid-area: titulo;
-    gap: var(--espacio-2);
-    justify-items: start;
-    min-width: 0;
   }
 
-  [data-v="titulo"] > :first-child,
-  [data-v="chips"] {
-    grid-area: auto;
+  [data-v="descripcion"] {
+    grid-area: descripcion;
   }
 
   /* Plegada, "Ver entregas en el mapa" va en el renglón de la flecha, a su izquierda. */
   [data-v="cabeza"] > [data-v="mapa"] {
+    grid-area: mapa;
     grid-row: 1;
     align-self: start;
     justify-self: end;
     margin-inline-end: calc(var(--medida-toque-minimo) + var(--espacio-2));
-  }
-
-  [data-v="mas"] > .flecha-redonda {
-    inset-block-start: var(--espacio-relleno);
   }
 
   /* Desplegada, el nombre y las categorías en un renglón. */

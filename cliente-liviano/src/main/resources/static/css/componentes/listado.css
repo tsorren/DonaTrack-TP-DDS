@@ -2,10 +2,10 @@
    filtros más útiles y con el más filtros de B"): la barra de búsqueda y filtros de toda lista, un
    formulario get. El fragmento está en templates/componentes/listado.html. Se carga en la capa
    `bloques` desde app.css. Catálogo: docs/interfaz/componentes.md.
-   - La búsqueda (`.listado-buscar`, un `.campo`), sola en su renglón: el campo y "Buscar" en fila
+   - La búsqueda (`.listado-buscar`, un `.campo`): el campo y "Buscar" en fila
      (`.listado-buscar-fila`).
-   - Debajo, una sola línea (`.listado-linea`) que no baja de renglón: si no entra, se desliza de
-     costado. Lleva las pastillas (`.listado-pastilla`): con menú (`data-elegida="si"` con algo
+   - Al lado, una sola línea (`.listado-linea`) que no baja de renglón: lo que no entra pasa a "Más
+     filtros" (paneles.js); sin JavaScript, se desliza de costado. Lleva las pastillas (`.listado-pastilla`): con menú (`data-elegida="si"` con algo
      elegido; el menú es `.listado-menu`, un popover anclado a su pastilla), de sí o no (un enlace,
      `aria-current="true"` prendida; `data-tono="emergencia"` en los colores del problema) y "Más
      filtros" con su cuenta (`.listado-contador`); al final, "Sacar los filtros" (`.listado-sacar`).
@@ -50,6 +50,9 @@
 /* Una sola línea: si no entra, se desliza de costado. El aire de arriba y de abajo deja ver el aro
    de foco, que el desborde recortaría. */
 .listado-linea {
+  /* Relativa: lo oculto para lectores (.solo-lectores, en posición absoluta) de una pastilla que quedó
+     fuera de la vista queda adentro de la línea y no estira la página. */
+  position: relative;
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
@@ -72,23 +75,37 @@
   display: none;
 }
 
-/* Desde 37,5 em la búsqueda y la línea comparten el renglón (ajuste del 2026-12-12): la línea, a la
-   derecha, toma lo que piden sus pastillas, y la búsqueda, a la izquierda, lo que queda, sin bajar
-   de 15 rem. Lo que no entra en la línea pasa de a uno al panel "Más filtros" (paneles.js; sin
-   JavaScript, la línea se desliza de costado). Lo demás del formulario (el indicador de carga) va
-   debajo, de lado a lado. */
+/* La búsqueda y la línea comparten el renglón (ajuste del 2026-12-12; en el celular desde el
+   2026-12-13): la línea, a la derecha, toma lo que piden sus pastillas, y la búsqueda, a la izquierda,
+   lo que queda, sin bajar de la mitad del renglón en el celular ni de 15 rem desde 37,5 em. Lo que no
+   entra en la línea pasa de a uno al panel "Más filtros" (paneles.js; sin JavaScript, la línea se
+   desliza de costado). Lo demás del formulario (el indicador de carga) va debajo, de lado a lado. */
+.listado:has(> .listado-buscar):has(> .listado-linea) {
+  container-type: inline-size;
+  grid-template-columns: minmax(50%, 1fr) minmax(0, max-content);
+  align-items: end;
+}
+
+/* Si la barra tiene menos de 20 rem (una columna angosta; el celular más chico, 360 px, todavía
+   entra), la búsqueda va en su renglón y la línea debajo: así el campo no baja de 48 px. */
+@container (width < 20rem) {
+  .listado-buscar,
+  .listado-linea {
+    grid-column: 1 / -1;
+  }
+}
+
+.listado:has(> .listado-buscar):has(> .listado-linea) > .listado-buscar {
+  max-width: none;
+}
+
+.listado:has(> .listado-buscar):has(> .listado-linea) > :not(.listado-buscar, .listado-linea) {
+  grid-column: 1 / -1;
+}
+
 @media (min-width: 37.5em) {
   .listado:has(> .listado-buscar):has(> .listado-linea) {
     grid-template-columns: minmax(min(100%, var(--medida-cajon)), 1fr) minmax(0, max-content);
-    align-items: end;
-  }
-
-  .listado:has(> .listado-buscar):has(> .listado-linea) > .listado-buscar {
-    max-width: none;
-  }
-
-  .listado:has(> .listado-buscar):has(> .listado-linea) > :not(.listado-buscar, .listado-linea) {
-    grid-column: 1 / -1;
   }
 }
 

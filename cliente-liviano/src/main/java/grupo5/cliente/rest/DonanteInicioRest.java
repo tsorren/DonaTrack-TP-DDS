@@ -214,13 +214,22 @@ class DonanteInicioRest implements DonanteInicioPuerto {
     int desde = 0;
     for (int i = 0; i < meses.size(); i++) {
       int hasta = desde + primeras.get(i).size();
+      List<DonanteDonacionVista> delMes = vistas.subList(desde, hasta);
+      YearMonth mes = meses.get(i);
+      // Las entregadas del mes: si llegaron todas, se cuentan acá; si hay más que las que se
+      // muestran, las cuenta Donaciones (X-Total-Count), sin pedir la lista entera.
+      long entregadas =
+          totales.get(i) <= delMes.size()
+              ? DonanteAnioVista.Mes.entregadas(delMes)
+              : contar(donante, mes.atDay(1), mes.atEndOfMonth(), ENTREGADAS);
       delAnio.add(
           new DonanteAnioVista.Mes(
-              meses.get(i).getMonthValue(),
-              meses.get(i).format(NOMBRE_DEL_MES),
-              meses.get(i).toString(),
+              mes.getMonthValue(),
+              mes.format(NOMBRE_DEL_MES),
+              mes.toString(),
               totales.get(i),
-              vistas.subList(desde, hasta)));
+              delMes,
+              entregadas));
       desde = hasta;
     }
     long total = totales.stream().mapToLong(Long::longValue).sum();

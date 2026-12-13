@@ -242,7 +242,7 @@
        acciones. "Cerrar la ficha" solo se ve en el celular: vuelve a la lista, en la misma página. */-->
 <section th:fragment="ficha(d, base)" id="ficha" class="tarjeta maestro-ficha" aria-labelledby="ficha-titulo"
          th:with="estados=${ {activo: 'Activo', pendiente: 'Sin activar su cuenta', baja: 'Dado de baja'} },
-                  palabras=${ {deposito: 'En el depósito', asignada: 'Asignada', camino: 'En camino',
+                  palabras=${ {deposito: 'En depósito', asignada: 'Asignada', camino: 'En camino',
                                entregada: 'Entregada', vencida: 'Vencida'} },
                   sellos=${ {activo: 'hecho', pendiente: 'pendiente', baja: 'falta'} }">
   <div data-parte="identidad">
@@ -289,7 +289,7 @@
         role="list">
       <li th:each="r : ${s.recientes}"><a href="/admin-donaciones-detalle?donacion=arroz"
           th:href="@{/admin-donaciones-detalle(donacion=${r.clave})}"><span
-          th:text="|${r.que} — ${palabras[r.estado]} — ${r.registrada}|">Arroz · 25 kg — En el depósito —
+          th:text="|${r.que} — ${palabras[r.estado]} — ${r.registrada}|">Arroz · 25 kg — En depósito —
         11 de octubre</span></a></li>
     </ul>
   </div>

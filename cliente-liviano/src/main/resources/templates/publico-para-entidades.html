@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<!--/* Raíces, Ayuda (antes Para organizaciones; DA-05: la misma ruta con otro nombre; ficha
+<!--/* Raíces, Cómo funciona para organizaciones (antes Ayuda y antes Para organizaciones; DA-05: la misma ruta con otro nombre; ficha
        docs/interfaz/flujos/raices-conocer-y-activar.md, 4.3). Deriva del arquetipo A01 de la guía
        (docs/interfaz/guia/partes/50-pantallas.html#portada): el título sobre la trama con la única
        acción llena (sumar la organización), el recorrido de una entrega en la raíz numerada de 5
        pasos, cómo se suma en láminas de un solo tema, qué hace con su cuenta, qué datos se muestran y
-       las preguntas de siempre. Es la entrada "Ayuda" del menú de la organización y se llega también
-       desde el pie. "Organización", no "beneficiario" (tono). Sin estados: es texto fijo. */-->
+       las preguntas de siempre. Es "Cómo funciona" del menú de la cuenta de la organización (desde el
+       2026-12-13; antes, "Ayuda" en la barra) y se llega también desde el pie. "Organización", no "beneficiario" (tono). Sin estados: es texto fijo. */-->
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{${marco ?: 'layout-publico'} :: pagina(~{::title}, 'publico-conocer', ~{::contenido})}">
 <head>
-  <title>Ayuda - DonaTrack</title>
+  <title>Cómo funciona para organizaciones - DonaTrack</title>
 </head>
 <body>
 <th:block th:fragment="contenido"
@@ -21,7 +21,7 @@
                {nombre: 'La confirmás', avance: 'hecho', detalle: 'Con una foto. Quien donó ve que llegó.'} } }">
   <div class="pila" data-espacio="5">
     <header class="pila" data-espacio="3">
-      <p class="huerta-rotulo">Ayuda</p>
+      <p class="huerta-rotulo">Cómo funciona</p>
       <div class="trama">
         <h1>Sumá tu organización y recibí lo que necesita</h1>
       </div>

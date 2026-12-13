@@ -197,6 +197,32 @@ class EntidadNecesidadesRest implements EntidadNecesidadesPuerto {
     return pagina == null ? List.of() : pagina;
   }
 
+  /**
+   * Cuánto viene en camino o por salir para una necesidad, en su unidad: la suma de lo que lleva
+   * cada una de esas donaciones. Si la muestra de las en curso ya las trae todas ({@code enCurso},
+   * la cuenta de Donaciones, no pasa de la muestra), sale de ella; si no, se piden solo esas.
+   */
+  private int enCamino(
+      UUID entidad, UUID necesidad, List<DonacionesApi.Donacion> muestra, int enCurso) {
+    List<String> estados = new ArrayList<>(RecibidasRest.ESTADOS.get("camino"));
+    estados.addAll(RecibidasRest.ESTADOS.get("salir"));
+    if (enCurso <= Necesidad.MUESTRA) {
+      List<String> normalizados = estados.stream().map(Comun::normalizado).toList();
+      return muestra.stream()
+          .filter(d -> normalizados.contains(normalizado(d.estadoActual())))
+          .mapToInt(DonacionesApi.Donacion::cantidad)
+          .sum();
+    }
+    MultiValueMap<String, String> filtros = new LinkedMultiValueMap<>();
+    filtros.add("entidadId", entidad.toString());
+    filtros.add("necesidadId", necesidad.toString());
+    estados.forEach(e -> filtros.add("estado", e));
+    filtros.add("orden", "ATENCION");
+    filtros.add("size", String.valueOf(enCurso));
+    List<DonacionesApi.Donacion> pagina = api.pagina(filtros).getBody();
+    return pagina == null ? 0 : pagina.stream().mapToInt(DonacionesApi.Donacion::cantidad).sum();
+  }
+
   private static int suma(Map<String, Long> porEstado, List<String> estados) {
     return (int) estados.stream().mapToLong(e -> porEstado.getOrDefault(e, 0L)).sum();
   }
@@ -285,8 +311,10 @@ class EntidadNecesidadesRest implements EntidadNecesidadesPuerto {
         plazo(hasta, repite),
         faltan(hoy, hasta),
         repite ? REPITE.getOrDefault(n.periodicidad(), "Se repite") : "Una sola vez",
+        Necesidad.cuando(hoy, hasta, repite),
         actual == null ? null : actual.recibido(),
         actual != null && actual.objetivo() != null ? actual.objetivo() : pedida,
+        enCamino(entidad, n.id(), asignadas, puerta + problema + salieron + noSalieron),
         cambio(n.ultimoCambio(), pedida, unidad, hoy, false),
         cambio(n.ultimoCambio(), pedida, unidad, hoy, true),
         n.descripcion(),

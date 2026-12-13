@@ -42,7 +42,6 @@ periodos
 periodos--lista
 periodos-anteriores
 periodos-desde
-publicar
 raices-cabecera
 raices-pie
 raices-privado

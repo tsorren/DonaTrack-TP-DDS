@@ -34,6 +34,7 @@
 @import url("componentes/tabla.css") layer(bloques);
 @import url("componentes/noticias.css") layer(bloques);
 @import url("componentes/progreso.css") layer(bloques);
+@import url("componentes/contadores.css") layer(bloques);
 @import url("componentes/almanaque.css") layer(bloques);
 @import url("componentes/huerta.css") layer(bloques);
 @import url("componentes/filtros.css") layer(bloques);

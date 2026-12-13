@@ -196,9 +196,11 @@
       <section th:replace="~{persona/donante-inicio :: huerta(false)}"></section>
     </th:block>
 
-    <!--/* Su año en doce meses (DON-P2): el mes en que donó lleva a sus donaciones de ese mes, con la
-           cuenta y un fruto por entrega confirmada de las que trae (hasta 3; "+N" por las demás). El
-           mes sin donaciones y el que viene se ven neutros, sin marca de falta. */-->
+    <!--/* Su año en doce meses (DON-P2; "Tu 2026" de la tanda 2, 2026-12-13): el mes en que donó lleva
+           a sus donaciones de ese mes y muestra solo un círculo amarillo con cuántas entregas se
+           confirmaron (m.entregadas, contadas en el cliente con lo que llega de Donaciones); el mes
+           actual se ve en otro color. El mes sin donaciones y el que viene se ven neutros, sin marca
+           de falta. */-->
     <section th:if="${conDatos}" id="anio-meses" aria-labelledby="anio-titulo"
              th:with="cortos=${ {'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'} },
                       nombres=${ {'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto',
@@ -207,33 +209,28 @@
       <div class="pila" data-espacio="3">
         <h2 id="anio-titulo" th:text="|Tu ${anio}|">Tu 2026</h2>
         <p data-tono="suave" class="texto-chico"
-           th:text="|${total == 0 ? 'Todavía no hay donaciones tuyas registradas en ' + anio : (total == 1 ? 'Donaste 1 vez en ' + anio : 'Donaste ' + total + ' veces en ' + anio)}. El número de cada mes es cuántas veces donaste; cada fruto, una entrega confirmada. Actualizado hoy, ${#strings.replace(miAnio.actualizado, ', ', ', a las ')}.|">Donaste
-          8 veces en 2026. El número de cada mes es cuántas veces donaste; cada fruto, una entrega
+           th:text="|${total == 0 ? 'Todavía no hay donaciones tuyas registradas en ' + anio : (total == 1 ? 'Donaste 1 vez en ' + anio : 'Donaste ' + total + ' veces en ' + anio)}. El número de cada mes es cuántas de esas donaciones ya tienen la entrega confirmada. Actualizado hoy, ${#strings.replace(miAnio.actualizado, ', ', ', a las ')}.|">Donaste
+          8 veces en 2026. El número de cada mes es cuántas de esas donaciones ya tienen la entrega
           confirmada. Actualizado hoy, 15 de octubre, a las 16:25.</p>
         <ol class="almanaque" role="list" th:aria-label="|Tus donaciones de ${anio}, por mes|"
             aria-label="Tus donaciones de 2026, por mes">
           <li th:each="n, vuelta : ${nombres}"
               th:with="mes=${vuelta.count}, m=${mes <= mesHoy ? miAnio.meses[mes - 1] : null},
                        cuantas=${m != null ? m.total : 0},
-                       frutos=${m != null ? #lists.size(m.primeras.?[estado.tono == 'entregada']) : 0},
-                       resto=${m != null ? cuantas - #lists.size(m.primeras) : 0}"
+                       entregadas=${m != null ? m.entregadas : 0}"
               th:data-mes="${cuantas > 0} ? 'con' : (${mes > mesHoy} ? 'por-venir' : 'sin')"
               th:attr="data-hoy=${mes == mesHoy} ? 'si' : null">
             <a th:if="${cuantas > 0}" href="/donante-donaciones?mes=2026-10"
                th:href="@{/donante-donaciones(mes=${m.clave})}">
               <b aria-hidden="true" th:text="${cortos[mes - 1]}">Oct</b><span class="solo-lectores"
-                 th:text="${#strings.capitalize(n)}">Octubre</span>
-              <small th:if="${mes == mesHoy}" data-hoy>Este mes</small>
-              <span><th:block th:text="${cuantas}">4</th:block><span class="solo-lectores"
-                  th:text="|${cuantas == 1 ? ' donación' : ' donaciones'}${frutos == 0 ? '' : (frutos == 1 ? ', 1 con la entrega confirmada' : ', ' + frutos + ' con la entrega confirmada')}${resto > 0 and frutos > 0 ? ' entre las ' + #lists.size(m.primeras) + ' más recientes' : ''}|"> donaciones,
-                  1 con la entrega confirmada entre las 3 más recientes</span></span>
-              <small th:if="${resto > 0}" aria-hidden="true" th:text="|+${resto}|">+1</small>
+                 th:text="|${#strings.capitalize(n)}${mes == mesHoy ? ', este mes' : ''}: ${cuantas == 1 ? '1 donación' : cuantas + ' donaciones'}, ${entregadas == 1 ? '1 con la entrega confirmada' : entregadas + ' con la entrega confirmada'}|">Octubre,
+                este mes: 4 donaciones, 1 con la entrega confirmada</span>
+              <span data-entregadas aria-hidden="true" th:text="${entregadas}">1</span>
             </a>
             <div th:unless="${cuantas > 0}">
               <b aria-hidden="true" th:text="${cortos[mes - 1]}">Mar</b><span class="solo-lectores"
-                 th:text="${#strings.capitalize(n)}">Marzo</span>
-              <span class="solo-lectores" th:text="${mes > mesHoy} ? 'Todavía no llegó' : 'Sin donaciones'">Sin
-                donaciones</span>
+                 th:text="|${#strings.capitalize(n)}${mes == mesHoy ? ', este mes' : ''}: ${mes > mesHoy ? 'todavía no llegó' : 'sin donaciones'}|">Marzo:
+                sin donaciones</span>
             </div>
           </li>
         </ol>

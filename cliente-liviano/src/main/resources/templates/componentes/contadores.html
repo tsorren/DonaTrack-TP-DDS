@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!--/* Los contadores (prueba ABC de Necesidades, 2.1 B, 2026-12-13): cuadros con una cifra grande, su
+       rótulo y, debajo, de qué se trata; cada cuadro es un enlace a la lista de eso que cuenta. Para lo
+       que se mueve y espera algo de quien mira (las entregas de la organización; después, lo
+       pendiente del admin). Su hoja es static/css/componentes/contadores.css.
+       contadores(nombre, cuadros): nombre, el de la lista para el lector ("Tus entregas en curso");
+       cuadros, una lista de mapas con cifra (un número), rotulo ("Por confirmar"), detalle (el texto
+       chico, o null), ruta (adonde lleva, con su búsqueda) y tono: 'atencion' (lo que pide algo a
+       quien mira: el borde de tinta y la sombra de paja), 'error' (la cifra en el color del
+       problema) o null. Sin cuadros no dibuja nada. */-->
+<html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<ul th:fragment="contadores(nombre, cuadros)" th:unless="${#lists.isEmpty(cuadros)}" class="contadores"
+    role="list" th:aria-label="${nombre}" aria-label="Tus entregas en curso">
+  <li th:each="c : ${cuadros}">
+    <a class="contadores-cuadro" th:href="@{${c.ruta}}" href="/entidad-seguimiento?estado=en-tu-puerta"
+       th:attr="data-tono=${c.tono}">
+      <strong class="contadores-cifra" th:text="${c.cifra}">2</strong>
+      <span class="contadores-rotulo" th:text="${c.rotulo}">Por confirmar</span>
+      <span th:if="${c.detalle != null and !#strings.isEmpty(c.detalle)}" class="contadores-detalle"
+            th:text="${c.detalle}">Lentejas secas, Ropa de abrigo</span>
+    </a>
+  </li>
+</ul>
+</body>
+</html>

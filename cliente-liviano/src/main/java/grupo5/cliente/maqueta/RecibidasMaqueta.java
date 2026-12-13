@@ -9,6 +9,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
@@ -228,6 +229,16 @@ class RecibidasMaqueta implements RecibidasPuerto {
    * su foto de ejemplo (static/img/ilustraciones).
    */
   @SuppressWarnings("java:S107") // Los datos de una fila de ejemplo, en el orden en que se leen.
+  /**
+   * Una recibida del ejemplo por su clave ({@code r10}…): la usa Recepción confirmada de la maqueta
+   * para "Ver lo que quedó asentado", así lo que muestra sale de los mismos datos que la lista.
+   */
+  static Optional<Recibida> recibidaPorClave(String clave) {
+    return RECIBIDAS.asignadas().stream()
+        .filter(r -> RECIBIDA.equals(r.grupo()) && r.clave().equals(clave))
+        .findFirst();
+  }
+
   private static Recibida recibida(
       String clave,
       String nombre,
