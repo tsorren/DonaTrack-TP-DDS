@@ -33,7 +33,9 @@
 .dialogo:is(:popover-open, :modal) {
   display: grid;
   align-content: start;
-  justify-items: start;
+  /* Cada fila centrada (pedido de la diseñadora, 2026-12-13): el título, el texto y los botones. */
+  justify-items: center;
+  text-align: center;
   gap: 0.5rem;
   opacity: 1;
 }
@@ -101,12 +103,21 @@
 }
 
 .dialogo form {
+  justify-self: stretch;
   margin: 0;
 }
 
 /* Los botones del pie, cada uno con su alto (el del toque), aunque uno vaya dentro de un form. */
 .dialogo :is(.acciones, .racimo, .dialogo-botones) {
   align-items: center;
+  justify-content: center;
+}
+
+/* Un campo (rótulo, ayuda y control) sigue alineado a la izquierda: el rótulo va pegado a su
+   control. El campo en sí ocupa la fila entera. */
+.dialogo .campo {
+  justify-self: stretch;
+  text-align: start;
 }
 
 /* --- Ventana que bloquea (R11-32) ------------------------------------------------------------- */
