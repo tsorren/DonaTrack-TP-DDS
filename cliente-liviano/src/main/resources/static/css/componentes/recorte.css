@@ -20,6 +20,12 @@
   mask-image: linear-gradient(to bottom, var(--color-tinta) 55%, transparent);
 }
 
+/* Con data-renglones="2", el recorte es de dos renglones (Organizaciones, pulido del 2026-12-12). */
+.recorte[data-renglones="2"] > .recorte-texto {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
 .recorte:has(> .recorte-mas[open]) > .recorte-texto {
   display: block;
   -webkit-line-clamp: unset;

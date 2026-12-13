@@ -167,7 +167,7 @@
        caja de .plegable-foto), el nombre, las categorías (.chip; "Emergencia" abre el globo que la
        explica), "Ver entregas en el mapa" y la flecha redonda (.flecha-redonda, el summary de un
        details: anda sin JavaScript) que la despliega. Desplegada: el nombre y las categorías en un
-       renglón, la misión recortada a tres renglones (.recorte, con "Leer más."), todas las
+       renglón, la misión recortada a dos renglones (.recorte, con "Leer más."), todas las
        necesidades con su avance (.necesidades data-forma="avance"; las emergencias van primero), lo
        cubierto del mes, "Ver tus donaciones" y el botón del mapa, centrado abajo. Trae solo las
        necesidades que cumplen los filtros; el total del mes sale de vigentes, sin filtrar. Con
@@ -186,7 +186,7 @@
           data-tono="acento">Ya le donaste</strong></div>
       <span th:replace="~{publico-entidades :: chips(${e})}"></span>
     </div>
-    <div th:if="${conMision}" class="recorte" data-v="descripcion">
+    <div th:if="${conMision}" class="recorte" data-renglones="2" data-v="descripcion">
       <p class="recorte-texto" th:text="${e.mision}">Damos el almuerzo de lunes a viernes a unas 120 personas del
         barrio.</p>
       <details class="recorte-mas"><summary><span>Leer más.</span><span>Leer menos.</span></summary></details>

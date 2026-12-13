@@ -66,6 +66,32 @@
   flex: none;
 }
 
+/* Lo que pasó al panel (ajuste de la diseñadora del 2026-12-12; static/js/paneles.js) no se ve en
+   la línea. */
+.listado-pastilla[hidden] {
+  display: none;
+}
+
+/* Desde 37,5 em la búsqueda y la línea comparten el renglón (ajuste del 2026-12-12): la línea, a la
+   derecha, toma lo que piden sus pastillas, y la búsqueda, a la izquierda, lo que queda, sin bajar
+   de 15 rem. Lo que no entra en la línea pasa de a uno al panel "Más filtros" (paneles.js; sin
+   JavaScript, la línea se desliza de costado). Lo demás del formulario (el indicador de carga) va
+   debajo, de lado a lado. */
+@media (min-width: 37.5em) {
+  .listado:has(> .listado-buscar):has(> .listado-linea) {
+    grid-template-columns: minmax(min(100%, var(--medida-cajon)), 1fr) minmax(0, max-content);
+    align-items: end;
+  }
+
+  .listado:has(> .listado-buscar):has(> .listado-linea) > .listado-buscar {
+    max-width: none;
+  }
+
+  .listado:has(> .listado-buscar):has(> .listado-linea) > :not(.listado-buscar, .listado-linea) {
+    grid-column: 1 / -1;
+  }
+}
+
 .listado-pastilla {
   display: inline-flex;
   align-items: center;
@@ -226,6 +252,22 @@
   accent-color: var(--color-accion-primaria);
 }
 
+/* Una pastilla de sí o no que pasó al panel: un renglón que es un enlace, como las opciones. */
+.listado-tarjeta > a.listado-opcion {
+  padding-inline: var(--espacio-3);
+  border-radius: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.listado-tarjeta > * + a.listado-opcion {
+  border-top: var(--borde-fino);
+}
+
+.listado-tarjeta > a.listado-opcion[aria-current="true"] {
+  font-weight: 700;
+}
+
 .listado-grupo {
   margin: var(--espacio-2) 0 0;
   padding-inline: var(--espacio-1);
@@ -324,9 +366,11 @@
   overscroll-behavior: contain;
 }
 
+/* overflow: clip y no hidden: recorta las esquinas sin volverla una caja que se puede achicar, así
+   con todas las secciones desplegadas el cuerpo se desplaza y la tarjeta no se corta. */
 .listado-tarjeta {
   display: grid;
-  overflow: hidden;
+  overflow: clip;
   border-radius: var(--radio-lamina);
   background: var(--color-superficie);
 }

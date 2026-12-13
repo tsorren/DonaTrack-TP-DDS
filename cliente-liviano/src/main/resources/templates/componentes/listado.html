@@ -20,9 +20,17 @@
           - "Sacar los filtros", si hay algo buscado o elegido.
        3. "Más filtros" abre el panel con el resto: la fecha (Desde – Hasta), quién, los demás
           desplegables y, aparte, el orden y Agrupar. Cada uno es una sección que se despliega con
-          "+" y "−", con su nombre a la izquierda y lo elegido a la derecha. En el celular sube desde
-          abajo como hoja (con su manija); desde 37,5 em es un cajón lateral de alto completo. Al pie,
-          fijos, "Limpiar (n)" (saca lo del panel, Listado.sinElPanel) y "Ver resultados".
+          "+" y "−", con su nombre a la izquierda y lo elegido a la derecha; llegan desplegadas y, con
+          JavaScript, se pliegan de la última hacia arriba solo si no entran en el alto del panel (la
+          primera queda siempre desplegada). En el celular sube desde abajo como hoja (con su
+          manija); desde 37,5 em es un cajón lateral de alto completo. Al pie, fijos, "Limpiar (n)"
+          (saca lo del panel, Listado.sinElPanel) y "Ver resultados".
+       4. Desde 37,5 em la búsqueda y la línea comparten el renglón (ajuste de la diseñadora del
+          2026-12-12). Con JavaScript (static/js/paneles.js), lo que no entra en la línea pasa de a
+          uno, del último al primero, a una tarjeta al principio del panel: la pastilla con menú
+          como una sección más (con sus mismos radios) y la de sí o no como un renglón enlace; "Más
+          filtros" suma a su cuenta lo elegido que pasó. Si el ancho vuelve, vuelven a la línea.
+          Sin JavaScript, la línea se desliza de costado.
 
        Sin JavaScript: los menús y el panel son popover nativos (popovertarget), con Esc y tocando
        afuera se cierran y el foco vuelve a su pastilla; "Sacar", "Limpiar" y las pastillas de sí o
@@ -94,8 +102,9 @@
           viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
 
-    <div class="listado-panel-cuerpo"
-         th:with="abiertas=${l.seccionesDelPanel() == 1}">
+    <!--/* Las secciones llegan desplegadas (ajuste del 2026-12-12): con JavaScript, al abrir el panel
+           se pliegan de la última hacia arriba solo si no entran todas; la primera, nunca. */-->
+    <div class="listado-panel-cuerpo" th:with="abiertas=true">
       <div th:if="${l.fecha != null or l.quien != null or !l.filtrosDelPanel().isEmpty()}" class="listado-tarjeta">
         <details th:if="${l.fecha != null}" class="listado-seccion" th:open="${abiertas}">
           <summary><span th:text="${l.fecha.rotulo}">Registrada</span><span class="listado-valor"

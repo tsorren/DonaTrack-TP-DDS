@@ -113,18 +113,24 @@
     --medida-organizacion-foto: calc(var(--espacio-6) * 2 - var(--espacio-1));
   }
 
+  /* El detalle (nombre, categorías y misión) se estira: sin "Ver entregas en el mapa", la tercera
+     columna es solo el lugar de la flecha (ajuste de la diseñadora del 2026-12-12). */
   [data-v="cabeza"] {
     grid-template-columns: auto minmax(0, 1fr) minmax(var(--medida-toque-minimo), auto);
     grid-template-areas:
       "foto titulo mapa"
-      "foto descripcion .";
+      "foto descripcion descripcion";
     grid-template-rows: auto 1fr;
     gap: var(--espacio-2) var(--espacio-4);
     align-items: start;
   }
 
+  /* La imagen mide lo que el texto que la acompaña: su alto lo da la cabeza, no un cuadrado fijo. */
   [data-v="foto"] {
     grid-row: 1 / -1;
+    align-self: stretch;
+    aspect-ratio: auto;
+    min-block-size: var(--medida-toque-minimo);
   }
 
   [data-v="titulo"] {
@@ -140,10 +146,12 @@
     grid-area: auto;
   }
 
+  /* Plegada, "Ver entregas en el mapa" va en el renglón de la flecha, a su izquierda. */
   [data-v="cabeza"] > [data-v="mapa"] {
-    grid-row: 1 / -1;
-    align-self: end;
+    grid-row: 1;
+    align-self: start;
     justify-self: end;
+    margin-inline-end: calc(var(--medida-toque-minimo) + var(--espacio-2));
   }
 
   [data-v="mas"] > .flecha-redonda {
