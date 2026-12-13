@@ -329,7 +329,7 @@
           ejemplo: "Falta la constancia de domicilio".</small>
         <textarea th:id="|correccion-${e.clave}|" id="correccion-hogar" name="correccion" rows="3" required autofocus
                   th:aria-describedby="|correccion-${e.clave}-ayuda|"
-                  th:text="${e.falta != null} ? 'Falta la constancia de domicilio.' : ''"></textarea>
+                  th:text="${e.falta != null} ? |${e.falta}.| : ''"></textarea>
       </div>
       <div class="racimo">
         <button class="boton" data-tono="principal" type="submit">Pedir corrección</button>

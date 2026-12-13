@@ -163,6 +163,9 @@ class DonanteInicioRestTest {
             withSuccess(
                 "[{\"id\": \"" + ENTIDAD + "\", \"razonSocial\": \"Comedor Barrio Ejemplo\"}]",
                 MediaType.APPLICATION_JSON));
+    // Octubre trae 3 de 7: sus entregadas las cuenta Donaciones ("Tu 2026", tanda 2); septiembre
+    // trae todas y se cuentan en el cliente.
+    pagina("&desde=2026-10-01&hasta=2026-10-31&estado=ENTREGADA&page=0&size=1", "[]", 2);
     String anio = "&desde=2026-01-01&hasta=2026-12-31";
     pagina(anio + "&estado=ENTREGADA&page=0&size=1", "[]", 4);
     pagina(anio + "&estado=EN_TRASLADO&estado=EN_PUERTA&page=0&size=1", "[]", 1);
@@ -193,6 +196,9 @@ class DonanteInicioRestTest {
     assertEquals(1, vista.enCamino());
     assertEquals(3, vista.enDeposito());
     assertTrue(vista.algunaVez());
+    assertEquals(1, vista.meses().get(8).entregadas());
+    assertEquals(2, vista.meses().get(9).entregadas());
+    assertEquals(0, vista.meses().get(0).entregadas());
   }
 
   @Test

@@ -776,12 +776,14 @@ class DonanteInicioControllerTest {
     assertThat(cuantas(almanaque, "data-mes=\"con\"")).isEqualTo(1);
     assertThat(cuantas(almanaque, "data-mes=\"sin\"")).isEqualTo(10);
     assertThat(cuantas(almanaque, "data-mes=\"por-venir\"")).isEqualTo(1);
+    // "Tu 2026" (tanda 2, 2026-12-13): el círculo dice solo las entregas confirmadas del mes; el
+    // mes actual se marca con data-hoy y su texto para lectores.
     assertThat(almanaque)
         .contains("href=\"/donante-donaciones?mes=2026-11\"")
-        .contains(">Este mes<")
-        .contains(">5<")
-        .contains(" donaciones, 2 con la entrega confirmada entre las 3 más recientes")
-        .contains(">+2<")
+        .contains("data-hoy=\"si\"")
+        .containsPattern("data-entregadas aria-hidden=\"true\">2<")
+        .contains("Noviembre, este mes: 5 donaciones, 2 con la entrega confirmada")
+        .doesNotContain(">+2<")
         .doesNotContain("planta-")
         .doesNotContain("<img");
     // Pulido del 2026-12-12: sin frutos; las confirmadas se cuentan en el texto de los lectores.
@@ -789,12 +791,12 @@ class DonanteInicioControllerTest {
     assertThat(html).doesNotContain("id=\"mes-").doesNotContain("mes a mes");
     // El mes sin donaciones, tranquilo: sin marca de falta ni racha.
     assertThat(almanaque)
-        .contains("Sin donaciones")
+        .contains("sin donaciones")
         .doesNotContain("racha")
         .doesNotContain("falta");
   }
 
-  /** DON-P2: un mes sin confirmadas entre las que trae no lleva frutos ni dice de cuáles cuenta. */
+  /** Un mes sin confirmadas: el círculo dice 0, sin frutos ni "entre las". */
   @Test
   void unMesSinConfirmadasNoLlevaFrutos() throws Exception {
     when(perfiles.tipo(DONANTE)).thenReturn(Tipo.PERSONA);
@@ -806,8 +808,8 @@ class DonanteInicioControllerTest {
     String almanaque = html.substring(desde, html.indexOf("</ol>", desde));
 
     assertThat(almanaque)
-        .containsPattern("class=\"solo-lectores\"\\s*> donaciones</span>")
-        .contains(">+1<")
+        .containsPattern("data-entregadas aria-hidden=\"true\">0<")
+        .contains("4 donaciones, 0 con la entrega confirmada")
         .doesNotContain("huerta-frutos")
         .doesNotContain("entre las");
   }

@@ -479,6 +479,11 @@ interface DonacionesApi {
 
   record UltimoCambio(Integer cantidadAnterior, LocalDate fecha) {}
 
+  /**
+   * Una necesidad vigente de las rutas públicas. {@code avance}: cuánto llegó, cuánto va en camino
+   * y cuánto queda sin asignar, en sus unidades (HG-04, OpenAPI de Donaciones 1.14.0); opcional: el
+   * GraphQL no lo da.
+   */
   record NecesidadPublica(
       UUID id,
       UUID idEntidad,
@@ -486,7 +491,28 @@ interface DonacionesApi {
       String descripcion,
       Integer cantidadNecesitada,
       String tipo,
-      LocalDate fechaFin) {}
+      LocalDate fechaFin,
+      AvanceNecesidad avance) {
+
+    /** Sin el avance (el GraphQL público no lo trae). */
+    NecesidadPublica(
+        UUID id,
+        UUID idEntidad,
+        UUID idSubcategoria,
+        String descripcion,
+        Integer cantidadNecesitada,
+        String tipo,
+        LocalDate fechaFin) {
+      this(id, idEntidad, idSubcategoria, descripcion, cantidadNecesitada, tipo, fechaFin, null);
+    }
+  }
+
+  /**
+   * El avance de una necesidad en sus unidades (HG-04): {@code llegaron}, {@code asignadas} (con
+   * destino y todavía sin llegar) y {@code sinAsignar} (lo que falta para el objetivo; nulo sin
+   * objetivo).
+   */
+  record AvanceNecesidad(Integer llegaron, Integer asignadas, Integer sinAsignar) {}
 
   record Periodo(
       UUID id,

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!--/* La tarjeta desplegable de una organización con sus entregas (prueba 6 de las ABC, opción A,
+       "Lista de entregas", 2026-12-13; sobre la tarjeta de la prueba 4, opción A). La usan
+       Organizaciones públicas (una tarjeta por organización) y el Mapa (el panel de cada punto de la
+       lista, que reemplaza a la fila plegable de antes: la diseñadora, "la idea de este panel es que
+       reemplace el panel de detalle del mapa").
+       Plegada: la imagen (mientras no hay foto, el ícono de su categoría en la caja de .plegable-foto),
+       el número que lleva en el mapa (el mismo círculo que el marcador, .mapa-marcador
+       data-tamano="chico"), el nombre, lo que va debajo del nombre (chips), la acción de la cabeza y
+       la flecha redonda (.flecha-redonda, el summary de un details: anda sin JavaScript). Desplegada:
+       además la descripción, el cuerpo de la pantalla y, bajo un filete, las entregas confirmadas:
+       cada una en un renglón con el ícono de su categoría, qué y cuánto, la fecha en palabras y "Ver
+       foto" a la derecha, que abre la foto en grande (datos-publicos :: fotoVentana). En el celular,
+       la fecha baja debajo de qué. Su hoja es static/css/componentes/organizacion.css.
+       Uso: <article th:replace="~{componentes/organizacion :: organizacion(nombreId=${'entidad-' + e.clave},
+            numero=${e.numero}, nombre=${e.nombre}, icono=${e.cat}, ver=${'Ver las necesidades de ' + e.nombre},
+            abierta=false, grupo=null, marca=null, chips=~{pantalla :: chips(${e})}, descripcion=null,
+            cuerpo=null, entregas=${e.entregas}, accion=null)}"></article>
+       - nombreId: el id del nombre (h3); la tarjeta se rotula con él.
+       - numero: el número que lleva en el mapa; null, sin círculo.
+       - nombre: el nombre de la organización o del lugar.
+       - icono: la clave del ícono de la imagen (alimentos); null, el de respaldo (cat-generico).
+       - ver: el nombre de la flecha para lectores de pantalla ("Ver las necesidades de …").
+       - abierta: true, llega desplegada.
+       - grupo: el name del details (una abierta por vez entre las del mismo grupo); null, ninguno.
+       - marca, chips, descripcion, cuerpo y accion: fragmentos de la pantalla (~{pantalla ::
+         fragmento(${e})}) o null. marca va al lado del nombre ("Ya le donaste"); chips, debajo;
+         descripcion se ve solo desplegada; cuerpo va desplegado, antes de las entregas; accion va
+         en la cabeza plegada y, desplegada, centrada al final.
+       - entregas: las entregas confirmadas (PublicoMapaVista.Entrega: que, cat, dia, anio, fecha,
+         entidad, foto y alt); vacía o null, sin filete ni lista. Sin foto, sin "Ver foto".
+       Fragmento interno: entrega(id, f), un renglón de la lista.
+       No es una pantalla: SitioController solo sirve nombres con rol. */-->
+<html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<article th:fragment="organizacion(nombreId, numero, nombre, icono, ver, abierta, grupo, marca, chips, descripcion, cuerpo, entregas, accion)"
+         class="tarjeta organizacion" th:attr="aria-labelledby=${nombreId}">
+  <div class="organizacion-cabeza">
+    <span class="plegable-foto organizacion-foto"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use
+        href="#cat-generico" th:href="${icono != null ? '#cat-' + icono : '#cat-generico'}"/></svg></span>
+    <div class="organizacion-titulo">
+      <div class="racimo" data-espacio="1">
+        <span th:if="${numero != null}" class="mapa-marcador" data-tamano="chico" aria-hidden="true"
+              th:text="${numero}">1</span>
+        <h3 class="organizacion-nombre" th:id="${nombreId}" th:text="${nombre}">Comedor Barrio Ejemplo</h3>
+        <th:block th:if="${marca != null}"><th:block th:replace="${marca}"></th:block></th:block>
+      </div>
+      <span th:if="${numero != null}" class="solo-lectores" th:text="|Número ${numero} en el mapa.|">Número 1 en el
+        mapa.</span>
+      <th:block th:if="${chips != null}"><th:block th:replace="${chips}"></th:block></th:block>
+    </div>
+    <div th:if="${descripcion != null}" class="organizacion-descripcion" th:insert="${descripcion}"></div>
+    <div th:if="${accion != null}" class="organizacion-accion" th:insert="${accion}"></div>
+  </div>
+
+  <details class="organizacion-mas" th:open="${abierta}" th:attr="name=${grupo}">
+    <summary class="flecha-redonda"><span class="solo-lectores" th:text="${ver}">Ver las necesidades de Comedor
+      Barrio Ejemplo</span></summary>
+    <div class="organizacion-cuerpo">
+      <th:block th:if="${cuerpo != null}"><th:block th:replace="${cuerpo}"></th:block></th:block>
+      <th:block th:if="${entregas != null and !entregas.isEmpty()}">
+        <hr class="organizacion-filete">
+        <ul class="organizacion-entregas" role="list" th:aria-label="|Entregas confirmadas de ${nombre}|">
+          <li th:each="f : ${entregas}"
+              th:replace="~{componentes/organizacion :: entrega(${nombreId + '-foto-' + fStat.count}, ${f})}"></li>
+        </ul>
+      </th:block>
+      <div th:if="${accion != null}" class="organizacion-accion" th:insert="${accion}"></div>
+    </div>
+  </details>
+</article>
+
+<!--/* Una entrega confirmada: el ícono de su categoría (el de respaldo si no se sabe), qué y cuánto,
+       la fecha en palabras y, si tiene foto, "Ver foto", que abre la foto en grande. */-->
+<li th:fragment="entrega(id, f)">
+  <svg viewBox="-14 -14 128 128" aria-hidden="true" focusable="false"><use width="100" height="100"
+      href="#cat-alimentos" th:href="${f.cat != null ? '#cat-' + f.cat : '#cat-generico'}"/></svg>
+  <b th:text="${f.que}">Lentejas secas, 10 kg</b>
+  <time th:datetime="${f.fecha}" th:text="${f.dia}">10 de octubre</time>
+  <th:block th:if="${f.foto != null}">
+    <button type="button" class="boton" data-tamano="chico" th:attr="popovertarget=${id}">Ver foto<span
+        class="solo-lectores" th:text="| de ${f.que}|"> de Lentejas secas, 10 kg</span></button>
+    <div th:replace="~{datos-publicos :: fotoVentana(${id}, ${f})}"></div>
+  </th:block>
+</li>
+</body>
+</html>

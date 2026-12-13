@@ -65,6 +65,11 @@ public class AdminEntidadesController {
 
   @GetMapping("/" + ENTIDADES + "-{accion:aprobada|correccion|rechazada}")
   String despues(@PathVariable String accion, Model model, HttpServletRequest pedido) {
+    // Pantallas de la maqueta con avisos de ejemplo: fuera de ella, el envío real vuelve a la
+    // lista con su propio aviso (auditoría de datos escritos a mano, tanda 2, 2026-12-13).
+    if (!maqueta) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe esa pantalla");
+    }
     return mostrar(ENTIDADES + "-" + accion, model, pedido);
   }
 

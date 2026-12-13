@@ -1,7 +1,7 @@
 /* Organizaciones de quien dona, de la empresa y de la persona (ola DON, DON-06; deriva del arquetipo
    A02 de la guía, 50-pantallas.html, #necesidades). Las piezas son del catálogo (aviso, listado,
-   tarjeta, necesidad, progreso, plegable, lista, estado vacío, carga y paginador); esta hoja solo dice
-   dónde va cada una: sin colores, fuentes ni filetes. */
+   tarjeta, chapa de estado, necesidad destacada, progreso, chip, plegable, lista, estado vacío, carga y
+   paginador); esta hoja solo dice dónde va cada una: sin colores, fuentes ni filetes. */
 @import url("privado.css");
 /* sellos.css: los pictogramas de las categorías (.iconos) no ocupan lugar. */
 @import url("sellos.css");
@@ -12,37 +12,41 @@
   margin-block-start: var(--espacio-4);
 }
 
-/* Un renglón por organización (2026-12-11), de lado a lado. En el celular, sus partes van una
-   debajo de la otra; desde el quiebre medio, en tres columnas (el nombre, la primera necesidad y
-   las categorías) y el plegable con el resto ocupa todo el ancho, debajo. */
+/* Una grilla de fichas iguales (prueba 8 de las ABC, opción A, 2026-12-13): tantas columnas de al
+   menos 19 rem como entren; en el celular, una ficha por fila. Cada ficha en tres partes: la cabeza
+   (el nombre y la chapa), lo que más falta, que toma el alto que sobra (así las fichas de una fila
+   miden lo mismo con una necesidad o con cinco), y el pie (los chips y "Ver N necesidades más"). */
 [data-v="organizaciones"] {
-  gap: var(--espacio-2);
+  --medida-columna: 19rem;
+  gap: var(--espacio-3);
 }
 
 [data-v="organizacion"] {
   --espacio-relleno: var(--espacio-3);
   display: grid;
-  gap: var(--espacio-2) var(--espacio-5);
-  align-items: center;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--espacio-2);
 }
 
-/* El nombre en su línea, cortando las palabras largas (R11-18). */
+/* El nombre ocupa lo que haya y la chapa va a su derecha (debajo, si no entra), cortando las
+   palabras largas (R11-18). */
 [data-v="nombre"] {
+  flex-grow: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-/* En el renglón, la necesidad a la vista va en una columna; las del plegable, como en el catálogo. */
+/* Lo que más falta llena el medio de la ficha. */
 [data-v="pide"] > .necesidades {
-  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
 }
 
-@media (min-width: 53.75em) {
-  [data-v="organizacion"] {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 0.9fr);
-  }
+/* Abierto "Ver N necesidades más", la ficha ocupa el ancho de la grilla y el plegable baja a su
+   propio renglón del pie: el resto se lee en dos columnas desde el quiebre medio. */
+[data-v="organizacion"]:has(> [data-v="pie"] > [data-v="mas"][open]) {
+  grid-column: 1 / -1;
+}
 
-  [data-v="organizacion"] > [data-v="mas"] {
-    grid-column: 1 / -1;
-  }
+[data-v="mas"][open] {
+  flex-basis: 100%;
 }

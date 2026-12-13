@@ -40,12 +40,12 @@
   font: 700 0.9375rem/1.15 var(--fuente-titulo);
 }
 
-.almanaque span:not([data-plantas]) {
+.almanaque span:not([data-entregadas]) {
   font-size: 0.8125rem;
   line-height: 1.25;
 }
 
-/* El mes en que donó: la hoja clara, la tinta plena y sus plantas abajo. */
+/* El mes en que donó: la hoja clara y la tinta plena. */
 .almanaque [data-mes="con"] > a {
   background: var(--color-superficie);
   box-shadow: var(--sombra-papel);
@@ -59,22 +59,6 @@
 
 .almanaque [data-mes="con"] > a:hover {
   background: var(--color-salvia);
-}
-
-.almanaque [data-plantas] {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 0.125rem;
-  margin-top: auto;
-  padding-top: var(--espacio-1);
-}
-
-.almanaque [data-plantas] img {
-  width: 1.5rem;
-  height: 3rem;
-  object-fit: contain;
-  object-position: bottom;
 }
 
 /* El círculo del mes en que donó: amarillo (la raíz), todo el ancho de la tarjeta menos su relleno,
@@ -100,17 +84,6 @@
 
 .almanaque [data-hoy] b {
   color: var(--color-tinta);
-}
-
-/* La marca del mes actual: una etiqueta de paja, redondeada. */
-.almanaque small[data-hoy] {
-  padding: 0.125rem var(--espacio-1);
-  border-radius: 999px;
-  background: var(--color-raiz);
-  color: var(--color-tinta);
-  font-size: 0.75rem;
-  font-weight: 700;
-  white-space: nowrap;
 }
 
 @media (min-width: 37.5em) {

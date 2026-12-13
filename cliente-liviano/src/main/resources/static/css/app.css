@@ -35,6 +35,7 @@
 @import url("componentes/noticias.css") layer(bloques);
 @import url("componentes/progreso.css") layer(bloques);
 @import url("componentes/contadores.css") layer(bloques);
+@import url("componentes/bandeja.css") layer(bloques);
 @import url("componentes/almanaque.css") layer(bloques);
 @import url("componentes/huerta.css") layer(bloques);
 @import url("componentes/filtros.css") layer(bloques);
@@ -53,6 +54,7 @@
 @import url("componentes/paginas.css") layer(bloques);
 @import url("componentes/datos.css") layer(bloques);
 @import url("componentes/icono.css") layer(bloques);
+@import url("componentes/organizacion.css") layer(bloques);
 
 *,
 *::before,

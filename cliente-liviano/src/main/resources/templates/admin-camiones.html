@@ -28,8 +28,10 @@
          no tiene botón. "Deshabilitar" abre un diálogo (popover) con el motivo opcional y lleva a
          admin-camiones-deshabilitado; "Volver a habilitar" es un formulario real que lleva a
          admin-camiones-habilitado.
-       Los camiones vienen del controller (flota: de la maqueta o de Logística, que no da nombre, chofer,
-       viaje, motivo ni rendimiento: sin ellos esas partes no se muestran). Los formularios guardan de
+       Los camiones vienen del controller (flota: de la maqueta o de Logística). Logística da el chofer,
+       la última ruta y, en ruta, el viaje (paradas, próxima parada, carga y la posición del camión);
+       no da nombre, kilómetros, dónde está en palabras, bultos, categorías, motivo ni rendimiento: lo
+       que falta no se muestra, y sin posición no hay mapa. Los formularios guardan de
        verdad fuera de la maqueta (pieza envio: hx-boost, indicador y aviso en #avisos).
        Los dos diálogos son ventanas que bloquean el fondo (data-bloquea, R11-32, ficha
        r11-p2-ventanas): sin JavaScript, el popover de siempre; con JavaScript, showModal() desde
@@ -249,16 +251,16 @@
     <section aria-labelledby="ficha-viaje" th:attr="data-lat=${c.viaje?.lat},
                data-lng=${c.viaje?.lng},data-destino-lat=${c.viaje?.dLat},
                data-destino-lng=${c.viaje?.dLng},data-numero='',
-               data-nombre=${c.viaje != null ? 'Camión ' + c.patente + ', en ' + c.viaje.donde : null},
+               data-nombre=${c.viaje != null ? 'Camión ' + c.patente + (c.viaje.donde != null ? ', en ' + c.viaje.donde : '') : null},
                data-destino-nombre=${c.viaje != null ? c.viaje.hacia + ', próxima parada' : null}"
-             th:data-camion-punto="${c.viaje != null} ? 'si' : null">
+             th:data-camion-punto="${c.viaje != null and c.viaje.lat != null} ? 'si' : null">
       <h3 id="ficha-viaje">Datos del viaje</h3>
       <dl th:if="${c.viaje != null}" th:with="v=${c.viaje}">
-        <div><dt>Recorrido</dt>
+        <div th:if="${v.km != null and v.kmTotal != null}"><dt>Recorrido</dt>
           <dd><span data-parte="cifra" th:text="|${v.km} km|">18 km</span>
             <th:block th:text="|de ${v.kmTotal} km (${v.km * 100 / v.kmTotal} %)|">de 42 km (42 %)</th:block></dd></div>
         <div><dt th:text="${v.salio}">Salió del depósito hoy a las 14:30</dt>
-          <dd th:text="|Ahora en ${v.donde}, hacia ${v.hacia}|">Ahora en Av. Ejemplo al 2300, hacia Comedor Barrio
+          <dd th:text="${v.donde != null} ? |Ahora en ${v.donde}, hacia ${v.hacia}| : |Va hacia ${v.hacia}|">Ahora en Av. Ejemplo al 2300, hacia Comedor Barrio
             Ejemplo</dd></div>
         <div><dt>Paradas</dt>
           <dd><span data-lista="paradas" aria-hidden="true"><span th:each="p : ${#numbers.sequence(1, v.paradas)}"
@@ -283,14 +285,16 @@
     <section th:if="${c.estado != 'ruta' or c.viaje != null}" aria-labelledby="ficha-carga">
       <h3 id="ficha-carga">Carga</h3>
       <th:block th:if="${c.viaje != null}" th:with="v=${c.viaje}">
+        <th:block th:if="${v.carga != null}">
         <p><span data-parte="cifra" th:text="|${v.carga} %|">75 %</span> de la capacidad</p>
         <progress class="progreso" max="100" th:value="${v.carga}" value="75"
                   th:aria-label="|Carga: ${v.carga} % de la capacidad|">75 %</progress>
+        </th:block>
         <dl>
           <div><dt>Peso</dt> <dd th:text="${v.cargaKg}">2.625 de 3.500 kg</dd></div>
           <div><dt>Volumen</dt> <dd th:text="${v.cargaM3}">13 de 18 m³</dd></div>
-          <div><dt>Bultos</dt> <dd th:text="${v.bultos}">54</dd></div>
-          <div><dt>Qué lleva</dt>
+          <div th:if="${v.bultos != null}"><dt>Bultos</dt> <dd th:text="${v.bultos}">54</dd></div>
+          <div th:unless="${#lists.isEmpty(v.cats)}"><dt>Qué lleva</dt>
             <dd class="racimo" data-espacio="1"><span th:each="cat : ${v.cats}" class="chip"><svg viewBox="0 0 100 100"
                 aria-hidden="true" focusable="false"><use th:href="|#cat-${cat}|" href="#cat-alimentos"/></svg><th:block
                 th:text="${cat == 'alimentos'} ? 'Alimentos' : (${cat == 'ropa'} ? 'Ropa' : (${cat == 'muebles'} ? 'Muebles' : 'Útiles escolares'))">Alimentos</th:block></span></dd></div>
@@ -311,7 +315,7 @@
            Seguimiento con otros números, porque este mapa mide 16/10 (unos 183 px de alto a 360 px)
            y con más margen el encuadre no entra. Así ningún marcador queda fuera del mapa ni
            debajo de los botones o la atribución. */-->
-    <section th:if="${c.viaje != null}" data-parte="mapa" aria-labelledby="ficha-mapa">
+    <section th:if="${c.viaje != null and c.viaje.lat != null}" data-parte="mapa" aria-labelledby="ficha-mapa">
       <h3 id="ficha-mapa">En el mapa</h3>
       <div class="mapa-real" data-mapa data-mapa-puntos="[data-camion-punto]" role="region"
            th:aria-label="|Mapa del camión ${c.patente}: el depósito, dónde está y su próxima parada. Datos del viaje tiene lo mismo.|"
@@ -357,10 +361,11 @@
       <small th:text="${c.estado == 'ruta'} ? 'Chofer de la ruta de hoy' : 'Manejó la última ruta'">Chofer de la ruta
         de hoy</small>
     </div>
-    <div class="racimo" data-espacio="2">
-      <a class="boton" data-tono="secundario" data-tamano="chico" href="tel:+541155550101" th:href="|tel:${c.chofer.tel}|"
+    <!--/* En modo real Logística no da el correo del chofer (tanda 2): sin él no va "Escribir". */-->
+    <div class="racimo" data-espacio="2" th:if="${c.chofer.tel != null or c.chofer.correo != null}">
+      <a th:if="${c.chofer.tel != null}" class="boton" data-tono="secundario" data-tamano="chico" href="tel:+541155550101" th:href="|tel:${c.chofer.tel}|"
          th:aria-label="|Llamar a ${c.chofer.nombre} al ${c.chofer.telTexto}|">Llamar</a>
-      <a class="boton" data-tono="secundario" data-tamano="chico" href="mailto:martin.chofer@ejemplo.org"
+      <a th:if="${c.chofer.correo != null}" class="boton" data-tono="secundario" data-tamano="chico" href="mailto:martin.chofer@ejemplo.org"
          th:href="|mailto:${c.chofer.correo}|" th:aria-label="|Escribir a ${c.chofer.nombre} a ${c.chofer.correo}|">Escribir</a>
     </div>
   </div>

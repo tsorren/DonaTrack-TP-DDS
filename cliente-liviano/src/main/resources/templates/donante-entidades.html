@@ -2,11 +2,13 @@
 <!--/* Organizaciones de quien dona (RF-06; ola DON, DON-06), derivada del arquetipo A02 de la guía
        (docs/interfaz/guia/partes/50-pantallas.html, #necesidades): arriba el título y la bajada;
        después, el aviso de información "Cómo llega tu donación"; la barra del componente listado y,
-       debajo, un renglón por organización con lo que pide (el bloque necesidad del catálogo) y el
-       paginador. Sin lámina protagonista: la de A02 es la entrega en la puerta, que quien dona no
-       tiene. Cada renglón (2026-12-11; antes, tarjetas en dos columnas): el nombre en su línea y
-       "Ya le donaste" en palabras (R11-18); la primera necesidad; las categorías en texto, y el
-       resto de las necesidades en un plegable del catálogo, en el lugar y sin JavaScript.
+       debajo, una grilla de fichas iguales, una por organización, con lo que pide (el bloque
+       necesidad del catálogo), y el paginador. Sin lámina protagonista: la de A02 es la entrega en la
+       puerta, que quien dona no tiene. Cada ficha (prueba 8 de las ABC, opción A, 2026-12-13; antes,
+       renglones desde el 2026-12-11 y, antes, tarjetas en dos columnas): el nombre y "Ya le donaste"
+       como chapa verde (R11-18); al medio, en grande, "Lo que más falta" (la primera necesidad); las
+       categorías en chips y el resto de las necesidades en un plegable del catálogo, en el lugar y
+       sin JavaScript. En el celular, una ficha por fila.
        El avance de cada necesidad es la cuenta de hoy (HG-04): la barra (.progreso) solo cuando se
        sabe lo recibido (con datos reales no llega, HB-18, y la necesidad va sin barra), y la cuenta
        siempre en palabras.
@@ -20,8 +22,8 @@
        - hoja(lista, categorias, total, pagina, paginas, dibujada, actualizado, conDeposito, barra):
          la pantalla entera; barra es la del componente listado, que pasa cada plantilla.
        - ayuda(conDeposito): "Cómo llega tu donación"; con el depósito de ejemplo solo en la maqueta.
-       - organizacion(e, categorias, elegida): el renglón de una organización.
-       - pedido(e, p): una necesidad. */-->
+       - organizacion(e, categorias, elegida): la ficha de una organización.
+       - pedido(e, p, rotulo): una necesidad; rotulo, el de la destacada o null. */-->
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout-privado :: pagina(~{::title}, 'donante-entidades', ~{::contenido})}">
 <head>
@@ -133,12 +135,15 @@
   </ul>
 </aside>
 
-<!--/* Una organización (R11-27), en un renglón (una tarjeta del catálogo de lado a lado; pedido del
-       usuario, 2026-12-11): la cabeza (el nombre en su línea y "Ya le donaste" en palabras, R11-18),
-       la primera necesidad (con una categoría elegida, las de esa categoría primero), las categorías
-       en texto ("Otras" para una necesidad sin categoría conocida) y, debajo, el plegable con el
-       resto. Sin necesidades, sin categorías ni plegable. Van en dos tandas (primero y resto) para
-       no armar listas en la plantilla. */-->
+<!--/* Una organización (R11-27), en una ficha de la grilla (prueba 8 de las ABC, opción A, "La
+       necesidad al frente", aprobada por la diseñadora el 2026-12-13; antes, un renglón): arriba, el
+       nombre y "Ya le donaste" como chapa verde (R11-18); al medio, en grande, "Lo que más falta": la
+       primera necesidad (el orden es el del puerto; con una categoría elegida, las de esa categoría
+       primero) en el bloque necesidad destacado, con su barra y la cuenta en palabras; abajo, las
+       categorías en chips ("Otras" para una necesidad sin categoría conocida) y "Ver N necesidades
+       más", el plegable del catálogo con el resto, en el lugar y sin JavaScript (abierto, la ficha
+       ocupa el ancho de la grilla). Sin necesidades, sin chips ni plegable. Van en dos tandas
+       (primero y resto) para no armar listas en la plantilla. */-->
 <li th:fragment="organizacion(e, categorias, elegida)" class="tarjeta" data-v="organizacion"
     th:with="conocidas=${categorias.![valor]},
              primero=${elegida == '' ? e.pide : e.pide.?[categoria == #root.elegida]},
@@ -146,49 +151,56 @@
              antes=${#lists.size(primero)},
              cuantos=${#lists.size(e.pide)},
              valores=${e.pide.![categoria]},
-             nombres=${categorias.?[#root.valores.contains(valor)].![texto]},
+             suyas=${categorias.?[#root.valores.contains(valor)]},
              otras=${!e.pide.?[categoria == null or !#root.conocidas.contains(categoria)].isEmpty()},
-             juntas=${#strings.listJoin(nombres, ' · ')},
-             pie=${nombres.isEmpty() ? 'Otras' : (otras ? juntas + ' · Otras' : juntas)},
              cubierta=${elegida != '' and antes == 0 ? categorias.^[valor == #root.elegida] : null}">
   <div class="racimo" data-alinea="entre arriba" data-v="cabeza"><h2 data-v="nombre" th:text="${e.nombre}">Comedor Barrio
-    Ejemplo</h2><strong th:if="${e.ya}" class="texto-chico" data-tono="acento">Ya le donaste</strong></div>
+    Ejemplo</h2><span th:if="${e.ya}" class="estado" data-estado="confirmada"><th:block
+      th:replace="~{componentes/sello :: sello('confirmada')}"></th:block>Ya le donaste</span></div>
   <div class="pila" data-espacio="2" data-v="pide">
     <p th:if="${cubierta != null}" data-tono="suave" th:text="|Lo que pedía de ${cubierta.texto} ya está cubierto.|">Lo
       que pedía de Ropa ya está cubierto.</p>
     <p th:if="${e.pide.isEmpty()}" data-tono="suave">Hoy no pide nada.</p>
-    <ul th:unless="${e.pide.isEmpty()}" class="necesidades" role="list" th:aria-label="|Lo que pide ${e.nombre}|">
+    <ul th:unless="${e.pide.isEmpty()}" class="necesidades" data-forma="destacada" role="list"
+        th:aria-label="|Lo que más le falta a ${e.nombre}|">
       <th:block th:each="p, v : ${primero}" th:if="${v.index < 1}">
-        <li th:replace="~{donante-entidades :: pedido(${e}, ${p})}"></li>
+        <li th:replace="~{donante-entidades :: pedido(${e}, ${p}, 'Lo que más falta')}"></li>
       </th:block>
       <th:block th:each="p, v : ${resto}" th:if="${antes + v.index < 1}">
-        <li th:replace="~{donante-entidades :: pedido(${e}, ${p})}"></li>
+        <li th:replace="~{donante-entidades :: pedido(${e}, ${p}, 'Lo que más falta')}"></li>
       </th:block>
     </ul>
   </div>
-  <p th:unless="${e.pide.isEmpty()}" class="texto-chico" data-tono="suave" data-v="pie"><span
-      class="solo-lectores">Categorías: </span><th:block th:text="${pie}">Alimentos · Ropa</th:block></p>
-  <details th:if="${cuantos > 1}" class="plegable" data-v="mas">
-    <summary><span class="plegable-ver"><th:block th:text="${cuantos == 2} ? 'Ver 1 necesidad más' : |Ver ${cuantos - 1} necesidades más|">Ver
-      4 necesidades más</th:block><span class="solo-lectores" th:text="| de ${e.nombre}|"> de Comedor Barrio
-      Ejemplo</span></span></summary>
-    <div class="plegable-cuerpo">
-      <ul class="necesidades" role="list" th:aria-label="|Más necesidades de ${e.nombre}|">
-        <th:block th:each="p, v : ${primero}" th:if="${v.index >= 1}">
-          <li th:replace="~{donante-entidades :: pedido(${e}, ${p})}"></li>
-        </th:block>
-        <th:block th:each="p, v : ${resto}" th:if="${antes + v.index >= 1}">
-          <li th:replace="~{donante-entidades :: pedido(${e}, ${p})}"></li>
-        </th:block>
-      </ul>
-    </div>
-  </details>
+  <div th:unless="${e.pide.isEmpty()}" class="racimo" data-alinea="entre" data-espacio="1" data-v="pie">
+    <p class="racimo" data-espacio="0"><span class="solo-lectores">Categorías: </span><span
+        th:each="c : ${suyas}" class="chip"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use
+        href="#cat-alimentos" th:href="|#${c.icono != null ? c.icono : 'cat-generico'}|"/></svg><th:block
+        th:text="${c.texto}">Alimentos</th:block></span><span th:if="${otras}" class="chip"><svg viewBox="0 0 100 100"
+        aria-hidden="true" focusable="false"><use href="#cat-generico"/></svg>Otras</span></p>
+    <details th:if="${cuantos > 1}" class="plegable" data-v="mas">
+      <summary><span class="plegable-ver"><th:block th:text="${cuantos == 2} ? 'Ver 1 necesidad más' : |Ver ${cuantos - 1} necesidades más|">Ver
+        4 necesidades más</th:block><span class="solo-lectores" th:text="| de ${e.nombre}|"> de Comedor Barrio
+        Ejemplo</span></span></summary>
+      <div class="plegable-cuerpo">
+        <ul class="necesidades" role="list" th:aria-label="|Más necesidades de ${e.nombre}|">
+          <th:block th:each="p, v : ${primero}" th:if="${v.index >= 1}">
+            <li th:replace="~{donante-entidades :: pedido(${e}, ${p}, null)}"></li>
+          </th:block>
+          <th:block th:each="p, v : ${resto}" th:if="${antes + v.index >= 1}">
+            <li th:replace="~{donante-entidades :: pedido(${e}, ${p}, null)}"></li>
+          </th:block>
+        </ul>
+      </div>
+    </details>
+  </div>
 </li>
 
-<!--/* Una necesidad (el bloque necesidad del catálogo): el ícono de su categoría (decorativo; el de
-       respaldo si no se sabe), qué pide y, en palabras, lo que falta y hasta cuándo; debajo, la barra
-       de lo recibido solo cuando se sabe (la cuenta de hoy, HG-04). */-->
-<li th:fragment="pedido(e, p)" class="necesidad">
+<!--/* Una necesidad (el bloque necesidad del catálogo): rotulo, el que va arriba en la destacada ("Lo
+       que más falta"; null, ninguno); el ícono de su categoría (decorativo; el de respaldo si no se
+       sabe), qué pide y, en palabras, lo que falta y hasta cuándo; la barra de lo cubierto solo
+       cuando se sabe (la cuenta de hoy, HG-04). */-->
+<li th:fragment="pedido(e, p, rotulo)" class="necesidad">
+  <span th:if="${rotulo != null}" class="necesidad-rotulo" th:text="${rotulo}">Lo que más falta</span>
   <span class="necesidad-icono"><svg viewBox="-14 -14 128 128" aria-hidden="true" focusable="false"><use
       width="100" height="100" href="#cat-alimentos" th:href="|#${p.cat != null ? p.cat : 'cat-generico'}|"/></svg></span>
   <p class="necesidad-texto"><b th:text="${p.que}">Lentejas secas</b>

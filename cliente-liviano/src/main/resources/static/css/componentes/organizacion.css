@@ -1,0 +1,198 @@
+/* Bloque organización (componentes/organizacion.html; prueba 6 de las ABC, opción A, 2026-12-13,
+   sobre la tarjeta de la prueba 4, opción A): la tarjeta desplegable de una organización con sus
+   entregas confirmadas. La usan Organizaciones públicas y el panel de cada punto del Mapa. Es una
+   `.tarjeta` (el papel y el relleno); la imagen es una `.plegable-foto`, el número, el marcador del
+   mapa (`.mapa-marcador` con data-tamano="chico") y la flecha, `.flecha-redonda`.
+   La cabeza es una grilla: en el celular, la imagen del alto del nombre y lo que va debajo, el nombre
+   y el lugar de la flecha en el primer renglón y, debajo, a todo el ancho, la descripción
+   (desplegada) y la acción (plegada), sin renglones vacíos; desde el quiebre chico, la imagen a la
+   izquierda, el nombre y la descripción en el medio, y a la derecha la flecha arriba y la acción
+   abajo. Desplegada, la acción de la cabeza se va y vuelve centrada al final. Se carga en la capa
+   `bloques` desde app.css. Catálogo: docs/interfaz/componentes.md. */
+
+.organizacion {
+  --espacio-relleno: var(--espacio-3);
+  --medida-organizacion-foto: calc(var(--espacio-6) + var(--espacio-1));
+}
+
+/* Solo el primer renglón es fijo: la descripción y la acción van en renglones que existen solo si se
+   ven, así la tarjeta sin acción no deja un hueco abajo. */
+.organizacion-cabeza {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) var(--medida-toque-minimo);
+  gap: var(--espacio-2) var(--espacio-3);
+  align-items: start;
+}
+
+/* La imagen mide lo que el nombre y lo que va debajo: su alto lo da el renglón. */
+.organizacion-foto {
+  grid-row: 1;
+  grid-column: 1;
+  align-self: stretch;
+  width: var(--medida-organizacion-foto);
+  aspect-ratio: auto;
+  min-block-size: var(--medida-toque-minimo);
+}
+
+.organizacion-titulo {
+  display: grid;
+  grid-row: 1;
+  grid-column: 2;
+  gap: var(--espacio-2);
+  justify-items: start;
+  min-width: 0;
+}
+
+.organizacion-titulo > .racimo {
+  align-items: center;
+  min-width: 0;
+}
+
+/* El nombre en su línea, cortando las palabras largas. */
+.organizacion-nombre {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.organizacion-descripcion,
+.organizacion-cabeza > .organizacion-accion {
+  grid-column: 1 / -1;
+}
+
+.organizacion-accion {
+  display: grid;
+}
+
+/* La flecha, arriba a la derecha. */
+.organizacion-mas > .flecha-redonda {
+  position: absolute;
+  inset-block-start: var(--espacio-relleno);
+  inset-inline-end: var(--espacio-relleno);
+}
+
+/* Plegada, sin descripción; desplegada, sin la acción de la cabeza. */
+.organizacion:not(:has(> .organizacion-mas[open])) .organizacion-descripcion,
+.organizacion:has(> .organizacion-mas[open]) .organizacion-cabeza > .organizacion-accion {
+  display: none;
+}
+
+/* Desplegada: aire entre la cabeza y el cuerpo, y la acción centrada al final. */
+.organizacion-cuerpo {
+  display: grid;
+  gap: var(--espacio-4);
+  margin-block-start: var(--espacio-5);
+}
+
+.organizacion-cuerpo > .organizacion-accion {
+  justify-self: center;
+}
+
+/* El filete entre la descripción (o el cuerpo) y las entregas. */
+.organizacion-filete {
+  margin: 0;
+  border: 0;
+  border-top: var(--borde-tinta);
+}
+
+/* Las entregas: un renglón por entrega, con el ícono en su círculo, qué y cuánto y, en el celular,
+   la fecha debajo; "Ver foto" a la derecha. Solo lo de la fila (con >): la ventana de la foto va
+   dentro del li y su botón Cerrar no entra en la grilla. */
+.organizacion-entregas {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.organizacion-entregas > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "icono que ver"
+    "icono fecha ver";
+  gap: 0 var(--espacio-3);
+  align-items: center;
+}
+
+.organizacion-entregas > li > svg {
+  grid-area: icono;
+  width: var(--espacio-5);
+  height: var(--espacio-5);
+  border-radius: var(--radio-pastilla);
+  background: var(--color-salvia);
+  color: var(--color-tinta);
+  fill: var(--color-tinta);
+}
+
+.organizacion-entregas > li > b {
+  grid-area: que;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-tinta);
+}
+
+.organizacion-entregas > li > time {
+  grid-area: fecha;
+  color: var(--color-texto-suave);
+  font-size: var(--tamano-chico);
+}
+
+.organizacion-entregas > li > .boton {
+  grid-area: ver;
+}
+
+@media (min-width: 37.5em) {
+  .organizacion {
+    --espacio-relleno: var(--espacio-4);
+    --medida-organizacion-foto: calc(var(--espacio-6) * 2 - var(--espacio-1));
+  }
+
+  /* El detalle (nombre, chips y descripción) se estira: sin acción, la tercera columna es solo el
+     lugar de la flecha. */
+  .organizacion-cabeza {
+    grid-template-columns: auto minmax(0, 1fr) minmax(var(--medida-toque-minimo), auto);
+    grid-template-areas:
+      "foto titulo accion"
+      "foto descripcion descripcion";
+    grid-template-rows: auto 1fr;
+    gap: var(--espacio-2) var(--espacio-4);
+  }
+
+  /* La imagen, a lo alto de toda la cabeza. */
+  .organizacion-foto {
+    grid-area: foto;
+    grid-row: 1 / -1;
+  }
+
+  .organizacion-titulo {
+    grid-area: titulo;
+  }
+
+  .organizacion-descripcion {
+    grid-area: descripcion;
+  }
+
+  /* Plegada, la acción va en el renglón de la flecha, a su izquierda. */
+  .organizacion-cabeza > .organizacion-accion {
+    grid-area: accion;
+    grid-row: 1;
+    justify-self: end;
+    margin-inline-end: calc(var(--medida-toque-minimo) + var(--espacio-2));
+  }
+
+  /* Desplegada, el nombre y lo que va debajo, en un renglón. */
+  .organizacion:has(> .organizacion-mas[open]) .organizacion-titulo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espacio-2) var(--espacio-3);
+  }
+
+  /* La fecha, en su columna, antes de "Ver foto". */
+  .organizacion-entregas > li {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "icono que fecha ver";
+  }
+}

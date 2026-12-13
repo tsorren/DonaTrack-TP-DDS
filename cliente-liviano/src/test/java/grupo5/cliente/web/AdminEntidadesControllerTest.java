@@ -218,4 +218,12 @@ class AdminEntidadesControllerTest {
   void registradaNoEsUnaPaginaFueraDeLaMaqueta() throws Exception {
     mvc.perform(get("/admin-entidades-registrada")).andExpect(status().isNotFound());
   }
+
+  /** Auditoría (tanda 2): las pantallas de después de una acción traen avisos de ejemplo. */
+  @Test
+  void lasPantallasDeDespuesDeUnaAccionNoExistenFueraDeLaMaqueta() throws Exception {
+    for (String accion : java.util.List.of("aprobada", "correccion", "rechazada")) {
+      mvc.perform(get("/admin-entidades-" + accion)).andExpect(status().isNotFound());
+    }
+  }
 }

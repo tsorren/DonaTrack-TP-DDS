@@ -1303,19 +1303,15 @@
                 {cifra: 1, rotulo: 'Con un problema', detalle: 'Aceite de girasol', ruta: '/estilos#componentes', tono: 'error'} } })}"></ul>
           </th:block>
         </div>
-        <div th:replace="~{componentes/muestra :: muestra('.almanaque', 'Un año mes a mes, para la persona que dona. El mes con donaciones (data-mes=&quot;con&quot;) es un enlace a su lista, con la cuenta y una planta por donación; el mes sin donaciones (sin) y el que viene (por-venir) se ven neutros, nunca como falta. El mes actual lleva data-hoy y la marca Este mes.', ~{::demo-almanaque})}">
+        <div th:replace="~{componentes/muestra :: muestra('.almanaque', 'Un año mes a mes, para la persona que dona. El mes con donaciones (data-mes=&quot;con&quot;) es un enlace a su lista con un círculo amarillo ([data-entregadas]) que dice solo cuántas entregas se confirmaron; el mes sin donaciones (sin) y el que viene (por-venir) se ven neutros, nunca como falta. El mes actual lleva data-hoy y su tarjeta va en otro color.', ~{::demo-almanaque})}">
           <th:block th:fragment="demo-almanaque">
             <ol class="almanaque" role="list" aria-label="Ejemplo: donaciones por mes" data-ancho="pantalla">
-              <li data-mes="sin"><div><b>Julio</b><span class="solo-lectores">Sin donaciones</span></div></li>
-              <li data-mes="con"><a href="#componentes"><b>Agosto</b><span>1 donación</span>
-                <span data-plantas aria-hidden="true"><img src="/img/ilustraciones/planta-naranjo.svg"
-                  th:src="@{/img/ilustraciones/planta-naranjo.svg}" alt="" width="24" height="52"></span></a></li>
-              <li data-mes="con" data-hoy="si"><a href="#componentes"><b>Septiembre</b><small data-hoy>Este mes</small><span>2 donaciones</span>
-                <span data-plantas aria-hidden="true"><img src="/img/ilustraciones/paso-3-brote.svg"
-                  th:src="@{/img/ilustraciones/paso-3-brote.svg}" alt="" width="24" height="52"><img
-                  src="/img/ilustraciones/paso-2-maceta.svg" th:src="@{/img/ilustraciones/paso-2-maceta.svg}" alt=""
-                  width="24" height="52"></span></a></li>
-              <li data-mes="por-venir"><div><b>Octubre</b><span class="solo-lectores">Todavía no llegó</span></div></li>
+              <li data-mes="sin"><div><b>Jul</b><span class="solo-lectores">Julio: sin donaciones</span></div></li>
+              <li data-mes="con"><a href="#componentes"><b>Ago</b><span class="solo-lectores">Agosto: 1 donación, 1 con la entrega confirmada</span>
+                <span data-entregadas aria-hidden="true">1</span></a></li>
+              <li data-mes="con" data-hoy="si"><a href="#componentes"><b>Sep</b><span class="solo-lectores">Septiembre, este mes: 2 donaciones, 0 con la entrega confirmada</span>
+                <span data-entregadas aria-hidden="true">0</span></a></li>
+              <li data-mes="por-venir"><div><b>Oct</b><span class="solo-lectores">Octubre: todavía no llegó</span></div></li>
             </ol>
           </th:block>
         </div>

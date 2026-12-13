@@ -15,6 +15,7 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
@@ -538,6 +539,7 @@ class AdminOperacionRestTest {
 
   @Test
   void pideTodosLosCamionesConLosDeshabilitadosYNoInventaLoQueLogisticaNoDa() {
+    sinRutas();
     logistica
         .expect(requestTo(CAMIONES + "?incluirDeshabilitados=true"))
         .andRespond(withSuccess(FLOTA, MediaType.APPLICATION_JSON));
@@ -566,6 +568,206 @@ class AdminOperacionRestTest {
     assertEquals("mediano", parado.tamano());
     assertNull(parado.motivo());
     assertFalse(parado.nuevo());
+    logistica.verify();
+  }
+
+  private void sinRutas() {
+    logistica
+        .expect(requestTo("http://logistica/api/rutas"))
+        .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
+    logistica
+        .expect(requestTo("http://logistica/api/choferes"))
+        .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
+  }
+
+  /**
+   * Tablero de camiones (tanda 2): el chofer de la ruta en curso y la última ruta del que espera.
+   */
+  @Test
+  void elChoferYLaUltimaRutaSalenDeLasRutasYLosChoferes() {
+    logistica
+        .expect(requestTo("http://logistica/api/rutas"))
+        .andRespond(
+            withSuccess(
+                """
+                [{"id": "6f1c2c1e-0000-4000-8000-0000000000f1", "fecha": "2026-11-10",
+                  "entregaIds": ["6f1c2c1e-0000-4000-8000-0000000000e1"],
+                  "choferId": "6f1c2c1e-0000-4000-8000-0000000000d1",
+                  "camionId": "6f1c2c1e-0000-4000-8000-0000000000c1", "estado": "EN_TRASLADO"},
+                 {"id": "6f1c2c1e-0000-4000-8000-0000000000f2", "fecha": "2026-10-14",
+                  "entregaIds": ["6f1c2c1e-0000-4000-8000-0000000000e2",
+                                 "6f1c2c1e-0000-4000-8000-0000000000e3"],
+                  "choferId": "6f1c2c1e-0000-4000-8000-0000000000d2",
+                  "camionId": "6f1c2c1e-0000-4000-8000-0000000000c2", "estado": "COMPLETADA"},
+                 {"id": "6f1c2c1e-0000-4000-8000-0000000000f3", "fecha": "2026-11-20",
+                  "entregaIds": [], "choferId": null,
+                  "camionId": "6f1c2c1e-0000-4000-8000-0000000000c2", "estado": "PENDIENTE"}]
+                """,
+                MediaType.APPLICATION_JSON));
+    logistica
+        .expect(requestTo("http://logistica/api/choferes"))
+        .andRespond(
+            withSuccess(
+                """
+                [{"id": "6f1c2c1e-0000-4000-8000-0000000000d1", "nombre": "Martín",
+                  "apellido": "Ejemplo", "telefonoContacto": "11 5555-0101"},
+                 {"id": "6f1c2c1e-0000-4000-8000-0000000000d2", "nombre": "Ana",
+                  "apellido": "Ejemplo", "telefonoContacto": null}]
+                """,
+                MediaType.APPLICATION_JSON));
+    logistica
+        .expect(requestTo(CAMIONES + "?incluirDeshabilitados=true"))
+        .andRespond(withSuccess(FLOTA, MediaType.APPLICATION_JSON));
+    logistica
+        .expect(requestTo(RUTA_F1_ENTREGAS))
+        .andRespond(withSuccess(RUTA_EN_CURSO, MediaType.APPLICATION_JSON));
+    logistica
+        .expect(
+            requestTo(
+                "http://logistica/api/entregas/seguimiento/donaciones/"
+                    + "6f1c2c1e-0000-4000-8000-0000000000a1"))
+        .andRespond(
+            withSuccess(
+                """
+                {"idEntrega": "6f1c2c1e-0000-4000-8000-0000000000e1",
+                 "posicionCamion": {"latitud": -34.65, "longitud": -58.3,
+                                    "registradaEn": "2026-11-10T21:20:00Z"}}
+                """,
+                MediaType.APPLICATION_JSON));
+
+    AdminCamionesVista flota = adaptador.camiones("");
+
+    Camion ruta = flota.camiones().get(0);
+    assertEquals("Martín Ejemplo", ruta.chofer().nombre());
+    assertEquals("ME", ruta.chofer().iniciales());
+    assertEquals("1155550101", ruta.chofer().tel());
+    assertNull(ruta.chofer().correo());
+    assertNull(ruta.ultima());
+    // El viaje, con lo que ve quien dona: una parada hecha de dos, la próxima, la carga que falta
+    // entregar y la posición del camión; sin kilómetros, dirección actual, bultos ni categorías
+    AdminCamionesVista.Viaje viaje = ruta.viaje();
+    assertEquals(3, viaje.etapa());
+    assertEquals(2, viaje.paradas());
+    assertEquals(1, viaje.hechas());
+    assertEquals("Salió del depósito hoy a las 14:30", viaje.salio());
+    assertEquals("Av. Ejemplo 2300, Quilmes", viaje.hacia());
+    assertEquals(-34.72, viaje.dLat());
+    assertEquals(-34.65, viaje.lat());
+    assertEquals(-58.3, viaje.lng());
+    assertEquals(34, viaje.carga());
+    assertEquals("1.200 de 3.500 kg", viaje.cargaKg());
+    assertEquals("5 de 18 m³", viaje.cargaM3());
+    assertNull(viaje.km());
+    assertNull(viaje.donde());
+    assertNull(viaje.bultos());
+    assertTrue(viaje.cats().isEmpty());
+    Camion chico = flota.camiones().get(1);
+    assertEquals("14 de octubre · 2 paradas", chico.ultima());
+    assertEquals("Ana Ejemplo", chico.chofer().nombre());
+    assertNull(chico.chofer().tel());
+    Camion parado = flota.camiones().get(2);
+    assertNull(parado.chofer());
+    assertNull(parado.ultima());
+    logistica.verify();
+  }
+
+  private static final String RUTA_F1_ENTREGAS =
+      "http://logistica/api/rutas/6f1c2c1e-0000-4000-8000-0000000000f1/entregas";
+
+  /** Una ruta en curso con una entrega hecha y otra en camino, en su orden de visita. */
+  private static final String RUTA_EN_CURSO =
+      """
+      {"id": "6f1c2c1e-0000-4000-8000-0000000000f1", "fecha": "2026-11-10",
+       "camionId": "6f1c2c1e-0000-4000-8000-0000000000c1", "estado": "EN_TRASLADO",
+       "horaInicioReal": "2026-11-10T17:30:00",
+       "entregas": [
+         {"id": "6f1c2c1e-0000-4000-8000-0000000000e1",
+          "idDonacion": "6f1c2c1e-0000-4000-8000-0000000000a1", "estadoActual": "ENTREGADA",
+          "pesoTotalKG": 500.0, "volumenTotalM3": 2.0,
+          "destino": {"calle": "Calle Ejemplo", "altura": 100, "localidad": "Lanús",
+                      "latitud": -34.7, "longitud": -58.39}},
+         {"id": "6f1c2c1e-0000-4000-8000-0000000000e4",
+          "idDonacion": "6f1c2c1e-0000-4000-8000-0000000000a4", "estadoActual": "EN_TRASLADO",
+          "pesoTotalKG": 1200.0, "volumenTotalM3": 5.0,
+          "destino": {"calle": "Av. Ejemplo", "altura": 2300, "localidad": "Quilmes",
+                      "latitud": -34.72, "longitud": -58.25}}
+       ]}
+      """;
+
+  @Test
+  void sinLaRutaEnCursoElCamionSeMuestraEnRutaSinViaje() {
+    logistica
+        .expect(requestTo("http://logistica/api/rutas"))
+        .andRespond(
+            withSuccess(
+                """
+                [{"id": "6f1c2c1e-0000-4000-8000-0000000000f1", "fecha": "2026-11-10",
+                  "entregaIds": [], "camionId": "6f1c2c1e-0000-4000-8000-0000000000c1",
+                  "estado": "EN_TRASLADO"}]
+                """,
+                MediaType.APPLICATION_JSON));
+    logistica
+        .expect(requestTo("http://logistica/api/choferes"))
+        .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
+    logistica
+        .expect(requestTo(CAMIONES + "?incluirDeshabilitados=true"))
+        .andRespond(withSuccess(FLOTA, MediaType.APPLICATION_JSON));
+    logistica.expect(requestTo(RUTA_F1_ENTREGAS)).andRespond(withServerError());
+
+    Camion ruta = adaptador.camiones("").camiones().get(0);
+
+    assertEquals("ruta", ruta.estado());
+    assertNull(ruta.viaje());
+    logistica.verify();
+  }
+
+  @Test
+  void sinPosicionElViajeSeMuestraSinElPunto() {
+    logistica
+        .expect(requestTo("http://logistica/api/rutas"))
+        .andRespond(
+            withSuccess(
+                """
+                [{"id": "6f1c2c1e-0000-4000-8000-0000000000f1", "fecha": "2026-11-10",
+                  "entregaIds": [], "camionId": "6f1c2c1e-0000-4000-8000-0000000000c1",
+                  "estado": "EN_TRASLADO"}]
+                """,
+                MediaType.APPLICATION_JSON));
+    logistica
+        .expect(requestTo("http://logistica/api/choferes"))
+        .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
+    logistica
+        .expect(requestTo(CAMIONES + "?incluirDeshabilitados=true"))
+        .andRespond(withSuccess(FLOTA, MediaType.APPLICATION_JSON));
+    logistica
+        .expect(requestTo(RUTA_F1_ENTREGAS))
+        .andRespond(withSuccess(RUTA_EN_CURSO, MediaType.APPLICATION_JSON));
+    logistica
+        .expect(
+            requestTo(
+                "http://logistica/api/entregas/seguimiento/donaciones/"
+                    + "6f1c2c1e-0000-4000-8000-0000000000a1"))
+        .andRespond(withServerError());
+
+    AdminCamionesVista.Viaje viaje = adaptador.camiones("").camiones().get(0).viaje();
+
+    assertEquals(2, viaje.paradas());
+    assertNull(viaje.lat());
+    logistica.verify();
+  }
+
+  @Test
+  void sinRutasNiChoferesLaFlotaSeMuestraIgual() {
+    logistica.expect(requestTo("http://logistica/api/rutas")).andRespond(withServerError());
+    logistica.expect(requestTo("http://logistica/api/choferes")).andRespond(withServerError());
+    logistica
+        .expect(requestTo(CAMIONES + "?incluirDeshabilitados=true"))
+        .andRespond(withSuccess(FLOTA, MediaType.APPLICATION_JSON));
+
+    AdminCamionesVista flota = adaptador.camiones("");
+
+    assertEquals(3, flota.camiones().size());
+    assertNull(flota.camiones().get(0).chofer());
     logistica.verify();
   }
 

@@ -221,8 +221,8 @@
   <!--/* Plegada, una fila de la lista desplegable (prueba ABC de Necesidades, 2.3 A con la lista en
          lugar de la planilla, 2026-12-13): solo las dos primeras columnas, el nombre y lo que llegó.
          Junto al nombre, el signo solo de "Espera tu confirmación" si hay entregas en la puerta y el
-         de un problema si alguna tiene uno. La barra, roja: lo que llegó (la cuenta de hoy, HG-04),
-         sobre otra más tenue con lo que viene en camino; la cuenta, también en palabras. Al pie,
+         de un problema si alguna tiene uno. La barra (roja solo si hay un problema, verde si no; decidido
+         2026-12-13): lo que llegó (la cuenta de hoy, HG-04), sobre otra más tenue con lo que viene en camino; la cuenta, también en palabras. Al pie,
          "Ver el detalle". */-->
   <summary
            th:with="otra=${escenario == 'conflicto' and n.clave == pedida},
@@ -236,7 +236,7 @@
           th:replace="~{componentes/sello :: solo('problema', ${n.problema == 1 ? '1 entrega con un problema' : n.problema + ' entregas con un problema'})}"></span></th:block>
     </span>
     <span class="pila" data-espacio="0">
-      <span th:replace="~{componentes/progreso :: apilada(${llego}, ${n.enCamino}, ${meta}, 'rojo',
+      <span th:replace="~{componentes/progreso :: apilada(${llego}, ${n.enCamino}, ${meta}, ${n.problema > 0 ? 'rojo' : null},
             |Llegaron ${llego} de ${meta} ${n.unidad}${n.enCamino > 0 ? '; ' + n.enCamino + ' en camino' : ''}|)}"></span>
       <span class="texto-chico"><b th:if="${n.valor != null}" th:text="${llego}">10</b>
         <th:block th:text="${n.valor != null} ? |de ${meta} ${n.unidad}| : |Pide ${meta} ${n.unidad}|">de 40 kg</th:block><th:block th:if="${n.enCamino > 0}"

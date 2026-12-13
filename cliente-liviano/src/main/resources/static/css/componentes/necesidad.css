@@ -180,3 +180,61 @@
   font-weight: 700;
   line-height: var(--tamano-interlinea-texto);
 }
+
+/* Destacada (`.necesidades[data-forma="destacada"]`, 2026-12-13; prueba 8 de las ABC, opción A, "La
+   necesidad al frente"): una necesidad sola, en grande, en una caja del papel de la página que
+   ocupa el alto que le den (centra lo de adentro, así la tarjeta que la lleva mide lo mismo con una
+   necesidad o con cinco). Arriba, chico y en tinta suave, su rótulo (`.necesidad-rotulo`, "Lo que
+   más falta"); después, el ícono y el nombre en la letra de títulos; debajo, la barra a todo el
+   ancho y, en el último renglón, lo que falta y hasta cuándo. Sin barra, lo que falta queda debajo
+   del nombre. */
+.necesidades[data-forma="destacada"] {
+  --medida-necesidad-icono: calc(var(--espacio-3) * 2);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.necesidades[data-forma="destacada"] > .necesidad {
+  grid-template-columns: var(--medida-necesidad-icono) minmax(0, 1fr);
+  align-content: center;
+  gap: var(--espacio-1) var(--espacio-2);
+  padding: var(--espacio-2) var(--espacio-3);
+  border-radius: var(--radio-boton);
+  background: var(--color-fondo-pagina);
+}
+
+.necesidad-rotulo {
+  grid-column: 1 / -1;
+  color: var(--color-texto-suave);
+  font-size: var(--tamano-micro);
+  font-weight: 700;
+}
+
+.necesidades[data-forma="destacada"] .necesidad-icono {
+  grid-row: auto;
+  width: var(--medida-necesidad-icono);
+  height: var(--medida-necesidad-icono);
+}
+
+.necesidades[data-forma="destacada"] .necesidad-icono > svg {
+  width: 85%;
+  height: 85%;
+}
+
+.necesidades[data-forma="destacada"] .necesidad-texto {
+  display: contents;
+}
+
+.necesidades[data-forma="destacada"] .necesidad-texto > b {
+  font-size: var(--tamano-titulo-3);
+  line-height: var(--tamano-interlinea-titulo);
+  overflow-wrap: anywhere;
+}
+
+.necesidades[data-forma="destacada"] .necesidad-texto > span {
+  order: 1;
+  grid-column: 1 / -1;
+}
+
+.necesidades[data-forma="destacada"] .progreso {
+  grid-column: 1 / -1;
+}
