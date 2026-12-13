@@ -251,13 +251,16 @@ class JavaYPomTests(unittest.TestCase):
         # Los flash attributes van a la sesión y se serializan. Hoy: el aviso (texto, Envios; desde PUB1 lleva
         # también el número del mensaje de contacto, DA-24), "guardado" (boolean, AccesoController), "recien" (boolean,
         # EntidadEnviosController) y la contraseña provisoria, que
-        # viaja cifrada como texto (CifradoDeLaSesion). Uno nuevo, o de otro tipo, tiene que revisarse a
+        # viaja cifrada como texto (CifradoDeLaSesion). RechazoDeDatos suma dos para volver a un alta que el
+        # backend rechazó: "rechazo" (lista de textos) y "escritos" (mapa de textos con lo que se cargó; esos
+        # formularios no tienen contraseñas). Uno nuevo, o de otro tipo, tiene que revisarse a
         # propósito (y sumarse a SesionSerializableTest).
         esperadas = {
             "Envios.java": 1,
             "AccesoController.java": 1,
             "AdminAdministradoresController.java": 2,
             "EntidadEnviosController.java": 1,
+            "RechazoDeDatos.java": 2,
         }
         llamadas = {}
         for ruta, _, archivos in os.walk(os.path.join(RAIZ, "cliente-liviano", "src", "main", "java")):
