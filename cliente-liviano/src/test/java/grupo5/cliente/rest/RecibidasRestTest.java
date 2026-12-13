@@ -126,6 +126,50 @@ class RecibidasRestTest {
     assertNull(lentejas.llego());
   }
 
+  // Auditoría del 2026-12-13: la necesidad que cubre sale de necesidadId y de las de la entidad
+  @Test
+  void laQueCubreUnaNecesidadDiceCual() {
+    String necesidad = "6f1c2c1e-0000-4000-8000-0000000000a1";
+    String sub = "6f1c2c1e-0000-4000-8000-0000000000b1";
+    RestClient.Builder builder = RestClient.builder();
+    MockRestServiceServer donaciones = MockRestServiceServer.bindTo(builder).build();
+    donaciones
+        .expect(requestTo(INICIO))
+        .andRespond(
+            withSuccess(
+                """
+                [{"id": "6f1c2c1e-0000-4000-8000-000000000003", "descripcion": "Lentejas secas",
+                  "estadoActual": "EnTraslado", "fechaRegistro": "2026-11-01T13:00:00",
+                  "historial": [{"estadoNuevo": "EnTraslado", "timestamp": "2026-11-08T12:15:00"}],
+                  "cantidad": 15, "necesidadId": "%s"}]
+                """
+                    .formatted(necesidad),
+                MediaType.APPLICATION_JSON));
+    donaciones
+        .expect(requestTo("http://donaciones/api/necesidades?entidadId=" + ENTIDAD))
+        .andRespond(
+            withSuccess(
+                "[{\"id\": \"%s\", \"idSubcategoria\": \"%s\", \"descripcion\": \"Para el almuerzo\"}]"
+                    .formatted(necesidad, sub),
+                MediaType.APPLICATION_JSON));
+    donaciones
+        .expect(requestTo("http://donaciones/api/subcategorias"))
+        .andRespond(
+            withSuccess(
+                "[{\"id\": \"%s\", \"nombre\": \"Lentejas secas\"}]".formatted(sub),
+                MediaType.APPLICATION_JSON));
+    Clock hoy = Clock.fixed(Instant.parse("2026-11-08T21:30:00Z"), ZoneOffset.UTC);
+    RecibidasRest adaptador =
+        new RecibidasRest(
+            ClientesHttp.cliente(builder, "http://donaciones", DonacionesApi.class), hoy);
+
+    Recibida lentejas = adaptador.recibidas(ENTIDAD).asignadas().get(0);
+
+    donaciones.verify();
+    assertEquals(necesidad, lentejas.pedido());
+    assertEquals("lentejas secas", lentejas.pedidoNombre());
+  }
+
   @Test
   void lasQueEsperanElCamionYSoloLasRecibidasDelMesSalenConQuienDono() {
     List<Recibida> lista = recibidasDeLasOcho().asignadas();

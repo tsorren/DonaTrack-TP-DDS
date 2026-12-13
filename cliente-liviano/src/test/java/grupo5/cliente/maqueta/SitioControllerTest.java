@@ -1486,7 +1486,8 @@ class SitioControllerTest {
         .andExpect(content().string(not(containsString("data-forma=\"filetes\" role=\"alert\""))))
         .andExpect(content().string(not(containsString("class=\"aviso\""))));
     mvc.perform(get("/publico-para-donantes"))
-        .andExpect(content().string(containsString("href=\"/publico-registro-donante\"")))
+        // Sin el bloque "Crear mi cuenta de donante" desde el pulido del 2026-12-13
+        .andExpect(content().string(not(containsString("Crear mi cuenta de donante"))))
         // La tarjeta de la cuenta lleva h3, bajo un título de sección, como en Ayuda (U1).
         .andExpect(content().string(containsString("<h3 id=\"cuenta-titulo\">")))
         // Las preguntas frecuentes, con el plegable del catálogo, como Organizaciones y el Mapa.
@@ -1890,7 +1891,11 @@ class SitioControllerTest {
             .matcher(html)
             .find(),
         "Por vencer");
-    assertEquals(5, html.split("data-parte=\"franja\"", -1).length, "una tarjeta por conflicto");
+    // Una fila por conflicto (prueba 4 B), con su Descartar
+    assertEquals(
+        5,
+        html.split("aria-label=\"Descartar: propuesta para", -1).length,
+        "una fila por conflicto");
     String libres = html.substring(html.indexOf("#enviando-libres"));
     libres = libres.substring(0, libres.indexOf("</form>"));
     assertEquals(5, libres.split("name=\"propuesta\"", -1).length, "las 4 sin problemas");
@@ -2479,9 +2484,10 @@ class SitioControllerTest {
         .andExpect(content().string(not(containsString("class=\"maestro\""))))
         .andExpect(content().string(not(containsString("Cerrar la ficha"))))
         .andExpect(content().string(containsString("Buscar por lo que se donó")))
-        .andExpect(content().string(containsString("Mostrando 1 a 5 de 14 donaciones.")));
-    // Los fideos están en la segunda página: su fila lleva a su detalle
-    mvc.perform(get("/admin-donaciones?pagina=2"))
+        // De a 20 desde el pulido del 2026-12-13: las 14 entran en una página
+        .andExpect(content().string(not(containsString("Páginas de donaciones"))));
+    // La fila de los fideos lleva a su detalle
+    mvc.perform(get("/admin-donaciones"))
         .andExpect(
             content().string(containsString("href=\"/admin-donaciones-detalle?donacion=fideos\"")))
         .andExpect(content().string(containsString("data-estado=\"asignada\"")));
@@ -3160,7 +3166,8 @@ class SitioControllerTest {
       assertTrue(html.contains("<title>" + pestana + " - DonaTrack</title>"), pagina[0]);
       assertTrue(principal.contains("<p class=\"huerta-rotulo\">" + pagina[1] + "</p>"), pagina[0]);
       assertTrue(principal.matches("(?s).*<div class=\"trama\">\\s*<h1>.*"), pagina[0]);
-      if ("/publico-nosotros".equals(pagina[0])) {
+      // Para donantes usa el mismo deslizador desde el pulido del 2026-12-13
+      if ("/publico-nosotros".equals(pagina[0]) || "/publico-para-donantes".equals(pagina[0])) {
         // Cómo funciona (pulido del 2026-12-12, opción A): el recorrido es el deslizador de pasos,
         // con el paso 1 a la vista, la región que se anuncia y un número por paso.
         assertTrue(principal.contains("class=\"deslizador\""), pagina[0]);
@@ -3169,7 +3176,9 @@ class SitioControllerTest {
         assertTrue(principal.contains("class=\"deslizador-texto\" aria-live=\"polite\""));
         assertEquals(5, cuantasVeces(principal, " data-nombre=\""), pagina[0]);
         assertEquals(1, cuantasVeces(principal, "aria-current=\"step\""), pagina[0]);
-        assertTrue(principal.contains("data-parte=\"lamina-fija\""), pagina[0]);
+        if ("/publico-nosotros".equals(pagina[0])) {
+          assertTrue(principal.contains("data-parte=\"lamina-fija\""), pagina[0]);
+        }
       } else {
         assertTrue(
             principal.matches(
@@ -3178,7 +3187,12 @@ class SitioControllerTest {
             pagina[0]);
         assertEquals(5, cuantasVeces(principal, "class=\"huerta-raiz-nudo\""), pagina[0]);
       }
-      assertEquals(1, cuantasVeces(principal, "data-tono=\"principal\""), pagina[0]);
+      // Para donantes ya no lleva "Crear mi cuenta de donante" (pulido del 2026-12-13): sin acción
+      // llena
+      assertEquals(
+          "/publico-para-donantes".equals(pagina[0]) ? 0 : 1,
+          cuantasVeces(principal, "data-tono=\"principal\""),
+          pagina[0]);
     }
   }
 

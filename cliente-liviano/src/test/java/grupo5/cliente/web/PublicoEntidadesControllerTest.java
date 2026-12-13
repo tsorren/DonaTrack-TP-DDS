@@ -260,7 +260,7 @@ class PublicoEntidadesControllerTest {
    * confirmada con su fecha y "Ver foto". Una organización sin entregas va sin filete.
    */
   @Test
-  void laTarjetaMuestraElNumeroDelMapaYLasEntregasConfirmadas() throws Exception {
+  void laTarjetaMuestraLasEntregasConfirmadasSinElNumeroDelMapa() throws Exception {
     datos =
         new PublicoEntidadesVista(
             List.of(
@@ -298,13 +298,8 @@ class PublicoEntidadesControllerTest {
     String pagina =
         mvc.perform(get("/publico-entidades"))
             .andExpect(status().isOk())
-            .andExpect(
-                content()
-                    .string(
-                        containsString(
-                            "<span class=\"mapa-marcador\" data-tamano=\"chico\""
-                                + " aria-hidden=\"true\">1</span>")))
-            .andExpect(content().string(containsString("Número 1 en el mapa.")))
+            // Sin el número del mapa en la tarjeta desde el pulido del 2026-12-13
+            .andExpect(content().string(not(containsString("Número 1 en el mapa."))))
             .andExpect(
                 content()
                     .string(

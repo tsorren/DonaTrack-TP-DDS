@@ -8,16 +8,18 @@
        - Arriba, el título, las cifras con su fecha y "Agregar camión", que abre un diálogo del navegador
          (popover) con el formulario (POST real a admin-camiones-agregado). Debajo, las cifras de la
          flota (capacidad total, disponible ahora y entregas de los últimos 30 días; .flota-resumen).
-       - La búsqueda (patente o nombre) y el filtro de capacidad, en el componente listado (R11-B04,
-         componentes/listado; lo arma AdminCamionesController); el estado, en pestañas con su cuenta (.segmentos data-forma="desliza": Todos · En ruta ·
-         En depósito · Disponibles · Deshabilitados), enlaces con hx-boost. Las cuentas son de lo que deja la búsqueda
-         y la capacidad.
+       - La búsqueda (patente o nombre) y los filtros Estado y Capacidad, a la vista, en el componente
+         listado (R11-B04, componentes/listado; lo arma AdminCamionesController). Estado (antes, pestañas;
+         el mismo ?estado=) tiene Todos los estados · En ruta · En depósito · Disponibles · Deshabilitados,
+         cada uno con su cuenta de lo que deja la búsqueda y la capacidad (pedido de la diseñadora,
+         2026-12-13).
        - Dashboard de camiones de la diseñadora (2026-12-13; bitácora pulido-2026-12-12.md, "Camiones:
          wireframe contra datos"). "En depósito" es un disponible con carga asignada (en modo real, con
          una ruta pendiente que ya tiene entregas). Las cifras de arriba y los filtros se quedan.
        - La flota, una columna de tarjetas (.flota, componentes/flota): "Patente:" y la patente, el estado
-         en su chapa (componentes/sello), el dibujo según el estado (flota :: dibujo: con bultos en el
-         depósito, vacío si está disponible, gris con el mecánico si está deshabilitado) o, en ruta y con
+         en su chapa (componentes/sello), el dibujo según el estado (flota :: dibujo, los camiones de la
+         diseñadora: con bultos en el depósito, vacío si está disponible, gris con el mecánico si está
+         deshabilitado; la página incluye flota :: siluetas una vez) o, en ruta y con
          posición, el mapa chico dibujado (flota :: plano) con "Ver mapa", y qué hace ahora (o el motivo
          de la baja). Cada tarjeta es un enlace real
          (?camion=<clave>#camion-<clave>) con hx-get sin el ancla y hx-push-url: la ficha cambia sin
@@ -25,8 +27,10 @@
          los resultados, el camión del que habla el aviso.
        - La ficha del elegido (.flota-ficha), arriba como el wireframe: patente, chapa y título; la
          capacidad total y la que ya está en uso, con el porcentaje dentro del dibujo; "Donaciones
-         asignadas" con "Ver todas" (un details); chofer, paradas, salida y llegada; y "Ver ruta", que baja
-         a "Datos del viaje". Debajo, lo que ya había: las etapas del recorrido (En el
+         asignadas" (las tres primeras con "Ver todas (N)" debajo; ?todas=1, la lista entera con "Ver
+         menos" debajo); chofer, paradas, salida y llegada; y "Ver ruta" / "Ocultar ruta" (?ruta=1), que
+         muestra u oculta el tablero de debajo de las etapas (con viaje llega oculto; sin viaje no hay
+         botón y se ve siempre). Debajo, lo que ya había: las etapas del recorrido (En el
          depósito → Cargando → En ruta → Entregando → De vuelta); "Datos del viaje" (recorrido,
          dónde está, paradas como puntos), el mapa chico (static/js/mapa.js: el depósito, el camión y
          su próxima parada; solo en ruta, con los mismos datos en "Datos del viaje"), "Carga" (peso,
@@ -64,8 +68,9 @@
 </th:block>
 
 <!--/* Los filtros: ?buscar= (patente o nombre), ?estado=ruta|deposito|disponible|deshabilitado y
-       ?capacidad=chico|mediano|grande; ?camion=<clave> elige la ficha. Cada valor se valida contra su
-       lista antes de entrar en una expresión; lo escrito en la búsqueda se compara como texto. */-->
+       ?capacidad=chico|mediano|grande; ?camion=<clave> elige la ficha, ?ruta=1 muestra su tablero y
+       ?todas=1, todas sus donaciones asignadas. Cada valor se valida contra su lista antes de entrar en
+       una expresión; lo escrito en la búsqueda se compara como texto. */-->
 <th:block th:fragment="hoja(accion)"
     th:with="fEstado=${param.estado != null and #lists.contains({'disponible', 'deposito', 'ruta', 'deshabilitado'}, param.estado[0]) ? param.estado[0] : ''},
              fCapacidad=${param.capacidad != null and #lists.contains({'chico', 'mediano', 'grande'}, param.capacidad[0]) ? param.capacidad[0] : ''}">
@@ -90,12 +95,15 @@
              elegido=${visibles.^[clave == #root.pedido] != null ? pedido : (visibles.^[estado == 'ruta'] != null ? visibles.^[estado == 'ruta'].clave : (n > 0 ? visibles[0].clave : ''))},
              filtros=${(fCapacidad != '' ? '&capacidad=' + fCapacidad : '') + (q != '' ? '&buscar=' + #uris.escapeQueryParam(q) : '')},
              consulta=${(fEstado != '' ? '&estado=' + fEstado : '') + filtros},
-             conAviso=${param.camion == null and !filtrado}">
+             conAviso=${param.camion == null and !filtrado},
+             conRuta=${param.ruta != null and param.ruta[0] == '1'},
+             conTodas=${param.todas != null and param.todas[0] == '1'}">
   <svg th:replace="~{iconos :: categorias}"></svg>
+  <svg th:replace="~{componentes/flota :: siluetas}"></svg>
   <!--/* La cabecera del galpón (A03): el título y las cifras de la flota con su fecha; a la derecha,
          "Agregar camión", el botón denso. Las cifras (.flota-resumen, del catálogo de la flota) van
          en un div: su hoja les pone margin: 0 y le ganaría al espacio de la pila. */-->
-  <div class="pila" data-espacio="4">
+  <div class="pila" data-espacio="4" data-pantalla="camiones">
     <header class="racimo" data-alinea="entre arriba">
       <div class="pila" data-espacio="2">
         <div class="pila" data-espacio="0">
@@ -168,25 +176,16 @@
         <p>Agregá el primero para poder armar rutas.</p>
       </section>
 
-      <!--/* La búsqueda y la capacidad: el componente listado (lo arma AdminCamionesController, con la
-             pestaña de estado y el camión pedido ocultos). Nada se envía al cambiar un campo. */-->
-      <th:block th:if="${conDatos}"><form
-          th:replace="~{componentes/listado :: listado(${listado})}"></form></th:block>
-
-      <!--/* El estado, en pestañas con su cuenta: enlaces reales con hx-boost (la página no se mueve). */-->
-      <nav th:if="${conDatos}" class="segmentos" data-forma="desliza" aria-label="Camiones por estado"
-           hx-boost="true">
-        <a th:each="t : ${ {
-              {valor: '', texto: 'Todos', n: #lists.size(buscados)},
-              {valor: 'ruta', texto: 'En ruta', n: #lists.size(buscados.?[estado == 'ruta'])},
-              {valor: 'deposito', texto: 'En depósito', n: #lists.size(buscados.?[estado == 'deposito'])},
-              {valor: 'disponible', texto: 'Disponibles', n: #lists.size(buscados.?[estado == 'disponible'])},
-              {valor: 'deshabilitado', texto: 'Deshabilitados', n: #lists.size(buscados.?[estado == 'deshabilitado'])} } }"
-           href="/admin-camiones"
-           th:href="@{|${base}?camion=${elegido}${t.valor != '' ? '&estado=' + t.valor : ''}${filtros}|}"
-           th:aria-current="${t.valor == fEstado} ? 'page' : null"><th:block th:text="${t.texto}">Todos</th:block>
-          <b th:text="${t.n}">5</b></a>
-      </nav>
+      <!--/* La búsqueda, el estado y la capacidad: el componente listado (lo arma
+             AdminCamionesController, con el camión pedido oculto). Las cifras de Estado son de lo
+             que deja la búsqueda y la capacidad: las cuenta esta plantilla y las pone con
+             listado.conEstados (como Organizaciones). Nada se envía al cambiar un campo. */-->
+      <th:block th:if="${conDatos}"
+          th:with="estados=${ { {valor: 'ruta', texto: 'En ruta · ' + #lists.size(buscados.?[estado == 'ruta'])},
+              {valor: 'deposito', texto: 'En depósito · ' + #lists.size(buscados.?[estado == 'deposito'])},
+              {valor: 'disponible', texto: 'Disponibles · ' + #lists.size(buscados.?[estado == 'disponible'])},
+              {valor: 'deshabilitado', texto: 'Deshabilitados · ' + #lists.size(buscados.?[estado == 'deshabilitado'])} } }"><form
+          th:replace="~{componentes/listado :: listado(${listado.conEstados(estados, '' + #lists.size(buscados))})}"></form></th:block>
 
       <p th:if="${conDatos and filtrado and n > 0}" class="texto-chico" data-tono="suave" role="status"
          th:text="|${n == 1 ? 'Coincide 1 camión' : 'Coinciden ' + n + ' camiones'} de ${#lists.size(camiones)}. Elegí uno para ver su ficha.|">Coinciden
@@ -204,10 +203,11 @@
                  mapa de la ficha); con HTMX, hx-get pide la misma dirección sin el ancla, así la página
                  no se mueve. La tarjeta, como en el wireframe: la patente con su chapa y el dibujo según
                  el estado (con los bultos en el depósito, vacío si está disponible, gris con el mecánico
-                 si está deshabilitado) o, en ruta y con posición, el mapa chico con "Ver mapa". Abajo,
-                 qué hace ahora o el motivo de la baja. */-->
-          <a href="#" th:href="@{|${base}?camion=${c.clave}${consulta}|} + (${conMapa} ? '#ficha-mapa' : |#camion-${c.clave}|)"
-             th:hx-get="@{|${base}?camion=${c.clave}${consulta}|}" hx-push-url="true"
+                 si está deshabilitado) o, en ruta y con posición, el mapa chico con "Ver mapa" (que
+                 abre la ficha con la ruta a la vista, ?ruta=1). Abajo, qué hace ahora o el motivo de
+                 la baja. */-->
+          <a href="#" th:href="@{|${base}?camion=${c.clave}${consulta}${conMapa ? '&ruta=1' : ''}|} + (${conMapa} ? '#ficha-mapa' : |#camion-${c.clave}|)"
+             th:hx-get="@{|${base}?camion=${c.clave}${consulta}${conMapa ? '&ruta=1' : ''}|}" hx-push-url="true"
              th:aria-current="${c.clave == elegido} ? 'true' : null" th:data-estado="${c.estado}">
             <span data-parte="cabeza">
               <span><span data-parte="rotulo">Patente:</span> <b data-parte="patente" th:text="${c.patente}">AB 123 CD</b>
@@ -247,13 +247,16 @@
 <!--/* La ficha del elegido, como en el wireframe de la diseñadora (2026-12-13): la patente con su chapa
        y el título grande ("Camión Norte"; sin nombre, "Camión AB 123 CD"); la capacidad total y lo que
        ya está en uso, con el dibujo lleno hasta su porcentaje; "Donaciones asignadas" (las tres
-       primeras y "Ver todas" con el resto); el chofer, las paradas, la salida y la llegada; y "Ver
-       ruta", que baja a los datos del viaje. Lo que la pantalla ya tenía sigue debajo: las etapas,
+       primeras y "Ver todas" debajo; desplegada, todas y "Ver menos" debajo); el chofer, las paradas,
+       la salida y la llegada; y "Ver ruta", que muestra el tablero. Lo que la pantalla ya tenía sigue debajo: las etapas,
        los datos del viaje con el mapa, el detalle de la carga, el rendimiento, el contacto del chofer
        y lo que se puede hacer. Lo que Logística no da (el nombre, la llegada, la hora de salida
        programada, los kilómetros, los bultos, las categorías) no se muestra. */-->
 <section th:fragment="ficha(c, accion)" id="ficha" class="flota-ficha" aria-labelledby="ficha-titulo"
-         th:data-estado="${c.estado}" th:with="v=${c.viaje}">
+         th:data-estado="${c.estado}"
+         th:with="v=${c.viaje},
+                  enlace=${base + '?camion=' + c.clave + consulta},
+                  verTablero=${v == null or conRuta}">
   <div data-parte="identidad">
     <p>Patente: <th:block th:text="${c.patente}">AB 123 CD</th:block></p>
     <span th:replace="~{:: estado(${c.estado})}"></span>
@@ -277,16 +280,17 @@
            aria-labelledby="ficha-asignadas" th:with="total=${#lists.size(v.donaciones)}">
     <h3 id="ficha-asignadas">Donaciones asignadas</h3>
     <ul>
-      <li th:each="d : ${total > 3 ? v.donaciones.subList(0, 3) : v.donaciones}" th:text="${d}">10 kg de
+      <li th:each="d : ${total > 3 and !conTodas ? v.donaciones.subList(0, 3) : v.donaciones}" th:text="${d}">10 kg de
         arroz · Comedor Barrio Ejemplo</li>
     </ul>
-    <details th:if="${total > 3}">
-      <summary th:text="|Ver todas (${total})|">Ver todas (5)</summary>
-      <ul>
-        <li th:each="d : ${v.donaciones.subList(3, total)}" th:text="${d}">20 kg de lentejas · Comedor
-          Barrio Ejemplo</li>
-      </ul>
-    </details>
+    <!--/* Plegada, las tres primeras y "Ver todas (N)" debajo; desplegada (?todas=1), la lista entera y
+           "Ver menos" debajo (pedido de la diseñadora, 2026-12-13: nunca lista, botón, lista). Es un
+           enlace real a la misma ficha (sin JavaScript, el ancla vuelve a este título); con HTMX,
+           hx-get sin el ancla, así la página no se mueve. */-->
+    <a th:if="${total > 3}" data-parte="ver-todas"
+       th:with="destino=${enlace + (conTodas ? '' : '&todas=1') + (conRuta ? '&ruta=1' : '')}"
+       href="#ficha-asignadas" th:href="@{${destino}} + '#ficha-asignadas'" th:hx-get="@{${destino}}"
+       hx-push-url="true" th:text="${conTodas} ? 'Ver menos' : |Ver todas (${total})|">Ver todas (5)</a>
   </section>
 
   <dl th:if="${v != null}" data-parte="programa">
@@ -299,8 +303,14 @@
       15:35</dd></div>
   </dl>
 
-  <a th:if="${v != null}" class="boton" data-tono="secundario" data-parte="ver-ruta" href="#ficha-viaje">Ver
-    ruta</a>
+  <!--/* "Ver ruta" muestra lo de debajo de las etapas (el tablero), que con viaje llega oculto; ya a la
+         vista, dice "Ocultar ruta" (pedido de la diseñadora, 2026-12-13). Un enlace real a la misma
+         ficha con ?ruta=1 o sin él: sin JavaScript, el ancla lleva a los datos del viaje o vuelve al
+         botón; con HTMX, hx-get sin el ancla. Sin viaje no hay botón y el tablero se ve siempre. */-->
+  <a th:if="${v != null}" class="boton" data-tono="secundario" data-parte="ver-ruta" id="ficha-ver-ruta"
+     th:with="destino=${enlace + (conRuta ? '' : '&ruta=1') + (conTodas ? '&todas=1' : '')}"
+     href="#ficha-viaje" th:href="@{${destino}} + (${conRuta} ? '#ficha-ver-ruta' : '#ficha-viaje')"
+     th:hx-get="@{${destino}}" hx-push-url="true" th:text="${conRuta} ? 'Ocultar ruta' : 'Ver ruta'">Ver ruta</a>
 
   <ol th:if="${c.estado == 'disponible' or v != null}" class="flota-etapas" aria-label="Etapas del recorrido"
       th:with="actual=${v != null ? v.etapa : 0}">
@@ -309,7 +319,7 @@
         th:aria-current="${i.index == actual} ? 'step' : null" th:text="${e}">En el depósito</li>
   </ol>
 
-  <div data-parte="tablero">
+  <div th:if="${verTablero}" data-parte="tablero" id="ficha-ruta">
     <!--/* Los datos del viaje: en ruta, lo mismo que dice el mapa (de dónde salió, dónde está y a dónde
            va), y es el punto que mapa.js pone en el mapa. */-->
     <section aria-labelledby="ficha-viaje" th:attr="data-lat=${c.viaje?.lat},

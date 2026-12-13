@@ -1034,7 +1034,7 @@
             </div>
           </th:block>
         </div>
-        <div th:replace="~{componentes/muestra :: muestra('.lista', 'Una lista sin viñetas cuyos elementos, casi siempre tarjetas, se reparten en tantas columnas como entren, cada una de al menos --medida-columna (sin esa medida, una sola columna). A diferencia de .grilla, no estira los pocos elementos para llenar la fila. data-forma=&quot;filas&quot;: la lista de la huerta, una fila por elemento entre filetes finos; la fila entera es el enlace al detalle (o un div si no lleva a ningún lado), con lo principal a la izquierda, el estado a la derecha y, debajo, el texto suave; se pinta al pasar y se hunde al tocarla. Sus estados (vacía, cargando y con error) son .vacio, .cargando con .esqueleto y el aviso de error. Para datos en columnas, .tabla.', ~{::demo-lista})}">
+        <div th:replace="~{componentes/muestra :: muestra('.lista', 'Una lista sin viñetas cuyos elementos, casi siempre tarjetas, se reparten en tantas columnas como entren, cada una de al menos --medida-columna (sin esa medida, una sola columna). A diferencia de .grilla, no estira los pocos elementos para llenar la fila. data-forma=&quot;filas&quot;: la lista de la huerta, una fila por elemento entre filetes finos; la fila entera es el enlace al detalle (o un div si no lleva a ningún lado), con lo principal a la izquierda, el estado a la derecha y, debajo, el texto suave; se pinta al pasar y se hunde al tocarla. Con span.lista-signo primero (Pendientes del admin), el disco del estado a la izquierda y las acciones a la derecha. Sus estados (vacía, cargando y con error) son .vacio, .cargando con .esqueleto y el aviso de error. Para datos en columnas, .tabla.', ~{::demo-lista})}">
           <th:block th:fragment="demo-lista">
             <div class="pila" data-espacio="4">
               <!--/* Cada lista en su caja: .lista anula el margen que pone la pila. */-->
@@ -1047,6 +1047,12 @@
                 <li><a href="#lista-filas"><strong>Arroz largo fino, 10 kg</strong><span class="estado" data-estado="pendiente"><th:block th:replace="~{componentes/sello :: sello('pendiente')}"></th:block>Pendiente</span><span data-tono="suave">Paso 1 de 5. En el depósito desde el 12 de octubre.</span></a></li>
                 <li><a href="#lista-filas"><strong>Lentejas secas, 15 kg</strong><span class="estado" data-estado="en-camino"><th:block th:replace="~{componentes/sello :: sello('en-camino')}"></th:block>En camino</span><span data-tono="suave">Paso 4 de 5. Salió hoy a las 14:30.</span></a></li>
                 <li><div><span><strong>Útiles escolares</strong>, 2 cajas, para Escuela Ejemplo 12</span><span class="estado" data-estado="con-problema"><th:block th:replace="~{componentes/sello :: sello('con-problema')}"></th:block>Con problema</span><span data-tono="suave">No pudo llegar el 11 de octubre. Sale de nuevo el 17. Sin enlace: un div.</span></div></li>
+              </ul></div>
+              <!--/* Con su signo adelante (span.lista-signo; Pendientes del admin, 2026-12-13): el disco del
+                     estado, lo principal y las acciones a la derecha (debajo en el celular). */-->
+              <div><ul class="lista" data-forma="filas" role="list">
+                <li><div><span class="lista-signo" data-tono="problema"><svg th:replace="~{componentes/sello :: signo('problema')}"></svg></span><span><b>Arroz, 25 kg → Comedor Barrio Ejemplo</b><br><small>La piden 2 propuestas y no alcanza para todas.</small></span><span class="racimo" data-espacio="1"><button type="button" class="boton" data-tono="principal" data-tamano="chico">Aprobar</button><button type="button" class="boton" data-tono="secundario" data-tamano="chico">Descartar</button></span></div></li>
+                <li><div><span class="lista-signo"><svg th:replace="~{componentes/sello :: signo('espera')}"></svg></span><span><b>Hogar Ejemplo Norte</b><br><small>Hogar · Quilmes. Mandó todos los datos.</small></span><span class="racimo"><button type="button" class="boton" data-tono="secundario" data-tamano="chico">Aprobar</button></span></div></li>
               </ul></div>
             </div>
           </th:block>
@@ -1598,8 +1604,9 @@
             </ul>
           </th:block>
         </div>
-        <div th:replace="~{componentes/muestra :: muestra('.flota', 'El dashboard de camiones (wireframe de la diseñadora, 2026-12-13): una columna de tarjetas para elegir de a un camión y su ficha (.flota-ficha), dentro del elegido: en el celular, justo debajo; desde la tableta, a la derecha. Cada tarjeta: Patente: y la patente, el estado en su chapa y el dibujo según el estado (componentes/flota :: dibujo(forma, estado, carga): con bultos en el depósito, vacío, gris con el mecánico si está deshabilitado, o lleno hasta su porcentaje) o, en ruta, el mapa chico (flota :: plano, .flota-plano) con Ver mapa. La ficha: identidad, capacidad con el dibujo lleno, Donaciones asignadas con Ver todas, el programa (chofer, paradas, salida y llegada) y Ver ruta; debajo, las etapas (.flota-etapas, data-paso), el tablero de cajas (data-parte: viaje, carga, mapa y rendimiento con .flota-barras), las paradas como puntos y el chofer. Arriba, las cifras (.flota-resumen).', ~{::demo-flota})}">
+        <div th:replace="~{componentes/muestra :: muestra('.flota', 'El dashboard de camiones (wireframe de la diseñadora, 2026-12-13): una columna de tarjetas para elegir de a un camión y su ficha (.flota-ficha), dentro del elegido: en el celular, justo debajo; desde la tableta, a la derecha. Cada tarjeta: Patente: y la patente, el estado en su chapa y el dibujo según el estado (componentes/flota :: dibujo(forma, estado, carga): con bultos en el depósito, vacío, gris con el mecánico si está deshabilitado, o con el panel de la caja lleno hasta su porcentaje) o, en ruta, el mapa chico (flota :: plano, .flota-plano) con Ver mapa. Los dibujos son los camiones de la diseñadora (flota :: siluetas, una vez por página), en tinta y papel. La ficha: identidad, capacidad con el dibujo lleno, Donaciones asignadas (las tres primeras y Ver todas (N) debajo; desplegada, la lista entera y Ver menos debajo, ?todas=1), el programa (chofer, paradas, salida y llegada) y Ver ruta, que muestra el tablero (?ruta=1; acá, desplegado, con Ocultar ruta); debajo, las etapas (.flota-etapas, data-paso), el tablero de cajas (data-parte: viaje y carga mitad y mitad cuando entran, mapa y rendimiento a todo el ancho con .flota-barras), las paradas como puntos y el chofer. Arriba, las cifras (.flota-resumen).', ~{::demo-flota})}">
           <th:block th:fragment="demo-flota">
+            <svg th:replace="~{componentes/flota :: siluetas}"></svg>
             <dl class="flota-resumen">
               <div><dt>Capacidad de la flota</dt> <dd>11.500 kg</dd></div>
               <div><dt>Disponible ahora</dt> <dd>6.500 kg</dd></div>
@@ -1635,11 +1642,9 @@
                       <li>10 kg de arroz · Comedor Barrio Ejemplo</li>
                       <li>10 kg de arroz · Merendero Ejemplo Sur</li>
                       <li>3 camisetas deportivas · Hogar Casa Ejemplo</li>
+                      <li>20 kg de lentejas · Comedor Barrio Ejemplo</li>
                     </ul>
-                    <details>
-                      <summary>Ver todas (4)</summary>
-                      <ul><li>20 kg de lentejas · Comedor Barrio Ejemplo</li></ul>
-                    </details>
+                    <a data-parte="ver-todas" href="/estilos#muestra-flota-asignadas" th:href="@{/estilos} + '#muestra-flota-asignadas'">Ver menos</a>
                   </section>
                   <dl data-parte="programa">
                     <div><dt>Chofer asignado</dt> <dd>Diego Ejemplo</dd></div>
@@ -1647,7 +1652,7 @@
                     <div><dt>Salida programada</dt> <dd>16 de octubre, 10:35</dd></div>
                     <div><dt>Llegada programada</dt> <dd>16 de octubre, 15:35</dd></div>
                   </dl>
-                  <a class="boton" data-tono="secundario" data-parte="ver-ruta" href="#muestra-flota-viaje">Ver ruta</a>
+                  <a class="boton" data-tono="secundario" data-parte="ver-ruta" href="#muestra-flota">Ocultar ruta</a>
                   <ol class="flota-etapas" aria-label="Etapas del recorrido (muestra)">
                     <li data-paso="actual" aria-current="step">En el depósito</li>
                     <li data-paso="falta">Cargando</li>
@@ -1660,6 +1665,10 @@
                       <h3 id="muestra-flota-viaje">Datos del viaje</h3>
                       <dl><div><dt>Paradas</dt> <dd><span data-lista="paradas" aria-hidden="true"><span data-hecha="si"></span><span data-hecha="si"></span><span></span><span></span></span>
                         Quedan 2 de 4</dd></div></dl>
+                    </section>
+                    <section aria-labelledby="muestra-flota-carga">
+                      <h3 id="muestra-flota-carga">Carga</h3>
+                      <dl><div><dt>Peso</dt> <dd>1.170 de 1.500 kg</dd></div></dl>
                     </section>
                     <section data-parte="rendimiento" aria-labelledby="muestra-flota-rendimiento">
                       <h3 id="muestra-flota-rendimiento">Rendimiento <small>(del 16 de septiembre al 15 de octubre)</small></h3>

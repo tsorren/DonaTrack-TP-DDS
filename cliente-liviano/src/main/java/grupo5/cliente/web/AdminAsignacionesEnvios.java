@@ -125,7 +125,13 @@ class AdminAsignacionesEnvios {
       }
     } catch (HttpClientErrorException.Conflict rechazo) {
       if (elegidas.size() == 1) {
-        throw rechazo;
+        // Como Aprobar (auditoría del 2026-12-13): un aviso, no la página de error.
+        return Envios.listo(
+            volver(pestana),
+            "No se pudo descartar: "
+                + razon(rechazo.getResponseBodyAsString())
+                + ". Volvimos a cargar la lista.",
+            atributos);
       }
       return Envios.listo(
           volver(pestana),

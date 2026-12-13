@@ -59,6 +59,42 @@
   translate: 0 2px;
 }
 
+/* Con su signo adelante (`span.lista-signo` primero; Pendientes del admin, prueba 4 B del
+   2026-12-13): el disco del estado, lo principal y, a la derecha, las acciones (un .racimo). Lo que
+   sigue (las ventanas de las acciones, cerradas) no ocupa lugar. En el celular las acciones bajan
+   debajo del texto. */
+.lista[data-forma="filas"] > li > div:has(> .lista-signo:first-child) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding-inline: var(--espacio-2);
+}
+
+.lista[data-forma="filas"] > li > div:has(> .lista-signo:first-child) > :nth-child(3) {
+  grid-column: 2 / -1;
+  justify-self: start;
+}
+
+.lista-signo {
+  display: inline-grid;
+  place-items: center;
+  width: var(--espacio-5);
+  height: var(--espacio-5);
+  border-radius: 50%;
+  background: var(--color-pendiente-fondo);
+  color: var(--color-tinta);
+}
+
+.lista-signo[data-tono="problema"] {
+  background: var(--color-problema-fondo);
+  color: var(--color-problema-sello);
+}
+
+@media (min-width: 53.75em) {
+  .lista[data-forma="filas"] > li > div:has(> .lista-signo:first-child) > :nth-child(3) {
+    grid-column: auto;
+    justify-self: end;
+  }
+}
+
 /* --- La lista vacía ---------------------------------------------------------------------------- */
 /* Como en la guía (`lista-estado--vacia`): el lugar de la lista, con un contorno punteado sobre el
    papel de la página, sin sombra ni dibujo, y la `.trama` si la lleva; dice qué va a aparecer y qué

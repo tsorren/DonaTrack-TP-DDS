@@ -452,6 +452,54 @@
        cuándo se propuso y Aprobar (no en la que ya no alcanza) y Descartar. pestana: a dónde vuelve el
        envío; fallo: el de la pantalla de error de la maqueta (la propuesta que falló solo ofrece
        Descartar). */-->
+<!--/* fila(p, pestana): la propuesta en conflicto en una fila de la lista (.lista en filas con su
+       signo), para la ficha de Pendientes (prueba 4 B, 2026-12-13): el signo del problema, qué y para
+       quién, el choque y, a la derecha, Aprobar (si se puede) y Descartar, que abre la ventana con el
+       motivo opcional. Mandan lo mismo que la tarjeta; pestana dice adónde se vuelve. */-->
+<div th:fragment="fila(p, pestana)" th:id="|propuesta-${p.clave}|">
+  <span class="lista-signo" data-tono="problema"><svg th:replace="~{componentes/sello :: signo('problema')}"></svg></span>
+  <span><b th:id="|propuesta-${p.clave}-titulo|" th:text="|${p.pide} → ${p.entidad}|">Arroz, 30 kg → Comedor Barrio
+    Ejemplo</b><br><small th:text="${p.franja != null} ? ${p.franja} : ${p.alcance}">Compite por Arroz · 25 kg con 1
+    propuesta más: alcanza para una.</small></span>
+  <span class="racimo" data-espacio="1">
+    <form th:if="${p.aprobable()}" action="/admin-asignaciones-aprobada" th:action="@{/admin-asignaciones-aprobada}"
+          method="post" hx-boost="true" th:hx-indicator="|#enviando-aprobar-${p.clave}|" hx-select-oob="#avisos">
+      <input type="hidden" name="propuesta" th:value="${p.clave}" value="arroz">
+      <input type="hidden" name="organizacion" th:value="${p.entidad}" value="Comedor Barrio Ejemplo">
+      <input type="hidden" name="pestana" th:value="${pestana}" value="inicio">
+      <button class="boton" data-tono="principal" data-tamano="chico" type="submit"
+              th:aria-label="|Aprobar: propuesta para ${p.entidad}|">Aprobar</button>
+      <p th:replace="~{envio :: indicador(|enviando-aprobar-${p.clave}|, 'Guardando…')}"></p>
+    </form>
+    <button type="button" class="boton" data-tono="secundario" data-tamano="chico"
+            th:popovertarget="|descartar-${p.clave}|" popovertarget="descartar-arroz"
+            th:aria-label="|Descartar: propuesta para ${p.entidad}|">Descartar</button>
+  </span>
+  <dialog class="dialogo" data-tono="quitar" th:id="|descartar-${p.clave}|" id="descartar-arroz" popover data-bloquea
+          th:aria-labelledby="|descartar-${p.clave}-titulo|">
+    <h3 class="dialogo-titulo" th:id="|descartar-${p.clave}-titulo|"
+        th:text="|¿Descartar la propuesta para ${p.entidad}?|">¿Descartar la propuesta para Comedor Barrio Ejemplo?</h3>
+    <form class="pila" data-espacio="3" action="/admin-asignaciones-descartada"
+          th:action="@{/admin-asignaciones-descartada}" method="post" hx-boost="true"
+          th:hx-indicator="|#enviando-descartar-${p.clave}|" hx-select-oob="#avisos">
+      <input type="hidden" name="propuesta" th:value="${p.clave}" value="arroz">
+      <input type="hidden" name="organizacion" th:value="${p.entidad}" value="Comedor Barrio Ejemplo">
+      <input type="hidden" name="pestana" th:value="${pestana}" value="inicio">
+      <div class="campo">
+        <label th:for="|motivo-${p.clave}|" for="motivo-arroz">Motivo (opcional)</label>
+        <textarea th:id="|motivo-${p.clave}|" id="motivo-arroz" name="motivo" rows="3" maxlength="500"
+                  placeholder="Contanos el motivo"></textarea>
+        <small>Queda guardado con la propuesta. Lo ven solo las cuentas de administración.</small>
+      </div>
+      <div class="racimo">
+        <button class="boton" data-tono="quitar" type="submit">Descartar propuesta</button>
+        <button type="button" class="boton" data-tono="secundario" th:popovertarget="|descartar-${p.clave}|"
+                popovertarget="descartar-arroz" popovertargetaction="hide" autofocus>Cancelar</button>
+      </div>
+      <p th:replace="~{envio :: indicador(|enviando-descartar-${p.clave}|, 'Guardando…')}"></p>
+    </form>
+  </dialog>
+</div>
 <article th:fragment="tarjeta(p, pestana, fallo)" class="tarjeta pila" data-espacio="3"
          th:id="|propuesta-${p.clave}|" th:aria-labelledby="|propuesta-${p.clave}-titulo|"
          th:with="sinAprobar=${!p.aprobable() or (fallo != '' and fallo != 'cambio' and p.clave == 'leche')}">

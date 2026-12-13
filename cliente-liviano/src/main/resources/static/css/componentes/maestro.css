@@ -258,6 +258,12 @@
     align-items: start;
   }
 
+  /* La lista angosta (`data-lista="angosta"`, Pendientes del admin, prueba 4 B): tres renglones
+     cortos, así la ficha, que lleva las acciones, tiene más lugar. */
+  .maestro[data-lista="angosta"] {
+    grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr);
+  }
+
   .maestro > li,
   .maestro > li > a {
     grid-column: 1;

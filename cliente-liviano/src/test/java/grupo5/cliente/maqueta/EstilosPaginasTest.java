@@ -48,12 +48,11 @@ class EstilosPaginasTest {
   }
 
   @Test
-  void elPaginadorProvisorioDelAdminEsAhoraElComponente() throws Exception {
-    // Donantes pagina de a 20 desde el 2026-12-13 y sus 10 de ejemplo entran en una: Donaciones
+  void elPaginadorProvisorioDelAdminNoQuedoYUnaPaginaNoLoMuestra() throws Exception {
+    // Las listas del admin paginan de a 20 desde el 2026-12-13 y las de ejemplo entran en una: el
+    // componente (con sus formas) se mira en /estilos; acá, que no vuelva el provisorio.
     mvc.perform(get("/admin-donaciones"))
-        .andExpect(content().string(containsString("class=\"paginas\"")))
-        .andExpect(content().string(containsString("aria-label=\"Páginas de donaciones\"")))
-        .andExpect(content().string(containsString("aria-label=\"Página siguiente\"")))
+        .andExpect(content().string(not(containsString("aria-label=\"Páginas de donaciones\""))))
         .andExpect(content().string(not(containsString("‹ Anterior"))));
   }
 }

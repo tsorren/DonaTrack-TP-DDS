@@ -71,7 +71,7 @@
                       nSolicitudes=${vacioDeEjemplo ? 0 : d.entidades},
                       nVencen=${vacioDeEjemplo ? 0 : d.vencen}">
       <h2 id="atencion-titulo">Necesitan atención</h2>
-      <ul class="maestro" role="list">
+      <ul class="maestro" data-lista="angosta" role="list">
         <li id="tema-asignaciones">
           <a href="/admin-inicio?tema=asignaciones#tema-asignaciones"
              th:href="@{/admin-inicio(tema='asignaciones')} + '#tema-asignaciones'"
@@ -114,10 +114,12 @@
                 <p>Probá de nuevo en unos minutos, o revisalas en
                   <a href="/admin-asignaciones?pestana=conflictos" th:href="@{/admin-asignaciones(pestana='conflictos')}">Conflictos</a>.</p>
               </div>
-              <div th:if="${pendientes > 0 and conflictos != null and enConflicto > 0}" class="pila" data-espacio="3"
+              <div th:if="${pendientes > 0 and conflictos != null and enConflicto > 0}" class="pila" data-espacio="2"
                    th:with="tramoConflictos=${conflictos.propuestas}">
-                <th:block th:each="p : ${tramoConflictos.filas}"><article
-                    th:replace="~{admin-asignaciones :: tarjeta(${p}, 'inicio', '')}"></article></th:block>
+                <ul class="lista" data-forma="filas" role="list">
+                  <li th:each="p : ${tramoConflictos.filas}"><div
+                      th:replace="~{admin-asignaciones :: fila(${p}, 'inicio')}"></div></li>
+                </ul>
                 <p th:if="${tramoConflictos.paginas > 1}"><a href="/admin-asignaciones?pestana=conflictos"
                    th:href="@{/admin-asignaciones(pestana='conflictos')}" hx-boost="true"
                    th:text="|Ver las ${#numbers.formatInteger(tramoConflictos.total, 1, 'POINT')} en conflicto|">Ver las 9
@@ -177,10 +179,11 @@
               <ul th:unless="${#lists.isEmpty(es)}" class="lista" data-forma="filas" role="list"
                   th:with="volver='inicio'">
                 <li th:each="e : ${es}"><div>
+                  <span class="lista-signo" th:attr="data-tono=${e.falta != null} ? 'problema' : null"><svg
+                      th:replace="~{componentes/sello :: signo(${e.falta != null} ? 'problema' : 'espera')}"></svg></span>
                   <span><b th:text="${e.nombre}">Hogar Ejemplo Norte</b><br><small
                       th:text="${e.falta != null} ? |${e.tipo} · ${e.localidad}. Le falta: ${e.falta}.| : |${e.tipo} · ${e.localidad}. Mandó todos los datos.|">Hogar
                     · Quilmes. Mandó todos los datos.</small></span>
-                  <span th:replace="~{admin-entidades :: estado(${e}, false)}"></span>
                   <th:block th:replace="~{admin-entidades :: acciones(${e})}"></th:block>
                 </div></li>
               </ul>
@@ -213,12 +216,12 @@
               <ul th:unless="${#lists.isEmpty(ds)}" class="lista" data-forma="filas" role="list"
                   th:with="volver='inicio'">
                 <li th:each="x : ${ds}"><div>
-                  <a href="/admin-donaciones-detalle?donacion=leche"
+                  <span class="lista-signo"><svg th:replace="~{componentes/sello :: signo('registrada')}"></svg></span>
+                  <span><a href="/admin-donaciones-detalle?donacion=leche"
                      th:href="@{/admin-donaciones-detalle(donacion=${x.clave})}" th:text="${x.cantidad != null} ? |${x.que} · ${x.cantidad}| : ${x.que}">Leche en
-                    polvo · 10 u</a>
-                  <th:block th:replace="~{admin-donaciones :: vencer(${x})}"></th:block>
-                  <small th:text="${x.vence != null} ? |Vence el ${x.vence}.| : 'Sin fecha de vencimiento.'">Vence el 17
-                    de octubre, en 2 días.</small>
+                    polvo · 10 u</a><br><small th:text="${x.vence != null} ? |Vence el ${x.vence}.| : 'Sin fecha de vencimiento.'">Vence
+                    el 17 de octubre, en 2 días.</small></span>
+                  <span class="racimo"><th:block th:replace="~{admin-donaciones :: vencer(${x})}"></th:block></span>
                 </div></li>
               </ul>
               <p th:if="${porVencer.donaciones.paginas > 1}"><a href="/admin-donaciones?vence=pronto"

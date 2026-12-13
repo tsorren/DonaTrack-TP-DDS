@@ -436,6 +436,24 @@ class AdminAsignacionesEnviosTest {
     verify(operacion, never()).decidirPropuesta("p-3", false, "Ya no hace falta");
   }
 
+  // Auditoría del 2026-12-13: una sola que choca da un aviso, como Aprobar, no la página de error
+  @Test
+  void siElDescarteDeUnaChocaAvisa() throws Exception {
+    when(operacion.decidirPropuesta("p-1", false, null)).thenThrow(conflicto("ERR-EST-999"));
+
+    mvc.perform(
+            post("/admin-asignaciones-descartada")
+                .param("propuesta", "p-1")
+                .param("pestana", "conflictos"))
+        .andExpect(redirectedUrl("/admin-asignaciones?pestana=conflictos"))
+        .andExpect(
+            flash()
+                .attribute(
+                    Envios.AVISO,
+                    "No se pudo descartar: cambió mientras la mirabas. Volvimos a cargar la"
+                        + " lista."));
+  }
+
   @Test
   void sinElegirNingunaNoSeLlamaAlPuerto() throws Exception {
     mvc.perform(post("/admin-asignaciones-aprobada").param("pestana", "inicio"))

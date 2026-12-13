@@ -207,11 +207,11 @@
               </div>
               <dl>
                 <div th:if="${e.mision != null}"><dt>Misión:</dt> <dd th:text="${e.mision}">Damos almuerzo de lunes a viernes.</dd></div>
-                <th:block th:if="${e.estado == 'pendiente'}">
-                  <div th:if="${e.razon != null}"><dt>Razón social:</dt> <dd th:text="${e.razon}">Asociación Civil</dd></div>
-                  <div th:if="${e.cuit != null}"><dt>CUIT:</dt> <dd th:text="${e.cuit}">30-00000011-0</dd></div>
-                  <div th:if="${e.direccion != null}"><dt>Dirección:</dt> <dd th:text="${e.direccion}">Calle Ejemplo 1234</dd></div>
-                </th:block>
+                <!--/* Razón social, CUIT y dirección: de las pendientes y, desde la auditoría del
+                       2026-12-13, también de las registradas (la jurídica ya los trae). */-->
+                <div th:if="${e.razon != null}"><dt>Razón social:</dt> <dd th:text="${e.razon}">Asociación Civil</dd></div>
+                <div th:if="${e.cuit != null}"><dt>CUIT:</dt> <dd th:text="${e.cuit}">30-00000011-0</dd></div>
+                <div th:if="${e.direccion != null}"><dt>Dirección:</dt> <dd th:text="${e.direccion}">Calle Ejemplo 1234</dd></div>
                 <div th:if="${e.estado == 'inactiva' and e.motivo != null}"><dt>Motivo de la baja:</dt> <dd th:text="${e.motivo}">La
                   organización pidió la baja.</dd></div>
               </dl>

@@ -23,7 +23,7 @@
 
 <th:block th:fragment="hoja(conError)"
     th:with="escenario=${param.escenario != null ? param.escenario[0] : ''},
-             organizacion=${!conError and param.tipo != null and param.tipo[0] == 'organizacion'},
+             organizacion=${escritos != null ? escritos['tipo'] == 'organizacion' : (!conError and param.tipo != null and param.tipo[0] == 'organizacion')},
              escrito=${conError or escenario == 'error'}">
   <div class="pila" data-espacio="4" data-pantalla="registrar-donante">
     <div class="pila" data-espacio="1">
@@ -31,6 +31,18 @@
       <h1>Registrar donante</h1>
       <p>Una persona, una empresa, una ONG o una institución. Le llega un correo para que active su
         cuenta.</p>
+    </div>
+
+    <!--/* El rechazo real (un 400 de Donaciones; auditoría del 2026-12-13): lo que no aceptó, con lo
+           escrito de vuelta en los campos. */-->
+    <div th:if="${rechazo != null}" class="aviso" data-tipo="error" role="alert" tabindex="-1" id="rechazo"
+         autofocus>
+      <svg th:replace="~{componentes/sello :: signo('problema')}"></svg>
+      <p class="aviso-titulo">No pudimos registrarlo: revisá los datos.</p>
+      <ul th:unless="${#lists.isEmpty(rechazo)}" role="list">
+        <li th:each="m : ${rechazo}" th:text="${m}">Falta la dirección.</li>
+      </ul>
+      <p class="texto-chico">Lo demás quedó como lo escribiste.</p>
     </div>
 
     <!--/* Error de datos: el resumen arriba, con el foco, un enlace a cada problema y lo demás como
@@ -84,7 +96,7 @@
           <div class="campo">
             <label for="nombre">Nombre *</label>
             <input id="nombre" name="nombre" type="text" required autocomplete="off"
-                   th:value="${escrito} ? 'Ana' : null" placeholder="Por ejemplo: Ana">
+                   th:value="${escritos != null} ? ${escritos['nombre']} : (${escrito} ? 'Ana' : null)" placeholder="Por ejemplo: Ana">
           </div>
           <div class="campo" th:data-estado="${conError} ? 'error'">
             <label for="apellido">Apellido *</label>
@@ -92,7 +104,7 @@
                 th:replace="~{componentes/sello :: signo('problema')}"></svg><span>Falta el apellido. Por
               ejemplo: Ejemplo.</span></p>
             <input id="apellido" name="apellido" type="text" required autocomplete="off"
-                   th:value="${escrito and !conError} ? 'Ejemplo' : null"
+                   th:value="${escritos != null} ? ${escritos['apellido']} : (${escrito and !conError} ? 'Ejemplo' : null)"
                    th:attr="aria-describedby=${conError} ? 'apellido-error' : null,aria-invalid=${conError} ? 'true' : null" placeholder="Por ejemplo: Ejemplo">
           </div>
           <div class="campo">
@@ -107,11 +119,11 @@
             <label for="documento">Número de documento</label>
             <small id="documento-ayuda">Sin puntos. Por ejemplo: 20000001.</small>
             <input id="documento" name="documento" type="text" inputmode="numeric" autocomplete="off"
-                   aria-describedby="documento-ayuda" th:value="${escrito} ? '20000001' : null" placeholder="Sin puntos ni espacios">
+                   aria-describedby="documento-ayuda" th:value="${escritos != null} ? ${escritos['documento']} : (${escrito} ? '20000001' : null)" placeholder="Sin puntos ni espacios">
           </div>
           <div class="campo">
             <label for="nacimiento">Fecha de nacimiento</label>
-            <input id="nacimiento" name="nacimiento" type="date" autocomplete="off">
+            <input th:value="${escritos != null} ? ${escritos['nacimiento']} : null" id="nacimiento" name="nacimiento" type="date" autocomplete="off">
           </div>
           <div class="campo">
             <label for="genero">Género</label>
@@ -130,7 +142,7 @@
         <div class="grilla" data-espacio="3">
           <div class="campo">
             <label for="razon-social">Razón social *</label>
-            <input id="razon-social" name="razonSocial" type="text" required autocomplete="off" placeholder="Por ejemplo: Distribuidora Ejemplo SA">
+            <input th:value="${escritos != null} ? ${escritos['razonSocial']} : null" id="razon-social" name="razonSocial" type="text" required autocomplete="off" placeholder="Por ejemplo: Distribuidora Ejemplo SA">
           </div>
           <div class="campo">
             <label for="tipo-organizacion">Tipo *</label>
@@ -144,11 +156,11 @@
           <div class="campo">
             <label for="cuit">CUIT</label>
             <small id="cuit-ayuda">Con guiones. Por ejemplo: 30-00000001-0.</small>
-            <input id="cuit" name="cuit" type="text" autocomplete="off" aria-describedby="cuit-ayuda" placeholder="Por ejemplo: 30-12345678-9">
+            <input th:value="${escritos != null} ? ${escritos['cuit']} : null" id="cuit" name="cuit" type="text" autocomplete="off" aria-describedby="cuit-ayuda" placeholder="Por ejemplo: 30-12345678-9">
           </div>
           <div class="campo">
             <label for="rubro">Rubro</label>
-            <input id="rubro" name="rubro" type="text" autocomplete="off" placeholder="Por ejemplo: alimentos">
+            <input th:value="${escritos != null} ? ${escritos['rubro']} : null" id="rubro" name="rubro" type="text" autocomplete="off" placeholder="Por ejemplo: alimentos">
           </div>
         </div>
       </th:block>
@@ -163,29 +175,29 @@
               th:replace="~{componentes/sello :: signo('problema')}"></svg><span>El correo no parece
             completo: falta la @. Por ejemplo: ana@ejemplo.org.</span></p>
           <input id="correo" name="correo" type="email" required autocomplete="off"
-                 th:value="${conError} ? 'ana.ejemplo.org' : (${escrito} ? 'ana@ejemplo.org' : null)"
+                 th:value="${escritos != null} ? ${escritos['correo']} : (${conError} ? 'ana.ejemplo.org' : (${escrito} ? 'ana@ejemplo.org' : null))"
                  th:attr="aria-describedby=${conError} ? 'correo-error correo-ayuda' : 'correo-ayuda',aria-invalid=${conError} ? 'true' : null" placeholder="nombre@ejemplo.com">
         </div>
         <div class="campo">
           <label for="telefono">Teléfono</label>
-          <input id="telefono" name="telefono" type="tel" autocomplete="off" placeholder="Por ejemplo: 11 5555 5555">
+          <input th:value="${escritos != null} ? ${escritos['telefono']} : null" id="telefono" name="telefono" type="tel" autocomplete="off" placeholder="Por ejemplo: 11 5555 5555">
         </div>
       </div>
 
       <h2>Dirección (opcional)</h2>
       <div class="grilla" data-espacio="3">
         <div class="campo"><label for="calle">Calle</label>
-          <input id="calle" name="calle" type="text" autocomplete="off" placeholder="Por ejemplo: Av. Rivadavia"></div>
+          <input th:value="${escritos != null} ? ${escritos['calle']} : null" id="calle" name="calle" type="text" autocomplete="off" placeholder="Por ejemplo: Av. Rivadavia"></div>
         <div class="campo"><label for="altura">Altura</label>
-          <input id="altura" name="altura" type="text" inputmode="numeric" autocomplete="off" placeholder="Por ejemplo: 4500"></div>
+          <input th:value="${escritos != null} ? ${escritos['altura']} : null" id="altura" name="altura" type="text" inputmode="numeric" autocomplete="off" placeholder="Por ejemplo: 4500"></div>
         <div class="campo"><label for="localidad">Localidad</label>
-          <input id="localidad" name="localidad" type="text" autocomplete="off" placeholder="Por ejemplo: Caballito"></div>
+          <input th:value="${escritos != null} ? ${escritos['localidad']} : null" id="localidad" name="localidad" type="text" autocomplete="off" placeholder="Por ejemplo: Caballito"></div>
         <div class="campo"><label for="provincia">Provincia</label>
-          <input id="provincia" name="provincia" type="text" autocomplete="off" placeholder="Por ejemplo: Buenos Aires"></div>
+          <input th:value="${escritos != null} ? ${escritos['provincia']} : null" id="provincia" name="provincia" type="text" autocomplete="off" placeholder="Por ejemplo: Buenos Aires"></div>
         <div class="campo"><label for="pais">País</label>
-          <input id="pais" name="pais" type="text" value="Argentina" autocomplete="off" placeholder="Argentina"></div>
+          <input th:value="${escritos != null} ? ${escritos['pais']} : 'Argentina'" id="pais" name="pais" type="text" value="Argentina" autocomplete="off" placeholder="Argentina"></div>
         <div class="campo"><label for="postal">Código postal</label>
-          <input id="postal" name="postal" type="text" autocomplete="off" placeholder="Por ejemplo: C1406"></div>
+          <input th:value="${escritos != null} ? ${escritos['postal']} : null" id="postal" name="postal" type="text" autocomplete="off" placeholder="Por ejemplo: C1406"></div>
       </div>
 
       <!--/* La única acción llena. En el celular, el botón y su indicador quedan pegados abajo,
