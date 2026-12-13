@@ -122,6 +122,7 @@
     </div>
 
     <p th:if="${escenario == 'lento'}" class="cargando" role="status">Cargando los donantes…</p>
+    <div th:if="${escenario == 'lento'}" class="esqueleto" aria-hidden="true"><i></i><i></i><i></i></div>
 
     <div th:if="${escenario == 'error'}" class="aviso" data-tipo="error" role="alert">
       <svg th:replace="~{componentes/sello :: signo('problema')}"></svg>

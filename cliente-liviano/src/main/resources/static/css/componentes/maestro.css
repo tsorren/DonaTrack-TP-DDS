@@ -13,7 +13,9 @@
    renglón, el rótulo en negrita y el valor al lado; con `data-forma="apilado"`, el valor debajo. */
 .maestro {
   display: grid;
-  margin: 0;
+  /* Arriba y abajo, el espacio de la pila que la contiene (la base ya deja las listas sin margen;
+     pulido del 2026-12-13). */
+  margin-inline: 0;
   padding: 0;
   list-style: none;
 }
@@ -54,6 +56,28 @@
 
 .maestro > li > a > span:not(.estado) {
   display: grid;
+}
+
+/* La cuenta del renglón (`b[data-parte="cuenta"]`, Pendientes del admin, 2026-12-13): una pastilla
+   de tinta a la derecha, con la cifra; con `data-tono="problema"`, el sello del problema. */
+.maestro > li > a:has(> [data-parte="cuenta"]) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.maestro [data-parte="cuenta"] {
+  display: grid;
+  place-items: center;
+  min-width: calc(var(--espacio-4) + var(--espacio-1));
+  min-height: calc(var(--espacio-4) + var(--espacio-1));
+  padding-inline: var(--espacio-1);
+  border-radius: var(--radio-pastilla);
+  background: var(--color-tinta);
+  color: var(--color-fondo-pagina);
+  font: 850 var(--tamano-grande) / 1 var(--fuente-titulo);
+}
+
+.maestro [data-parte="cuenta"][data-tono="problema"] {
+  background: var(--color-problema-sello);
 }
 
 .maestro small {

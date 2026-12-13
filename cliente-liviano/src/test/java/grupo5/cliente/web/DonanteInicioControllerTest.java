@@ -270,8 +270,7 @@ class DonanteInicioControllerTest {
   }
 
   @Test
-  void enCaminoOPorSalirMuestraHastaTresConSuPasoYLasQueEsperanDestinoVanAparte()
-      throws Exception {
+  void enCaminoOPorSalirMuestraHastaTresConSuPasoYLasQueEsperanDestinoVanAparte() throws Exception {
     List<DonanteDonacionVista> todas = new ArrayList<>();
     todas.add(LENTEJAS);
     IntStream.rangeClosed(1, 5)
@@ -355,8 +354,7 @@ class DonanteInicioControllerTest {
 
     String html = pagina("/donante-inicio");
     String camino =
-        html.substring(
-            html.indexOf("id=\"bandeja-camino\""), html.indexOf("id=\"bandeja-llego\""));
+        html.substring(html.indexOf("id=\"bandeja-camino\""), html.indexOf("id=\"bandeja-llego\""));
     assertThat(camino)
         .contains("No pudimos cargar esta columna.", "href=\"/donante-inicio\">Volver a intentar")
         .doesNotContain("bandeja-cuenta");

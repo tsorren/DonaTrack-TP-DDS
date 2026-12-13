@@ -38,6 +38,10 @@
     </div>
 
     <p th:if="${escenario == 'lento'}" class="cargando" role="status">Cargando tu inicio…</p>
+    <div th:if="${escenario == 'lento'}" class="pila" data-espacio="3" aria-hidden="true">
+      <div class="esqueleto" data-tamano="alto"></div>
+      <div class="esqueleto"></div>
+    </div>
 
     <th:block th:if="${escenario == 'error'}">
       <section th:replace="~{datos-donante :: error('No pudimos cargar tu inicio.', '/donante-inicio')}"></section>

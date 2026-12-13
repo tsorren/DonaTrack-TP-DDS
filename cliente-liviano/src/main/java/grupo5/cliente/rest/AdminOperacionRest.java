@@ -41,9 +41,9 @@ import org.springframework.web.client.RestClientException;
  * 2026-12-13), y de la ruta en curso, el viaje: paradas, próxima parada, carga y la posición del
  * camión, del mismo seguimiento que ve quien dona. Un camión disponible con una ruta pendiente que
  * ya tiene entregas está "En depósito" (decisión de la diseñadora, 2026-12-13): su carga, sus
- * paradas y lo asignado salen de esa ruta. No da nombre, kilómetros, motivo ni rendimiento:
- * quedan null y la pantalla no los muestra. Las asignaciones y las donaciones salen de Donaciones
- * (con {@link AdminOperacionAsignaciones} y {@link AdminOperacionDonaciones}).
+ * paradas y lo asignado salen de esa ruta. No da nombre, kilómetros, motivo ni rendimiento: quedan
+ * null y la pantalla no los muestra. Las asignaciones y las donaciones salen de Donaciones (con
+ * {@link AdminOperacionAsignaciones} y {@link AdminOperacionDonaciones}).
  */
 // @Primary solo para el análisis estático (S9352): la propiedad ya deja un único adaptador activo.
 @Component

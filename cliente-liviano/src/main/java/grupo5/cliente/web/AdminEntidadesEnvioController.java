@@ -27,13 +27,17 @@ public class AdminEntidadesEnvioController {
   /**
    * Aprobar a una entidad que pidió sumarse ({@code entidad} es su cuenta): la da de alta en
    * Donaciones y habilita su cuenta (SolicitudesDeEntidad). La dirección es de un solo tramo para
-   * que la alcance la regla de acceso del área de administración.
+   * que la alcance la regla de acceso del área de administración. Con {@code volver=inicio} (la
+   * ficha de Solicitudes de Pendientes), vuelve a Pendientes.
    */
   @PostMapping("/admin-entidades-aprobada")
-  String aprobar(@RequestParam String entidad, RedirectAttributes atributos) {
+  String aprobar(
+      @RequestParam String entidad,
+      @RequestParam(required = false) String volver,
+      RedirectAttributes atributos) {
     String nombre = personas.aprobarEntidad(entidad);
     return Envios.listo(
-        ENTIDADES,
+        "inicio".equals(volver) ? "admin-inicio?tema=solicitudes" : ENTIDADES,
         "Aprobaste a " + nombre + ". Ya puede publicar sus necesidades y recibir donaciones.",
         atributos);
   }

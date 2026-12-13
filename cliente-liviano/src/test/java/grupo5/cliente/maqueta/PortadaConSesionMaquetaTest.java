@@ -186,8 +186,9 @@ class PortadaConSesionMaquetaTest {
   }
 
   /**
-   * La bandeja del inicio de la organización (prueba ABC del inicio de la empresa, 7 B): las dos que
-   * esperan su confirmación, cada una una ficha que lleva a confirmarla, en "Para tener en cuenta".
+   * La bandeja del inicio de la organización (prueba ABC del inicio de la empresa, 7 B): las dos
+   * que esperan su confirmación, cada una una ficha que lleva a confirmarla, en "Para tener en
+   * cuenta".
    */
   @Test
   void elInicioDeLaOrganizacionEsUnaBandejaConUnaFichaPorEntrega() throws Exception {

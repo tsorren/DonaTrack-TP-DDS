@@ -121,6 +121,12 @@ class ListadoEnAdminOperacionTest {
         .andExpect(content().string(not(containsString("Camión Norte"))))
         .andExpect(content().string(not(containsString(SACAR))));
 
+    // La pestaña "En depósito" (2026-12-13) también se conserva oculta en la barra
+    mvc.perform(get("/admin-camiones?estado=deposito"))
+        .andExpect(content().string(matchesPattern(oculto("estado", "deposito"))))
+        .andExpect(content().string(containsString("Furgón Oeste")))
+        .andExpect(content().string(not(containsString("Furgón Centro"))));
+
     // En la pantalla de un resultado, la barra filtra sobre esa pantalla
     mvc.perform(get("/admin-camiones-deshabilitado?capacidad=grande"))
         .andExpect(

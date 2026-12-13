@@ -756,6 +756,147 @@ class AdminOperacionRestTest {
     logistica.verify();
   }
 
+  /**
+   * "En depósito" (decisión de la diseñadora, 2026-12-13): el disponible con una ruta pendiente que
+   * ya tiene entregas. Su carga, sus paradas, lo asignado (destino y peso) y el día programado
+   * salen de esa ruta; Logística no da la hora de salida ni la llegada, ni qué lleva cada entrega.
+   */
+  @Test
+  void elDisponibleConUnaRutaPendienteConEntregasEstaEnDeposito() {
+    logistica
+        .expect(requestTo("http://logistica/api/rutas"))
+        .andRespond(
+            withSuccess(
+                """
+                [{"id": "6f1c2c1e-0000-4000-8000-0000000000f3", "fecha": "2026-11-12",
+                  "entregaIds": ["6f1c2c1e-0000-4000-8000-0000000000e5",
+                                 "6f1c2c1e-0000-4000-8000-0000000000e6"],
+                  "choferId": "6f1c2c1e-0000-4000-8000-0000000000d2",
+                  "camionId": "6f1c2c1e-0000-4000-8000-0000000000c2", "estado": "PENDIENTE"}]
+                """,
+                MediaType.APPLICATION_JSON));
+    logistica
+        .expect(requestTo("http://logistica/api/choferes"))
+        .andRespond(
+            withSuccess(
+                """
+                [{"id": "6f1c2c1e-0000-4000-8000-0000000000d2", "nombre": "Ana",
+                  "apellido": "Ejemplo", "telefonoContacto": null}]
+                """,
+                MediaType.APPLICATION_JSON));
+    logistica
+        .expect(requestTo(CAMIONES + "?incluirDeshabilitados=true"))
+        .andRespond(withSuccess(FLOTA, MediaType.APPLICATION_JSON));
+    logistica
+        .expect(requestTo(RUTA_F3_ENTREGAS))
+        .andRespond(
+            withSuccess(
+                """
+                {"id": "6f1c2c1e-0000-4000-8000-0000000000f3", "fecha": "2026-11-12",
+                 "camionId": "6f1c2c1e-0000-4000-8000-0000000000c2", "estado": "PENDIENTE",
+                 "entregas": [
+                   {"id": "6f1c2c1e-0000-4000-8000-0000000000e5", "estadoActual": "PENDIENTE",
+                    "pesoTotalKG": 900.0, "volumenTotalM3": 4.0,
+                    "destino": {"calle": "Av. Ejemplo", "altura": 2300, "localidad": "Quilmes"}},
+                   {"id": "6f1c2c1e-0000-4000-8000-0000000000e6", "estadoActual": "PENDIENTE",
+                    "pesoTotalKG": 270.0, "volumenTotalM3": 1.5, "destino": null}
+                 ]}
+                """,
+                MediaType.APPLICATION_JSON));
+
+    Camion deposito = adaptador.camiones("").camiones().get(1);
+
+    assertEquals("deposito", deposito.estado());
+    assertEquals("En el depósito, con carga asignada", deposito.ahora());
+    assertEquals("Ana Ejemplo", deposito.chofer().nombre());
+    AdminCamionesVista.Viaje viaje = deposito.viaje();
+    assertEquals(0, viaje.etapa());
+    assertEquals(2, viaje.paradas());
+    assertEquals(0, viaje.hechas());
+    assertEquals("Av. Ejemplo 2300, Quilmes", viaje.hacia());
+    assertEquals(78, viaje.carga());
+    assertEquals("1.170 kg", viaje.enUso());
+    assertEquals("1.170 de 1.500 kg", viaje.cargaKg());
+    assertEquals("12 de noviembre", viaje.salida());
+    assertNull(viaje.llegada());
+    assertNull(viaje.salio());
+    assertNull(viaje.lat());
+    assertEquals(List.of("Av. Ejemplo 2300, Quilmes · 900 kg", "270 kg"), viaje.donaciones());
+    logistica.verify();
+  }
+
+  private static final String RUTA_F3_ENTREGAS =
+      "http://logistica/api/rutas/6f1c2c1e-0000-4000-8000-0000000000f3/entregas";
+
+  /** Sin poder leer las entregas, el camión sigue en depósito con sus paradas y el día. */
+  @Test
+  void sinLasEntregasDeLaRutaPendienteQuedanLasParadasYElDia() {
+    logistica
+        .expect(requestTo("http://logistica/api/rutas"))
+        .andRespond(
+            withSuccess(
+                """
+                [{"id": "6f1c2c1e-0000-4000-8000-0000000000f3", "fecha": "2026-11-12",
+                  "entregaIds": ["6f1c2c1e-0000-4000-8000-0000000000e5"],
+                  "camionId": "6f1c2c1e-0000-4000-8000-0000000000c2", "estado": "PENDIENTE"}]
+                """,
+                MediaType.APPLICATION_JSON));
+    logistica
+        .expect(requestTo("http://logistica/api/choferes"))
+        .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
+    logistica
+        .expect(requestTo(CAMIONES + "?incluirDeshabilitados=true"))
+        .andRespond(withSuccess(FLOTA, MediaType.APPLICATION_JSON));
+    logistica.expect(requestTo(RUTA_F3_ENTREGAS)).andRespond(withServerError());
+
+    AdminCamionesVista.Viaje viaje = adaptador.camiones("").camiones().get(1).viaje();
+
+    assertEquals(1, viaje.paradas());
+    assertEquals("12 de noviembre", viaje.salida());
+    assertNull(viaje.carga());
+    assertNull(viaje.enUso());
+    assertTrue(viaje.donaciones().isEmpty());
+    logistica.verify();
+  }
+
+  /** En ruta, lo asignado es lo que falta entregar, y la salida es la real. */
+  @Test
+  void enRutaLoAsignadoEsLoQueFaltaYLaSalidaLaReal() {
+    logistica
+        .expect(requestTo("http://logistica/api/rutas"))
+        .andRespond(
+            withSuccess(
+                """
+                [{"id": "6f1c2c1e-0000-4000-8000-0000000000f1", "fecha": "2026-11-10",
+                  "entregaIds": [], "camionId": "6f1c2c1e-0000-4000-8000-0000000000c1",
+                  "estado": "EN_TRASLADO"}]
+                """,
+                MediaType.APPLICATION_JSON));
+    logistica
+        .expect(requestTo("http://logistica/api/choferes"))
+        .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
+    logistica
+        .expect(requestTo(CAMIONES + "?incluirDeshabilitados=true"))
+        .andRespond(withSuccess(FLOTA, MediaType.APPLICATION_JSON));
+    logistica
+        .expect(requestTo(RUTA_F1_ENTREGAS))
+        .andRespond(withSuccess(RUTA_EN_CURSO, MediaType.APPLICATION_JSON));
+    logistica
+        .expect(
+            requestTo(
+                "http://logistica/api/entregas/seguimiento/donaciones/"
+                    + "6f1c2c1e-0000-4000-8000-0000000000a1"))
+        .andRespond(withServerError());
+
+    AdminCamionesVista.Viaje viaje = adaptador.camiones("").camiones().get(0).viaje();
+
+    assertEquals("Hoy, 14:30", viaje.salida());
+    assertNull(viaje.llegada());
+    assertEquals("1.200 kg", viaje.enUso());
+    assertEquals(List.of("Av. Ejemplo 2300, Quilmes · 1.200 kg"), viaje.donaciones());
+    logistica.verify();
+  }
+
   @Test
   void sinRutasNiChoferesLaFlotaSeMuestraIgual() {
     logistica.expect(requestTo("http://logistica/api/rutas")).andRespond(withServerError());

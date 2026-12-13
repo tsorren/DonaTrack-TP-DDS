@@ -97,6 +97,7 @@
       <p class="aviso-codigo">Código: <code>a1b2c3d4e5f6</code></p>
     </section>
     <p th:if="${escenario == 'lento'}" class="cargando" role="status">Cargando tus necesidades…</p>
+    <div th:if="${escenario == 'lento'}" class="esqueleto" aria-hidden="true"><i></i><i></i><i></i></div>
 
     <!--/* No se pudo cargar (6.C): el banner centrado, con el texto en el color del problema. */-->
     <section th:if="${escenario == 'error'}" class="banner" data-estado="error" data-forma="centrado"

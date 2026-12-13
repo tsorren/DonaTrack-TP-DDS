@@ -437,9 +437,9 @@ class DonanteEntidadesControllerTest {
   }
 
   /**
-   * Prueba 8 de las ABC, opción A: al medio de la ficha, "Lo que más falta" es la primera
-   * necesidad en el bloque necesidad destacado, con su barra; el resto queda en el plegable del
-   * pie, junto a los chips; sin pedidos, ni chips ni plegable.
+   * Prueba 8 de las ABC, opción A: al medio de la ficha, "Lo que más falta" es la primera necesidad
+   * en el bloque necesidad destacado, con su barra; el resto queda en el plegable del pie, junto a
+   * los chips; sin pedidos, ni chips ni plegable.
    */
   @Test
   void laNecesidadPrincipalVaDestacadaYElRestoEnElPie() throws Exception {
@@ -474,8 +474,7 @@ class DonanteEntidadesControllerTest {
             .andExpect(
                 content()
                     .string(
-                        containsString(
-                            "<span class=\"necesidad-rotulo\">Lo que más falta</span>")))
+                        containsString("<span class=\"necesidad-rotulo\">Lo que más falta</span>")))
             .andReturn()
             .getResponse()
             .getContentAsString();

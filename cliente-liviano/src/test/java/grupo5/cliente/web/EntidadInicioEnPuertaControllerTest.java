@@ -113,10 +113,7 @@ class EntidadInicioEnPuertaControllerTest {
   @Autowired private MockMvc mvc;
 
   @ParameterizedTest
-  @ValueSource(
-      strings = {"/entidad-seguimiento?estado=en-tu-puerta",
-        "/entidad-seguimiento"
-      })
+  @ValueSource(strings = {"/entidad-seguimiento?estado=en-tu-puerta", "/entidad-seguimiento"})
   void laQueLlegoEsperaLaConfirmacionConElBotonAlActaDeEsaDonacion(String pantalla)
       throws Exception {
     mvc.perform(get(pantalla).param("entidad", ENTIDAD))
@@ -130,7 +127,8 @@ class EntidadInicioEnPuertaControllerTest {
 
   /**
    * En Inicio, la que llegó es la primera ficha de "Para tener en cuenta" (la bandeja, prueba ABC
-   * del inicio de la empresa, 7 B): dice cuándo llegó, sin inventar el pedido, y lleva a confirmarla.
+   * del inicio de la empresa, 7 B): dice cuándo llegó, sin inventar el pedido, y lleva a
+   * confirmarla.
    */
   @Test
   void enInicioLaQueLlegoLlevaAConfirmarlaYDiceCuandoLlegoSinInventarElPedido() throws Exception {

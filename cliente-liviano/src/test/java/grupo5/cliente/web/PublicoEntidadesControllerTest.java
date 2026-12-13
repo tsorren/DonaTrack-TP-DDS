@@ -311,8 +311,7 @@ class PublicoEntidadesControllerTest {
                         containsString("aria-label=\"Entregas confirmadas de Comedor Ejemplo\"")))
             .andExpect(
                 content()
-                    .string(
-                        containsString("<time datetime=\"2026-11-05\">5 de noviembre</time>")))
+                    .string(containsString("<time datetime=\"2026-11-05\">5 de noviembre</time>")))
             .andExpect(
                 content()
                     .string(

@@ -757,7 +757,9 @@ class SitioControllerTest {
                     matchesPattern("(?s).*id=\"rechazar-[a-z-]+\" popover[^>]*data-bloquea.*")));
     mvc.perform(get("/admin-donaciones-detalle"))
         .andExpect(
-            content().string(matchesPattern("(?s).*id=\"vencida\" popover[^>]*data-bloquea.*")));
+            content()
+                .string(
+                    matchesPattern("(?s).*id=\"vencida-[a-z0-9-]+\" popover[^>]*data-bloquea.*")));
   }
 
   @Test
@@ -1855,10 +1857,11 @@ class SitioControllerTest {
   }
 
   /**
-   * "Pendientes" en la maqueta (ADM1-09, DA-04 y DA-25): la pestaña Propuestas abierta con las 4
-   * propuestas sin problemas de ejemplo y una casilla por fila; con ?escenario=vacio, todas las
-   * cuentas en 0 y el vacío de la pestaña; con ?escenario=error-camiones, solo la fila de camiones
-   * muestra su aviso.
+   * "Pendientes" en la maqueta (ADM1-09, DA-04 y DA-25; prueba 4 B del 2026-12-13): "Necesitan
+   * atención" con las tres cuentas de ejemplo y, sin tema, la ficha de las asignaciones: las 4 en
+   * conflicto de a una y las 4 sin problemas con "Aprobar las 4", que vuelve a Pendientes; las
+   * otras fichas, con ?tema=; con ?escenario=vacio, todas las cuentas en 0 y el vacío; con
+   * ?escenario=error-camiones, solo la fila de camiones muestra su aviso.
    */
   @Test
   void elInicioDelAdminEsPorDecidirConLasPropuestasDeEjemplo() throws Exception {
@@ -1869,20 +1872,46 @@ class SitioControllerTest {
             .getResponse()
             .getContentAsString(StandardCharsets.UTF_8);
     assertTrue(html.contains("<h1>Pendientes</h1>"), html);
+    assertTrue(html.contains("<h2 id=\"atencion-titulo\">Necesitan atención</h2>"), html);
     assertTrue(
-        Pattern.compile("aria-current=\"page\">Propuestas <b>4</b></a>").matcher(html).find(),
-        "Propuestas con la cuenta de la tabla");
-    assertTrue(html.contains(">Conflictos <b>4</b></a>"), "Conflictos");
-    assertTrue(html.contains(">Solicitudes <b>3</b></a>"), "Solicitudes");
-    assertTrue(html.contains(">Por vencer <b>4</b></a>"), "Por vencer");
-    assertEquals(5, html.split("name=\"propuesta\"", -1).length, "una casilla por propuesta");
+        Pattern.compile(
+                "(?s)aria-current=\"true\">\\s*<span><b>Asignaciones con conflictos</b>\\s*<small>y 4 sin"
+                    + " problemas</small></span>\\s*<b data-parte=\"cuenta\" data-tono=\"problema\">4</b>")
+            .matcher(html)
+            .find(),
+        "Asignaciones elegida, con su cuenta");
+    assertTrue(
+        Pattern.compile("(?s)<b>Solicitudes pendientes</b>.*?<b data-parte=\"cuenta\">3</b>")
+            .matcher(html)
+            .find(),
+        "Solicitudes");
+    assertTrue(
+        Pattern.compile("(?s)<b>Donaciones por vencer</b>.*?<b data-parte=\"cuenta\">4</b>")
+            .matcher(html)
+            .find(),
+        "Por vencer");
+    assertEquals(5, html.split("data-parte=\"franja\"", -1).length, "una tarjeta por conflicto");
+    String libres = html.substring(html.indexOf("#enviando-libres"));
+    libres = libres.substring(0, libres.indexOf("</form>"));
+    assertEquals(5, libres.split("name=\"propuesta\"", -1).length, "las 4 sin problemas");
+    assertTrue(html.contains(">Aprobar las 4</button>"), "Aprobar las 4");
     assertTrue(html.contains("name=\"pestana\" value=\"inicio\""), "vuelve a Pendientes");
     assertFalse(html.contains("Entregas para mirar hoy"));
 
+    mvc.perform(get("/admin-inicio?tema=solicitudes"))
+        .andExpect(
+            content().string(containsString("<h3 id=\"ficha-titulo\">Solicitudes pendientes</h3>")))
+        .andExpect(content().string(containsString("name=\"volver\" value=\"inicio\"")))
+        .andExpect(content().string(containsString("aria-label=\"Aprobar: Hogar Ejemplo Norte\"")));
+    mvc.perform(get("/admin-inicio?tema=vencer"))
+        .andExpect(
+            content().string(containsString("<h3 id=\"ficha-titulo\">Donaciones por vencer</h3>")))
+        .andExpect(content().string(containsString("Leche en polvo · 10 unidades")))
+        .andExpect(content().string(containsString("name=\"volver\" value=\"inicio\"")));
+
     mvc.perform(get("/admin-inicio?escenario=vacio"))
         .andExpect(status().isOk())
-        .andExpect(content().string(containsString("aria-current=\"page\">Propuestas <b>0</b>")))
-        .andExpect(content().string(containsString(">Solicitudes <b>0</b></a>")))
+        .andExpect(content().string(containsString("<small>y 0 sin problemas</small>")))
         .andExpect(content().string(containsString("No hay propuestas que esperen tu decisión.")))
         .andExpect(content().string(not(containsString("name=\"propuesta\""))));
     mvc.perform(get("/admin-inicio?escenario=error-camiones"))
@@ -2074,12 +2103,11 @@ class SitioControllerTest {
             content().string(containsString("class=\"aviso\" data-tipo=\"error\" role=\"alert\"")))
         .andExpect(content().string(containsString("escribinos")))
         .andExpect(content().string(not(containsString("class=\"banner\""))));
-    // R11-01: la lista llega de a una página (en la maqueta, de a 5), con su paginador.
+    // R11-01: la lista llega de a una página de 20, como en el sistema (pulido del 2026-12-13): los
+    // 10 donantes de ejemplo entran en una y no hay paginador.
     mvc.perform(get("/admin-donantes"))
-        .andExpect(content().string(containsString("Página 1 de 2")))
-        .andExpect(content().string(containsString("href=\"/admin-donantes?pagina=2\"")));
-    mvc.perform(get("/admin-donantes?pagina=2"))
-        .andExpect(content().string(containsString("Página 2 de 2")));
+        .andExpect(content().string(not(containsString("Página 1 de"))))
+        .andExpect(content().string(not(containsString("href=\"/admin-donantes?pagina=2\""))));
     // R11-02: el avance no carga la lista, se actualiza solo y dice los últimos importados.
     mvc.perform(get("/admin-donantes-importando"))
         .andExpect(content().string(containsString("8.400 de 20.000 filas")))
@@ -2494,7 +2522,7 @@ class SitioControllerTest {
     mvc.perform(get("/admin-donaciones-detalle?donacion=fideos"))
         .andExpect(content().string(containsString("quedó asignada a Comedor Barrio Ejemplo")))
         .andExpect(content().string(containsString("Solo se puede marcar como vencida")))
-        .andExpect(content().string(not(containsString("popovertarget=\"vencida\""))));
+        .andExpect(content().string(not(containsString("popovertarget=\"vencida-"))));
     mvc.perform(get("/admin-donaciones-detalle?escenario=cambio"))
         .andExpect(content().string(containsString("cambió mientras la mirabas")));
     mvc.perform(post("/admin-donaciones-detalle-vencida"))
@@ -3118,9 +3146,7 @@ class SitioControllerTest {
         List.of(
             new String[] {"/publico-nosotros", "Cómo funciona"},
             new String[] {"/publico-para-donantes", "Cómo donar"},
-            new String[] {
-              "/publico-para-entidades", "Cómo funciona"
-            });
+            new String[] {"/publico-para-entidades", "Cómo funciona"});
     for (String[] pagina : paginas) {
       String html =
           mvc.perform(get(pagina[0]))

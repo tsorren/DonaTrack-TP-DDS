@@ -12,6 +12,9 @@
    Catálogo: docs/interfaz/componentes.md. */
 .dialogo {
   width: min(36rem, 100% - 2rem);
+  /* El alto lo dan sus hijos (pulido del 2026-12-13): sin esto, Safari estira la ventana abierta
+     con showModal() a toda la pantalla (inset: 0) y reparte el sobrante entre las filas. */
+  height: fit-content;
   max-height: calc(100% - 2rem);
   overflow: auto;
   margin: auto;
@@ -29,6 +32,7 @@
 
 .dialogo:is(:popover-open, :modal) {
   display: grid;
+  align-content: start;
   justify-items: start;
   gap: 0.5rem;
   opacity: 1;
@@ -98,6 +102,11 @@
 
 .dialogo form {
   margin: 0;
+}
+
+/* Los botones del pie, cada uno con su alto (el del toque), aunque uno vaya dentro de un form. */
+.dialogo :is(.acciones, .racimo, .dialogo-botones) {
+  align-items: center;
 }
 
 /* --- Ventana que bloquea (R11-32) ------------------------------------------------------------- */

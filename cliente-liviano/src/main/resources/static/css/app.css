@@ -335,56 +335,11 @@ html:has([data-fijo="celular"]) {
   }
 }
 
-/* --- La pantalla de carga (R11-40; ficha r11-p2-armazon, sección 4.4) ----------------------------
-   El papel y la marca, centrada, toda la ventana, mientras llegan las letras. Su estado de reposo
-   es oculta: la animación la muestra desde el primer dibujo y la apaga, así que a los 0,5 s ya no
-   está, siempre, aunque falle el JavaScript (no lo usa). Si el navegador no anima, si se pide
-   "reducir movimiento" o al imprimir, no aparece. No recibe toques ni el foco y no tiene texto: los
-   lectores de pantalla leen la página, que ya está debajo. Vuelve en cada página que se carga
-   entera; no en los cambios de HTMX (no se vuelve a dibujar el body) ni al volver con Atrás. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: var(--capa-carga);
-  visibility: hidden;
-  background: url("../img/logo.svg") 50% 50% / 3rem auto no-repeat, var(--color-fondo-pagina);
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  body::before {
-    animation: pantalla-de-carga
-      calc(var(--movimiento-retraso-entrada) + var(--movimiento-duracion-corta))
-      var(--movimiento-curva-salida);
-  }
-}
-
-/* Opaca hasta los 0,3 s (60 % de 0,5 s) y un fundido de 0,2 s. */
-@keyframes pantalla-de-carga {
-  from,
-  60% {
-    visibility: visible;
-    opacity: 1;
-  }
-
-  to {
-    visibility: visible;
-    opacity: 0;
-  }
-}
-
-@media (forced-colors: active) {
-  body::before {
-    background: url("../img/logo.svg") 50% 50% / 3rem auto no-repeat, Canvas;
-  }
-}
+/* --- La pantalla de carga (R11-40) se sacó en el pulido del 2026-12-13: el enunciado pide
+   esqueletos y ningún indicador de carga a la vista (las letras ya tienen respaldo ajustado en
+   tokens.css). --------------------------------------------------------------------------------- */
 
 @media print {
-  body::before {
-    content: none;
-  }
-
   body > header:is(.raices-cabecera, .armazon),
   .filtros-barra,
   .listado,

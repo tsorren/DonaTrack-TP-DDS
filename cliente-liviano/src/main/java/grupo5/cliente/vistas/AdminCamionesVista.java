@@ -18,8 +18,8 @@ public record AdminCamionesVista(
    * Un camión. {@code clave} va en la dirección y en los formularios; {@code estado} es {@code
    * ruta}, {@code deposito} (disponible para Logística, con una ruta pendiente y su carga asignada:
    * decisión de la diseñadora, 2026-12-13), {@code disponible} o {@code deshabilitado}; {@code
-   * tamano}, {@code chico}, {@code mediano} o {@code grande}; {@code forma}, el dibujo ({@code camion} o {@code furgon}). {@code
-   * nuevo}: recién agregado, todavía sin rutas.
+   * tamano}, {@code chico}, {@code mediano} o {@code grande}; {@code forma}, el dibujo ({@code
+   * camion} o {@code furgon}). {@code nuevo}: recién agregado, todavía sin rutas.
    */
   public record Camion(
       String clave,

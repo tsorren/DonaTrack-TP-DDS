@@ -342,6 +342,7 @@
   <p class="vacio" data-forma="filetes" th:if="${estado == 'vacio'}">Todavía no hay entregas confirmadas. Se
     cuentan cuando cada organización confirma lo que recibe.</p>
   <p class="cargando" role="status" th:if="${estado == 'lento'}">Cargando las cifras…</p>
+  <div class="esqueleto" data-tamano="bajo" aria-hidden="true" th:if="${estado == 'lento'}"></div>
   <section th:if="${estado == 'error'}" class="banner" data-estado="error" role="alert"
            aria-labelledby="cifras-error-titulo">
     <h2 id="cifras-error-titulo">No pudimos cargar las cifras.</h2>
@@ -387,6 +388,7 @@
   <p class="vacio" data-forma="filetes" th:if="${estado == 'vacio'}">Todavía no hay entregas confirmadas este
     mes. Cuando una organización confirme una entrega, aparece acá con su foto.</p>
   <p class="cargando" role="status" th:if="${estado == 'lento'}">Cargando las entregas del mes…</p>
+  <div class="esqueleto" aria-hidden="true" th:if="${estado == 'lento'}"><i></i><i></i><i></i></div>
   <div class="vacio" data-forma="filetes" th:if="${estado == 'error'}" role="alert">
     <p>No pudimos cargar las entregas del mes. Probá de nuevo en unos minutos.</p>
     <a href="" class="boton" data-tamano="chico">Volver a cargar</a>

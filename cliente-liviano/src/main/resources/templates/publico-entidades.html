@@ -182,8 +182,10 @@
              abierta=${param.abrir != null and param.abrir[0] == e.clave},
              entregas=${v.entregas[e.clave]}"
     th:attr="data-ya=${yaDonadas != null} ? (${ya} ? 'si' : 'no') : null">
+  <!--/* Sin el número del mapa en Organizaciones (pulido del 2026-12-13): solo lo lleva el panel del
+         mapa. "Ver entregas en el mapa" sigue apareciendo si la organización está en el mapa. */-->
   <article th:replace="~{componentes/organizacion :: organizacion(nombreId=${'entidad-' + e.clave},
-      numero=${e.numero}, nombre=${e.nombre}, icono=${e.cat}, ver=${'Ver las necesidades de ' + e.nombre},
+      numero=null, nombre=${e.nombre}, icono=${e.cat}, ver=${'Ver las necesidades de ' + e.nombre},
       abierta=${abierta}, grupo=null,
       marca=(${ya} ? ~{publico-entidades :: yaLeDonaste} : null), chips=~{publico-entidades :: chips(${e})},
       descripcion=(${conMision} ? ~{publico-entidades :: mision(${e})} : null),

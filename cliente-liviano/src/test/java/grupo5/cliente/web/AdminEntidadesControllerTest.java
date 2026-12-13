@@ -164,6 +164,17 @@ class AdminEntidadesControllerTest {
   }
 
   @Test
+  void aprobarDesdePendientesVuelveASuFicha() throws Exception {
+    when(personas.aprobarEntidad("cuenta-1")).thenReturn("Hogar Ejemplo");
+
+    mvc.perform(
+            post("/admin-entidades-aprobada")
+                .param("entidad", "cuenta-1")
+                .param("volver", "inicio"))
+        .andExpect(redirectedUrl("/admin-inicio?tema=solicitudes"));
+  }
+
+  @Test
   void aprobarDejaElAvisoConElNombre() throws Exception {
     when(personas.aprobarEntidad("cuenta-1")).thenReturn("Hogar Ejemplo");
 

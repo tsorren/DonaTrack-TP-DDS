@@ -334,9 +334,7 @@ class DonanteInicioRestTest {
 
     apis.verify();
     assertEquals(1, tablero.tener().total());
-    assertEquals(
-        EstadoEntrega.CON_PROBLEMA,
-        tablero.tener().filas().getFirst().estado());
+    assertEquals(EstadoEntrega.CON_PROBLEMA, tablero.tener().filas().getFirst().estado());
     assertEquals(
         "El camino estaba cortado. Última noticia: 11 de octubre, 16:10.",
         tablero.tener().filas().getFirst().seguimiento());

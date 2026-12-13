@@ -47,7 +47,9 @@
 .flota {
   display: grid;
   gap: var(--espacio-3);
-  margin: 0;
+  /* Arriba y abajo, el espacio de la pila que la contiene (la base ya deja las listas sin margen;
+     pulido del 2026-12-13). */
+  margin-inline: 0;
   padding: 0;
   list-style: none;
 }

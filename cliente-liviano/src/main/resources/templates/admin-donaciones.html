@@ -75,6 +75,7 @@
         th:replace="~{admin-donaciones :: hecho(${avisoHecho})}"></div></th:block>
 
     <p th:if="${escenario == 'lento'}" class="cargando" role="status">Cargando las donaciones…</p>
+    <div th:if="${escenario == 'lento'}" class="esqueleto" aria-hidden="true"><i></i><i></i><i></i></div>
 
     <div th:if="${escenario == 'error'}" class="aviso" data-tipo="error" role="alert">
       <svg th:replace="~{componentes/sello :: signo('problema')}"></svg>
@@ -252,22 +253,28 @@
         </tbody>
       </table>
 
+<!--/* Marcar como vencida: el botón y su diálogo, de a uno por donación (ids con su clave, para que
+       entren varios en una página, como en la ficha de Por vencer de Pendientes). Si quien lo usa
+       define volver (con th:with, alrededor), el envío vuelve allí ('inicio': Pendientes). */-->
 <th:block th:fragment="vencer(d)">
   <th:block th:if="${d.estado == 'deposito'}">
-      <button type="button" class="boton" data-tamano="chico" data-tono="quitar" popovertarget="vencida"
+      <button type="button" class="boton" data-tamano="chico" data-tono="quitar" popovertarget="vencida-leche"
+              th:popovertarget="|vencida-${d.clave}|"
               th:aria-label="|Marcar como vencida: ${d.que}|">Marcar como vencida</button>
-      <dialog class="dialogo" data-tono="quitar" id="vencida" popover data-bloquea aria-labelledby="vencida-titulo">
-        <h2 class="dialogo-titulo" id="vencida-titulo" th:text="|¿Marcar ${d.que} como vencida?|">¿Marcar Leche
+      <dialog class="dialogo" data-tono="quitar" id="vencida-leche" th:id="|vencida-${d.clave}|" popover data-bloquea
+              aria-labelledby="vencida-leche-titulo" th:aria-labelledby="|vencida-${d.clave}-titulo|">
+        <h2 class="dialogo-titulo" id="vencida-leche-titulo" th:id="|vencida-${d.clave}-titulo|" th:text="|¿Marcar ${d.que} como vencida?|">¿Marcar Leche
           en polvo como vencida?</h2>
         <p>Deja de estar disponible para asignar y no se puede deshacer. El sistema ya marca solas, cada
           madrugada, las que pasaron su fecha; usalo si se venció antes o se dañó.</p>
         <form class="pila" data-espacio="3" action="/admin-donaciones-detalle-vencida"
               th:action="@{/admin-donaciones-detalle-vencida}" method="post" hx-boost="true"
-              hx-indicator="#enviando-admin-donaciones-detalle" hx-select-oob="#avisos">
+              th:hx-indicator="|#enviando-vencida-${d.clave}|" hx-select-oob="#avisos">
           <input type="hidden" name="donacion" th:value="${d.clave}" value="leche">
+          <input th:if="${volver != null}" type="hidden" name="volver" th:value="${volver}">
           <div class="campo">
-            <label for="motivo">Motivo (opcional)</label>
-            <textarea id="motivo" name="motivo" rows="3" placeholder="Contanos el motivo"></textarea>
+            <label for="motivo-vencida-leche" th:for="|motivo-vencida-${d.clave}|">Motivo (opcional)</label>
+            <textarea id="motivo-vencida-leche" th:id="|motivo-vencida-${d.clave}|" name="motivo" rows="3" placeholder="Contanos el motivo"></textarea>
           </div>
           <!--/* Sin conexión (R11-32): lo muestra static/js/interfaz.js, con la ventana abierta. */-->
           <section class="banner" data-estado="error" role="alert" data-corte hidden>
@@ -277,10 +284,10 @@
           </section>
           <div class="racimo">
             <button class="boton" data-tono="quitar" type="submit">Marcar como vencida</button>
-            <button type="button" class="boton" data-tono="secundario" popovertarget="vencida"
-                    popovertargetaction="hide" autofocus>Cancelar</button>
+            <button type="button" class="boton" data-tono="secundario" popovertarget="vencida-leche"
+                    th:popovertarget="|vencida-${d.clave}|" popovertargetaction="hide" autofocus>Cancelar</button>
           </div>
-          <p th:replace="~{envio :: indicador('enviando-admin-donaciones-detalle', 'Guardando…')}"></p>
+          <p th:replace="~{envio :: indicador(|enviando-vencida-${d.clave}|, 'Guardando…')}"></p>
         </form>
       </dialog>
     </th:block>

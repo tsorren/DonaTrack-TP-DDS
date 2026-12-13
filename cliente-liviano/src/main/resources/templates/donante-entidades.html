@@ -161,8 +161,7 @@
     <p th:if="${cubierta != null}" data-tono="suave" th:text="|Lo que pedía de ${cubierta.texto} ya está cubierto.|">Lo
       que pedía de Ropa ya está cubierto.</p>
     <p th:if="${e.pide.isEmpty()}" data-tono="suave">Hoy no pide nada.</p>
-    <ul th:unless="${e.pide.isEmpty()}" class="necesidades" data-forma="destacada" role="list"
-        th:aria-label="|Lo que más le falta a ${e.nombre}|">
+    <ul th:unless="${e.pide.isEmpty()}" class="necesidades" data-forma="destacada" role="list" th:aria-label="|Lo que más le falta a ${e.nombre}|">
       <th:block th:each="p, v : ${primero}" th:if="${v.index < 1}">
         <li th:replace="~{donante-entidades :: pedido(${e}, ${p}, 'Lo que más falta')}"></li>
       </th:block>
@@ -172,8 +171,7 @@
     </ul>
   </div>
   <div th:unless="${e.pide.isEmpty()}" class="racimo" data-alinea="entre" data-espacio="1" data-v="pie">
-    <p class="racimo" data-espacio="0"><span class="solo-lectores">Categorías: </span><span
-        th:each="c : ${suyas}" class="chip"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use
+    <p class="racimo" data-espacio="0"><span class="solo-lectores">Categorías: </span><span th:each="c : ${suyas}" class="chip"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use
         href="#cat-alimentos" th:href="|#${c.icono != null ? c.icono : 'cat-generico'}|"/></svg><th:block
         th:text="${c.texto}">Alimentos</th:block></span><span th:if="${otras}" class="chip"><svg viewBox="0 0 100 100"
         aria-hidden="true" focusable="false"><use href="#cat-generico"/></svg>Otras</span></p>

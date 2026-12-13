@@ -83,6 +83,38 @@ class AdminOperacionMaquetaTest {
                 .string(containsString("<header class=\"racimo\" data-alinea=\"entre arriba\">")));
   }
 
+  /**
+   * El dashboard de camiones de la diseñadora (2026-12-13): la pestaña "En depósito" con su cuenta,
+   * la tarjeta de cada estado con su dibujo (bultos, mecánico, mapa chico) y la ficha con la
+   * capacidad en uso, lo asignado con "Ver todas", el programa y "Ver ruta".
+   */
+  @Test
+  void camionesSiguenElWireframeConElEstadoEnDeposito() throws Exception {
+    mvc.perform(get("/admin-camiones"))
+        .andExpect(content().string(containsString("En depósito")))
+        .andExpect(content().string(containsString("data-parte=\"bultos\"")))
+        .andExpect(content().string(containsString("data-parte=\"mecanico\"")))
+        .andExpect(content().string(containsString("class=\"flota-plano\"")))
+        .andExpect(content().string(containsString("Ver mapa")))
+        // De partida, el que está en ruta: su salida es la real y no la programada
+        .andExpect(content().string(containsString("<dt>Salida</dt>")))
+        .andExpect(content().string(containsString("2.625 kg (75 %)")));
+    mvc.perform(get("/admin-camiones?camion=ae012ij"))
+        .andExpect(content().string(containsString("id=\"ficha-titulo\">Furgón Oeste</h2>")))
+        .andExpect(content().string(containsString("1.170 kg (78 %)")))
+        .andExpect(content().string(containsString("Donaciones asignadas")))
+        .andExpect(content().string(containsString("Ver todas (5)")))
+        .andExpect(content().string(containsString("Salida programada")))
+        .andExpect(content().string(containsString("Llegada programada")))
+        .andExpect(content().string(containsString("href=\"#ficha-viaje\">Ver")))
+        .andExpect(content().string(containsString("5 paradas, todavía sin salir")))
+        // Sigue siendo disponible para Logística: se puede deshabilitar
+        .andExpect(content().string(containsString("Deshabilitar: camión AE 012 IJ")));
+    mvc.perform(get("/admin-camiones?estado=deposito"))
+        .andExpect(content().string(containsString("Furgón Oeste")))
+        .andExpect(content().string(not(containsString("Camión Norte"))));
+  }
+
   @Test
   void asignacionesYSusPantallasDeResultado() throws Exception {
     mvc.perform(get("/admin-asignaciones"))

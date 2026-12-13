@@ -300,7 +300,8 @@
       th:data-estado="${e.estado == 'pendiente'} ? (${e.falta != null and !enCorreccion} ? 'camino' : 'pendiente') : (${e.estado == 'inactiva'} ? 'inactiva' : 'recibida')"
       th:text="${enCorreccion} ? 'Esperando corrección' : (${e.estado == 'pendiente'} ? (${e.falta != null} ? 'Le falta un dato' : 'Pendiente') : (${e.estado == 'inactiva'} ? 'Inactiva' : 'Activa'))">Activa</span>
 
-<!--/* Las tres acciones de una pendiente. Aprobar no pregunta (ficha, 4.3); Pedir corrección y
+<!--/* Las tres acciones de una pendiente. Si quien las usa define volver (con th:with, alrededor),
+       Aprobar vuelve allí ('inicio': la ficha de Solicitudes de Pendientes). Aprobar no pregunta (ficha, 4.3); Pedir corrección y
        Rechazar abren un diálogo con su campo obligatorio, que bloquea el fondo (data-bloquea,
        R11-32: con JavaScript, showModal() desde static/js/interfaz.js; sin él, el popover). */-->
 <th:block th:fragment="acciones(e)">
@@ -308,6 +309,7 @@
     <form action="/admin-entidades-aprobada" th:action="@{/admin-entidades-aprobada}" method="post"
           hx-boost="true" th:hx-indicator="|#enviando-aprobar-${e.clave}|" hx-select-oob="#avisos">
       <input type="hidden" name="entidad" th:value="${e.clave}" value="hogar">
+      <input th:if="${volver != null}" type="hidden" name="volver" th:value="${volver}">
       <button class="boton" data-tono="secundario" type="submit" th:aria-label="|Aprobar: ${e.nombre}|">Aprobar</button>
       <p th:replace="~{envio :: indicador(|enviando-aprobar-${e.clave}|, 'Aprobando…')}"></p>
     </form>

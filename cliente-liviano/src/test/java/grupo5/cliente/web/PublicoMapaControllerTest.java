@@ -248,8 +248,7 @@ class PublicoMapaControllerTest {
             .andExpect(
                 content()
                     .string(
-                        containsString(
-                            "popovertarget=\"nombre-comedor-foto-1\">Ver foto<span")))
+                        containsString("popovertarget=\"nombre-comedor-foto-1\">Ver foto<span")))
             .andExpect(content().string(containsString("id=\"nombre-comedor-foto-1\" popover")))
             .andReturn()
             .getResponse()
@@ -373,10 +372,10 @@ class PublicoMapaControllerTest {
 
     mvc.perform(get("/publico-mapa"))
         .andExpect(status().isOk())
-        .andExpect(content().string(containsString("Ropa de abrigo, 5 unidades · Ropa")));
+        .andExpect(content().string(containsString("<b>Ropa de abrigo, 5 unidades</b>")));
     mvc.perform(get("/publico-mapa").param("categoria", "otra"))
         .andExpect(status().isOk())
-        .andExpect(content().string(containsString("Ropa de abrigo, 5 unidades · Ropa")));
+        .andExpect(content().string(containsString("<b>Ropa de abrigo, 5 unidades</b>")));
     mvc.perform(get("/publico-mapa").param("categoria", "alimentos"))
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("Todavía no hay entregas de alimentos")));

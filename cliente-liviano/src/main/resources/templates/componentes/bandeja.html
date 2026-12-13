@@ -26,14 +26,11 @@
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
 <body>
 <header th:fragment="cabeza(id, titulo, total, lectura)" class="bandeja-cabeza">
-  <h2 th:id="${id}" id="bandeja-tener"><th:block th:text="${titulo}">Para tener en cuenta</th:block><span
-      th:if="${lectura != null and total != null}" class="solo-lectores" th:text="|, ${lectura}|">, 1
-    donación</span></h2>
+  <h2 th:id="${id}" id="bandeja-tener"><th:block th:text="${titulo}">Para tener en cuenta</th:block><span th:if="${lectura != null and total != null}" class="solo-lectores" th:text="|, ${lectura}|">, 1 donación</span></h2>
   <b th:if="${total != null}" class="bandeja-cuenta" aria-hidden="true" th:text="${total}">1</b>
 </header>
 
-<a th:fragment="ficha(ruta, titulo, estado, estadoTexto, detalle)" class="bandeja-ficha"
-   th:href="${ruta}" href="/donante-donaciones-detalle?donacion=utiles">
+<a th:fragment="ficha(ruta, titulo, estado, estadoTexto, detalle)" class="bandeja-ficha" th:href="${ruta}" href="/donante-donaciones-detalle?donacion=utiles">
   <strong th:text="${titulo}">Útiles escolares, 2 cajas</strong>
   <span class="estado" th:data-estado="${estado}" data-estado="problema"><th:block
       th:replace="~{componentes/sello :: sello(${estado})}"></th:block><th:block
