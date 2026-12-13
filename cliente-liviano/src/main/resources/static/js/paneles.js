@@ -350,6 +350,8 @@ const observadorDeBarras = new ResizeObserver((entradas) => {
   });
 });
 function observarBarras() {
+  // Suelta las barras que HTMX reemplazó y observa las de ahora.
+  observadorDeBarras.disconnect();
   document.querySelectorAll("form.listado").forEach((barra) => observadorDeBarras.observe(barra));
 }
 document.addEventListener("DOMContentLoaded", observarBarras);

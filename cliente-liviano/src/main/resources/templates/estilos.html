@@ -1379,6 +1379,15 @@
                 Los sábados abrimos para la merienda y para el apoyo escolar.</p>
               <details class="recorte-mas"><summary><span>Leer más.</span><span>Leer menos.</span></summary></details>
             </div>
+          
+            <!--/* Con data-renglones="2", el mismo recorte a dos renglones (Organizaciones públicas). */-->
+            <div class="recorte" data-renglones="2">
+              <p class="recorte-texto"><b>Misión:</b> Damos el almuerzo de lunes a viernes a unas 120 personas del barrio,
+                la mayoría chicos que van a la escuela de la vuelta y sus familias. Cocinamos entre vecinas y vecinos que
+                se turnan cada semana, con lo que llega de las donaciones y de una huerta chica que armamos en el patio.
+                Los sábados abrimos para la merienda y para el apoyo escolar.</p>
+              <details class="recorte-mas"><summary><span>Leer más.</span><span>Leer menos.</span></summary></details>
+            </div>
           </th:block>
         </div>
         <div th:replace="~{componentes/muestra :: muestra('.buzon', 'La bandeja de notificaciones de los tres roles (componentes/buzon :: buzon, con la barra de &quot;Todas | Sin leer&quot;, la búsqueda y las pastillas). Una lámina con la cabecera (.buzon-cabeza: &quot;Seleccionar todas&quot;, que muestra Alpine, y &quot;Marcar todas como leídas&quot;), los títulos de las columnas (.buzon-columnas, en la computadora), los grupos por fecha (.buzon-grupo) y una fila por novedad (.buzon-fila, data-leida), la de la campana de la guía: el punto (lleno sin leer, hueco leída, con el borde de tinta), sin fondo propio por el estado y con el salvia al pasar o enfocar; la casilla (.buzon-casilla: el control nativo, transparente, de 48 × 48 px, encima de la casilla dibujada; lo mismo en &quot;Seleccionar todas&quot;), el ícono (.buzon-icono), el mensaje (.buzon-mensaje), a qué está asociada y hace cuánto (.buzon-meta, un .chip y un time) y el tilde de marcar como leída (.buzon-accion), que aparece al pasar o enfocar donde hay puntero. En el celular, cada fila se apila.', ~{::demo-buzon})}">
