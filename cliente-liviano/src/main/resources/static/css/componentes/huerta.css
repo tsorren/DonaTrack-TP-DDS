@@ -51,8 +51,8 @@
   text-transform: uppercase;
 }
 
+/* La bajada ocupa todo el ancho de su cabeza (pulido del 2026-12-12: sin el hueco a la derecha). */
 .huerta-bajada {
-  max-width: 48rem;
   color: var(--color-texto-suave);
   font-size: clamp(1.05rem, 0.98rem + 0.35vw, 1.25rem);
 }
@@ -342,10 +342,13 @@
   z-index: 2;
 }
 
-/* Las láminas con el encuadre de los recorridos (x de 4 a 254 y y de 2 a 152 en el dibujo de
-   docs/interfaz/identidad/fuentes/DonaTrack_Abeja1.svg): cada lámina mide 62,77 × 78,47 y va donde la dibujó el diseño. Se
-   apilan como en el dibujo: la derecha abajo, la izquierda en el medio y la del centro arriba. Las
-   abejas van en la capa 0 (detrás de todas) o 4 (delante de todas); las mueve static/js/abejas.js. */
+/* Las láminas con el encuadre de los recorridos (x de 4 a 254 y y de 2 a 152; el mapa de recorridos
+   de la diseñadora, path-map.svg del 2026-12-12, dibuja las mismas tres láminas): cada lámina mide
+   62,77 × 78,47 y va donde la dibujó el diseño. Capas por lámina: las de los costados en la 1 (no se
+   tocan) y la del medio en la 3, encima. Cada tramo de abeja tiene la suya (data-capa): "debajo" (0),
+   detrás de las tres; "entre" (2), delante de las de los costados y detrás de la del medio; "encima"
+   (4), delante de todas. Las mueve y les cambia la capa static/js/abejas.js, siempre fuera de las
+   láminas, así la tarjeta tapa a la abeja en vez de hacerla desaparecer. */
 .huerta-laminas {
   position: relative;
   isolation: isolate;
@@ -377,7 +380,7 @@
 .huerta-laminas > :nth-child(1) {
   top: 26.52%;
   left: 13.996%;
-  z-index: 2;
+  z-index: 1;
   rotate: -3.22deg;
 }
 
@@ -394,8 +397,9 @@
   rotate: 2.45deg;
 }
 
-/* Quietas (sin JavaScript, con la pausa o con "reducir movimiento"): adelante, en un tramo lleno
-   de su recorrido. Volando, el script les da la posición, el giro y la capa en cada cuadro. */
+/* Quietas (sin JavaScript, con la pausa o con "reducir movimiento"): adelante, sobre su recorrido y
+   fuera de las láminas, en el punto donde arrancan a volar. Volando, el script les da la posición, el
+   giro y la capa en cada cuadro. */
 .huerta-abeja {
   position: absolute;
   z-index: 4;
@@ -405,9 +409,9 @@
   pointer-events: none;
 }
 
-/* La abeja en partes (img/ilustraciones/abeja-partes.svg): las alas fijas y el cuerpo en sus dos
-   poses. abejas.js inclina el cuerpo según hacia dónde se curva el recorrido y funde una pose en la
-   otra; sin JavaScript queda la pose de arriba. */
+/* La abeja en partes (img/ilustraciones/abeja-partes.svg): las alas fijas y un solo cuerpo, el de la
+   pose de arriba. abejas.js lo inclina hacia la pose de abajo según hacia dónde se curva el
+   recorrido, sin fundir dos cuerpos (que se veían dobles); sin JavaScript queda la pose de arriba. */
 .huerta-abeja svg {
   display: block;
   width: 100%;
@@ -416,32 +420,37 @@
 }
 
 .huerta-abeja [data-cuerpo="abajo"] {
-  opacity: 0;
+  display: none;
 }
 
 /* La abeja vista desde arriba, con las alas abiertas: abejas.js la muestra en los tramos casi
-   verticales del vuelo del hero (DonaTrack_Flight logic.svg); quieta, va la de perfil. */
+   verticales del vuelo del hero (DonaTrack_Flight logic.svg), en lugar de la de perfil y sin fundido;
+   quieta, va la de perfil. */
 .huerta-abeja [data-pose="giro"] {
   opacity: 0;
 }
 
 .huerta-abeja:nth-of-type(1) {
-  top: 30%;
-  left: 3%;
+  top: 31.44%;
+  left: 5.87%;
 }
 
 .huerta-abeja:nth-of-type(2) {
-  top: 2%;
-  left: 74%;
+  top: 10.52%;
+  left: 70.48%;
 }
 
 .huerta-abeja:nth-of-type(3) {
-  top: 84%;
-  left: 62%;
+  top: 75.35%;
+  left: 42.58%;
 }
 
-.huerta-abeja[data-capa="detras"] {
+.huerta-abeja[data-capa="debajo"] {
   z-index: 0;
+}
+
+.huerta-abeja[data-capa="entre"] {
+  z-index: 2;
 }
 
 /* Las abejas de "Cómo funciona": van de maceta en maceta (abejas.js las ubica en píxeles dentro de
@@ -1585,29 +1594,12 @@
   stroke-width: 6;
 }
 
-/* --- Los frutos (guía, D4; C1-21): un fruto, una entrega confirmada ------------------------------- */
+/* --- La cuenta de entregas confirmadas (sin los frutos desde el pulido del 2026-12-12) ------------ */
 .huerta-frutos-cuenta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--espacio-1) var(--espacio-2);
-}
-
-.huerta-frutos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espacio-0);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.huerta-frutos > li {
-  width: calc(var(--espacio-3) + var(--espacio-0) / 2);
-  height: calc(var(--espacio-3) + var(--espacio-0) / 2);
-  border: 2px solid var(--color-fruto-hondo);
-  border-radius: var(--radio-pastilla);
-  background: var(--color-fruto);
 }
 
 /* La raíz tendida: desde 56 em, los cinco pasos en un renglón, cada uno con su texto. */
@@ -1803,9 +1795,5 @@
 
   .huerta-raiz-pasos > li:has(> .huerta-raiz-trazo) + li > .huerta-raiz-nudo {
     animation: var(--movimiento-animacion-asoma);
-  }
-
-  .huerta-frutos[data-recien] > li:last-child {
-    animation: var(--movimiento-animacion-brote);
   }
 }

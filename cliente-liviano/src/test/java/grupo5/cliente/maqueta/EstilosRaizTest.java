@@ -5,9 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,8 +16,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 /**
  * La raíz de los 5 pasos y los frutos de la guía (C1-20 y C1-21): /estilos muestra la raíz con sus
- * cuatro formas, sus cuatro pasos (también «no pudo llegar») y el trazo, y los frutos con un fruto
- * por entrega confirmada y su cuenta.
+ * cuatro formas, sus cuatro pasos (también "no pudo llegar") y el trazo, y la cuenta de entregas
+ * confirmadas (sin los frutos desde el pulido del 2026-12-12).
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -97,23 +95,17 @@ class EstilosRaizTest {
     assertThat(cuantas(html, "class=\"huerta-raiz-trazo\"")).isEqualTo(1);
   }
 
+  /** Pulido del 2026-12-12: la cuenta queda en una frase y los frutos salieron. */
   @Test
-  void losFrutosSonUnoPorEntregaConfirmadaConSuCuenta() throws Exception {
+  void laCuentaDeEntregasVaSinFrutos() throws Exception {
     String html = estilos();
-    Matcher listas = LISTA_DE_FRUTOS.matcher(html);
-    List<Integer> cuentas = new ArrayList<>();
-    while (listas.find()) {
-      cuentas.add(cuantas(listas.group(1), "<li"));
-    }
-    assertThat(cuentas).contains(1, 9);
+    assertThat(LISTA_DE_FRUTOS.matcher(html).find()).isFalse();
     assertThat(html)
         .contains(
             "<strong>1 entrega confirmada</strong>",
             "<strong>9 entregas confirmadas</strong>",
             "<strong>Todavía no hay entregas confirmadas</strong>",
-            "class=\"huerta-frutos-cuenta\"")
-        .containsPattern(
-            "<ul class=\"huerta-frutos\" role=\"list\" aria-hidden=\"true\"\\s+data-recien=\"si\">");
+            "class=\"huerta-frutos-cuenta\"");
   }
 
   @Test

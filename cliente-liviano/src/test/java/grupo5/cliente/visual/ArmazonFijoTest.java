@@ -220,8 +220,8 @@ class ArmazonFijoTest {
         844,
         false,
         pagina -> {
-          // La barra del listado con pliegue no queda fija ni plegada ni abierta con «Filtros y
-          // orden»: se desplaza con la página (decisión del 2026-12-11, que acota R11-33)
+          // La barra del listado con pliegue no queda fija ni plegada ni abierta con "Filtros y
+          // orden": se desplaza con la página (decisión del 2026-12-11, que acota R11-33)
           pagina.navigate(url("/admin-donantes"));
           assertThat(posicion(pagina, BARRA)).isNotEqualTo("sticky");
           pagina.locator(".listado-alternar").click();

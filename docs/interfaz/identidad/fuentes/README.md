@@ -13,6 +13,7 @@ espacios del nombre cambiados por guiones (`Asset 1.svg` → `Asset-1.svg`,
 | Archivos | Qué son |
 |---|---|
 | `DonaTrack_Abeja1.svg` a `DonaTrack_Abeja3.svg` | Recorridos de las abejas de la portada |
+| `path-map.svg`, `path1.svg` a `path3.svg` | Recorridos nuevos de las abejas del hero (pulido del 2026-12-12): el mapa con las tres láminas y un archivo por abeja con el rótulo de capa de cada tramo; los usa `static/js/abejas.js` |
 | `DonaTrack_Bee.*`, `DonaTrack-Bee.*` | La abeja: arriba, abajo y dormida, en claro y oscuro |
 | `DonaTrack_Paso1-*` a `DonaTrack_Paso4-*` | Los cuatro pasos de "Cómo funciona" |
 | `DonaTrack_Orange-*`, `_Cotton-*`, `_Pine-*`, `_Mint-*`, `_ElephantEars-*`, `_Apple.*`, `_Plum.*` | Las plantas (crecidas y en flor) |

@@ -19,9 +19,33 @@
 //   lleva [data-suelta-adentro]) o apretar Esc lo toca, así vale lo mismo que el enlace y HTMX lo
 //   maneja igual. Si había un menú o una ventana abiertos, el toque o la tecla se ocupan solo de
 //   ellos. Sin JavaScript queda el enlace.
+// - La barra de las listas (componentes/listado): un menú de pastilla o el panel "Más filtros" que
+//   se cierra sin aplicar (con Esc, tocando afuera o abriendo otro) vuelve a lo que estaba aplicado,
+//   así lo que se tocó y no se aplicó no viaja con el próximo envío. Sin JavaScript queda como se
+//   dejó.
+// - Las tablas plegables (.tabla[data-movil="plegable"], pulido del 2026-12-12): en el celular cada
+//   fila muestra solo su título y su estado, y un botón (.tabla-plegar) despliega el resto. El botón y
+//   el pliegue los pone este script: sin JavaScript la fila se ve entera, como la tabla apilada de
+//   siempre. Desde 56 em el botón no se ve y la tabla es una tabla (componentes/tabla.css).
 if (!history.state) {
   history.replaceState({ htmx: true }, "", location.href);
 }
+
+document.addEventListener(
+  "toggle",
+  (evento) => {
+    const caja = evento.target;
+    if (evento.newState !== "closed" || !caja.matches?.(".listado-menu, .listado-panel")) return;
+    caja.querySelectorAll("input").forEach((campo) => {
+      if (campo.type === "radio" || campo.type === "checkbox") {
+        campo.checked = campo.defaultChecked;
+      } else {
+        campo.value = campo.defaultValue;
+      }
+    });
+  },
+  true,
+);
 
 let conPuntero = false;
 let solicitudesEnCurso = 0;
@@ -184,4 +208,33 @@ document.addEventListener("htmx:beforeSwap", (evento) => {
   if (campanita && !campanita.open) {
     evento.detail.shouldSwap = false;
   }
+});
+
+// Tablas plegables: cada fila empieza plegada, con su botón al final del título.
+function plegarTablas() {
+  document.querySelectorAll('.tabla[data-movil="plegable"] tbody tr:not([data-plegada])').forEach((fila) => {
+    const titulo = fila.querySelector(':scope > th[scope="row"]');
+    if (!titulo) {
+      return;
+    }
+    fila.dataset.plegada = "si";
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "tabla-plegar";
+    boton.setAttribute("aria-expanded", "false");
+    boton.setAttribute("aria-label", `Ver los datos de ${titulo.textContent.replace(/\s+/g, " ").trim()}`);
+    titulo.append(boton);
+  });
+}
+document.addEventListener("DOMContentLoaded", plegarTablas);
+document.addEventListener("htmx:afterSettle", plegarTablas);
+document.addEventListener("click", (evento) => {
+  const boton = evento.target.closest?.(".tabla-plegar");
+  if (!boton) {
+    return;
+  }
+  const fila = boton.closest("tr");
+  const abierta = fila.dataset.plegada === "si";
+  fila.dataset.plegada = abierta ? "no" : "si";
+  boton.setAttribute("aria-expanded", String(abierta));
 });

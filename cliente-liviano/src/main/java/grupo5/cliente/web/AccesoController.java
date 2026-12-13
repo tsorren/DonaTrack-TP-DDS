@@ -181,7 +181,7 @@ public class AccesoController {
   }
 
   /**
-   * El enlace «Seguí el recorrido» de los avisos, que Logística arma con el id de la ruta: lleva al
+   * El enlace "Seguí el recorrido" de los avisos, que Logística arma con el id de la ruta: lleva al
    * seguimiento del área de quien entra (Administración no tiene uno: va a su inicio). Sin sesión,
    * la cadena de seguridad pide ingresar y vuelve acá.
    */

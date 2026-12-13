@@ -126,7 +126,7 @@
   --p-problema-fondo: #f6d0c4;
   --p-problema-texto: #962f16;
   --p-problema-sello: #d12a17;
-  /* El velo detrás de un diálogo: la tinta al 40 % (guía «Huerta y galpón», C0-02). */
+  /* El velo detrás de un diálogo: la tinta al 40 % (guía "Huerta y galpón", C0-02). */
   --p-velo: #2a2a2266;
   /* El movimiento (D32, B0-01): tiempos, esperas, curvas y distancias base. Las hojas usan solo los
      tokens de uso de abajo. Los valores salen de las 28 duraciones literales de la línea de base
@@ -160,7 +160,7 @@
   --p-texto-2: 1.0625rem;
   --p-texto-3: 1.125rem;
   /* El título y la bajada de la portada (B3-01): crecen con el ancho de la pantalla. El título, con
-     el valor de la guía «Huerta y galpón» (C0-02; la guía mide en cqi, el sitio en vw). */
+     el valor de la guía "Huerta y galpón" (C0-02; la guía mide en cqi, el sitio en vw). */
   --p-texto-portada: clamp(2.125rem, 1.3rem + 3.2vw, 3.25rem);
   --p-texto-bajada: clamp(1.0625rem, 1.4vw, 1.2rem);
 }
@@ -194,7 +194,7 @@
   --color-problema-fondo: var(--p-problema-fondo);
   --color-problema-texto: var(--p-problema-texto);
   --color-problema-sello: var(--p-problema-sello);
-  /* «Espera tu confirmación» no es un estado: es un pedido a quien mira (guía, C0-02). */
+  /* "Espera tu confirmación" no es un estado: es un pedido a quien mira (guía, C0-02). */
   --color-espera-fondo: var(--p-suelo);
   --color-espera-texto: var(--p-papel);
   /* Los que piden los pares de contraste AA, del sitio. */

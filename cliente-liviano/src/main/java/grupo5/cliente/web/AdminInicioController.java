@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.client.RestClientException;
 
 /**
- * El inicio del admin, «Por decidir» (A03, DA-04 y DA-25): las cuentas y las cifras del puerto de
+ * El inicio del admin, "Por decidir" (A03, DA-04 y DA-25): las cuentas y las cifras del puerto de
  * personas ({@code adminInicio}) y la primera página de las propuestas sin problemas del puerto de
  * la operación ({@code asignaciones}, la misma vista que la mesa de {@code /admin-asignaciones}).
  * Si Donaciones no da las propuestas, {@code asignaciones} no llega: solo la pestaña muestra su

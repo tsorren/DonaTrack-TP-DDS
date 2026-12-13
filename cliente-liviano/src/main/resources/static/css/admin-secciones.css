@@ -155,7 +155,7 @@
   min-height: var(--medida-toque-minimo);
 }
 
-/* Desde la tableta, «Guardar los cambios» mide lo que su texto, como en Registrar donación. */
+/* Desde la tableta, "Guardar los cambios" mide lo que su texto, como en Registrar donación. */
 @media (min-width: 37.5em) {
   [data-pantalla="perfil-admin"] form > [data-fijo] > .boton {
     align-self: start;
@@ -183,7 +183,7 @@
   min-height: var(--medida-toque-minimo);
 }
 
-/* Desde la tableta, «Registrar organización» mide lo que su texto, como en Registrar donación. */
+/* Desde la tableta, "Registrar organización" mide lo que su texto, como en Registrar donación. */
 @media (min-width: 37.5em) {
   [data-pantalla="registrar-organizacion"] form > [data-fijo] > .boton {
     align-self: start;
@@ -266,7 +266,7 @@
   min-height: var(--medida-toque-minimo);
 }
 
-/* Desde la tableta, «Registrar donante» mide lo que su texto, como en Registrar donación. */
+/* Desde la tableta, "Registrar donante" mide lo que su texto, como en Registrar donación. */
 @media (min-width: 37.5em) {
   [data-pantalla="registrar-donante"] form > [data-fijo] > .boton {
     align-self: start;

@@ -55,9 +55,9 @@ class AdminActividadRest implements AdminActividadPuerto {
   static final int MAXIMO_DE_CUENTAS = 20;
 
   static final String NINGUNA_CUENTA =
-      "Ninguna cuenta de administración coincide con «%s». Te mostramos la actividad de todos.";
+      "Ninguna cuenta de administración coincide con \"%s\". Te mostramos la actividad de todos.";
   static final String DEMASIADAS_CUENTAS =
-      "Hay más de 20 cuentas de administración que coinciden con «%s». Escribí más del nombre o el"
+      "Hay más de 20 cuentas de administración que coinciden con \"%s\". Escribí más del nombre o el"
           + " correo para encontrarla.";
   static final String SIN_NOMBRES =
       "No pudimos traer los nombres de las cuentas: te mostramos la actividad sin ellos. La"

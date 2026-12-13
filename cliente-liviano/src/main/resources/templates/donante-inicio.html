@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!--/* El inicio de la empresa donante: el arquetipo A04 de la guía «Huerta y galpón»
+<!--/* El inicio de la empresa donante: el arquetipo A04 de la guía "Huerta y galpón"
        (docs/interfaz/guia/partes/50-pantallas.html, #inicio-donante), hecho con las piezas del
        catálogo (docs/interfaz/componentes.md). De arriba abajo: el saludo y un aviso por donación con
        problema (la nueva salida no llega: HG-01); la lámina protagonista con la donación que viaja hoy,
-       su raíz de 5 pasos, el mapa y la única acción llena, «Seguir esta donación» (la hora estimada no
-       llega: HG-02); y, debajo, «También en curso» y «Ya confirmadas», con un fruto por entrega
+       su raíz de 5 pasos, el mapa y la única acción llena, "Seguir esta donación" (la hora estimada no
+       llega: HG-02); y, debajo, "También en curso" y "Ya confirmadas", con un fruto por entrega
        confirmada del mes (quién recibió no llega: HG-03, va la organización). Sin nada en camino, la
        lámina lo dice y deja de ser protagonista. Todo sale de miInicio (el controller); el mapa es el
        dibujo de la guía, decorativo: la posición va en el texto.
@@ -164,7 +164,7 @@
           <th:block th:each="d, vuelta : ${confirmadasDelMes}" th:if="${vuelta.index < 2}"
                     th:with="recibio=|Recibió: ${d.destino != null ? d.destino : 'la organización'}${d.llego != null ? ', el ' + d.llego : ''}.|">
             <th:block th:if="${d.foto != null}">
-              <article th:replace="~{componentes/etiqueta-entrega :: etiqueta-entrega(${d.foto}, ${d.fotoAlt}, (${#strings.startsWith(d.foto, '/img/')} ? 'Foto de ejemplo' : null), |${d.titulo}, ${d.cantidad}|, null, ${recibio}, 'Entrega confirmada', true)}"></article>
+              <article th:replace="~{componentes/etiqueta-entrega :: etiqueta-entrega(${d.foto}, ${d.fotoAlt}, (${#strings.startsWith(d.foto, '/img/')} ? 'Foto de ejemplo' : null), |${d.titulo}, ${d.cantidad}|, null, ${recibio}, 'Entrega confirmada', true, null)}"></article>
             </th:block>
             <article th:if="${d.foto == null}" class="tarjeta pila" data-espacio="2">
               <h3 th:text="|${d.titulo}, ${d.cantidad}|">Fideos secos, 8 kg</h3>

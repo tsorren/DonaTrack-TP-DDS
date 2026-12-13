@@ -313,6 +313,7 @@ public class AdminDonantesController {
     Listado.Armado barra =
         Listado.en("donantes", "/" + DONANTES, "Filtrar los donantes")
             .buscar("Buscar por nombre o documento", c.buscar(), "Por ejemplo: Ana o 20.000.001")
+            .aLaVista("estado", "tipo")
             .estado(c.estado(), opciones(o.estados()))
             .otra(new Listado.Eleccion("tipo", "Tipo de donante", c.tipo(), opciones(o.tipos())));
     if (o.categorias().size() > 1) {

@@ -5,7 +5,7 @@
    espacio entre elementos, el margen y la medida en cada ancho los pone la hoja de la pantalla. Se
    carga en la capa `bloques` desde app.css. Catálogo: docs/interfaz/componentes.md.
 
-   La lista de la guía (10-componentes.css, «Listas y tablas») es la variante `data-forma="filas"`:
+   La lista de la guía (10-componentes.css, "Listas y tablas") es la variante `data-forma="filas"`:
    una fila por elemento entre filetes finos, y la fila entera es el enlace al detalle. La lista de
    tarjetas queda como base porque la usan las pantallas de hoy. */
 

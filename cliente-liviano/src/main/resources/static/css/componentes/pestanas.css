@@ -1,6 +1,6 @@
 /* Bloque de pestañas (D33, B2-11; guía al código C1-22): varias secciones de una misma pantalla, de
    a una por vez. Se carga en la capa `bloques` desde app.css. Catálogo: docs/interfaz/componentes.md.
-   Como en la guía (docs/interfaz/guia/partes/10-componentes.css, «Pestañas», y su ajuste en
+   Como en la guía (docs/interfaz/guia/partes/10-componentes.css, "Pestañas", y su ajuste en
    15-pantallas.css): en el celular cada pestaña es un botón y bajan de renglón, así ninguna queda
    escondida; la elegida va llena de tinta. Desde 37,5 em (--medida-quiebre-chico), solapas sobre un
    filete de tinta, y la elegida, del papel de la página, pegada al filete. Ahí van en un renglón y, si

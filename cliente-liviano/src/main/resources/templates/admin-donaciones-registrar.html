@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!--/* Registrar donación del admin (RF-15, ADM1-11): deriva del arquetipo A12 de la guía «Huerta y
-       galpón» (docs/interfaz/guia/partes/50-pantallas.html, #confirmar), en el galpón, hecha con las
+<!--/* Registrar donación del admin (RF-15, ADM1-11): deriva del arquetipo A12 de la guía "Huerta y
+       galpón" (docs/interfaz/guia/partes/50-pantallas.html, #confirmar), en el galpón, hecha con las
        piezas del catálogo (docs/interfaz/componentes.md): la columna del formulario con las migas a
        Donaciones, los avisos de error arriba, los campos, los botones y una sola acción llena, y la
        salida sin registrar. Tres pasos: quién dona, qué llegó y dónde quedó (ficha
@@ -67,7 +67,7 @@
     <div th:if="${escenario == 'error'}" class="aviso" data-tipo="error" role="alert">
       <svg th:replace="~{componentes/sello :: signo('problema')}"></svg>
       <p class="aviso-titulo">No pudimos guardar: no cambió nada.</p>
-      <p>Es un problema nuestro: lo que escribiste sigue acá. Probá de nuevo con «Registrar donación» en unos
+      <p>Es un problema nuestro: lo que escribiste sigue acá. Probá de nuevo con "Registrar donación" en unos
         minutos; si sigue,
         <a href="/publico-contacto?codigo=a1b2c3d4e5f6"
            th:href="@{/publico-contacto(codigo='a1b2c3d4e5f6',volver='/admin-donaciones-registrar')}">escribinos
@@ -124,7 +124,7 @@
                th:attr="aria-describedby=${datos} ? 'descripcion-error descripcion-ayuda' : 'descripcion-ayuda',aria-invalid=${datos} ? 'true' : null" placeholder="Por ejemplo: leche en polvo, 10 cajas">
       </div>
 
-      <!--/* Cada bien, una tarjeta con su título, como «1. Quién dona»; los campos del bien van en un grupo
+      <!--/* Cada bien, una tarjeta con su título, como "1. Quién dona"; los campos del bien van en un grupo
              nombrado por ese título (role="group"), sin el borde ni la leyenda de un fieldset. */-->
       <section th:each="n : ${#numbers.sequence(1, bienes)}" class="tarjeta pila" data-espacio="3"
                th:aria-labelledby="|bien-${n}-titulo|" aria-labelledby="bien-1-titulo">

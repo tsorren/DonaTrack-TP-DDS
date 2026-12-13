@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--/* Misiones e insignias de la persona que dona (RF-07), según su ficha de la guía «Huerta y galpón»
+<!--/* Misiones e insignias de la persona que dona (RF-07), según su ficha de la guía "Huerta y galpón"
        (docs/interfaz/flujos/guia-don-misiones.md, DA-08), que hereda los datos, los estados y los
        textos de la anterior (raices-misiones.md). Solo para la cuenta de la persona (?cuenta=persona,
        en la sesión); la empresa ve "Sin permiso". Arriba, la categoría y la fecha del dato; después, la
@@ -144,7 +144,7 @@
                centrado en ella; en el celular, una columna de lugares debajo del dibujo, cada uno con
                su planta o su maceta, su nombre y, debajo, su estado en palabras con el sello del
                catálogo (las cerradas, sin sello: DA-08-misiones). El nombre del enlace: la misión y
-               cómo está («Gran Aporte, en curso»). */-->
+               cómo está ("Gran Aporte, en curso"). */-->
         <ol id="huerta-lugares" class="pila" data-espacio="1" role="list" aria-label="Las macetas de tu huerta">
           <li th:each="l : ${lugares}" th:data-lugar="${l.clave}"
               th:with="m=${l.tipo == 'mision' ? misiones.^[nombre == #root.l.titulo] : null},

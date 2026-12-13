@@ -1,4 +1,4 @@
-/* Bloque de navegación (D33, B2-06; armazón de la huerta, C1-08, guía «Huerta y galpón»,
+/* Bloque de navegación (D33, B2-06; armazón de la huerta, C1-08, guía "Huerta y galpón",
    10-componentes.css:314-356 y 445): la barra de secciones de cada rol y la de las páginas públicas.
    En el celular y la tableta es el menú del celular: fijo abajo, en la tierra (--color-suelo) con la
    línea de paja arriba, un ícono sobre cada nombre y la sección actual en papel. La pública
@@ -60,7 +60,7 @@
   text-decoration: none;
 }
 
-/* Cada celda: el ícono sobre el nombre, en Archivo angosta, para que «Organizaciones» entre a 320 px
+/* Cada celda: el ícono sobre el nombre, en Archivo angosta, para que "Organizaciones" entre a 320 px
    sin achicar la letra (guía, 10-componentes.css:445). Si igual no entra, se corta en sílabas (el
    sitio está en es-AR) y, si el navegador no sabe cortar, en cualquier letra. */
 .navegacion-barra a,
@@ -78,8 +78,8 @@
   overflow-wrap: anywhere;
 }
 
-/* Con 5 celdas (las 5 de la persona que dona), a 360 px cada una mide 72 px y «Mis donaciones» y
-   «Organizaciones» bajaban a un segundo renglón y estiraban la barra (C1, medido): en esa barra la
+/* Con 5 celdas (las 5 de la persona que dona), a 360 px cada una mide 72 px y "Mis donaciones" y
+   "Organizaciones" bajaban a un segundo renglón y estiraban la barra (C1, medido): en esa barra la
    letra va todavía más angosta y más junta, el mismo tamaño. Desde 56 em lo pisa la regla de 5
    secciones de la barra superior. */
 .navegacion:not([data-zona="publica"], [data-forma="cajon"]) ul:has(> li:nth-child(5)) a {
@@ -356,9 +356,10 @@
     white-space: normal;
   }
 
-  /* Ingresar y Crear una cuenta, aparte, a la derecha. */
-  .navegacion[data-zona="publica"] .navegacion-acceso {
-    margin-left: auto;
+  /* Las secciones, centradas en el lugar que queda entre la marca y el acceso, no pegadas a la
+     marca (pulido del 2026-12-12); Ingresar y Crear una cuenta, aparte, a la derecha. */
+  .navegacion[data-zona="publica"] .navegacion-barra {
+    margin-inline: auto;
   }
 
   /* Con 5 secciones (la persona que dona, con Misiones), en la guía no hay un menú tan largo: a 56 em
@@ -491,12 +492,12 @@
    ficha, sin el mínimo de las otras cajas (muestra.css): sus cuatro celdas (minmax(0, 1fr)) entran
    enteras, Más incluida, sin desplazarse de costado (DA-27). Desde 56 em, el cajón con su ancho de
    la pantalla (--medida-cajon, más el borde de la caja): en la ficha de la grilla no entraba y
-   partía «Donaciones» y «Organizaciones» con guion. */
+   partía "Donaciones" y "Organizaciones" con guion. */
 .muestra-demo [data-ventana][data-armazon="galpon"] {
   min-width: 0;
 }
 
-/* En la ficha de 360 px cada celda mide unos 58 px y «Donaciones» se partía con guion: la letra va
+/* En la ficha de 360 px cada celda mide unos 58 px y "Donaciones" se partía con guion: la letra va
    más angosta y más junta, como en la barra de cinco celdas. Con :where(), desde 56 em la pisa el
    cajón (su font, su padding y su letter-spacing). */
 :where(.muestra-demo [data-ventana])[data-armazon="galpon"] .navegacion[data-forma="cajon"] > ul :is(a, button) {

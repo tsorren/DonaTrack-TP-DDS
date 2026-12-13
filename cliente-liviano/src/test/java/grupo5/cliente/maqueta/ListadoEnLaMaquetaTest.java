@@ -27,14 +27,14 @@ class ListadoEnLaMaquetaTest {
 
   @Autowired private MockMvc mvc;
 
-  /** La opción {@code valor} del desplegable, elegida. */
+  /** La opción {@code valor} del menú o del panel (un radio), elegida. */
   private static Pattern elegida(String valor, String texto) {
     return Pattern.compile(
         "(?s).*value=\""
             + Pattern.quote(valor)
-            + "\"\\s+selected=\"selected\">"
+            + "\" checked=\"checked\"><span>"
             + texto
-            + "</option>.*");
+            + "</span>.*");
   }
 
   private String pagina(String direccion) throws Exception {
@@ -122,16 +122,18 @@ class ListadoEnLaMaquetaTest {
   @Test
   void organizacionesBuscaConElParametroDeSiempreYFiltraPorCategoriaYYaDone() throws Exception {
     mvc.perform(get("/donante-entidades?buscar=comedor"))
-        .andExpect(content().string(containsString("«comedor» en el nombre")))
+        .andExpect(content().string(containsString("&quot;comedor&quot; en el nombre")))
         .andExpect(content().string(containsString("name=\"buscar\"")))
         .andExpect(content().string(containsString("Sacar los filtros")));
 
     mvc.perform(get("/donante-entidades?nombre=comedor"))
-        .andExpect(content().string(containsString("«comedor» en el nombre")));
+        .andExpect(content().string(containsString("&quot;comedor&quot; en el nombre")));
 
     mvc.perform(get("/donante-entidades?ya=si"))
         .andExpect(content().string(containsString("con lo que elegiste")))
-        .andExpect(content().string(containsString("checked=\"checked\"")));
+        // "Ya doné" es una pastilla que se prende: un enlace a la lista sin el filtro
+        .andExpect(
+            content().string(containsString("href=\"/donante-entidades\" aria-current=\"true\"")));
 
     // El orden por nombre que trajo la condición (ii) de la línea base
     String alReves = pagina("/donante-entidades?orden=z-a");
@@ -200,24 +202,53 @@ class ListadoEnLaMaquetaTest {
             content().string(containsString("href=\"/admin-asignaciones?vista=decididas\"")));
   }
 
-  /** Revisión de interfaz del kit: el pliegue y los textos dependen de lo que tiene cada barra. */
+  /**
+   * Rediseño del 2026-12-12 ("A, pero con los filtros más útiles y con el más filtros de B"): la
+   * búsqueda sola, la línea con las pastillas principales y "Más filtros" con el resto.
+   */
   @Test
-  void elBotonDePliegueSoloApareceConVariosCamposYDiceLoQueHay() throws Exception {
+  void laLineaLlevaLasPastillasPrincipalesYElPanelElResto() throws Exception {
     String registrar = pagina("/admin-donaciones-registrar?buscar=ana");
     assertThat(registrar)
-        .doesNotContain("listado-alternar")
-        .contains("data-pliegue=\"no\"")
+        .doesNotContain("listado-linea")
+        .doesNotContain("listado-panel")
+        .contains("data-fija=\"si\"")
         .contains(">Buscar</button>")
         .contains(">Borrar la búsqueda</a>");
 
-    assertThat(pagina("/publico-donaciones"))
-        .doesNotContain("listado-alternar")
-        .contains("data-pliegue=\"no\"");
+    // Donaciones del admin: Estado y Categoría a la vista, "Vence pronto" y en el panel la fecha,
+    // el donante y el orden
+    String donaciones = pagina("/admin-donaciones");
+    assertThat(donaciones)
+        .doesNotContain("data-fija=")
+        .contains("popovertarget=\"donaciones-menu-estado\"")
+        .contains("popovertarget=\"donaciones-menu-categoria\"")
+        .contains(">Vence pronto</span>")
+        .contains("popovertarget=\"donaciones-panel\"")
+        .contains(">Más filtros<")
+        .contains(">Ver resultados</button>")
+        .doesNotContain("donaciones-menu-orden");
+    assertThat(donaciones.substring(donaciones.indexOf("id=\"donaciones-panel\"")))
+        .contains("name=\"desde\"")
+        .contains("name=\"orden\"");
 
-    assertThat(pagina("/admin-donaciones")).contains(">Filtros y orden</");
-    assertThat(pagina("/publico-entidades"))
-        .contains("listado-alternar")
-        .doesNotContain(">Filtros y orden</");
+    // Con una fecha y un orden elegidos: "Más filtros (2)" y "Limpiar (2)", que deja la línea
+    String elegidas = pagina("/admin-donaciones?desde=2026-10-01&orden=antiguas&estado=deposito");
+    assertThat(elegidas)
+        .contains("class=\"listado-contador\">2<")
+        .contains(">Limpiar (2)</a>")
+        .contains("href=\"/admin-donaciones?estado=deposito\"")
+        .contains(">Desde el 1 de octubre<");
+
+    // Organizaciones públicas: Categoría a la vista, "Ver emergencias" y en el panel Tipo de
+    // necesidad y Agrupar
+    String organizaciones = pagina("/publico-entidades");
+    assertThat(organizaciones)
+        .contains("popovertarget=\"entidades-menu-categoria\"")
+        .contains(">Ver emergencias</span>")
+        .contains("popovertarget=\"entidades-panel\"")
+        .doesNotContain("entidades-menu-pedido")
+        .doesNotContain("entidades-menu-agrupar");
   }
 
   @Test

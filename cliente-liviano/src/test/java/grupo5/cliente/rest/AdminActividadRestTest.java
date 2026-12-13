@@ -167,12 +167,12 @@ class AdminActividadRestTest {
 
     assertThat(ninguna.avisos())
         .containsExactly(
-            "Ninguna cuenta de administración coincide con «zoe». Te mostramos la actividad de"
+            "Ninguna cuenta de administración coincide con \"zoe\". Te mostramos la actividad de"
                 + " todos.");
     assertThat(ninguna.filtrada()).isFalse();
     assertThat(demasiadas.avisos())
         .containsExactly(
-            "Hay más de 20 cuentas de administración que coinciden con «a». Escribí más del"
+            "Hay más de 20 cuentas de administración que coinciden con \"a\". Escribí más del"
                 + " nombre o el correo para encontrarla.");
     api.verify();
   }

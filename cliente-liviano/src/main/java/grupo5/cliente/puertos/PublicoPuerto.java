@@ -16,6 +16,18 @@ public interface PublicoPuerto {
   /** Las tres cifras de Nosotros. */
   List<PublicoCifra> cifrasDeNosotros();
 
+  /** El período "Último año" de Entregas ({@code ?periodo=anio}). */
+  String ANIO = "anio";
+
   /** Las entregas confirmadas con su foto del último mes (Entregas confirmadas). */
   PublicoEntregas entregasConfirmadas();
+
+  /**
+   * Las entregas confirmadas del período: {@link #ANIO}, las del último año; cualquier otro valor,
+   * las del último mes (la semana sale de ellas). La lista llega hasta 50; {@code rangoMes} es el
+   * rango del período traído. Sin un período propio, las del mes.
+   */
+  default PublicoEntregas entregasConfirmadas(String periodo) {
+    return entregasConfirmadas();
+  }
 }

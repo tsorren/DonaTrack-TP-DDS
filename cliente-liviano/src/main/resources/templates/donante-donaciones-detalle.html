@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<!--/* El detalle de una donación de la empresa (RF-05), con los arquetipos de la guía «Huerta y
-       galpón» (docs/interfaz/guia/partes/50-pantallas.html) hechos con las piezas del catálogo
+<!--/* El detalle de una donación de la empresa (RF-05), con los arquetipos de la guía "Huerta y
+       galpón" (docs/interfaz/guia/partes/50-pantallas.html) hechos con las piezas del catálogo
        (docs/interfaz/componentes.md). Una sola plantilla; el estado elige la variante:
        - asignada (pendiente con destino): A06, #detalle-asignada. Qué sigue y el recorrido.
        - en camino: A07, #seguimiento, sin el mapa, que está en su seguimiento: el enlace
-         «Ver dónde está el camión» lleva a /donante-seguimiento con la donación (DA-03a).
+         "Ver dónde está el camión" lleva a /donante-seguimiento con la donación (DA-03a).
        - con problema: A08, #detalle-problema. Qué pasó va una sola vez, en el aviso; la nueva
-         salida no llega del backend (HG-01): «Todavía sin fecha de nueva salida».
+         salida no llega del backend (HG-01): "Todavía sin fecha de nueva salida".
        - entregada y sin destino: no tienen arquetipo propio y siguen la composición de A06; la
-         entregada pone la etiqueta de la entrega (foto, quién y cuándo) en lugar de «Qué sigue».
+         entregada pone la etiqueta de la entrega (foto, quién y cuándo) en lugar de "Qué sigue".
        Lo que el adaptador no entrega no se escribe: la fecha de salida de una asignada, la
        necesidad que cubre (HG-04) ni los textos de cada paso. ?donacion=<clave>: los datos vienen
        del controller (detalle); sin parámetro, la maqueta muestra lentejas (en camino); una clave
@@ -55,7 +55,7 @@
         </header>
         <!--/* El sello dice lo mismo que la lista (donante-donaciones :: tabla, A05 y A06): la
                pendiente va como registrada sin organización y como asignada con ella; la entregada,
-               «Entrega confirmada». */-->
+               "Entrega confirmada". */-->
         <span th:if="${d != null and escenario == ''}" class="estado"
               th:with="sello=${tono == 'pendiente' ? (d.destino == null ? 'registrada' : 'asignada') : tono},
                        palabra=${tono == 'pendiente' ? (d.destino == null ? 'Registrada' : 'Asignada')
@@ -103,7 +103,7 @@
                    aria-labelledby="llego-titulo">
             <h2 id="llego-titulo">La entrega</h2>
             <th:block th:if="${detalle.foto != null}">
-              <article th:replace="~{componentes/etiqueta-entrega :: etiqueta-entrega(foto=${detalle.foto}, descripcion=${detalle.fotoAlt}, rotulo=null, titulo=${titulo}, lugar=${d.destino}, pie=${detalle.pieFoto}, sello='Entrega confirmada', costado=false)}"></article>
+              <article th:replace="~{componentes/etiqueta-entrega :: etiqueta-entrega(foto=${detalle.foto}, descripcion=${detalle.fotoAlt}, rotulo=null, titulo=${titulo}, lugar=${d.destino}, pie=${detalle.pieFoto}, sello='Entrega confirmada', costado=false, fecha=null)}"></article>
             </th:block>
             <p th:if="${detalle.foto == null and detalle.pieFoto != null}" th:text="${detalle.pieFoto}">Comedor
               Barrio Ejemplo confirmó la entrega el 5 de octubre.</p>
@@ -146,8 +146,8 @@
           <!--/* Con datos reales, quienDono.nombreVisible; si el donante lo ocultó, no se muestra. */-->
           <p th:if="${detalle.figuraComo != null}" data-tono="suave" class="texto-chico">En las
             entregas públicas no mostramos quién donó. Para la organización
-            <th:block th:text="|figurás como «${detalle.figuraComo}».|">figurás como «Distribuidora
-              Ejemplo SA».</th:block>
+            <th:block th:text="|figurás como &quot;${detalle.figuraComo}&quot;.|">figurás como "Distribuidora
+              Ejemplo SA".</th:block>
             <a href="/donante-perfil" th:href="@{/donante-perfil}">Cambiarlo</a></p>
         </section>
       </div>
@@ -161,11 +161,11 @@
 </th:block>
 
 <!--/* La raíz de los 5 pasos (componentes/huerta :: raiz-pasos) con los pasos del modelo
-       (PasoRecorrido o los mapas de los datos de ejemplo): su fecha (o «Pendiente») y su avance; lo
+       (PasoRecorrido o los mapas de los datos de ejemplo): su fecha (o "Pendiente") y su avance; lo
        pendiente es lo que falta y, con problema, el paso actual es el que no pudo ser. El nombre de
        cada paso va por su lugar, con las mismas etapas que la tabla de Donaciones y el inicio
        (Registrada, Asignada, Preparada, En camino, Entrega confirmada), no el del dato, que trae
-       los nombres del backend («En depósito», «Lista para entregar», «Entregada»). Si el dato no
+       los nombres del backend ("En depósito", "Lista para entregar", "Entregada"). Si el dato no
        trae 5 pasos, queda su nombre. La página trae iconos :: signos. */-->
 <th:block th:fragment="recorrido(pasos, conProblema)"
     th:with="nombrados=${#lists.size(pasos) != 5 ? pasos : {

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!--/* Registrar organización del admin (RF-15, ADM2-12): deriva del arquetipo A12 de la guía «Huerta
-       y galpón» (docs/interfaz/guia/partes/50-pantallas.html, #confirmar), en el galpón, como
+<!--/* Registrar organización del admin (RF-15, ADM2-12): deriva del arquetipo A12 de la guía "Huerta
+       y galpón" (docs/interfaz/guia/partes/50-pantallas.html, #confirmar), en el galpón, como
        Registrar donación (ADM1-11) y con las piezas del catálogo (docs/interfaz/componentes.md): la
        columna del formulario con las migas a Organizaciones, los avisos de error arriba, los campos,
        una sola acción llena y la salida sin registrar como enlace. La organización tiene dirección y
@@ -47,8 +47,8 @@
     <div th:if="${escenario == 'error'}" class="aviso" data-tipo="error" role="alert">
       <svg th:replace="~{componentes/sello :: signo('problema')}"></svg>
       <p class="aviso-titulo">No pudimos guardar: no cambió nada.</p>
-      <p>Es un problema nuestro: lo que escribiste sigue acá. Probá de nuevo con «Registrar
-        organización» en unos minutos; si sigue,
+      <p>Es un problema nuestro: lo que escribiste sigue acá. Probá de nuevo con "Registrar
+        organización" en unos minutos; si sigue,
         <a href="/publico-contacto?codigo=a1b2c3d4e5f6"
            th:href="@{/publico-contacto(codigo='a1b2c3d4e5f6',volver='/admin-entidades-registrar')}">escribinos
           con este código</a>.</p>

@@ -8,9 +8,9 @@ import java.util.List;
  *
  * @param total las entidades activas de DonaTrack (no solo las que tienen pedidos)
  * @param fecha el día de los datos ("15 de octubre de 2026")
- * @param periodo el mes de «Necesidades satisfechas» ("octubre de 2026"), o null si no se cuenta
+ * @param periodo el mes de "Necesidades satisfechas" ("octubre de 2026"), o null si no se cuenta
  * @param conCategorias si los pedidos traen su categoría (el filtro por categoría y los íconos)
- * @param conEmergencias si se sabe qué pedidos son una emergencia (el filtro «Emergencias»)
+ * @param conEmergencias si se sabe qué pedidos son una emergencia (el filtro "Emergencias")
  * @param nota lo que la pantalla avisa que todavía no muestra, o null si lo muestra todo
  */
 public record PublicoEntidadesVista(

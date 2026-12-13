@@ -259,7 +259,8 @@ class EntidadConfirmarControllerTest {
                 .string(
                     containsString(
                         "3 entregas confirmadas</strong> por tu organización en noviembre.")))
-        .andExpect(content().string(containsString("data-recien=\"si\"")))
+        // Pulido del 2026-12-12: sin los frutos, la recién confirmada ya no brota.
+        .andExpect(content().string(not(containsString("data-recien=\"si\""))))
         .andExpect(content().string(containsString("huerta-raiz-trazo")));
   }
 }

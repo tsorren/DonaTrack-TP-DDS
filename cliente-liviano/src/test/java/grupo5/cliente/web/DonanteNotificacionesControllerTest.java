@@ -86,7 +86,7 @@ class DonanteNotificacionesControllerTest {
 
     mvc.perform(get("/donante-notificaciones"))
         .andExpect(status().isOk())
-        // El título es «Novedades» en los tres roles (ficha guia-org-buzon, sección 6).
+        // El título es "Novedades" en los tres roles (ficha guia-org-buzon, sección 6).
         .andExpect(content().string(containsString("<h1>Novedades</h1>")))
         .andExpect(content().string(containsString("<title>Novedades - DonaTrack</title>")))
         .andExpect(content().string(containsString("3 sin leer.")))

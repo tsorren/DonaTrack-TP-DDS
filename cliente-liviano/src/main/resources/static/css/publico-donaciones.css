@@ -30,7 +30,54 @@
   gap: var(--espacio-3);
 }
 
-/* «Ver la foto de la entrega»: a la izquierda, debajo de su etiqueta, sin estirarse. */
-[aria-labelledby="confirmadas-titulo"] li > .boton {
-  align-self: start;
+/* La etiqueta entera abre la foto grande (pulido del 2026-12-12): la etiqueta llena su celda y el
+   botón (componentes/etiqueta-entrega.css, [data-parte="abrir-foto"]) se tiende encima, así el foco y
+   el toque son la etiqueta entera. */
+[aria-labelledby="confirmadas-titulo"] li {
+  position: relative;
+}
+
+[aria-labelledby="confirmadas-titulo"] li > .etiqueta-entrega {
+  flex: 1;
+}
+
+
+/* La cabecera con la vista previa del mapa (pulido del 2026-12-12): apiladas en el celular; desde la
+   tableta, el texto en el 80 % y el mapa en el 20 %. La vista previa es una lámina que es un enlace:
+   el dibujo del mapa recortado y su nombre (al lado en el celular, debajo desde la tableta). */
+[data-parte="cabecera-mapa"] {
+  display: grid;
+  gap: var(--espacio-3);
+  align-items: center;
+}
+
+/* En el celular, compacta: el dibujo chico a la izquierda y el nombre al lado. */
+[data-parte="vista-mapa"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: center;
+  overflow: hidden;
+  min-height: var(--medida-toque-minimo);
+}
+
+[data-parte="vista-mapa"] img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+[data-parte="vista-mapa"] strong {
+  padding: var(--espacio-1) var(--espacio-2);
+}
+
+@media (min-width: 37.5em) {
+  [data-parte="cabecera-mapa"] {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 1fr);
+  }
+
+  [data-parte="vista-mapa"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

@@ -146,8 +146,8 @@ class AdminEntidadesControllerTest {
         .andExpect(content().string(containsString("Activas · 46")))
         .andExpect(content().string(containsString("Inactivas · 7")))
         .andExpect(content().string(containsString("Pendientes · 2")))
-        // R11-B04: la primera opción es la común de todas las listas, con su cuenta (antes, «Todas
-        // · 55»)
+        // R11-B04: la primera opción es la común de todas las listas, con su cuenta (antes, "Todas
+        // · 55")
         .andExpect(content().string(containsString(">Todos los estados · 55</option>")))
         .andExpect(content().string(containsString("Sacar")));
     verify(personas).entidades("jose", filtro, 2);
@@ -211,7 +211,7 @@ class AdminEntidadesControllerTest {
   }
 
   /**
-   * DA-06 (ADM2-13): fuera de la maqueta, «registrada» no es una página; la respuesta es el aviso
+   * DA-06 (ADM2-13): fuera de la maqueta, "registrada" no es una página; la respuesta es el aviso
    * breve en Organizaciones, adonde vuelve el envío.
    */
   @Test

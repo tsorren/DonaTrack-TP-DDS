@@ -174,7 +174,7 @@ class VerificacionVisualTest {
 
   /**
    * Con la campanita abierta: null si el desplegable entra en la pantalla, empieza debajo de la
-   * campana y lo que está en el centro de cada fila y de «Ver todas» es del desplegable; si no, qué
+   * campana y lo que está en el centro de cada fila y de "Ver todas" es del desplegable; si no, qué
    * falla.
    */
   private static final String CAMPANITA_MAL_UBICADA =

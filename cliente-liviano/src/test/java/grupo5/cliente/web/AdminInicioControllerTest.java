@@ -45,9 +45,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.client.ResourceAccessException;
 
 /**
- * El inicio del admin, «Por decidir» (A03, DA-04 y DA-25): la cabecera y las pestañas de la mesa,
- * la primera página de las propuestas sin problemas en la tabla con selección y, debajo, «Cómo está
- * todo» como un solo resumen (DA-29) y los gráficos (R11-42, DA-30), con lo que dan las APIs y no
+ * El inicio del admin, "Por decidir" (A03, DA-04 y DA-25): la cabecera y las pestañas de la mesa,
+ * la primera página de las propuestas sin problemas en la tabla con selección y, debajo, "Cómo está
+ * todo" como un solo resumen (DA-29) y los gráficos (R11-42, DA-30), con lo que dan las APIs y no
  * tiene la maqueta.
  */
 @WebMvcTest(AdminInicioController.class)
@@ -189,7 +189,7 @@ class AdminInicioControllerTest {
         .andExpect(content().string(not(containsString("Lo que espera tu decisión"))))
         .andExpect(content().string(not(containsString("tarjeta decision"))))
         .andExpect(content().string(not(containsString("null"))));
-    // La única acción llena de la pantalla es «Aprobar» de la tabla.
+    // La única acción llena de la pantalla es "Aprobar" de la tabla.
     assertThat(html("/admin-inicio").split("data-tono=\"principal\"", -1)).hasSize(2);
     verify(operacion, org.mockito.Mockito.atLeastOnce())
         .asignaciones(
@@ -256,7 +256,7 @@ class AdminInicioControllerTest {
         .andExpect(content().string(not(containsString("null"))));
   }
 
-  // DA-29: «Cómo está todo» es un solo resumen con la lista de datos, su fecha y sus salidas
+  // DA-29: "Cómo está todo" es un solo resumen con la lista de datos, su fecha y sus salidas
   @Test
   void elResumenEsUnaListaDeDatosConSuFechaYSusSalidas() throws Exception {
     when(personas.inicio()).thenReturn(inicio(NADA, null, CIFRAS));

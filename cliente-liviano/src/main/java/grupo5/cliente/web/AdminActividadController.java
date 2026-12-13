@@ -89,6 +89,7 @@ public class AdminActividadController {
     ConsultaActividad c = datos.consulta();
     return Listado.en("actividad", "/" + PANTALLA, "Filtrar la actividad")
         .buscar("Buscar por administrador", c.buscar(), "Nombre, apellido o correo")
+        .aLaVista("autor", "accion")
         .fecha("Fecha", c.desde(), c.hasta())
         .otra(new Listado.Eleccion("autor", "Quién", c.autor(), opciones(datos.quienes())))
         .otra(new Listado.Eleccion("accion", "Acción", c.accion(), opciones(datos.grupos())))

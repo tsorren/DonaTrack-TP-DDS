@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!--/* Donaciones del admin (RF-15 y RF-16) y su detalle: derivan del arquetipo A03 de la guía «Huerta y
-       galpón» (docs/interfaz/guia/partes/50-pantallas.html, #bandeja; ADM1-08), hechos con las piezas
+<!--/* Donaciones del admin (RF-15 y RF-16) y su detalle: derivan del arquetipo A03 de la guía "Huerta y
+       galpón" (docs/interfaz/guia/partes/50-pantallas.html, #bandeja; ADM1-08), hechos con las piezas
        del catálogo (docs/interfaz/componentes.md). Arriba, la cabecera del galpón: el título, las
-       cifras con su fecha y «Registrar donación» (.pila y .racimo data-alinea="entre arriba", el botón
+       cifras con su fecha y "Registrar donación" (.pila y .racimo data-alinea="entre arriba", el botón
        chico). Debajo, la barra de búsqueda y filtros (componentes/listado; la arma
        AdminDonacionesController: la búsqueda, la fecha de registro, Estado, Categoría, Donante si la
        fuente lo filtra por nombre, Vence si la fuente lo resuelve, y Ordenar), la tabla del catálogo
@@ -130,7 +130,7 @@
       <!--/* La tabla: una fila por donación, con su título (el enlace al detalle), quién donó, cuándo
              se registró y el estado con su sello (y, si vence en 7 días, cuándo). El caption dice el
              orden, para lectores de pantalla. */-->
-      <table th:if="${conDatos and !#lists.isEmpty(donaciones)}" class="tabla">
+      <table th:if="${conDatos and !#lists.isEmpty(donaciones)}" class="tabla" data-movil="plegable">
         <caption class="solo-lectores"
                  th:text="${pronto and datos.conVence and orden == ''} ? 'Las del depósito que vencen en los próximos 7 días, la más próxima primero.' : (${pronto} ? (${datos.conVence} ? 'Las del depósito que vencen en los próximos 7 días. ' : 'Las del depósito. ') : '') + ${criterios.^[valor == #root.orden].caption}">Primero,
           las registradas más recientemente.</caption>
@@ -149,7 +149,7 @@
                 th:text="|${x.que} · ${x.corto}|">Leche en polvo · 10 u</a></th>
             <td data-rotulo="Donó" th:text="${x.donante}">Distribuidora Ejemplo SA</td>
             <td data-rotulo="Registrada" th:text="${x.registrada}">10 de octubre</td>
-            <td data-rotulo="Estado"><span class="estado" th:data-estado="${sellos[x.estado]}"
+            <td data-rotulo="Estado" data-parte="estado"><span class="estado" th:data-estado="${sellos[x.estado]}"
                   data-estado="registrada"><th:block
                   th:replace="~{componentes/sello :: sello(${sellos[x.estado]})}"></th:block><th:block
                   th:text="${palabras[x.estado]}">En el depósito</th:block></span><small
