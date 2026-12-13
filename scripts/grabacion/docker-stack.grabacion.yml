@@ -13,6 +13,15 @@ services:
   minio:
     ports:
       - "9000:9000"
+    # Las fotos de recepción las piden dos: el navegador (la del acta, por el gateway) y el cliente liviano
+    # desde adentro de la red (las de las páginas públicas, SPEC-12). Logística firma una sola dirección, así
+    # que tiene que servir en los dos lados: «minio.localhost» es este servicio dentro de la red y, para el
+    # navegador, la propia PC (Chromium resuelve *.localhost a 127.0.0.1). Con «localhost» a secas el cliente
+    # liviano seguía la redirección hacia sí mismo y las fotos públicas salían rotas.
+    networks:
+      preprod-network:
+        aliases:
+          - minio.localhost
 
   donaciones-service:
     environment:
@@ -24,5 +33,5 @@ services:
 
   logistica-service:
     environment:
-      LOGISTICA_MINIO_PUBLIC_ENDPOINT: http://localhost:9000
+      LOGISTICA_MINIO_PUBLIC_ENDPOINT: http://minio.localhost:9000
       LOGISTICA_FOTOS_URL_PUBLICA_BASE: http://localhost:8086
