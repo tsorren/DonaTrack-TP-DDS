@@ -108,8 +108,22 @@ Las imágenes fijas (`grabar.sh capturas` y `grabar.sh laminas`) no necesitan el
 4. Si vuelve a fallar, parar y preguntarle a Nico. No seguir con la tanda.
 
 En el ensayo se puede corregir `Grabacion.java` cuando un selector o un texto del sitio no coincide: la
-etiqueta de un campo, el nombre de un botón, un paso de más. Lo que no se cambia es lo que la toma controla
-(«Tiene que quedar a la vista»): si el sitio muestra otra cosa, la toma falla y se anota.
+etiqueta de un campo, el nombre de un botón, un paso de más. También cómo se busca lo que la toma
+controla (el texto exacto, un selector), pero no qué controla («Tiene que quedar a la vista»): si el sitio
+muestra otra cosa, la toma falla y se anota.
+
+Lo que el programa no puede controlar solo se mira en el video antes de dar la toma por buena:
+
+| Toma | Qué se mira |
+|---|---|
+| `A-01` | Que las cifras de la portada tengan números |
+| `A-05` | Las insignias ganadas |
+| `A-11` | Que la propuesta aprobada deja de estar pendiente |
+| `A-12` | Que sean dos los donantes creados |
+| `A-19` | La novedad sin leer, antes de abrirla |
+| `B-03` | La copia que cae y la que la reemplaza |
+| `B-04` | Que el identificador de la terminal es el mismo que muestra Grafana |
+| `B-05` | Que los paneles tienen datos de la tanda A |
 
 ## El prompt para Nico
 

@@ -60,15 +60,15 @@ montaje sobre la imagen fija.
 
 ### Reglas para todas las tomas
 
-1. Pantalla de 1920 × 1080. Navegador al 100 %, a pantalla completa, sin barra de marcadores, sin otras
-   pestañas y sin avisos del sistema.
+1. 1920 × 1080. El navegador de las tomas `A` es solo la página: sin barra de direcciones, pestañas ni
+   avisos del sistema.
 2. Sin audio.
 3. Un archivo por toma, con el nombre de la tabla: `a05.webm`, `k03.png`.
 4. Dos segundos quietos antes del primer clic y después del último. El cursor se mueve despacio.
 5. **Ninguna clave en pantalla.** La toma arranca con la sesión ya iniciada, salvo donde el ingreso es
    parte del caso. No se muestra el archivo `.env`, ni la consola de Keycloak, ni un token.
-6. En el editor: mismo tema y mismo tamaño de letra en todas las capturas, solo el archivo, sin paneles
-   de asistentes ni de chat.
+6. Código: mismo tema y mismo tamaño de letra en todas las capturas, solo el archivo. Las genera
+   `grabar.sh capturas`.
 7. Si un paso sale mal, se corta y se repite la toma entera. Si el caso gasta datos, mirar la columna
    «Se gasta» antes de repetir.
 
@@ -93,10 +93,10 @@ veces, CP-05 va antes que CP-12 y CP-14 va después.
 
 | Toma | Caso | Cuenta | Qué se hace | Tiene que quedar a la vista | Se gasta | Bloque |
 |---|---|---|---|---|---|---|
-| `A-01` | CP-01 | Ninguna | Portada; Entregas, cambiando el período; Mapa; Organizaciones | Las cifras de la portada, el mapa con marcas, la barra de direcciones sin sesión | No | 0, 1 y 9 |
+| `A-01` | CP-01 | Ninguna | Portada; Entregas, cambiando el período; Mapa; Organizaciones | Las cifras de la portada, el mapa con marcas, ningún pedido de ingreso | No | 0, 1 y 9 |
 | `A-02` | CP-15, primera parte | Ninguna | Contacto: elegir «Una entrega», escribir y enviar | El aviso con el número del mensaje | No | 7 |
 | `A-03` | CP-02 | Una nueva | «Quiero donar», registro, perfil, «Guardar mi perfil» | El inicio de quien dona, con su nombre | No | 2 |
-| `A-04` | CP-03 | Lucía | Escribir `/admin-inicio` en la barra | «Esta página no es para tu cuenta» | No | 2 |
+| `A-04` | CP-03 | Lucía | Ir a `/admin-inicio` (sin barra a la vista: el montaje puede rotular la dirección) | «Esta página no es para tu cuenta» | No | 2 |
 | `A-05` | CP-04 | Lucía | Donaciones, detalle de una entregada; Misiones | La categoría, las insignias y la misión de constancia en 5 de 6 | No | 8 |
 | `A-06` | CP-05 | Lucía | Donación de hoy, «Ver dónde está el camión» | El camión y el estado de la entrega | No, pero va antes de `A-15` | 5 |
 | `A-07` | CP-08, paso 1 | Hogar | Ingresar | «Recibimos la solicitud de tu organización» | No | 2 |
@@ -131,7 +131,7 @@ ingreso es parte del caso; la toma arranca cuando la clave ya está escrita.
 
 - **`B-02` no se graba en el servidor.** La prueba pide sin token una ruta que no es pública: con la
   seguridad encendida recibe `401`, lo cuenta como error y no llega a «Las tres demostraciones se
-  cumplieron» (`scripts/swarm/README.md:341`, `scripts/swarm/probar-rate-limit.sh:51-52`). El servidor
+  cumplieron» (`scripts/swarm/README.md:342`, `scripts/swarm/probar-rate-limit.sh:51-52`). El servidor
   público corre con la seguridad encendida y así tiene que quedar. Se graba en un Swarm local desplegado
   con `DONATRACK_REPLICAS=2 DONATRACK_SEGURIDAD=false`.
 - **`B-01` pide la seguridad encendida y `B-02` apagada:** son dos despliegues del Swarm local, uno
@@ -298,7 +298,7 @@ datos.
 > puerto tiene dos implementaciones: una de ejemplo, con datos fijos, y otra que llama a la API. Eso nos
 > dejó armar y revisar las pantallas antes de que existiera el servicio de atrás.»
 
-**Se ve:** `A-01`, de Entregas en adelante. **Marca:** recuadro en la barra de direcciones.
+**Se ve:** `A-01`, de Entregas en adelante. **Marca:** rótulo con la dirección, puesto en el montaje (la toma no muestra la barra).
 
 > «Esto es lo público: las entregas, el mapa y las organizaciones. Se ve sin ingresar.»
 
@@ -363,7 +363,7 @@ datos.
 > servidor, en una base del sitio. Por eso la sesión sigue viva si el sitio se reinicia o si hay dos
 > copias corriendo. El token dura quince minutos.»
 
-**Se ve:** `A-04`. **Marca:** recuadro en la barra de direcciones.
+**Se ve:** `A-04`. **Marca:** rótulo con `/admin-inicio`, puesto en el montaje (la toma no muestra la barra).
 
 > «Acá Lucía, que es donante, escribe a mano la dirección del área de administración. No entra.»
 
@@ -724,13 +724,9 @@ Donaciones, Notificaciones e Incentivos.
 > «El plan original era Kubernetes. Lo revisamos y lo cambiamos por Swarm: para un solo servidor era
 > más de lo que necesitábamos.»
 
-**Se ve:** `despliegue`, entera. Este párrafo vale solo si el servidor está andando cuando se graba: hoy
-el despliegue público está preparado y sin probar ([05](05-despliegue-azure.md)). Si la demo se graba en
-local, se saca.
-
-> «Para esta entrega lo subimos a un servidor en la nube. Delante de todo hay un proxy que pone el
-> HTTPS, que en este dibujo no está. A internet salen solo el sitio, el ingreso y las fotos; la API y
-> las bases quedan adentro.»
+**Se ve:** `despliegue`, entera. El párrafo del servidor en la nube se sacó el 2026-12-12: la demo se
+graba en local ([12](12-grabacion.md)). Vuelve solo si el despliegue público anda antes del montaje
+([05](05-despliegue-azure.md)).
 
 - **De dónde sale:** `incentivos-service/…/models/entities/misiones/Mision.java:77-98` y sus cuatro
   subclases; `…/misiones/factory/MisionFactory.java:17-60`; `…/infrastructure/IncentivosEventosListener.java:70-98`;
@@ -845,8 +841,9 @@ Tres tomas no tienen caso: `A-17`, `B-05` y `B-08`.
 1. **Cada uno confirma su bloque.** El reparto es una propuesta.
 2. **Dónde va la cámara sobre el sitio.** Las láminas dejan libre arriba a la derecha. En el sitio, esa
    esquina tiene el menú y la campanita: en las tomas `A` la cámara tendría que ir abajo.
-3. **Desde qué PC se exportan las láminas a imagen,** para que la tipografía salga igual en todas.
-4. **Quién graba las tomas `B`.** Las del servidor piden dos copias de cada servicio; `B-02` pide además
-   un Swarm local con la seguridad apagada.
-5. **Quién saca las capturas `K` y `D`,** para que salgan todas iguales.
+3. ~~Desde qué PC se exportan las láminas a imagen.~~ Resuelto el 2026-12-12: salieron todas de la PC de
+   Tade con `grabar.sh laminas`.
+4. ~~Quién graba las tomas `B`.~~ Resuelto el 2026-12-12: todas las graba el Claude Code de Nico en el
+   Swarm local ([12](12-grabacion.md)).
+5. ~~Quién saca las capturas `K` y `D`.~~ Resuelto el 2026-12-12: las genera `grabar.sh capturas`.
 6. **Quién monta.** El calendario lo tiene sin asignar.

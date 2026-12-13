@@ -91,6 +91,7 @@ public class Grabacion {
         quieto(p);
         clic(p, p.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName(Pattern.compile("mapa", Pattern.CASE_INSENSITIVE))));
         p.waitForTimeout(2500);
+        if (p.locator(".maplibregl-marker").count() == 0) throw new AssertionError("El mapa no tiene marcas");
         clic(p, enlace(p, "Organizaciones"));
         ver(p, "Organizaciones");
         desplazar(p, 600);
@@ -104,6 +105,7 @@ public class Grabacion {
         escribir(p, p.locator("#correo"), "contacto.video" + DEMO);
         clic(p, boton(p, "Enviar mensaje"));
         ver(p, "Recibimos tu mensaje");
+        ver(p, "Su número es");
       });
       case "A-03" -> grabar(id, "CP-02", null, p -> {
         String correo = "video." + System.currentTimeMillis() % 100000 + DEMO;
@@ -140,6 +142,7 @@ public class Grabacion {
         desplazar(p, 500);
         clic(p, enlace(p, "Misiones"));
         ver(p, "Sostenedor");
+        verRe(p, "5\\s*(de|/)\\s*6");
         desplazar(p, 600);
       });
       case "A-06" -> grabar(id, "CP-05", "lucia", p -> {
@@ -182,6 +185,7 @@ public class Grabacion {
         Formularios.completarDonacion(p);
         clic(p, boton(p, "Registrar donación"));
         ver(p, "Registraste la donación");
+        ver(p, "Cajas de leche larga vida para el comedor");
       });
       case "A-11" -> grabar(id, "CP-07", "admin", p -> {
         ir(p, SITIO + "/admin-inicio");
@@ -212,6 +216,7 @@ public class Grabacion {
         ver(p, "Terminó la importación");
         clic(p, p.getByText("Terminó la importación").first());
         p.waitForTimeout(2500);
+        verRe(p, "(?i)error");
       });
       case "A-13" -> grabar(id, "CP-10", "admin", p -> {
         String patente = "AF" + (100 + (int) (System.currentTimeMillis() % 900)) + "VD";
@@ -223,11 +228,13 @@ public class Grabacion {
         Formularios.completarCamion(p, patente);
         clic(p, boton(p, "Agregar camión"));
         ver(p, "Agregaste el camión");
+        ver(p, patente);
       });
       case "A-14" -> grabar(id, "CP-08 (4)", null, p -> {
         ingresarEnVivo(p, "hogar.esperanza" + DEMO, ENV.get("DEMO_PASSWORD"));
         p.waitForTimeout(2000);
         if (p.getByText("Recibimos la solicitud").count() > 0) throw new AssertionError("El Hogar sigue pendiente");
+        verRe(p, "(?i)esperanza");
         desplazar(p, 400);
       });
       case "A-15" -> grabar(id, "CP-12", "comedor", p -> {
@@ -259,6 +266,7 @@ public class Grabacion {
         ir(p, SITIO + "/publico-entidades");
         clic(p, p.getByText("Los Pibes").first());
         p.waitForTimeout(2500);
+        ver(p, "Leche y cacao para la merienda de los chicos");
       });
       case "A-17" -> grabar(id, "sin caso", null, p -> {
         ir(p, SITIO);
@@ -295,17 +303,22 @@ public class Grabacion {
         ir(p, GRAFANA + "/explore?schemaVersion=1&orgId=1&panes=" + java.net.URLEncoder.encode(panes, StandardCharsets.UTF_8));
         p.waitForTimeout(6000);
         ver(p, traza);
+        verRe(p, "(?i)gateway");
+        verRe(p, "(?i)donaciones");
         desplazar(p, 400);
       });
       case "B-05" -> grabar(id, "sin caso", "grafana", p -> {
         ir(p, GRAFANA + "/d/servicios-general");
         p.waitForTimeout(6000);
+        ver(p, "Estado Global de la Plataforma DonaTrack");
         desplazar(p, 700);
         ir(p, GRAFANA + "/d/rabbitmq-general");
         p.waitForTimeout(6000);
+        ver(p, "Estado General del Broker");
         desplazar(p, 700);
         ir(p, GRAFANA + "/alerting/list");
         p.waitForTimeout(4000);
+        verRe(p, "(?i)alert");
       });
       default -> throw new IllegalArgumentException("Toma desconocida: " + id + " (las B de terminal van con «terminal»)");
     }
@@ -471,6 +484,14 @@ public class Grabacion {
       p.getByText(texto).first().waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(15000));
     } catch (PlaywrightException e) {
       throw new AssertionError("No apareció «" + texto + "» en " + p.url());
+    }
+  }
+
+  static void verRe(Page p, String regex) {
+    try {
+      p.getByText(Pattern.compile(regex)).first().waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(15000));
+    } catch (PlaywrightException e) {
+      throw new AssertionError("No apareció /" + regex + "/ en " + p.url());
     }
   }
 
@@ -876,13 +897,14 @@ public class Grabacion {
       return sb.append(escapar(linea.substring(desde))).toString();
     }
 
-    /** Árbol de lo que sigue git (así no aparece ningún .env); abre solo las carpetas pedidas. */
+    /** Árbol de lo que sigue git, sin ningún .env; abre solo las carpetas pedidas. */
     static String arbol(String dir, Set<String> abiertas) throws IOException {
-      List<String> rutas = git("ls-tree", "--name-only", "-r", "HEAD", dir.isEmpty() ? "." : dir + "/");
+      List<String> rutas = git("-c", "core.quotePath=false", "ls-tree", "--name-only", "-r", "HEAD", dir.isEmpty() ? "." : dir + "/");
       String base = dir.isEmpty() ? "" : dir + "/";
       TreeMap<String, TreeSet<String>> hijos = new TreeMap<>();
       TreeSet<String> archivos = new TreeSet<>();
       for (String r : rutas) {
+        if (r.substring(r.lastIndexOf('/') + 1).startsWith(".env")) continue; // el .env está versionado: nunca a la vista
         String resto = r.substring(base.length());
         int barra = resto.indexOf('/');
         if (barra < 0) archivos.add(resto);
