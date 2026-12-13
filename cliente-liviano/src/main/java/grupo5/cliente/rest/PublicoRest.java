@@ -69,7 +69,8 @@ class PublicoRest implements PublicoPuerto {
   /** Las del último año ({@code periodo=ANIO} de Donaciones) o las del mes. */
   @Override
   public PublicoEntregas entregasConfirmadas(String periodo) {
-    boolean anio = ANIO.equals(periodo);
+    // El ANIO del puerto ("anio"); el de esta clase es el formateador del año.
+    boolean anio = PublicoPuerto.ANIO.equals(periodo);
     MultiValueMap<String, String> filtros = new LinkedMultiValueMap<>();
     filtros.add("periodo", anio ? "ANIO" : "MES");
     filtros.add("limite", "50");
