@@ -196,7 +196,9 @@
             <h3 id="vacio-titulo">No tenés necesidades vigentes.</h3>
             <p>Publicá lo que le hace falta a tu organización: lo ven los donantes y el catálogo público.</p>
           </section>
-          <ul th:unless="${#lists.isEmpty(vigentes)}" class="lista pedidos-lista" role="list">
+          <!--/* Cargando (pulido del 2026-12-12): los renglones del esqueleto en lugar de la lista. */-->
+          <div th:if="${escenario == 'lento'}" class="esqueleto" aria-hidden="true"><i></i><i></i><i></i></div>
+          <ul th:unless="${escenario == 'lento' or #lists.isEmpty(vigentes)}" class="lista pedidos-lista" role="list">
             <li th:each="n : ${vigentes}" th:id="${n.clave}">
               <details th:replace="~{entidad-necesidades :: pedido(${n})}"></details>
             </li>

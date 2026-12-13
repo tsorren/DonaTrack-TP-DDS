@@ -637,7 +637,9 @@ class SitioControllerTest {
         .andExpect(content().string(containsString("No pudimos cargar tus necesidades.")))
         .andExpect(content().string(containsString("role=\"alert\"")));
     mvc.perform(get("/entidad-necesidades?escenario=lento"))
-        .andExpect(content().string(containsString("aria-busy=\"true\"")));
+        .andExpect(content().string(containsString("aria-busy=\"true\"")))
+        .andExpect(content().string(containsString("<i></i><i></i><i></i>")))
+        .andExpect(content().string(not(containsString("pedidos-lista"))));
     mvc.perform(get("/entidad-necesidades?necesidad=pan"))
         .andExpect(content().string(containsString("No encontramos esa necesidad.")));
     mvc.perform(get("/entidad-necesidades?escenario=conflicto"))
