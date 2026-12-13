@@ -1,0 +1,28 @@
+# Override para grabar el video en una PC (docs/entrega-final/12-grabacion.md). Va cuarto, encima del stack
+# generado y de docker-stack.override.yml; lo suma scripts/grabacion/grabar.sh desplegar.
+# En el stack de Swarm el gateway y MinIO no se publican (scripts/swarm/README.md, «Qué está publicado»), así que
+# el navegador no ve las fotos: las de las actas salen del gateway y las demás son URL firmadas de MinIO. Acá se
+# publican en localhost y las direcciones públicas de las fotos apuntan ahí. No va al servidor de Azure.
+version: "3.9"
+
+services:
+  api-gateway:
+    ports:
+      - "8086:8086"
+
+  minio:
+    ports:
+      - "9000:9000"
+
+  donaciones-service:
+    environment:
+      DONACIONES_MINIO_PUBLIC_ENDPOINT: http://localhost:9000
+
+  incentivos-service:
+    environment:
+      INCENTIVOS_MINIO_PUBLIC_BASE_URL: http://localhost:9000
+
+  logistica-service:
+    environment:
+      LOGISTICA_MINIO_PUBLIC_ENDPOINT: http://localhost:9000
+      LOGISTICA_FOTOS_URL_PUBLICA_BASE: http://localhost:8086

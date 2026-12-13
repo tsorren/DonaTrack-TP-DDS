@@ -40,15 +40,20 @@ cambiadas:
 
 ## Hoja de tomas
 
+> **Cambio del 2026-12-12 (decisión de Tade):** todo se graba en local, en la Mac de Nico, y lo graba su
+> Claude Code solo, con los programas de [12-grabacion.md](12-grabacion.md). Azure no se usa para grabar. Las
+> tomas del servidor pasan a un Swarm local; las capturas `K` son páginas generadas desde el código real, no
+> el editor; el navegador de las tomas `A` no muestra la barra de direcciones.
+
 ### Qué hay que grabar y qué no
 
 | Tipo | Prefijo | Cómo se obtiene | Quién |
 |---|---|---|---|
-| El sitio en uso | `A` | Video de pantalla | Nico, en su PC, contra el sitio desplegado |
-| Terminal y tableros | `B` | Video de pantalla | Quien tenga acceso al servidor (Belén o Tade); dos son locales |
-| Código | `K` | Captura fija del editor | Cualquiera; conviene que sea una sola persona |
-| Documentos | `D` | Captura fija | Cualquiera |
-| Láminas | `L` | Ya están hechas: son imágenes | Nadie |
+| El sitio en uso | `A` | Video del navegador | El Claude Code de Nico, contra el Swarm local de su Mac |
+| Terminal y tableros | `B` | La salida real, reproducida y grabada; Grafana, en video | El Claude Code de Nico, en el Swarm local; dos en Compose |
+| Código | `K` | Página generada desde el archivo | `grabar.sh capturas`; Tade ya las sacó |
+| Documentos | `D` | Captura fija | `grabar.sh capturas`; `D-06`, Nico con la planilla llena |
+| Láminas | `L` | `grabar.sh laminas` las pasa a PNG; Tade ya las sacó | Nadie |
 
 El código, los documentos y las láminas no se graban en video. El zoom y los recuadros se ponen en el
 montaje sobre la imagen fija.
@@ -58,7 +63,7 @@ montaje sobre la imagen fija.
 1. Pantalla de 1920 × 1080. Navegador al 100 %, a pantalla completa, sin barra de marcadores, sin otras
    pestañas y sin avisos del sistema.
 2. Sin audio.
-3. Un archivo por toma, con el nombre de la tabla: `a05.mp4`, `k03.png`.
+3. Un archivo por toma, con el nombre de la tabla: `a05.webm`, `k03.png`.
 4. Dos segundos quietos antes del primer clic y después del último. El cursor se mueve despacio.
 5. **Ninguna clave en pantalla.** La toma arranca con la sesión ya iniciada, salvo donde el ingreso es
    parte del caso. No se muestra el archivo `.env`, ni la consola de Keycloak, ni un token.
@@ -69,18 +74,17 @@ montaje sobre la imagen fija.
 
 ### Antes de grabar
 
-- [ ] El sitio está desplegado y con los datos de demo recién cargados ([05](05-despliegue-azure.md)). Si
-      el servidor no está, las tomas `A` se graban en el entorno local con Docker Compose.
+- [ ] El Swarm local está desplegado y con los datos de demo recién cargados ([12](12-grabacion.md#el-orden)).
 - [ ] Alguien corrió los quince casos una vez, como ensayo, y después se volvió a cargar todo. El ensayo
       resuelve los «A confirmar» de [04](04-casos-de-prueba.md).
 - [ ] Las diez láminas están exportadas a imagen desde una sola PC. Los originales están en
       [`laminas/`](laminas/).
 - [ ] El archivo de tres filas de CP-09 está guardado como `donantes-cp09.csv`.
 - [ ] Hay una foto de cajas o bolsas, sin personas, para CP-12.
-- [ ] La clave de las cuentas de demo le llegó a Nico por privado, no por el grupo.
+- [ ] Las claves de las cuentas de demo están en el `.env` de la Mac de Nico; nadie las escribe en el chat.
 - [ ] Para la toma `B-03`, el despliegue tiene dos copias de cada servicio (`DONATRACK_REPLICAS=2`).
-- [ ] Para la toma `B-02` hay un Swarm aparte, en una PC, con dos copias y la seguridad apagada. En el
-      servidor no se puede grabar: ver la nota de la tanda B.
+- [ ] Para la toma `B-02` se vuelve a desplegar el Swarm local con la seguridad apagada: ver la nota de la
+      tanda B.
 
 ### Tanda A: el sitio
 
@@ -116,27 +120,24 @@ ingreso es parte del caso; la toma arranca cuando la clave ya está escrita.
 
 | Toma | Caso | Dónde | Qué se corre | Tiene que quedar a la vista | Bloque |
 |---|---|---|---|---|---|
-| `B-01` | CA-02 | Servidor, por SSH | `scripts/swarm/humo-jwt.sh` | La línea final con 401, 200 y 403 | 2 |
+| `B-01` | CA-02 | Swarm local | `scripts/swarm/humo-jwt.sh` | La línea final con 401, 200 y 403 | 2 |
 | `B-02` | CA-03 | **Swarm local**, con dos copias del gateway y `DONATRACK_SEGURIDAD=false` | `scripts/swarm/probar-rate-limit.sh` | «Las tres demostraciones se cumplieron» | 2 |
-| `B-03` | CA-04 | Servidor, con dos copias | `scripts/swarm/caos.sh incentivos-service matar` | La copia que cae, la que la reemplaza y «Todo OK» | 8 |
-| `B-04` | CA-05 | Servidor; Grafana por el túnel de [05](05-despliegue-azure.md) | El pedido con `X-Trace-Id` y la consulta en Grafana | El mismo identificador en una línea del gateway y en una de Donaciones | 9 |
+| `B-03` | CA-04 | Swarm local, con dos copias | `scripts/swarm/caos.sh incentivos-service matar` | La copia que cae, la que la reemplaza y «Todo OK» | 8 |
+| `B-04` | CA-05 | Swarm local; Grafana en `localhost:3000` | El pedido con `X-Trace-Id` y la consulta en Grafana | El mismo identificador en una línea del gateway y en una de Donaciones | 9 |
 | `B-05` | Sin caso | Grafana | Tablero general, tablero de RabbitMQ y la lista de alertas | Los paneles con datos de las tomas `A` | 9 |
 | `B-06` | CA-01 | PC local, con el entorno de Compose apagado | `./run-preprod-tests.sh` | «Suite de validación pre-producción APROBADA.» | 9 |
 | `B-07` | CA-06 | PC local, con Compose levantado | `python scripts/e2e_correo_de_cuenta.py` | La línea final con `PASS:` y `FAIL: 0` | 9 |
-| `B-08` | Sin caso | Donde esté el gateway | La consulta pública `NecesidadesDeUnaCategoria` de [`donaciones-graphql.md`](../arquitectura/contratos/donaciones-graphql.md), con `curl` | La respuesta JSON | 1 |
+| `B-08` | Sin caso | Swarm local; el gateway publicado en `localhost:8086` solo para grabar | La consulta pública `NecesidadesDeUnaCategoria` de [`donaciones-graphql.md`](../arquitectura/contratos/donaciones-graphql.md), con `curl` | La respuesta JSON | 1 |
 
 - **`B-02` no se graba en el servidor.** La prueba pide sin token una ruta que no es pública: con la
   seguridad encendida recibe `401`, lo cuenta como error y no llega a «Las tres demostraciones se
   cumplieron» (`scripts/swarm/README.md:341`, `scripts/swarm/probar-rate-limit.sh:51-52`). El servidor
   público corre con la seguridad encendida y así tiene que quedar. Se graba en un Swarm local desplegado
   con `DONATRACK_REPLICAS=2 DONATRACK_SEGURIDAD=false`.
-- **`B-01` y `B-03` no pasan por el proxy.** Piden desde adentro de la red del stack, con un contenedor
-  auxiliar (`curlimages/curl`), a las direcciones internas (`scripts/swarm/humo-jwt.sh:30-31`,
-  `scripts/swarm/caos.sh:94`). Por eso el nombre público no debería cambiarles nada, pero ninguna de las
-  dos se corrió contra el despliegue público. Si alguna falla ahí, se graba en el Swarm local. Ojo: `B-01`
-  pide la seguridad encendida y `B-02` apagada, así que en local son dos despliegues, uno después del otro.
-- **Antes de grabar `B-01` y `B-02`:** correrlas una vez sin grabar y leer la salida. Si imprime un token
-  o un secreto, esa parte no entra al video.
+- **`B-01` pide la seguridad encendida y `B-02` apagada:** son dos despliegues del Swarm local, uno
+  después del otro ([12](12-grabacion.md#el-orden)).
+- **Tokens y secretos:** el programa de grabación los tapa en la salida (`[token oculto]`); igual, en el
+  ensayo se lee la salida de `B-01` y `B-02` antes de dar la toma por buena.
 - `B-04` y `B-05` se graban con la sesión de Grafana ya iniciada.
 - `B-06` tarda varios minutos: se graba entera y se acelera en el montaje. Al terminar baja su entorno
   con los datos: si las tomas `A` se graban en local, `B-06` va antes de cargar los datos de demo o en
