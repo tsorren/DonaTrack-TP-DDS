@@ -529,10 +529,21 @@ public class Grabacion {
     p.waitForTimeout(500);
   }
 
+  /** El período de Entregas: la pastilla con menú de la barra de filtros (PR 1040) o, si no está, el select de antes. */
   static void elegirPeriodo(Page p, String valor) {
-    Locator sel = p.locator("select").first();
-    clic(p, sel);
-    sel.selectOption(valor);
+    Locator pastilla = p.locator("button.listado-pastilla[popovertarget$='-menu-periodo']");
+    if (pastilla.count() > 0) {
+      clic(p, pastilla.first());
+      Locator menu = p.locator("[id$='-menu-periodo']").first();
+      clic(p, menu.locator("label.listado-opcion:has(input[name=periodo][value='" + valor + "'])").first());
+      clic(p, menu.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Aplicar")));
+      p.waitForLoadState(LoadState.NETWORKIDLE);
+      if (!p.url().contains("periodo=" + valor)) throw new AssertionError("No quedó elegido el período «" + valor + "»");
+    } else {
+      Locator sel = p.locator("select").first();
+      clic(p, sel);
+      sel.selectOption(valor);
+    }
     p.waitForLoadState(LoadState.NETWORKIDLE);
     p.waitForTimeout(1500);
   }
