@@ -37,7 +37,7 @@ adentro es [11-indice-de-la-carpeta.md](11-indice-de-la-carpeta.md). Falta subir
 
 | Pide | Hay | Falta | Estado |
 |---|---|---|---|
-| Enlace al sitio | Despliegue en Docker Swarm (`scripts/swarm/`), usado en la defensa de la entrega 7, y una [demo pública por túnel](../testing/demo-publica-tunel.md) que depende de una PC encendida. | Decidido el 2026-12-11: una máquina de Azure con Docker Swarm, a cargo de Belén y Tade. Falta desplegarlo: [05-despliegue-azure.md](05-despliegue-azure.md). | En curso |
+| Enlace al sitio | <https://donatrack-grupo5.northcentralus.cloudapp.azure.com>: una máquina de Azure (plan de estudiantes) con Docker Swarm, dos réplicas, HTTPS y los datos de demo, desplegada el 2026-12-13 y actualizada el 2026-12-14 con `c40e47d5b` ([05-despliegue-azure.md](05-despliegue-azure.md)). La máquina se apaga cuando no se usa: hay que pedir que la prendan. | Cargar la URI de redirección en Google Cloud para que termine el ingreso con Google ([05](05-despliegue-azure.md#ingreso-con-google)). Empezar de cero el día de la defensa, para que los datos de «hoy» sean de ese día. | Hecho |
 
 ### 4. Video
 
@@ -68,7 +68,7 @@ para el caso en que tres o cuatro personas lleven el armado y el resto solo grab
 
 | Día | Qué | Quién |
 |---|---|---|
-| vie 11 y sáb 12 | Despliegue en Azure (plan de estudiantes), con Docker Swarm | Belén y Tade |
+| vie 11 y sáb 12 | Despliegue en Azure (plan de estudiantes), con Docker Swarm. Hecho el dom 13 y actualizado el lun 14 | Belén y Tade |
 | Hasta el sáb 12 a la tarde | Revisión del sitio antes de grabar | Sin asignar |
 | sáb 12 a la noche | Grabación de pantalla, sobre los [casos de prueba](04-casos-de-prueba.md) | Nico, en su PC |
 | dom 13 | Voz y cámara de cada bloque, y montaje | Los nueve; el montaje, sin asignar |
