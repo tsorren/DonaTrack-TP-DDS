@@ -1,31 +1,12 @@
 /* El inicio de la persona que dona (templates/persona/donante-inicio.html, ficha
-   docs/interfaz/flujos/guia-don-inicio-persona.md): deriva de A04, como el de la empresa, con las
-   mismas piezas del catálogo (tarjeta, aviso, lista en filas, sello, la raíz y los frutos de huerta, la
-   etiqueta de una entrega, el marco del mapa, el almanaque y las noticias). Hoja nueva: solo dice
-   dónde va cada una, por id y sin clases propias; importa la de la empresa por la base del donante. */
+   docs/interfaz/flujos/guia-don-inicio-persona.md): arriba, la bandeja en tres columnas del inicio
+   de la empresa (componentes/bandeja, que ya dispone sus columnas); debajo, la huerta, el almanaque y
+   las noticias, piezas del catálogo. Solo dice dónde va cada una, por id y sin clases propias;
+   importa la de la empresa por la base del donante. */
 @import url("donante-inicio.css");
 
-/* La lámina protagonista (la que viaja o la huerta) y la tarjeta de la huerta: su relleno; el texto y
-   el mapa de la que viaja, lado a lado cuando entran. */
+/* La huerta, protagonista o tarjeta chica: su relleno. */
 #inicio-persona > .tarjeta {
-  --espacio-relleno: var(--espacio-4);
-}
-
-#inicio-persona > .tarjeta > .grilla {
-  --medida-grilla: 18rem;
-
-  align-items: start;
-}
-
-/* También en curso y Ya confirmadas: dos columnas cuando entran. */
-#inicio-persona > .grilla {
-  --medida-grilla: 24rem;
-
-  align-items: start;
-}
-
-/* Una entrega confirmada sin foto: la lámina con su relleno. */
-#inicio-persona > .grilla .tarjeta {
   --espacio-relleno: var(--espacio-4);
 }
 

@@ -118,7 +118,7 @@ class EntidadSeguimientoControllerTest {
                           "cat-alimentos",
                           "Alimentos",
                           "5 kg",
-                          "Martina Ruiz",
+                          "Textil Ejemplo S.A.",
                           null,
                           null,
                           "recibida",
@@ -155,8 +155,10 @@ class EntidadSeguimientoControllerTest {
                       "Hasta el 30 de noviembre",
                       null,
                       "Una sola vez",
+                      "despues",
                       3,
                       40,
+                      0,
                       null,
                       null,
                       null,
@@ -248,6 +250,9 @@ class EntidadSeguimientoControllerTest {
         .andExpect(content().string(containsString("Confirmadas en noviembre")))
         .andExpect(content().string(containsString("Fideos secos, 8 kg")))
         .andExpect(content().string(containsString("De Martina Ruiz.")))
+        // El nombre que ya termina en punto no suma otro.
+        .andExpect(content().string(containsString("De Textil Ejemplo S.A.")))
+        .andExpect(content().string(not(containsString("S.A.."))))
         // HG-03: quién recibió no llega; va la organización, con el día de la confirmación
         .andExpect(content().string(containsString("Recibió: ")))
         .andExpect(content().string(containsString(", el 5 de noviembre.")))

@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!--/* Entregas de la organización (RF-11 y RF-14): el arquetipo A10 de la guía «Huerta y galpón»
+<!--/* Entregas de la organización (RF-11 y RF-14): el arquetipo A10 de la guía "Huerta y galpón"
        (docs/interfaz/guia/partes/50-pantallas.html, #entregas), hecho con las piezas del catálogo
        (docs/interfaz/componentes.md). Funde Donaciones recibidas y Seguir entregas (DA-02):
        /entidad-recibidas redirige acá con la misma consulta. Dos estados, que decide el servidor con
-       lo asignado: con una entrega en la puerta, la lámina protagonista «Para confirmar» con la única
+       lo asignado: con una entrega en la puerta, la lámina protagonista "Para confirmar" con la única
        acción llena; sin ella, la lámina no está y la bajada lo dice. Debajo, tarjetas de un solo tema
        en un orden fijo: por llegar (primero la que tiene un problema, que lleva a su página,
-       /entidad-entrega-problema; la nueva salida no llega: HG-01) y las confirmadas, con los frutos
-       del mes y la etiqueta de cada entrega (componentes/etiqueta-entrega: la foto, quién recibió,
+       /entidad-entrega-problema; la nueva salida no llega: HG-01) y las confirmadas, con la cuenta
+       del mes, en una frase, y la etiqueta de cada entrega (componentes/etiqueta-entrega: la foto, quién recibió,
        HG-03: el nombre de la organización, y el vínculo a Recepción confirmada). La búsqueda y los filtros son
        el componente listado (lo arma EntidadSeguimientoController): la fecha de registro, el estado
        (?estado=en-tu-puerta, con-problema, en-camino, por-salir o recibidas, repetido o separado por
@@ -82,7 +82,7 @@
     </th:block>
 
     <th:block th:if="${conDatos}">
-      <!--/* Con un filtro puesto: cuál es. «Sacar los filtros» está en la barra. */-->
+      <!--/* Con un filtro puesto: cuál es. "Sacar los filtros" está en la barra. */-->
       <p th:if="${conFiltros and !#lists.isEmpty(encontradas)}" data-tono="suave"
          th:text="${soloEstado} ? |Mostrando: ${#strings.listJoin(elegidos.![clave == 'recibida' ? 'Confirmadas' : nombre], ', ')} (${paginada ? recibidas.total : #lists.size(encontradas)}).| : |Mostrando ${paginada ? recibidas.total : #lists.size(encontradas)} con esos filtros.|">Mostrando:
         En camino (1).</p>
@@ -106,7 +106,7 @@
         <ul class="pila" data-espacio="4" role="list">
           <li th:each="d : ${puerta}" class="pila" data-espacio="2" th:id="|entrega-${d.clave}|">
             <p><strong th:text="|${d.nombre}, ${d.cuanto}|">Lentejas secas, 15 kg</strong><th:block
-                th:text="|, de ${d.dono}. ${d.llego != null ? d.llego : d.paso}|">, de Distribuidora
+                th:text="|, de ${d.dono}${d.dono != null and #strings.endsWith(d.dono, '.') ? '' : '.'} ${d.llego != null ? d.llego : d.paso}|">, de Distribuidora
               Ejemplo SA. Llegó hoy, 18:20, desde el Depósito Central.</th:block></p>
             <div class="racimo">
               <a class="boton" data-tono="principal" href="/entidad-seguimiento-confirmar?entrega=lentejas"
@@ -158,10 +158,10 @@
             th:if="${conProblema and porLlegar > 1}"> Primero va la que tiene un problema.</th:block></p>
       </section>
 
-      <!--/* Las confirmadas: los frutos del mes (D4) y la etiqueta de cada entrega (D3), de la última
+      <!--/* Las confirmadas: la cuenta del mes, en una frase (D4), y la etiqueta de cada entrega (D3), de la última
              a la primera, con su foto y el vínculo a lo que quedó asentado (Recepción confirmada).
              Una foto de verdad es una dirección web; la maqueta trae el nombre de su escena de
-             ejemplo, con el rótulo «Foto de ejemplo». Sin foto (los datos reales: la guarda
+             ejemplo, con el rótulo "Foto de ejemplo". Sin foto (los datos reales: la guarda
              Logística), la misma tarjeta sin la imagen, como en Recepción confirmada. Quién recibió
              no llega del backend (HG-03): va el nombre de la organización. */-->
       <section th:unless="${#lists.isEmpty(confirmadas)}" class="pila" data-espacio="3"
@@ -169,19 +169,21 @@
         <h2 id="confirmadas-titulo"
             th:text="${paginada} ? 'Confirmadas' : |Confirmadas en ${recibidas.mes}|">Confirmadas en
           octubre</h2>
-        <div th:replace="~{componentes/huerta :: frutos(${frutos}, |por tu organización en ${recibidas.mes}|, false)}"></div>
+        <p><strong th:text="${frutos == 0} ? 'Todavía no hay entregas confirmadas'
+                           : (${frutos == 1} ? '1 entrega confirmada' : |${frutos} entregas confirmadas|)">6
+            entregas confirmadas</strong> <th:block th:text="|por tu organización en ${recibidas.mes}.|">por tu organización en octubre.</th:block></p>
         <ul class="lista" role="list">
           <li th:each="d : ${confirmadas}" th:id="|entrega-${d.clave}|" class="pila" data-espacio="1"
               th:with="titulo=|${d.nombre}, ${d.cuanto}|,
-                       de=|De ${d.dono}.${d.pedidoNombre != null ? ' Para tu necesidad de ' + d.pedidoNombre + '.' : ''}|,
+                       de=|De ${d.dono}${d.dono != null and #strings.endsWith(d.dono, '.') ? '' : '.'}${d.pedidoNombre != null ? ' Para tu necesidad de ' + d.pedidoNombre + '.' : ''}|,
                        pie=${d.dia != null} ? |Recibió: ${cuenta.nombre}, el ${d.dia} de ${recibidas.mesDe(d)}.| : |Recibió: ${cuenta.nombre}. ${d.paso}|,
                        real=${d.foto != null and (#strings.startsWith(d.foto, 'https://') or #strings.startsWith(d.foto, 'http://'))}">
             <th:block th:if="${real}"><article th:replace="~{componentes/etiqueta-entrega :: etiqueta-entrega(foto=${d.foto},
                   descripcion=|Foto de ${d.nombre} que subió ${cuenta.nombre}|, rotulo=null, titulo=${titulo},
-                  lugar=${de}, pie=${pie}, sello='Entrega confirmada', costado=true)}"></article></th:block>
+                  lugar=${de}, pie=${pie}, sello='Entrega confirmada', costado=true, fecha=null)}"></article></th:block>
             <th:block th:if="${d.foto != null and not real}"><article th:replace="~{componentes/etiqueta-entrega :: etiqueta-entrega(foto=@{|/img/ilustraciones/${d.foto}.svg|},
                   descripcion=|Foto de ejemplo de ${d.nombre}|, rotulo='Foto de ejemplo', titulo=${titulo},
-                  lugar=${de}, pie=${pie}, sello='Entrega confirmada', costado=true)}"></article></th:block>
+                  lugar=${de}, pie=${pie}, sello='Entrega confirmada', costado=true, fecha=null)}"></article></th:block>
             <article th:if="${d.foto == null}" class="tarjeta pila" data-espacio="1">
               <h3 th:text="${titulo}">Lentejas secas, 10 kg</h3>
               <p data-tono="suave" class="texto-chico" th:text="${de}">De Almacén Ejemplo SRL. Para tu

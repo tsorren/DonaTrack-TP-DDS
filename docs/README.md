@@ -100,7 +100,7 @@ docs/
 │
 ├── specs/                                 # 📋 Especificaciones técnicas y funcionales (SDD)
 │   ├── README.md                          # Normas de ciclo de vida de especificaciones
-│   ├── active/                            # Specs en curso de diseño o implementación (SPEC-03 a SPEC-11, R11-p1-importador, R11-p2-actividad, R11-p2-listas-restantes)
+│   ├── active/                            # Specs en curso de diseño o implementación (SPEC-03 a SPEC-12, R11-p1-importador, R11-p2-actividad, R11-p2-listas-restantes)
 │   └── completed/                         # Specs cerradas y verificadas (SPEC-01, SPEC-02, R11-p0-api-listados y las cinco de R11-p1)
 │
 ├── generated/                              # 🤖 Conocimiento generado mecánicamente del repositorio (Generated Knowledge)
@@ -158,6 +158,8 @@ docs/
 │   ├── evidencia/                         # Evidencia de pruebas de E7 (O7: alertas; O5: punta a punta; S5: seguridad; I2: integración)
 │   └── presentacion/                      # Material de la defensa oral de E7 (resumen, reparto, hojas de repaso, límites, ensayo)
 │
+├── entrega-final/                         # Entrega final: video, diagramas, entregables, casos de prueba, despliegue, guion, casos de uso, decisiones, API, bocetos e índice de la carpeta
+│
 └── entregas/                              # 🔒 Enunciados oficiales y diagramas entregados
     ├── README.md                          # 🎓 Matriz curricular e índice de entregas 1 a 7
     ├── 1/ … 4/                            # PDFs de requerimientos de cátedra
@@ -202,7 +204,8 @@ docs/
 * 📋 **Requerimientos de Entrega 6 (cliente liviano, autenticación y gateway):** [requerimientos/requerimientos-e6.md](requerimientos/requerimientos-e6.md)
 * 📋 **Requerimientos de Entrega 7 (observabilidad y seguridad; rondas de decisión):** [requerimientos/requerimientos-e7.md](requerimientos/requerimientos-e7.md)
 * 🔎 **GraphQL de solo lectura en Donaciones (E7, tareas G1 a G4, implementadas en la rama `E7_graphql`, PR pendiente):** [SPEC-11](specs/active/SPEC-11-graphql-de-solo-lectura-en-donaciones.md) · [contrato](arquitectura/contratos/donaciones-graphql.md) · [esquema](arquitectura/contratos/donaciones.graphqls) · [manifiesto del frente](specs/active/SPEC-11-graphql.manifiesto.json) · [guía del workflow `frente-backend`](IA/prompts/orquestacion-frente-backend.md) (primera corrida real: este frente) · lo que queda: [DTI-46](adr/DEUDA_TECNICA.md#dti-46)
-* 🧭 **ADRs de E7 (`proposed`, PR de los ADR):** [despliegue en Docker Swarm de un nodo, con réplicas](adr/20261118-despliegue-en-docker-swarm-de-un-nodo-con-replicas.md) · [observabilidad con OpenTelemetry y `otel-lgtm`](adr/20261118-observabilidad-con-opentelemetry-y-grafana-otel-lgtm.md) · [rate limiting en el gateway](adr/20261115-rate-limiting-en-el-api-gateway-por-cuenta-o-por-ip.md) · [GraphQL de solo lectura en Donaciones](adr/donaciones-service/20261117-graphql-de-solo-lectura-en-donaciones.md)
+* 🧭 **ADRs de E7 (`proposed`, PR de los ADR):** [despliegue en Docker Swarm de un nodo, con réplicas](adr/20261118-despliegue-en-docker-swarm-de-un-nodo-con-replicas.md) · [observabilidad con OpenTelemetry y `otel-lgtm`](adr/20261118-observabilidad-con-opentelemetry-y-grafana-otel-lgtm.md) · [proxy HTTPS y volúmenes en el despliegue público de Swarm](adr/20261211-proxy-https-y-volumenes-en-el-despliegue-publico-de-swarm.md) · [rate limiting en el gateway](adr/20261115-rate-limiting-en-el-api-gateway-por-cuenta-o-por-ip.md) · [GraphQL de solo lectura en Donaciones](adr/donaciones-service/20261117-graphql-de-solo-lectura-en-donaciones.md)
+* 🖼️ **El cliente sirve las fotos de las páginas públicas (`proposed`):** [ADR del proxy de fotos del cliente](adr/20261211-lectura-publica-de-fotos-de-entregas-confirmadas.md)
 * 🧾 **HG-03, quien recibió una entrega (propuesta):** [SPEC-HG03](specs/active/SPEC-HG03-nombre-de-quien-recibio.md) · [ADR del nombre de quien recibió (`proposed`)](adr/logistica-service/20261125-nombre-de-quien-recibio-la-entrega.md)
 * 📊 **HG-04, avance de una necesidad en unidades (propuesta):** [SPEC-HG04](specs/active/SPEC-HG04-avance-en-unidades.md) · contrato: `avance` en [`openapi-donaciones.yaml`](arquitectura/contratos/openapi-donaciones.yaml) (1.14.0)
 * 🗺️ **Diagramas de E7 (borrador de componentes y de despliegue en Docker Swarm):** [entrega-7/arquitectura/diagramas/](entrega-7/arquitectura/diagramas/README.md)
@@ -212,6 +215,7 @@ docs/
 * 🛡️ **Revisión de seguridad de S5 (Trivy, 401 de Keycloak y ADR del PR 1012), lista para el visto:** [entrega-7/evidencia/s5-revision-seguridad.md](entrega-7/evidencia/s5-revision-seguridad.md)
 * 🎤 **Material de la defensa oral de E7 (la entrega explicada desde cero, reparto, hojas de repaso con el guion de cada integrante, límites conocidos y guía del ensayo):** [entrega-7/presentacion/](entrega-7/presentacion/README.md)
 * 🧪 **Integración final de E7 (I2), con la prueba de humo en Swarm (una réplica verificada; dos, parcial) y el diagnóstico de Postgres y de las réplicas en Swarm:** [entrega-7/evidencia/i2-integracion-y-humo.md](entrega-7/evidencia/i2-integracion-y-humo.md)
+* 🎬 **Entrega final (opciones de video, diagramas, estado de los entregables, calendario, casos de prueba y despliegue en Azure):** [entrega-final/README.md](entrega-final/README.md) · [pasos del despliegue](entrega-final/05-despliegue-azure.md) · [guion del video](entrega-final/06-guion-video.md) · [casos de uso](entrega-final/07-casos-de-uso.md) · [decisiones de diseño](entrega-final/08-decisiones-de-diseno.md) · [documentación de la API](entrega-final/09-documentacion-de-la-api.md) · [bocetos](entrega-final/10-bocetos-de-interfaz.md) · [grabación de la pantalla](entrega-final/12-grabacion.md) · [índice de la carpeta](entrega-final/11-indice-de-la-carpeta.md)
 * 🧭 **Plan de trabajo de E6 sin autenticación ni estilos:** [requerimientos/plan-e6-trabajo-sin-auth.md](requerimientos/plan-e6-trabajo-sin-auth.md)
 * 🔌 **Plan del cliente liviano con datos reales y gateway (alternativas y fases):** [requerimientos/plan-e6-cliente-datos-reales-y-gateway.md](requerimientos/plan-e6-cliente-datos-reales-y-gateway.md) · brechas por pantalla: [requerimientos/brechas-de-datos-por-pantalla-e6.md](requerimientos/brechas-de-datos-por-pantalla-e6.md)
 * 🎨 **Proceso de diseño de la interfaz (UX, identidad visual y vistas):** [interfaz/README.md](interfaz/README.md) · reglas del módulo: [../cliente-liviano/AGENTS.md](../cliente-liviano/AGENTS.md)
@@ -222,6 +226,7 @@ docs/
 * 🏛️ **Auditoría Integral y Blueprint de Testing y QA (Documento Maestro):** [testing/auditoria-arquitectura-testing.md](testing/auditoria-arquitectura-testing.md)
 * 🧪 **Guía de Pruebas de Integración:** [testing/integration-tests.md](testing/integration-tests.md)
 * ⚡ **Optimización de Compilación y Testing (TIA):** [testing/testing-performance.md](testing/testing-performance.md)
+* 🖼️ **Fotos de recepción públicas al confirmar la entrega (propuesta):** [SPEC-12](specs/active/SPEC-12-fotos-de-recepcion-publicas-al-confirmar.md)
 * 🎬 **Seeder de demo (propuesta):** [SPEC-10](specs/active/SPEC-10-seeder-de-demo.md) · [testing/demo-seeder.md](testing/demo-seeder.md)
 * 🕒 **Hora estimada de llegada en el seguimiento (HG-02, Logística 1.12.0):** [spec](specs/active/HG-02-hora-estimada-de-llegada-spec.md) · [contratos REST](arquitectura/contratos-rest.md)
 * 📏 **Ensayo de importación de 20.000 donantes:** [testing/ensayo-importacion-20000.md](testing/ensayo-importacion-20000.md)
@@ -270,5 +275,6 @@ docs/
 * 🚦 **Rate limiting en el gateway (E7, requerimiento 3):** [ADR por cuenta o por IP (`proposed`, en el PR de los ADR de E7)](adr/20261115-rate-limiting-en-el-api-gateway-por-cuenta-o-por-ip.md) · [../api-gateway/README.md](../api-gateway/README.md#rate-limiting)
 * 💻 **Cliente Liviano (interfaz web de E6):** [../cliente-liviano/README.md](../cliente-liviano/README.md)
 * 🗄️ **Scripts de Inicialización de Base de Datos (PostgreSQL):** [../persistencia/init-db/01-init-schemas-roles.sql](../persistencia/init-db/01-init-schemas-roles.sql) y [../persistencia/init-db/02-set-role-passwords.sh](../persistencia/init-db/02-set-role-passwords.sh) (contraseñas desde `.env`, ver [../.env.example](../.env.example))
+* 🗄️ **Base para la entrega final (estructura, volcado y prueba de carga):** [../persistencia/entrega/README.md](../persistencia/entrega/README.md)
 * 🪣 **MinIO de Donaciones (padrones CSV y fotos de bienes):** [entrega-4/donaciones/bitacora-minio.md](entrega-4/donaciones/bitacora-minio.md) · plan: [entrega-4/donaciones/plan-minio-csv-y-fotos.md](entrega-4/donaciones/plan-minio-csv-y-fotos.md) · usuarios por servicio: [../persistencia/minio/init-usuarios.sh](../persistencia/minio/init-usuarios.sh)
 

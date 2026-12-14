@@ -79,10 +79,10 @@ class AdminAsignacionesEnviosTest {
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("Todavía no se corrió ninguna asignación.")))
         .andExpect(content().string(containsString("No hay propuestas que esperen tu decisión.")))
-        .andExpect(content().string(containsString("aria-label=\"Qué hay por decidir\"")));
+        .andExpect(content().string(containsString("aria-label=\"Qué hay pendiente\"")));
   }
 
-  // DA-25: la cabecera y las pestañas de Por decidir, las mismas que /admin-inicio, con la fecha y
+  // DA-25: la cabecera y las pestañas de Pendientes, las mismas que /admin-inicio, con la fecha y
   // las cuentas de Solicitudes y Por vencer de la misma fuente (el inicio del puerto de personas)
   @Test
   void laMesaLlevaLaCabeceraYLasPestanasDePorDecidir() throws Exception {
@@ -109,7 +109,7 @@ class AdminAsignacionesEnviosTest {
 
     mvc.perform(get("/admin-asignaciones"))
         .andExpect(status().isOk())
-        .andExpect(content().string(matchesPattern("(?s).*<h1[^>]*>Por decidir</h1>.*")))
+        .andExpect(content().string(matchesPattern("(?s).*<h1[^>]*>Pendientes</h1>.*")))
         .andExpect(content().string(containsString("Jueves 15 de octubre de 2026.")))
         .andExpect(content().string(containsString("Última asignación: hoy, 0:00 · generó 7")))
         .andExpect(content().string(containsString("action=\"/admin-asignaciones-corrida\"")))
@@ -436,6 +436,24 @@ class AdminAsignacionesEnviosTest {
     verify(operacion, never()).decidirPropuesta("p-3", false, "Ya no hace falta");
   }
 
+  // Auditoría del 2026-12-13: una sola que choca da un aviso, como Aprobar, no la página de error
+  @Test
+  void siElDescarteDeUnaChocaAvisa() throws Exception {
+    when(operacion.decidirPropuesta("p-1", false, null)).thenThrow(conflicto("ERR-EST-999"));
+
+    mvc.perform(
+            post("/admin-asignaciones-descartada")
+                .param("propuesta", "p-1")
+                .param("pestana", "conflictos"))
+        .andExpect(redirectedUrl("/admin-asignaciones?pestana=conflictos"))
+        .andExpect(
+            flash()
+                .attribute(
+                    Envios.AVISO,
+                    "No se pudo descartar: cambió mientras la mirabas. Volvimos a cargar la"
+                        + " lista."));
+  }
+
   @Test
   void sinElegirNingunaNoSeLlamaAlPuerto() throws Exception {
     mvc.perform(post("/admin-asignaciones-aprobada").param("pestana", "inicio"))
@@ -447,7 +465,7 @@ class AdminAsignacionesEnviosTest {
     verify(operacion, never()).decidirPropuesta(any(), anyBoolean(), any());
   }
 
-  // Desde Por decidir (/admin-inicio) el formulario manda pestana=inicio y vuelve ahí
+  // Desde Pendientes (/admin-inicio) el formulario manda pestana=inicio y vuelve ahí
   @Test
   void desdeElInicioVuelvenAlInicio() throws Exception {
     when(operacion.correrAsignacion()).thenReturn(0);

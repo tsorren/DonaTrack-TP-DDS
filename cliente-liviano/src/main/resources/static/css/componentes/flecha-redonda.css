@@ -1,0 +1,52 @@
+/* Bloque flecha redonda (2026-12-12; prueba 4 de las ABC, opción A, "Lámina del catálogo"): el botón
+   redondo que despliega una tarjeta en el lugar. Un círculo de 48 px con el filete de tinta, el papel
+   claro y una flecha que baja si está plegada y sube si está abierta. Va como `<summary
+   class="flecha-redonda">` de un `<details>` (anda sin JavaScript) o como `<button
+   class="flecha-redonda" aria-expanded>`; su nombre, en `.solo-lectores` ("Ver las necesidades de
+   …"). Dónde va lo dice la pantalla. Lo usa la tarjeta de cada organización de Organizaciones
+   públicas. Se carga en la capa `bloques` desde app.css. Catálogo: docs/interfaz/componentes.md. */
+.flecha-redonda {
+  display: inline-grid;
+  place-items: center;
+  width: var(--medida-toque-minimo);
+  height: var(--medida-toque-minimo);
+  margin: 0;
+  padding: 0;
+  border: var(--borde-tinta);
+  border-radius: var(--radio-pastilla);
+  background: var(--color-superficie);
+  color: var(--color-tinta);
+  cursor: pointer;
+  list-style: none;
+}
+
+.flecha-redonda::-webkit-details-marker {
+  display: none;
+}
+
+.flecha-redonda:hover {
+  background: var(--color-salvia);
+}
+
+.flecha-redonda:focus-visible {
+  outline: var(--borde-ancho-foco) solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+/* La flecha, dibujada con dos filetes del grosor de la de .plegable-ver (2,5 px): baja plegada y sube
+   abierta. */
+.flecha-redonda::after {
+  content: "";
+  width: var(--espacio-1);
+  height: var(--espacio-1);
+  border-right: calc(var(--espacio-0) * 0.625) solid currentcolor;
+  border-bottom: calc(var(--espacio-0) * 0.625) solid currentcolor;
+  rotate: 45deg;
+  translate: 0 calc(var(--espacio-0) * -0.5);
+}
+
+details[open] > .flecha-redonda::after,
+.flecha-redonda[aria-expanded="true"]::after {
+  rotate: 225deg;
+  translate: 0 calc(var(--espacio-0) * 0.5);
+}

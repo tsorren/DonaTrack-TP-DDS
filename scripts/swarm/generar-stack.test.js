@@ -12,6 +12,13 @@ generarStack(ejemplo, { publicarRabbitmq: true });
 const override = fs.readFileSync(path.join(__dirname, '..', '..', 'docker-stack.override.yml'), 'utf8');
 const s = stack.services;
 
+test('con dirección pública le quita al cliente liviano el reenvío local del emisor, y sin ella no', () => {
+  const compose = () => ({ services: { 'cliente-liviano': { environment: { KEYCLOAK_LOCAL_FORWARD_TO: 'keycloak:8080', PORT: '8090' } } } });
+  const entorno = (opciones) => generarStack(compose(), opciones).stack.services['cliente-liviano'].environment;
+  assert.deepEqual(entorno({ publica: true }), { PORT: '8090' });
+  assert.equal(entorno({}).KEYCLOAK_LOCAL_FORWARD_TO, 'keycloak:8080');
+});
+
 test('borra name y pone version 3.9', () => {
   assert.equal(stack.name, undefined);
   assert.equal(stack.version, '3.9');

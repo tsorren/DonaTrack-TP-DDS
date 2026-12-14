@@ -89,13 +89,13 @@
      escritos acá. Papel de fondo, parques en verde claro, agua en verde agua, edificios en el tono de
      "pendiente", calles en papel claro con borde de filete y textos en tinta con halo de papel. */
   function pintar(mapa) {
-    const papel = color("papel");
+    const papel = color("fondo-pagina");
     const claro = color("campo");
     const tinta = color("tinta");
-    const suave = color("tinta-suave");
+    const suave = color("texto-suave");
     const reglas = [
       [/^background$/, "background-color", papel],
-      [/^(park|landcover_wood|landuse_residential)$/, "fill-color", color("acento-claro")],
+      [/^(park|landcover_wood|landuse_residential)$/, "fill-color", color("salvia")],
       [/^water$/, "fill-color", color("agua")],
       [/^waterway$/, "line-color", color("agua")],
       [/^building$/, "fill-color", color("pendiente-fondo")],
@@ -284,7 +284,7 @@
         source: "recorridos",
         filter: ["==", ["get", "falta"], true],
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": color("tinta-suave"), "line-width": 3, "line-dasharray": [1, 2] },
+        paint: { "line-color": color("texto-suave"), "line-width": 3, "line-dasharray": [1, 2] },
       });
       mapa.addLayer({
         id: "recorridos-hecho",
@@ -307,7 +307,8 @@
       contenedor.querySelectorAll(".mapa-marcador").forEach(function (boton) {
         boton.toggleAttribute(
           "data-activo",
-          Boolean(elegido) && (boton === elegido.boton || (elegido.destino && boton === elegido.destino.boton)),
+          // Siempre un booleano: con undefined, toggleAttribute alterna en lugar de forzar.
+          Boolean(elegido && (boton === elegido.boton || (elegido.destino && boton === elegido.destino.boton))),
         );
       });
       if (mapa.getLayer("recorridos-hecho")) {
@@ -364,7 +365,9 @@
 
     function abrirFila(id, llevar) {
       const fila = document.getElementById(id);
-      const plegable = fila ? fila.querySelector("details") : null;
+      // La tarjeta de la organización (componentes/organizacion) se despliega con su details propio;
+      // el primero de la fila podría ser otro (un "Leer más.").
+      const plegable = fila ? fila.querySelector(".organizacion-mas") || fila.querySelector("details") : null;
       if (!plegable) {
         return false;
       }
@@ -436,7 +439,9 @@
       const id = new URL(enlace.href, location.href).hash.slice(1);
       if (a.abrirFila(id, true)) {
         evento.preventDefault();
-        const resumen = document.querySelector("#" + CSS.escape(id) + " summary");
+        const fila = "#" + CSS.escape(id);
+        const resumen =
+          document.querySelector(fila + " .organizacion-mas > summary") || document.querySelector(fila + " summary");
         if (resumen) {
           resumen.focus({ preventScroll: true });
         }

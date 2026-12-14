@@ -13,6 +13,7 @@ from __future__ import annotations
 import logging
 import time
 import uuid
+import zlib
 from datetime import date, datetime, timedelta, timezone
 
 from bson import Int64
@@ -173,15 +174,15 @@ class EnVivo:
                      lambda i=id_ind: self._estado_en_donaciones(i) == "ListaParaEntregar")
         self.logistica.patch(f"/api/rutas/{id_ruta}/estado",
                              {"estado": "EN_TRASLADO", "actor": "admin"})
-        log.info("Ruta de hoy en marcha con %d paradas: %s/seguimiento/%s", len(paradas),
-                 "http://localhost:3000", id_ruta)
+        log.info("Ruta de hoy en marcha con %d paradas: %s/%s", len(paradas),
+                 self.config.seguimiento_url_base, id_ruta)
         return id_ruta
 
     def confirmar(self, entidad_clave: str, id_entrega: str, etiqueta: str,
                   reporte: dict | None = None) -> None:
         entidad = self.mundo.entidad(entidad_clave)
         api = self.como(self.logistica, entidad.correo)
-        foto = foto_de_recepcion(hash(id_entrega) & 0xFFFF, etiqueta,
+        foto = foto_de_recepcion(zlib.crc32(str(id_entrega).encode()), etiqueta,
                                  (datetime.now(timezone.utc) - timedelta(hours=3))
                                  .strftime("%d/%m/%Y %H:%M"))
         subidas = api.pedir("POST", f"/api/entregas/{id_entrega}/fotos",
@@ -197,7 +198,9 @@ class EnVivo:
         entidad = self.mundo.entidad(entidad_clave)
         self.como(self.logistica, entidad.correo).patch(f"/api/entregas/{id_entrega}/estado", {
             "estado": "NO_RECIBIDA", "actor": " ".join(entidad.representante),
-            "justificacion": motivo, "replanificable": True})
+            # Sin replanificar: si se replanifica, Donaciones la vuelve a «asignada» en el acto y la
+            # organización no llega a ver la entrega con problema (CP-13)
+            "justificacion": motivo, "replanificable": False})
 
     # --- El recorrido completo -----------------------------------------------------------
 
@@ -264,7 +267,7 @@ class EnVivo:
         entregas = {i: self.db.entregas.find_one({"idDonacion": uuid.UUID(i),
                                                   "estado": {"$ne": "CANCELADA"}})["_id"]
                     for i in ids}
-        # Segunda parada: no había nadie (la entrega vuelve a planificarse)
+        # Segunda parada: no había nadie (queda con problema, a la espera de una nueva salida)
         if len(paradas) > 1:
             segunda, entidad = paradas[1]
             self.no_recibida(entidad, str(entregas[segunda]),

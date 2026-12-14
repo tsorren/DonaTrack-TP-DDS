@@ -5,10 +5,17 @@ import java.util.List;
 /**
  * Las entregas confirmadas del último mes, la más reciente primero, con los textos del período ya
  * escritos: {@code rangoMes} ("del 16 de septiembre al 15 de octubre de 2026"), {@code rangoSemana}
- * y {@code actualizado} ("15 de octubre de 2026, 14:30").
+ * y {@code actualizado} ("15 de octubre de 2026, 14:30"). {@code total}, cuántas se confirmaron en
+ * el mes: la fuente da de a 50, así que puede ser más que las de la lista.
  */
 public record PublicoEntregas(
-    List<Entrega> lista, String rangoMes, String rangoSemana, String actualizado) {
+    List<Entrega> lista, String rangoMes, String rangoSemana, String actualizado, int total) {
+
+  /** Cuando la lista trae todas las del mes, el total es su tamaño. */
+  public PublicoEntregas(
+      List<Entrega> lista, String rangoMes, String rangoSemana, String actualizado) {
+    this(lista, rangoMes, rangoSemana, actualizado, lista.size());
+  }
 
   /**
    * Una entrega confirmada. {@code que}: "Sillas, 6 unidades"; {@code cat}: la clave del ícono

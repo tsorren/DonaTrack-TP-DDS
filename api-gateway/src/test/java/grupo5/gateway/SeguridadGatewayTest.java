@@ -160,6 +160,12 @@ class SeguridadGatewayTest {
     assertThat(pedir("POST", "/api/contacto/4821/respuesta", null).statusCode()).isEqualTo(401);
     assertThat(pedir("POST", "/api/donaciones/graphql", null).statusCode()).isEqualTo(200);
     assertThat(pedir("POST", "/api/donaciones/graphql/otra", null).statusCode()).isEqualTo(401);
+    // La foto de recepción (SPEC-12): cada comodín vale por un id, y nada más.
+    assertThat(pedir("/api/entregas/7/fotos/9", null).statusCode()).isEqualTo(200);
+    assertThat(pedir("/api/entregas/7/fotos", null).statusCode()).isEqualTo(401);
+    assertThat(pedir("POST", "/api/entregas/7/fotos", null).statusCode()).isEqualTo(401);
+    assertThat(pedir("/api/entregas/7/historial", null).statusCode()).isEqualTo(401);
+    assertThat(pedir("/api/entregas/7/fotos/9/otra", null).statusCode()).isEqualTo(401);
   }
 
   @Test

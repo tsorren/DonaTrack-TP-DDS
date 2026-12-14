@@ -80,6 +80,9 @@ donatrack:
       - GET /api/entidades/publicas
       - GET /api/necesidades/publicas
       - GET /api/entregas/mapa
+      # Foto de recepción: el navegador la pide sin token. Logística la entrega solo si la entrega ya
+      # se confirmó con esa foto, o a su entidad dueña (ADR-E6-08).
+      - GET /api/entregas/*/fotos/*
       - POST /api/contacto
       # GraphQL de solo lectura (SPEC-11): necesidades y entidades son públicas; donaciones pide
       # rol y lo decide el @PreAuthorize del resolver con el Bearer que el gateway reenvía intacto.

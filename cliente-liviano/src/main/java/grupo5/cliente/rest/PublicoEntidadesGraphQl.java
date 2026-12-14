@@ -119,6 +119,7 @@ class PublicoEntidadesGraphQl implements PublicoEntidadesPuerto {
         total,
         necesidades,
         ArmadoDeEntidadesPublicas.subcategorias(api),
+        ArmadoDeEntidadesPublicas.entregas(api),
         LocalDate.now(reloj));
   }
 
@@ -171,6 +172,7 @@ class PublicoEntidadesGraphQl implements PublicoEntidadesPuerto {
         fecha(n.fechaFin()));
   }
 
+  // llega como string, no datatype en el json o en GraphQL
   private static LocalDate fecha(String iso) {
     if (iso == null) {
       return null;

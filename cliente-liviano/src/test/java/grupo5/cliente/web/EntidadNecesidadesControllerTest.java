@@ -84,8 +84,10 @@ class EntidadNecesidadesControllerTest {
                           "Hasta el 20 de noviembre",
                           "faltan 12 días",
                           "Una sola vez",
+                          "despues",
                           null,
                           6,
+                          0,
                           null,
                           null,
                           "Para ir a la escuela.",
@@ -112,8 +114,10 @@ class EntidadNecesidadesControllerTest {
                           null,
                           null,
                           "Cada semana",
+                          "repite",
                           null,
                           10,
+                          0,
                           null,
                           null,
                           "Para la merienda.",
@@ -178,23 +182,18 @@ class EntidadNecesidadesControllerTest {
         .andExpect(content().string(containsString("Publicar una necesidad")));
   }
 
+  /**
+   * Prueba ABC de Necesidades, 2.1 B: lo que se mueve va en contadores, cada uno a esas entregas en
+   * Entregas; un contador en cero no se muestra.
+   */
   @Test
-  void conUnaEntregaEnLaPuertaLaLaminaPideConfirmarla() throws Exception {
+  void conUnaEntregaEnLaPuertaElContadorLlevaAConfirmarla() throws Exception {
     mvc.perform(get(PANTALLA).param("entidad", CON_PUERTA.toString()))
         .andExpect(status().isOk())
-        .andExpect(content().string(containsString("data-papel=\"protagonista\"")))
-        .andExpect(content().string(containsString("Llegó una entrega: falta que la confirmes")))
-        .andExpect(content().string(containsString("Leche, 2 unidades.")))
+        .andExpect(content().string(containsString("class=\"contadores\"")))
+        .andExpect(content().string(containsString("Por confirmar")))
         .andExpect(
-            content()
-                .string(
-                    containsString(
-                        "href=\"/entidad-seguimiento-confirmar?entrega=" + ENTREGA + "\"")))
-        .andExpect(
-            content()
-                .string(
-                    containsString(
-                        "aria-label=\"El recorrido de esta entrega: va por el paso 4 de 5\"")))
+            content().string(containsString("href=\"/entidad-seguimiento?estado=en-tu-puerta\"")))
         .andExpect(content().string(not(containsString("null"))));
   }
 
@@ -230,26 +229,19 @@ class EntidadNecesidadesControllerTest {
                 .param("entidad", "6f1c2c1e-0000-4000-8000-0000000000e1")
                 .param("necesidad", CLAVE))
         .andExpect(status().isOk())
-        // A02: el título, cuántas vigentes, «Lo que pediste» y las pestañas con su cuenta
+        // A02: el título, cuántas vigentes y "Lo que pediste", agrupado por cuándo vence (2.2 B)
         .andExpect(content().string(containsString("<h1>Necesidades</h1>")))
         .andExpect(content().string(containsString("2 vigentes al 8 de noviembre de 2026.")))
         .andExpect(content().string(containsString("Lo que pediste")))
-        .andExpect(content().string(containsString("href=\"#vigentes\"")))
-        .andExpect(content().string(containsString("Vigentes (2)")))
+        .andExpect(content().string(containsString("Más adelante")))
+        .andExpect(content().string(containsString("Se repiten")))
         .andExpect(content().string(containsString("Bicicletas")))
         .andExpect(content().string(containsString("Pide 6 unidades")))
-        // La pedida, abierta en su tarjeta; su entrega con problema, sin fecha de nueva salida
-        // (HG-01)
+        // La pedida, abierta en su fila; plegada, el signo solo de su entrega con problema (2.3 A)
         .andExpect(content().string(containsString("<li id=\"" + CLAVE + "\">")))
-        .andExpect(content().string(containsString("Con un problema</span>")))
-        .andExpect(
-            content()
-                .string(
-                    containsString(
-                        "1 entrega con un problema. Todavía sin fecha de nueva salida.")))
+        .andExpect(content().string(containsString("aria-label=\"1 entrega con un problema\"")))
         .andExpect(content().string(containsString("class=\"sello-pedido\"")))
-        // Sin una entrega que confirmar no hay lámina protagonista (el estado «después»)
-        .andExpect(content().string(not(containsString("data-papel=\"protagonista\""))))
+        .andExpect(content().string(containsString("Con un problema")))
         .andExpect(
             content()
                 .string(
@@ -259,13 +251,6 @@ class EntidadNecesidadesControllerTest {
                             + "&amp;version=2\"")))
         .andExpect(
             content().string(containsString("action=\"/entidad-necesidades-baja?necesidad=" + ID)))
-        .andExpect(
-            content()
-                .string(
-                    containsString(
-                        "<option value=\"6f1c2c1e-0000-4000-8000-0000000000c9\">Bicicletas (unidades)</option>")))
-        .andExpect(content().string(containsString("min=\"2026-11-08\"")))
-        .andExpect(content().string(containsString("Desde hoy, 8 de noviembre, en adelante.")))
         .andExpect(content().string(containsString("Cumplidas y terminadas (1)")))
         // Regla 2: el resumen de las entregas en curso lleva "Ver todas", a Entregas en curso
         .andExpect(content().string(containsString("Mostramos 1 de 5 entregas en curso.")))
@@ -277,5 +262,17 @@ class EntidadNecesidadesControllerTest {
                             + "&amp;estado=en-camino&amp;estado=por-salir\">Ver")))
         .andExpect(content().string(not(containsString("null"))))
         .andExpect(content().string(not(containsString("15 de octubre"))));
+    // 5.B: el formulario de publicar, en su página, con el catálogo y la fecha de hoy de Donaciones
+    mvc.perform(
+            get("/entidad-necesidades-publicar")
+                .param("entidad", "6f1c2c1e-0000-4000-8000-0000000000e1"))
+        .andExpect(status().isOk())
+        .andExpect(
+            content()
+                .string(
+                    containsString(
+                        "<option value=\"6f1c2c1e-0000-4000-8000-0000000000c9\">Bicicletas (unidades)</option>")))
+        .andExpect(content().string(containsString("min=\"2026-11-08\"")))
+        .andExpect(content().string(containsString("Desde hoy, 8 de noviembre, en adelante.")));
   }
 }

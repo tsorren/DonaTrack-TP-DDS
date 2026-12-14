@@ -19,9 +19,38 @@
 //   lleva [data-suelta-adentro]) o apretar Esc lo toca, así vale lo mismo que el enlace y HTMX lo
 //   maneja igual. Si había un menú o una ventana abiertos, el toque o la tecla se ocupan solo de
 //   ellos. Sin JavaScript queda el enlace.
+// - La barra de las listas (componentes/listado): un menú de pastilla o el panel "Más filtros" que
+//   se cierra sin aplicar (con Esc, tocando afuera o abriendo otro) vuelve a lo que estaba aplicado,
+//   así lo que se tocó y no se aplicó no viaja con el próximo envío. Sin JavaScript queda como se
+//   dejó.
+// - La línea de la barra (ajuste de la diseñadora del 2026-12-12): lo que no entra pasa de a uno, del
+//   último al primero, a una tarjeta al principio del panel "Más filtros" (la pastilla con menú, como
+//   una sección con sus mismos radios; la de sí o no, como un renglón enlace), y vuelve cuando hay
+//   lugar. "Más filtros" suma lo elegido que pasó. Al abrir el panel, sus secciones se despliegan y
+//   se pliegan de la última hacia arriba solo si no entran; la primera queda desplegada.
+// - Las tablas plegables (.tabla[data-movil="plegable"], pulido del 2026-12-12): en el celular cada
+//   fila muestra solo su título y su estado, y un botón (.tabla-plegar) despliega el resto. El botón y
+//   el pliegue los pone este script: sin JavaScript la fila se ve entera, como la tabla apilada de
+//   siempre. Desde 56 em el botón no se ve y la tabla es una tabla (componentes/tabla.css).
 if (!history.state) {
   history.replaceState({ htmx: true }, "", location.href);
 }
+
+document.addEventListener(
+  "toggle",
+  (evento) => {
+    const caja = evento.target;
+    if (evento.newState !== "closed" || !caja.matches?.(".listado-menu, .listado-panel")) return;
+    caja.querySelectorAll("input").forEach((campo) => {
+      if (campo.type === "radio" || campo.type === "checkbox") {
+        campo.checked = campo.defaultChecked;
+      } else {
+        campo.value = campo.defaultValue;
+      }
+    });
+  },
+  true,
+);
 
 let conPuntero = false;
 let solicitudesEnCurso = 0;
@@ -33,11 +62,32 @@ function indicadorCarga(visible) {
   if (indicador) indicador.setAttribute("aria-hidden", visible ? "false" : "true");
 }
 
-document.addEventListener("htmx:beforeRequest", () => {
+// Lo que se va a reemplazar, mientras llega (esqueletos en uso real, tanda 2, 2026-12-13): pasados
+// los mismos 300 ms, la parte queda ocupada (aria-busy) y carga.css dibuja el esqueleto encima.
+const esperando = new Set();
+
+function marcarEsperando(destino, ocupado) {
+  if (!destino?.setAttribute) return;
+  if (ocupado) {
+    destino.setAttribute("aria-busy", "true");
+    destino.dataset.esperando = "si";
+    esperando.add(destino);
+  } else {
+    destino.removeAttribute("aria-busy");
+    delete destino.dataset.esperando;
+    esperando.delete(destino);
+  }
+}
+
+document.addEventListener("htmx:beforeRequest", (evento) => {
   solicitudesEnCurso += 1;
+  const destino = evento.detail?.target;
   if (solicitudesEnCurso === 1) {
     clearTimeout(temporizadorIndicador);
-    temporizadorIndicador = setTimeout(() => indicadorCarga(true), 300);
+    temporizadorIndicador = setTimeout(() => {
+      indicadorCarga(true);
+      marcarEsperando(destino, true);
+    }, 300);
   }
 });
 
@@ -46,6 +96,7 @@ document.addEventListener("htmx:afterRequest", () => {
   if (solicitudesEnCurso === 0) {
     clearTimeout(temporizadorIndicador);
     indicadorCarga(false);
+    [...esperando].forEach((destino) => marcarEsperando(destino, false));
   }
 });
 
@@ -185,3 +236,164 @@ document.addEventListener("htmx:beforeSwap", (evento) => {
     evento.detail.shouldSwap = false;
   }
 });
+
+// Tablas plegables: cada fila empieza plegada, con su botón al final del título.
+function plegarTablas() {
+  document.querySelectorAll('.tabla[data-movil="plegable"] tbody tr:not([data-plegada])').forEach((fila) => {
+    const titulo = fila.querySelector(':scope > th[scope="row"]');
+    if (!titulo) {
+      return;
+    }
+    fila.dataset.plegada = "si";
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "tabla-plegar";
+    boton.setAttribute("aria-expanded", "false");
+    boton.setAttribute("aria-label", `Ver los datos de ${titulo.textContent.replace(/\s+/g, " ").trim()}`);
+    titulo.append(boton);
+  });
+}
+document.addEventListener("DOMContentLoaded", plegarTablas);
+document.addEventListener("htmx:afterSettle", plegarTablas);
+document.addEventListener("click", (evento) => {
+  const boton = evento.target.closest?.(".tabla-plegar");
+  if (!boton) {
+    return;
+  }
+  const fila = boton.closest("tr");
+  const abierta = fila.dataset.plegada === "si";
+  fila.dataset.plegada = abierta ? "no" : "si";
+  boton.setAttribute("aria-expanded", String(abierta));
+});
+
+// La línea de la barra: lo que no entra pasa al panel "Más filtros" y vuelve cuando hay lugar.
+function devolverALaLinea(panel) {
+  panel.querySelectorAll("[data-gemela]").forEach((gemela) => {
+    const original = document.getElementById(gemela.dataset.gemela);
+    const menu = original && document.getElementById(original.getAttribute("popovertarget"));
+    const opciones = gemela.querySelector(".listado-opciones");
+    if (menu && opciones) {
+      const leyenda = opciones.querySelector("legend");
+      leyenda?.classList.remove("solo-lectores");
+      menu.prepend(opciones);
+    }
+    if (original) {
+      original.hidden = false;
+    }
+  });
+  panel.querySelector("[data-gemelas]")?.remove();
+}
+
+function pasarAlPanel(pastilla, tarjeta) {
+  const menu = document.getElementById(pastilla.getAttribute("popovertarget"));
+  const opciones = menu?.querySelector(".listado-opciones");
+  let gemela;
+  if (opciones) {
+    gemela = document.createElement("details");
+    gemela.className = "listado-seccion";
+    gemela.open = true;
+    const resumen = document.createElement("summary");
+    const nombre = document.createElement("span");
+    const valor = document.createElement("span");
+    const leyenda = opciones.querySelector("legend");
+    nombre.textContent = leyenda?.textContent.trim() ?? "";
+    valor.className = "listado-valor";
+    valor.textContent = opciones.querySelector("input:checked + span")?.textContent.trim() ?? "";
+    leyenda?.classList.add("solo-lectores");
+    resumen.append(nombre, valor);
+    gemela.append(resumen, opciones);
+  } else {
+    gemela = pastilla.cloneNode(true);
+    gemela.removeAttribute("id");
+    gemela.className = "listado-opcion";
+  }
+  gemela.dataset.gemela = pastilla.id;
+  pastilla.hidden = true;
+  tarjeta.prepend(gemela);
+}
+
+function contarElegidos(boton, panel) {
+  const base = Number(boton.dataset.base ?? 0);
+  const pasados = [...panel.querySelectorAll("[data-gemela]")].filter((gemela) => {
+    const original = document.getElementById(gemela.dataset.gemela);
+    return original?.dataset.elegida === "si" || original?.getAttribute("aria-current") === "true";
+  }).length;
+  const total = base + pasados;
+  boton.querySelector(".listado-contador")?.remove();
+  if (total > 0) {
+    const contador = document.createElement("span");
+    const lectores = document.createElement("span");
+    contador.className = "listado-contador";
+    lectores.className = "solo-lectores";
+    lectores.textContent = total === 1 ? " elegido" : " elegidos";
+    contador.append(String(total), lectores);
+    boton.append(contador);
+    boton.dataset.elegida = "si";
+  } else {
+    delete boton.dataset.elegida;
+  }
+}
+
+function acomodarLinea(barra) {
+  const linea = barra.querySelector(":scope > .listado-linea");
+  const panel = barra.querySelector(":scope > .listado-panel");
+  const boton = panel && linea?.querySelector(`[popovertarget="${panel.id}"]`);
+  if (!boton || panel.matches(":popover-open")) {
+    return;
+  }
+  if (boton.dataset.base === undefined) {
+    boton.dataset.base = boton.querySelector(".listado-contador")?.firstChild?.textContent ?? "0";
+  }
+  devolverALaLinea(panel);
+  const movibles = [...linea.querySelectorAll(":scope > .listado-pastilla")].filter((p) => p !== boton);
+  movibles.forEach((pastilla, i) => {
+    pastilla.id ||= `${panel.id}-pastilla-${i}`;
+  });
+  let tarjeta = null;
+  while (linea.scrollWidth > linea.clientWidth + 1 && movibles.length > 0) {
+    if (!tarjeta) {
+      tarjeta = document.createElement("div");
+      tarjeta.className = "listado-tarjeta";
+      tarjeta.dataset.gemelas = "";
+      panel.querySelector(".listado-panel-cuerpo")?.prepend(tarjeta);
+    }
+    pasarAlPanel(movibles.pop(), tarjeta);
+  }
+  contarElegidos(boton, panel);
+}
+
+const anchosDeBarras = new WeakMap();
+const observadorDeBarras = new ResizeObserver((entradas) => {
+  entradas.forEach(({ target, contentRect }) => {
+    if (anchosDeBarras.get(target) !== contentRect.width) {
+      anchosDeBarras.set(target, contentRect.width);
+      requestAnimationFrame(() => acomodarLinea(target));
+    }
+  });
+});
+function observarBarras() {
+  // Suelta las barras que HTMX reemplazó y observa las de ahora.
+  observadorDeBarras.disconnect();
+  document.querySelectorAll("form.listado").forEach((barra) => observadorDeBarras.observe(barra));
+}
+document.addEventListener("DOMContentLoaded", observarBarras);
+document.addEventListener("htmx:afterSettle", observarBarras);
+
+// Al abrir el panel: todas las secciones desplegadas; si no entran, se pliegan de la última hacia
+// arriba hasta que entren, y la primera queda siempre desplegada.
+document.addEventListener(
+  "toggle",
+  (evento) => {
+    const panel = evento.target;
+    if (evento.newState !== "open" || !panel.matches?.(".listado-panel")) return;
+    const cuerpo = panel.querySelector(".listado-panel-cuerpo");
+    const secciones = [...cuerpo.querySelectorAll("details.listado-seccion")];
+    secciones.forEach((seccion) => {
+      seccion.open = true;
+    });
+    for (let i = secciones.length - 1; i > 0 && cuerpo.scrollHeight > cuerpo.clientHeight; i--) {
+      secciones[i].open = false;
+    }
+  },
+  true,
+);

@@ -89,14 +89,14 @@ class RankingControllerTest {
             "<th scope=\"row\">Juan Ejemplo</th>")
         .contains("<td data-rotulo=\"Puesto\">1</td>", "<td data-rotulo=\"Puesto\">2</td>")
         .doesNotContain("checkbox", "tabla-casilla", "data-forma", "data-puesto", "<svg", "<img");
-    // La única acción llena es «Mostrar resultados», dentro del menú de la pastilla «Mes».
+    // La única acción llena es "Mostrar resultados", dentro del menú de la pastilla "Mes".
     assertThat(html.split("data-tono=\"principal\"", -1)).hasSize(2);
     assertThat(html.substring(html.indexOf("</fieldset>")))
         .doesNotContain("data-tono=\"principal\"");
     assertThat(html).doesNotContain("class=\"mesa", "class=\"segmentos", "class=\"pestanas");
   }
 
-  /** DA-31: el mes se elige con la pastilla «Mes»; con uno que no es el último, va al título. */
+  /** DA-31: el mes se elige con la pastilla "Mes"; con uno que no es el último, va al título. */
   @Test
   void otroMesVaAlTituloYOfreceVolverAlUltimo() throws Exception {
     mvc.perform(get("/admin-ranking?mes=2026-08"))

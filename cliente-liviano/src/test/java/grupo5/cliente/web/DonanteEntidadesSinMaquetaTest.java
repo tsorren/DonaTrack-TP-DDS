@@ -130,7 +130,7 @@ class DonanteEntidadesSinMaquetaTest {
             content()
                 .string(
                     containsString(
-                        "7 organizaciones activas tienen «direccion» en el nombre. Página 1 de 2.")))
+                        "7 organizaciones activas tienen &quot;direccion&quot; en el nombre. Página 1 de 2.")))
         .andExpect(
             content().string(containsString("/donante-entidades?nombre=direccion&amp;pagina=2")))
         .andExpect(

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--/* Donaciones de la empresa (RF-05): el arquetipo A05 de la guía «Huerta y galpón»
+<!--/* Donaciones de la empresa (RF-05): el arquetipo A05 de la guía "Huerta y galpón"
        (docs/interfaz/guia/partes/50-pantallas.html, #donaciones), hecho con las piezas del catálogo
        (docs/interfaz/componentes.md): las vistas por estado con su cuenta (.segmentos: enlaces
        reales a ?estado=, que conservan los demás filtros; las arma MisDonacionesController), la
@@ -37,10 +37,11 @@
       <p th:if="${escenario == '' and !vacia and !(filtrado and total == 0)}" data-tono="suave"
          role="status" tabindex="-1" th:autofocus="${paginador != null and paginador.cambio}"><th:block
           th:if="${!persona and cuenta != null}" th:text="|${cuenta.nombre}. |">Distribuidora Ejemplo
-        SA. </th:block><th:block th:text="${filtrado}
-           ? |${total} ${total == 1 ? 'donación' : 'donaciones'} con esos filtros.|
-           : |${total} ${total == 1 ? 'donación' : 'donaciones'}, ${orden}. Actualizado ${misDonaciones.actualizado}.|">7
-        donaciones, de la más reciente a la primera. Actualizado hoy, 15 de octubre, 16:25.</th:block></p>
+        SA. </th:block><th:block th:if="${filtrado}"
+          th:text="|${total} ${total == 1 ? 'donación' : 'donaciones'} con esos filtros.|"></th:block><th:block
+          th:unless="${filtrado}"><strong th:text="|${total} ${total == 1 ? 'donación' : 'donaciones'}|">7 donaciones</strong> ·
+        <th:block th:text="|${orden} · Actualizado ${misDonaciones.actualizado}.|">de la más reciente a la primera ·
+          Actualizado hoy, 15 de octubre, 16:25.</th:block></th:block></p>
       <p th:if="${mesTexto != null}" data-tono="suave" id="mes-elegido">
         <span th:text="|Estás viendo las registradas en ${mesTexto}.|">Estás viendo las registradas
           en octubre de 2026.</span>
@@ -110,11 +111,11 @@
        y nota (los MisDonacionesVista.Donacion o los mapas de persona/datos-persona). alReves: de la
        última a la primera. titulo: el caption, para lectores de pantalla.
        El sello dice lo mismo que la raíz y que el detalle (A05, A06): la pendiente va como
-       registrada sin organización y como asignada con ella; la entregada, «Entrega confirmada».
+       registrada sin organización y como asignada con ella; la entregada, "Entrega confirmada".
        El paso sale del estado: pendiente, 1 (registrada) o 2 (asignada, si ya tiene organización);
        en camino, 4; entregada, 5 cumplidos; con problema, el paso que no pudo ser (2 sin
        organización, 4 con ella), sin decir cuál fue el problema: lo dice la última noticia. */-->
-<table th:fragment="tabla(lista, alReves, titulo)" class="tabla"
+<table th:fragment="tabla(lista, alReves, titulo)" class="tabla" data-movil="plegable"
        th:with="etapas=${ { {n: 1, hecho: 'Registrada', falta: 'Falta registrarla'},
                              {n: 2, hecho: 'Asignada', falta: 'Falta asignarla'},
                              {n: 3, hecho: 'Preparada', falta: 'Falta prepararla'},
@@ -148,7 +149,7 @@
       <td data-rotulo="Para"><th:block th:if="${d.destino != null}" th:text="${d.destino}">Comedor
         Barrio Ejemplo</th:block><span th:unless="${d.destino != null}"
         data-tono="suave">Todavía sin organización</span></td>
-      <td data-rotulo="Estado">
+      <td data-rotulo="Estado" data-parte="estado">
         <div class="racimo">
           <span class="estado" th:data-estado="${sello}" data-estado="en-camino"><th:block
               th:replace="~{componentes/sello :: sello(${sello})}"></th:block><th:block

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!--/* El sello de un estado (D33, B2-03; C1-14 lo lleva a la guía): para poner al lado de su palabra
+<!--/* El sello de un estado (D33, B2-03; C1-14 lo lleva a la guía; la chapa es la pastilla de la
+       opción A de la prueba ABC de etiquetas, 2026-12-13): para poner al lado de su palabra
        (el estado va siempre en texto: el dibujo y el signo son decorativos). Una sola pieza para el
        donante, la entidad y el admin. Su hoja es static/css/componentes/sello.css.
        Uso: <span class="estado" data-estado="en-camino"><th:block th:replace="~{componentes/sello :: sello('en-camino')}"></th:block>En camino</span>
@@ -8,6 +9,9 @@
        - el signo de la guía (span.sello-signo), que se ve dentro de la chapa (span.estado).
        estado (el signo de la guía, entre paréntesis):
        - registrada, pendiente o salir (e-registrada): todavía no salió. En el dibujo, el círculo punteado.
+       - deposito (caja): guardada en el depósito, sin destino todavía. Los colores de lo que espera
+         (prueba ABC de etiquetas, 2026-12-13: "En depósito", con la caja).
+       - cerrada (candado): lo que se abre después (un nivel que todavía no empezó). Apagada.
        - asignada (e-asignada) y preparada (e-preparada): el disco se va llenando. Dibujo punteado.
        - en-camino o camino (e-en-camino): el círculo con la mitad ámbar.
        - confirmada o entregada (e-confirmada): el disco paja con su sombra y el tilde calado.
@@ -19,14 +23,15 @@
        - cualquier otro (con-problema, problema) (e-problema): el disco rojo vivo con "!".
        signo(nombre): el signo de la guía solo, dibujado acá y no con <use>, porque las pantallas no
        traen iconos :: signos. La misma geometría que iconos :: signos; nombre sin el "e-":
-       registrada, asignada, preparada, en-camino, confirmada, problema, info, atencion o espera.
-       pedido(): la chapa «Espera tu confirmación», que no es un estado: un pedido a quien mira.
+       registrada, asignada, preparada, en-camino, confirmada, problema, info, atencion, espera, caja o
+       candado.
+       pedido(): la chapa "Espera tu confirmación", que no es un estado: un pedido a quien mira.
        No es una pantalla: SitioController solo sirve nombres con rol. */-->
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
 <body>
 <th:block th:fragment="sello(estado)"
-          th:with="forma=${ {'salir': 'pendiente', 'camino': 'en-camino', 'recibida': 'hecho', 'registrada': 'pendiente', 'asignada': 'pendiente', 'preparada': 'pendiente', 'vencida': 'pendiente', 'cancelada': 'pendiente', 'en-revision': 'pendiente', 'confirmada': 'entregada'}.get(estado) ?: estado },
-                   signo=${ {'registrada': 'registrada', 'pendiente': 'registrada', 'salir': 'registrada', 'falta': 'registrada', 'asignada': 'asignada', 'preparada': 'preparada', 'en-camino': 'en-camino', 'camino': 'en-camino', 'confirmada': 'confirmada', 'entregada': 'confirmada', 'hecho': 'confirmada', 'recibida': 'confirmada', 'puerta': 'espera', 'vencida': 'info', 'cancelada': 'info', 'en-revision': 'info'}.get(estado) ?: 'problema' }">
+          th:with="forma=${ {'salir': 'pendiente', 'deposito': 'pendiente', 'cerrada': 'pendiente', 'camino': 'en-camino', 'recibida': 'hecho', 'registrada': 'pendiente', 'asignada': 'pendiente', 'preparada': 'pendiente', 'vencida': 'pendiente', 'cancelada': 'pendiente', 'en-revision': 'pendiente', 'confirmada': 'entregada'}.get(estado) ?: estado },
+                   signo=${ {'registrada': 'registrada', 'pendiente': 'registrada', 'salir': 'registrada', 'falta': 'registrada', 'asignada': 'asignada', 'preparada': 'preparada', 'en-camino': 'en-camino', 'camino': 'en-camino', 'confirmada': 'confirmada', 'entregada': 'confirmada', 'hecho': 'confirmada', 'recibida': 'confirmada', 'puerta': 'espera', 'deposito': 'caja', 'cerrada': 'candado', 'vencida': 'info', 'cancelada': 'info', 'en-revision': 'info'}.get(estado) ?: 'problema' }">
 <svg th:switch="${forma}" class="estado-sello" viewBox="0 0 22 22" aria-hidden="true" focusable="false">
   <circle th:case="'pendiente'" class="sello-contorno sello-contorno--punteado" cx="11" cy="11" r="8.5"/>
   <g th:case="'en-camino'"><circle class="sello-contorno" cx="11" cy="11" r="8.5"/><path class="sello-medio" d="M11 2.5A8.5 8.5 0 0 0 11 19.5Z"/></g>
@@ -47,10 +52,22 @@
   <path th:case="'confirmada'" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M2.8 8.6l3.5 3.6 6.9-7.9"/>
   <th:block th:case="'info'"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M8 7.4v4"/><circle cx="8" cy="4.6" r="1.2" fill="currentColor"/></th:block>
   <th:block th:case="'atencion'"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M8 1.8l6.6 11.8H1.4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M8 6.2v3.4"/><circle cx="8" cy="11.6" r="1" fill="currentColor"/></th:block>
+  <path th:case="'caja'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M2.2 5.2L8 2.2l5.8 3v6.4L8 14.6l-5.8-3zM2.2 5.2L8 8.2l5.8-3M8 8.2v6.4"/>
+  <th:block th:case="'candado'"><rect x="3.2" y="7" width="9.6" height="6.8" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M5.6 7V5.4a2.4 2.4 0 0 1 4.8 0V7"/></th:block>
   <path th:case="'espera'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 1.8v7M5 6.2l3 3 3-3M2.5 10v3.7h11V10"/>
   <th:block th:case="*"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M8 2.6v6.6"/><circle cx="8" cy="13" r="1.5" fill="currentColor"/></th:block>
 </svg>
 </th:block>
+
+<!--/* solo(estado, nombre): la chapa sin su palabra, el disco solo, con el nombre para el lector
+       ("Con un problema"); estado 'puerta-pide' da el de "Espera tu confirmación" (prueba ABC de
+       Necesidades, 2.3 A, 2026-12-13). */-->
+<th:block th:fragment="solo(estado, nombre)"><span th:if="${estado == 'puerta-pide'}" class="sello-pedido"
+    data-solo role="img" th:aria-label="${nombre}" aria-label="Espera tu confirmación"><svg
+    th:replace="~{componentes/sello :: signo('espera')}"></svg></span><span th:unless="${estado == 'puerta-pide'}"
+    class="estado" th:data-estado="${estado}" data-estado="problema" data-solo role="img"
+    th:aria-label="${nombre}" aria-label="Con un problema"><th:block
+    th:replace="~{componentes/sello :: sello(${estado})}"></th:block></span></th:block>
 
 <span th:fragment="pedido()" class="sello-pedido"><svg th:replace="~{componentes/sello :: signo('espera')}"></svg>Espera tu confirmación</span>
 </body>

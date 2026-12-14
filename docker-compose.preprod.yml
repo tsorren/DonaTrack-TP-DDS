@@ -213,6 +213,8 @@ services:
       - LOGISTICA_MINIO_ACCESS_KEY=logistica-service
       - LOGISTICA_MINIO_SECRET_KEY=${LOGISTICA_MINIO_PASSWORD:?ver .env.example}
       - LOGISTICA_FOTOS_URL_PUBLICA_BASE=http://logistica-service:8083
+      # El enlace «Seguí el recorrido» de los avisos: el cliente liviano lo lleva al seguimiento del área
+      - LOGISTICA_TRACKING_BASE_URL=${CLIENTE_LIVIANO_BASE_URL:-http://localhost:8090}/seguimiento
       # Validación del token de Keycloak (SPEC-06 E2-01): apagada salvo PREPROD_SEGURIDAD=true (run-preprod-tests.sh --auth)
       - LOGISTICA_SEGURIDAD_HABILITADA=${PREPROD_SEGURIDAD:-false}
       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=${KC_HOSTNAME:-http://localhost:8180}/realms/donatrack

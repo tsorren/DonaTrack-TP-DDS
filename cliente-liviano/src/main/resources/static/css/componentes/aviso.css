@@ -67,6 +67,15 @@
   display: grid;
 }
 
+/* Una lista de cosas distintas (las donaciones que esperan destino): cada una con su viñeta y en
+   letra más pesada, para que no se lea como un párrafo cortado. */
+.aviso ul[data-forma="vinetas"] {
+  gap: var(--espacio-1);
+  padding-inline-start: var(--espacio-3);
+  list-style: disc;
+  font-weight: 600;
+}
+
 .aviso li a {
   display: inline-flex;
   align-items: center;
@@ -214,6 +223,23 @@
 }
 
 .banner[data-estado="error"] h2 {
+  color: var(--color-problema-texto);
+}
+
+/* data-forma="centrado" (prueba ABC de Necesidades, 6.C, 2026-12-13): lo que no se pudo cargar ocupa
+   el lugar de la pantalla entera; todo centrado, también en la página, y el texto en el color del
+   problema. */
+.banner[data-forma="centrado"] {
+  justify-items: center;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.banner[data-forma="centrado"]::before {
+  background-position: center;
+}
+
+.banner[data-estado="error"][data-forma="centrado"] > p:not(.aviso-codigo) {
   color: var(--color-problema-texto);
 }
 

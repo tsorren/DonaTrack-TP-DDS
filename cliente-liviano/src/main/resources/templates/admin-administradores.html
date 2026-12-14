@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <!--/* Administradores (R11-10, ficha docs/interfaz/flujos/r11-p1-admins.md §4.2): la pestaña Cuentas.
-       Desde la guía al código (ADM2-06), deriva del arquetipo A03 de la guía «Huerta y galpón»
+       Desde la guía al código (ADM2-06), deriva del arquetipo A03 de la guía "Huerta y galpón"
        (docs/interfaz/guia/partes/50-pantallas.html, #bandeja), en el galpón y hecha con las piezas
        del catálogo (docs/interfaz/componentes.md): la cabecera (.racimo data-alinea="entre arriba",
-       con el título y la bajada, y «Dar de alta un administrador», la única acción llena, chica);
+       con el título y la bajada, y "Dar de alta un administrador", la única acción llena, chica);
        debajo, las pestañas Cuentas · Actividad (admin-actividad :: pestanas, .segmentos); cuántas
        cuentas hay; la tabla del catálogo (.tabla), de a 10 por página y con el total del servicio,
        sin buscador (son pocas cuentas), y el paginador (componentes/paginas). El error de carga es
@@ -67,7 +67,7 @@
       <h2 id="cuentas-titulo" class="solo-lectores">Cuentas de administración</h2>
       <p th:text="${total == 1} ? 'Hay 1 cuenta de administración: la tuya.' : |Son ${#numbers.formatInteger(total, 1, 'POINT')} cuentas de administración.|">Son
         3 cuentas de administración.</p>
-      <table class="tabla">
+      <table class="tabla" data-movil="plegable">
         <caption class="solo-lectores">Cuentas de administración</caption>
         <thead>
           <tr>
@@ -87,7 +87,7 @@
                 actividad</th:block><span th:unless="${c.propia}" class="solo-lectores"
                 th:text="| (de ${c.nombre ?: c.correo})|"> (de Bruno Díaz)</span></a></p></th>
             <td data-rotulo="Correo" th:text="${c.correo}">ana.perez@ejemplo.org</td>
-            <td data-rotulo="Estado">
+            <td data-rotulo="Estado" data-parte="estado">
               <div class="pila" data-espacio="1">
                 <p th:text="${c.entro} ? 'Activa' : 'Todavía no entró'">Activa</p>
                 <th:block th:unless="${c.entro}">

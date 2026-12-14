@@ -28,11 +28,14 @@
 @import url("componentes/migas.css") layer(bloques);
 @import url("componentes/tarjeta.css") layer(bloques);
 @import url("componentes/etiqueta-entrega.css") layer(bloques);
+@import url("componentes/deslizador.css") layer(bloques);
 @import url("componentes/trama.css") layer(bloques);
 @import url("componentes/lista.css") layer(bloques);
 @import url("componentes/tabla.css") layer(bloques);
 @import url("componentes/noticias.css") layer(bloques);
 @import url("componentes/progreso.css") layer(bloques);
+@import url("componentes/contadores.css") layer(bloques);
+@import url("componentes/bandeja.css") layer(bloques);
 @import url("componentes/almanaque.css") layer(bloques);
 @import url("componentes/huerta.css") layer(bloques);
 @import url("componentes/filtros.css") layer(bloques);
@@ -42,6 +45,7 @@
 @import url("componentes/chip.css") layer(bloques);
 @import url("componentes/campanita.css") layer(bloques);
 @import url("componentes/necesidad.css") layer(bloques);
+@import url("componentes/flecha-redonda.css") layer(bloques);
 @import url("componentes/recorte.css") layer(bloques);
 @import url("componentes/segmentos.css") layer(bloques);
 @import url("componentes/maestro.css") layer(bloques);
@@ -50,6 +54,7 @@
 @import url("componentes/paginas.css") layer(bloques);
 @import url("componentes/datos.css") layer(bloques);
 @import url("componentes/icono.css") layer(bloques);
+@import url("componentes/organizacion.css") layer(bloques);
 
 *,
 *::before,
@@ -57,7 +62,7 @@
   box-sizing: border-box;
 }
 
-/* La base de la guía «Huerta y galpón» (C1-01): el papel, la tinta y el texto en DM Sans con su alto
+/* La base de la guía "Huerta y galpón" (C1-01): el papel, la tinta y el texto en DM Sans con su alto
    de renglón. */
 body {
   position: relative;
@@ -161,6 +166,13 @@ body {
   main :where(p.texto-chico, .texto-chico p) {
     max-width: var(--medida-texto-chico);
   }
+
+  /* Las cabeceras de pantalla y de sección (título y bajada) tienen dos variantes (pulido del
+     2026-12-12): con ilustración, el hero (50 % texto, 50 % dibujo, componentes/huerta :: hero); sin
+     ilustración, todas las demás, con el texto al 100 % del ancho, sin el hueco a la derecha. */
+  main :where(header p, .huerta-cabeza p) {
+    max-width: none;
+  }
 }
 
 /* Lo que solo leen los lectores de pantalla. */
@@ -173,7 +185,7 @@ body {
   white-space: nowrap;
 }
 
-/* «Saltar al contenido» (guía «Huerta y galpón», 10-componentes.css:315-316): lo primero que
+/* "Saltar al contenido" (guía "Huerta y galpón", 10-componentes.css:315-316): lo primero que
    encuentra el teclado. Es un botón (el de la guía, .boton), arriba a la izquierda y fuera de la
    pantalla; con el foco baja a la vista, encima de la cabecera fija (R11-33). */
 .saltar {
@@ -257,13 +269,6 @@ body {
   :root:where(:has(.filtros-barra):not(:has(.filtros-pildora ~ .filtros-pildora ~ .filtros-pildora))) {
     --medida-filtros-fijos: 9.875rem;
   }
-
-  /* La barra del componente listado plegada (R11-B04): la búsqueda y "Filtros y orden", 162,6 px
-     medidos el 2026-11-14 a 390 px con las letras cargadas, redondeado hacia arriba a 1/8 rem. */
-  :root:where(:has(.listado[data-plegado="si"])) {
-    --medida-filtros-fijos: 10.25rem;
-  }
-
 }
 
 @media (min-width: 53.75em) and (min-height: 37.5em) {
@@ -276,12 +281,6 @@ body {
   :root:is(:has(body > .armazon), :has(body > .raices-cabecera)) {
     --medida-filtros-fijos: 11rem;
   }
-
-  /* La barra del componente listado abierta (R11-B04): dos renglones de campos, 205,75 px medidos
-     el 2026-11-14 de 1280 a 1920 px, redondeado hacia arriba a 1/8 rem. */
-  :root:is(:has(body > .armazon), :has(body > .raices-cabecera)):has(.listado) {
-    --medida-filtros-fijos: 13rem;
-  }
 }
 
 /* El foco no queda tapado (WCAG 2.4.11): Tab, "Saltar al contenido", los enlaces a una parte de la
@@ -292,7 +291,9 @@ html {
   scroll-padding-bottom: var(--medida-menu-celular);
 }
 
-html:has(.filtros-barra, .listado) {
+/* Del componente listado solo queda fija la barra chica (listado.css, data-fija="si"): las demás no
+   reservan nada. */
+html:has(.filtros-barra, .listado[data-fija="si"]) {
   scroll-padding-top: calc(var(--medida-cabecera-fija) + var(--medida-filtros-fijos));
 }
 
@@ -334,56 +335,11 @@ html:has([data-fijo="celular"]) {
   }
 }
 
-/* --- La pantalla de carga (R11-40; ficha r11-p2-armazon, sección 4.4) ----------------------------
-   El papel y la marca, centrada, toda la ventana, mientras llegan las letras. Su estado de reposo
-   es oculta: la animación la muestra desde el primer dibujo y la apaga, así que a los 0,5 s ya no
-   está, siempre, aunque falle el JavaScript (no lo usa). Si el navegador no anima, si se pide
-   "reducir movimiento" o al imprimir, no aparece. No recibe toques ni el foco y no tiene texto: los
-   lectores de pantalla leen la página, que ya está debajo. Vuelve en cada página que se carga
-   entera; no en los cambios de HTMX (no se vuelve a dibujar el body) ni al volver con Atrás. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: var(--capa-carga);
-  visibility: hidden;
-  background: url("../img/logo.svg") 50% 50% / 3rem auto no-repeat, var(--color-fondo-pagina);
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  body::before {
-    animation: pantalla-de-carga
-      calc(var(--movimiento-retraso-entrada) + var(--movimiento-duracion-corta))
-      var(--movimiento-curva-salida);
-  }
-}
-
-/* Opaca hasta los 0,3 s (60 % de 0,5 s) y un fundido de 0,2 s. */
-@keyframes pantalla-de-carga {
-  from,
-  60% {
-    visibility: visible;
-    opacity: 1;
-  }
-
-  to {
-    visibility: visible;
-    opacity: 0;
-  }
-}
-
-@media (forced-colors: active) {
-  body::before {
-    background: url("../img/logo.svg") 50% 50% / 3rem auto no-repeat, Canvas;
-  }
-}
+/* --- La pantalla de carga (R11-40) se sacó en el pulido del 2026-12-13: el enunciado pide
+   esqueletos y ningún indicador de carga a la vista (las letras ya tienen respaldo ajustado en
+   tokens.css). --------------------------------------------------------------------------------- */
 
 @media print {
-  body::before {
-    content: none;
-  }
-
   body > header:is(.raices-cabecera, .armazon),
   .filtros-barra,
   .listado,
@@ -392,7 +348,7 @@ body::before {
   }
 }
 
-/* La marca (guía «Huerta y galpón», 10-componentes.css:324-325): el dibujo y el nombre en la letra
+/* La marca (guía "Huerta y galpón", 10-componentes.css:324-325): el dibujo y el nombre en la letra
    de los títulos, de un solo color (C1; antes, "Track" en verde). */
 .marca {
   display: inline-flex;
@@ -411,7 +367,7 @@ body::before {
   font-style: normal;
 }
 
-/* El pie de la huerta, el corte de suelo (C1-09; guía «Huerta y galpón», 10-componentes.css:380-383):
+/* El pie de la huerta, el corte de suelo (C1-09; guía "Huerta y galpón", 10-componentes.css:380-383):
    una franja lisa de tierra con la línea de paja arriba, las secciones en una fila que baja de
    renglón y la firma debajo. Los enlaces van subrayados, en el color del texto de la tierra; el aro
    de foco, en paja (capa base, más arriba). Antes (variante K, 2026-11-08), la tierra llevaba su

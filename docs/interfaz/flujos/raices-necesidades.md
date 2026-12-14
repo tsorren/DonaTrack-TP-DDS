@@ -6,6 +6,16 @@
 > **Ajustada:** 2026-11-02, con la review de Sofía Deane (resumen sin el total repetido, detalle en
 > datos y gráfico, cartel del cambio de cantidad y categoría del ranking con el nombre oculto;
 > bitácora, "La review de la diseñadora, decidida").
+> **Ajustada:** 2026-12-13, con las elecciones de Sofía en la [prueba ABC de Necesidades](https://claude.ai/artifact/5ATtpk8ei4Gyh43a5Jdpxx)
+> (bitácora `pulido-2026-12-12.md`): 1.B los contadores de lo que se mueve (por confirmar, en
+> camino, con un problema) en lugar de la lámina; 2.B la lista agrupada por cuándo vence (esta
+> semana, este mes, se repiten, más adelante) con Cumplidas y terminadas plegadas al pie, en lugar
+> de las pestañas; 3.A una lista desplegable: plegada, solo el nombre (con el signo solo de lo que
+> espera tu confirmación o tiene un problema) y lo que llegó, en una barra roja sobre otra más tenue
+> con lo que viene en camino; 4.A el detalle en dos columnas; 5.B publicar en su página,
+> `/entidad-necesidades-publicar`, con la vista previa "Así la ven los donantes" (sin JavaScript, al
+> final); 6.C sin vigentes, los primeros pasos; cargando, el esqueleto; el error, centrado y en rojo.
+> Donde lo de abajo dice otra cosa, vale esto.
 > Plantilla de la skill `ux-flujo`. Es la cuarta pantalla de Raíces y la segunda de la entidad, en el sitio
 > ([ADR aceptado](../../adr/cliente-liviano/20261103-una-sola-identidad-en-el-cliente-liviano.md)):
 > `/entidad-necesidades`. Parte de los datos del primer prototipo de esta pantalla y le suma lo
@@ -47,7 +57,7 @@ flowchart TD
   lista -->|tocar una| detalle[El detalle desplegado]
   detalle -->|esperan tu confirmación| confirmar[Confirmar recepción]
   detalle -->|Ver en Seguir entregas| seguir[Seguir entregas]
-  lista -->|Publicar otra necesidad| publicar[El formulario para publicar]
+  lista -->|Publicar otra necesidad| publicar[La página de publicar, con la vista previa]
   publicar -->|falta algo o no vale| errorpub[El formulario con lo que hay que revisar]
   errorpub -->|corregido| publicar
   publicar -->|error del servidor| errorserv[No pudimos publicarla: no se guardó nada]
@@ -161,6 +171,11 @@ detalle que se despliega y los formularios plegados. Esquema en el celular:
   necesidades vigentes hay, cuántas entregas esperan la confirmación (con el enlace a la primera),
   cuántas vienen en camino o por salir y cuántas tienen un problema (con el enlace a su pedido),
   separadas como en el registro de Seguir entregas.
+- > **Desde el 2026-12-13 (5.B):** "Publicar otra necesidad" lleva a su página,
+  > `/entidad-necesidades-publicar`: las migas, el formulario con sus tres grupos y, al lado desde
+  > 56 em (debajo en el celular y sin JavaScript), la tarjeta como la ven los donantes, que se
+  > completa mientras se escribe. "Volver sin publicar" es un enlace. Reemplaza la ventana en 3
+  > pasos de R11-31; "Dar de baja" sigue en su ventana (R11-32).
 - > **Desde R11 (2026-11-12, aprobada):** con JavaScript, "Publicar otra necesidad" abre una
   > ventana que bloquea el fondo, en 3 pasos (Qué y cuánto · Cuándo · Por qué y revisar), y "Dar de
   > baja" bloquea el fondo: lo detalla la ficha [ventanas que bloquean y publicar en 3 pasos](r11-p2-ventanas.md)

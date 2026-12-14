@@ -1,5 +1,6 @@
 package grupo5.cliente.vistas;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -21,12 +22,22 @@ public record EntidadNecesidadesVista(
     String aConfirmar,
     String conProblema) {
 
+  /** Los grupos de la lista, en orden (los de {@link Necesidad#GRUPOS}), para la plantilla. */
+  public List<String> grupos() {
+    return Necesidad.GRUPOS;
+  }
+
   /**
    * Una necesidad vigente. {@code clave} la nombra en la dirección y en los ids; {@code id} y
    * {@code version}, los de Donaciones para cambiarla o darla de baja (null en la maqueta). {@code
    * valor}, lo recibido (del período en curso, si se repite), o null si no se sabe; {@code max}, lo
-   * que pide. {@code cambio} y {@code cambiada}, el cartel y la marca del último cambio, o null.
-   * {@code puerta}, {@code camino} y {@code problema}, cuántas entregas hay de cada una.
+   * que pide; {@code enCamino}, cuánto viene en camino o por salir, en la misma unidad (la segunda
+   * barra, más tenue, de la prueba ABC de Necesidades, 2.3 A). {@code cambio} y {@code cambiada},
+   * el cartel y la marca del último cambio, o null. {@code puerta}, {@code camino} y {@code
+   * problema}, cuántas entregas hay de cada una. {@code cuando}, el grupo en el que va en la lista
+   * (prueba ABC de Necesidades, 2.2 B, 2026-12-13): {@code semana} (vence en 7 días o menos),
+   * {@code mes} (vence este mes), {@code despues} (vence más adelante o no tiene fecha) o {@code
+   * repite}.
    *
    * <p>Desde R11-43 {@code entregas} y {@code donaron} son como mucho las {@value #MUESTRA} más
    * urgentes y las {@value #MUESTRA} más recientes: las cifras ({@code puerta}, {@code camino},
@@ -44,8 +55,10 @@ public record EntidadNecesidadesVista(
       String plazo,
       String faltan,
       String repite,
+      String cuando,
       Integer valor,
       int max,
+      int enCamino,
       String cambio,
       String cambiada,
       String motivo,
@@ -77,8 +90,10 @@ public record EntidadNecesidadesVista(
         String plazo,
         String faltan,
         String repite,
+        String cuando,
         Integer valor,
         int max,
+        int enCamino,
         String cambio,
         String cambiada,
         String motivo,
@@ -100,8 +115,10 @@ public record EntidadNecesidadesVista(
           plazo,
           faltan,
           repite,
+          cuando,
           valor,
           max,
+          enCamino,
           cambio,
           cambiada,
           motivo,
@@ -116,6 +133,28 @@ public record EntidadNecesidadesVista(
           contar(entregas, "pendiente"),
           contar(entregas, "con-problema"),
           donaron.size());
+    }
+
+    /** Los grupos de {@code cuando}, en el orden de la lista. */
+    public static final List<String> GRUPOS = List.of("semana", "mes", "repite", "despues");
+
+    /**
+     * El grupo de una necesidad según cuándo vence: {@code repite} si se repite; si no, {@code
+     * semana} (en 7 días o menos), {@code mes} (en el mes de hoy) o {@code despues}.
+     */
+    public static String cuando(LocalDate hoy, LocalDate hasta, boolean repite) {
+      if (repite) {
+        return "repite";
+      }
+      if (hasta == null) {
+        return "despues";
+      }
+      if (!hasta.isAfter(hoy.plusDays(7))) {
+        return "semana";
+      }
+      return hasta.getMonth() == hoy.getMonth() && hasta.getYear() == hoy.getYear()
+          ? "mes"
+          : "despues";
     }
 
     /** Si hay más entregas en curso que las que se muestran. */

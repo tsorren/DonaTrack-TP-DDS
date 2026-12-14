@@ -116,7 +116,8 @@ class DonanteMisionesRestTest {
     assertTrue(vista.persona());
     assertFalse(vista.nueva());
     assertEquals("Lucía", vista.nombre());
-    assertTrue(vista.nota().startsWith("Todavía no mostramos"));
+    // Sin nota: lo que falta mostrar no se anuncia en la pantalla.
+    assertNull(vista.nota());
     assertEquals("Sostenedor", vista.categoria());
     assertEquals("2 de septiembre de 2026", vista.desde());
     assertEquals(2, vista.completadas());

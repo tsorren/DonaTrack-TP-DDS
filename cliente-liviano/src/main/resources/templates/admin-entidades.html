@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <!--/* Raíces, Entidades del admin (RF-21 y RF-15), según su ficha de flujo
        (docs/interfaz/flujos/raices-admin-navegable.md, sección 4.3). Desde ADM2-04 deriva del
-       arquetipo A03 de la guía «Huerta y galpón» (#bandeja), en el galpón y con las piezas del
+       arquetipo A03 de la guía "Huerta y galpón" (#bandeja), en el galpón y con las piezas del
        catálogo, como Donaciones y Camiones de ADM1: la pantalla en un .pila con data-pantalla, la
-       cabecera del galpón (header.racimo: el h1, la bajada con su fecha y «Registrar organización»
+       cabecera del galpón (header.racimo: el h1, la bajada con su fecha y "Registrar organización"
        como única acción llena), el aviso breve con signo de admin-donaciones :: hecho en las tres
        respuestas (DA-06, ADM2-05), el error en el aviso en la página y el paginador
        componentes/paginas. Sigue como bandeja con ficha (.maestro y .maestro-ficha, DA-34). Lo que
@@ -183,7 +183,7 @@
              th:hx-get="@{|/admin-entidades?entidad=${e.clave}${consulta}|}" hx-push-url="true"
              th:aria-current="${e.clave == elegida} ? 'true' : null">
             <svg class="categoria-icono" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use
-                th:href="${e.cat != null} ? |#cat-${e.cat}| : null" href="#cat-alimentos"/></svg>
+                th:href="|#cat-${e.cat ?: 'generico'}|" href="#cat-alimentos"/></svg>
             <span><b th:text="${e.nombre}">Comedor Barrio Ejemplo</b>
               <small th:if="${e.estado == 'activa'}"
                      th:text="|${e.tipo} · | + (${e.necesidades.isEmpty()} ? 'sin necesidades vigentes' : (${#lists.size(e.necesidades) == 1} ? '1 necesidad vigente' : |${#lists.size(e.necesidades)} necesidades vigentes|))">Comedor
@@ -200,18 +200,18 @@
                    aria-labelledby="ficha-titulo">
             <div data-parte="identidad">
               <svg class="categoria-icono" data-tamano="grande" viewBox="0 0 100 100" aria-hidden="true"
-                   focusable="false"><use th:href="${e.cat != null} ? |#cat-${e.cat}| : null" href="#cat-alimentos"/></svg>
+                   focusable="false"><use th:href="|#cat-${e.cat ?: 'generico'}|" href="#cat-alimentos"/></svg>
               <div>
                 <h2 id="ficha-titulo" th:text="${e.nombre}">Comedor Barrio Ejemplo</h2>
                 <p th:text="${!#strings.isEmpty(e.localidad)} ? |${e.tipo} · ${e.localidad}| : ${e.tipo}">Comedor · Barrio Ejemplo</p>
               </div>
               <dl>
                 <div th:if="${e.mision != null}"><dt>Misión:</dt> <dd th:text="${e.mision}">Damos almuerzo de lunes a viernes.</dd></div>
-                <th:block th:if="${e.estado == 'pendiente'}">
-                  <div th:if="${e.razon != null}"><dt>Razón social:</dt> <dd th:text="${e.razon}">Asociación Civil</dd></div>
-                  <div th:if="${e.cuit != null}"><dt>CUIT:</dt> <dd th:text="${e.cuit}">30-00000011-0</dd></div>
-                  <div th:if="${e.direccion != null}"><dt>Dirección:</dt> <dd th:text="${e.direccion}">Calle Ejemplo 1234</dd></div>
-                </th:block>
+                <!--/* Razón social, CUIT y dirección: de las pendientes y, desde la auditoría del
+                       2026-12-13, también de las registradas (la jurídica ya los trae). */-->
+                <div th:if="${e.razon != null}"><dt>Razón social:</dt> <dd th:text="${e.razon}">Asociación Civil</dd></div>
+                <div th:if="${e.cuit != null}"><dt>CUIT:</dt> <dd th:text="${e.cuit}">30-00000011-0</dd></div>
+                <div th:if="${e.direccion != null}"><dt>Dirección:</dt> <dd th:text="${e.direccion}">Calle Ejemplo 1234</dd></div>
                 <div th:if="${e.estado == 'inactiva' and e.motivo != null}"><dt>Motivo de la baja:</dt> <dd th:text="${e.motivo}">La
                   organización pidió la baja.</dd></div>
               </dl>
@@ -300,7 +300,8 @@
       th:data-estado="${e.estado == 'pendiente'} ? (${e.falta != null and !enCorreccion} ? 'camino' : 'pendiente') : (${e.estado == 'inactiva'} ? 'inactiva' : 'recibida')"
       th:text="${enCorreccion} ? 'Esperando corrección' : (${e.estado == 'pendiente'} ? (${e.falta != null} ? 'Le falta un dato' : 'Pendiente') : (${e.estado == 'inactiva'} ? 'Inactiva' : 'Activa'))">Activa</span>
 
-<!--/* Las tres acciones de una pendiente. Aprobar no pregunta (ficha, 4.3); Pedir corrección y
+<!--/* Las tres acciones de una pendiente. Si quien las usa define volver (con th:with, alrededor),
+       Aprobar vuelve allí ('inicio': la ficha de Solicitudes de Pendientes). Aprobar no pregunta (ficha, 4.3); Pedir corrección y
        Rechazar abren un diálogo con su campo obligatorio, que bloquea el fondo (data-bloquea,
        R11-32: con JavaScript, showModal() desde static/js/interfaz.js; sin él, el popover). */-->
 <th:block th:fragment="acciones(e)">
@@ -308,6 +309,7 @@
     <form action="/admin-entidades-aprobada" th:action="@{/admin-entidades-aprobada}" method="post"
           hx-boost="true" th:hx-indicator="|#enviando-aprobar-${e.clave}|" hx-select-oob="#avisos">
       <input type="hidden" name="entidad" th:value="${e.clave}" value="hogar">
+      <input th:if="${volver != null}" type="hidden" name="volver" th:value="${volver}">
       <button class="boton" data-tono="secundario" type="submit" th:aria-label="|Aprobar: ${e.nombre}|">Aprobar</button>
       <p th:replace="~{envio :: indicador(|enviando-aprobar-${e.clave}|, 'Aprobando…')}"></p>
     </form>
@@ -329,7 +331,7 @@
           ejemplo: "Falta la constancia de domicilio".</small>
         <textarea th:id="|correccion-${e.clave}|" id="correccion-hogar" name="correccion" rows="3" required autofocus
                   th:aria-describedby="|correccion-${e.clave}-ayuda|"
-                  th:text="${e.falta != null} ? 'Falta la constancia de domicilio.' : ''"></textarea>
+                  th:text="${e.falta != null} ? |${e.falta}.| : ''"></textarea>
       </div>
       <div class="racimo">
         <button class="boton" data-tono="principal" type="submit">Pedir corrección</button>

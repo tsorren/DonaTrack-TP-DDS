@@ -1,6 +1,6 @@
 /* Estructura de las pantallas privadas de Raíces (layout-privado.html): la barra superior con la
    marca, el menú del rol y las acciones de la cuenta, y el contenido. La barra es la de la huerta
-   (app.css; C1-07, guía «Huerta y galpón»). El menú es el bloque `navegacion`
+   (app.css; C1-07, guía "Huerta y galpón"). El menú es el bloque `navegacion`
    (componentes/navegacion.css): el menú del celular, abajo, hasta --medida-quiebre-menu (56 em;
    criterios de la cátedra, sección 4) y, desde ahí, las secciones en la barra, después de la marca
    (guía, 15-pantallas.css:79-84). Acá solo va dónde queda cada cosa en la barra. También: el rótulo y
@@ -117,8 +117,8 @@ body[data-armazon="galpon"] main h1 {
 }
 
 /* Lo que va pegado arriba de la barra del listado (el título de la lista o su frase) deja un
-   espacio: .listado lleva margin 0 y, desde 68,75 em, queda fija y pinta un filete de papel hacia
-   arriba (listado.css) que tapaba los rabos de las letras del título. */
+   espacio: .listado lleva margin 0 y la que queda fija (la chica, data-fija="si") pinta un filete de
+   papel hacia arriba (listado.css) que tapaba los rabos de las letras del título. */
 body[data-armazon="galpon"] main :has(+ .listado) {
   margin-block-end: var(--espacio-2);
 }
@@ -159,12 +159,11 @@ body[data-armazon="galpon"] main :has(+ .listado) {
   }
 }
 
-/* Con el cajón, el contenido es 15 rem más angosto y la barra del listado abierta baja de renglón:
-   en Donaciones y en las decididas de Asignar, medida el 2026-11-24, 387 px a 1100 px (el ancho más
-   angosto de este quiebre) y 293,5 px a 1280 px; la más alta, redondeada hacia arriba a 1/8 rem.
-   Solo sirve para que el foco no quede debajo (app.css). */
-@media (min-width: 68.75em) and (min-height: 37.5em) {
-  :root:has(body[data-armazon="galpon"]):has(.listado) {
-    --medida-filtros-fijos: 24.25rem;
+/* Las secciones del donante y de la organización, centradas entre la marca y la campanita, no pegadas
+   a la marca (pulido del 2026-12-12); la campanita y la cuenta quedan juntas a la derecha. El admin
+   lleva el cajón del galpón y no cambia. */
+@media (min-width: 56em) {
+  body:not([data-armazon="galpon"]) > header > .navegacion {
+    margin-inline: auto;
   }
 }

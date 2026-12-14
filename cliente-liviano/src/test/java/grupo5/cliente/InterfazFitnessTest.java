@@ -75,9 +75,9 @@ class InterfazFitnessTest {
           new Par("--color-advertencia-texto", "--color-advertencia-fondo", 4.5),
           new Par("--color-error-texto", "--color-error-fondo", 4.5),
           new Par("--color-foco", "--color-superficie", 3),
-          // Los pares de la guía «Huerta y galpón» (docs/interfaz/guia/partes/90-script.html,
+          // Los pares de la guía "Huerta y galpón" (docs/interfaz/guia/partes/90-script.html,
           // C0-04) que no estaban arriba. Los dos sin piso de la guía (deshabilitado y el borde del
-          // sello «En camino») no entran: un mínimo de 0 no comprueba nada.
+          // sello "En camino") no entran: un mínimo de 0 no comprueba nada.
           new Par("--color-texto-suave", "--color-pendiente-fondo", 4.5),
           new Par("--color-texto-suave", "--color-fila-elegida", 4.5),
           new Par("--color-texto", "--color-salvia", 4.5),

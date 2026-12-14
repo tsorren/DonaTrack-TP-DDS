@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.oauth2.core.AuthorizationGrantType.AUTHORIZATION_CODE;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
@@ -16,15 +17,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import grupo5.cliente.cuentas.PerfilService;
+import grupo5.cliente.puertos.FotosPublicasPuerto;
 import grupo5.cliente.puertos.PublicoPuerto;
 import grupo5.cliente.puertos.SolicitudEntidadPuerto;
 import grupo5.cliente.web.AccesoController;
+import grupo5.cliente.web.FotosController;
 import grupo5.cliente.web.Pantallas;
 import grupo5.cliente.web.PantallasController;
 import grupo5.cliente.web.PublicoPortadaController;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +36,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
@@ -50,7 +55,12 @@ import org.springframework.test.web.servlet.MockMvc;
  * (conexión de pantallas, SPEC-08). Las necesidades y las solicitudes de entidad, con ingreso,
  * están en {@link NecesidadesConIngresoTest} y {@link SolicitudesConIngresoTest}.
  */
-@WebMvcTest({PantallasController.class, AccesoController.class, PublicoPortadaController.class})
+@WebMvcTest({
+  PantallasController.class,
+  AccesoController.class,
+  PublicoPortadaController.class,
+  FotosController.class
+})
 @Import({SeguridadConfig.class, Pantallas.class})
 @TestPropertySource(
     properties = {
@@ -85,6 +95,7 @@ class SeguridadTest {
   }
 
   @MockitoBean private PerfilService perfiles;
+  @MockitoBean private FotosPublicasPuerto fotos;
   @MockitoBean private PublicoPuerto publico;
   @MockitoBean private SolicitudEntidadPuerto solicitudes;
   @Autowired private MockMvc mvc;
@@ -185,6 +196,45 @@ class SeguridadTest {
     mvc.perform(get("/inicio").with(como("ENTIDAD", "ADMIN", "DONANTE")))
         .andExpect(redirectedUrl("/admin-inicio"));
     mvc.perform(get("/inicio").with(como())).andExpect(redirectedUrl("/"));
+  }
+
+  /** Las fotos de las páginas públicas no piden sesión: sin foto, 404 y no un pase a ingresar. */
+  @Test
+  void lasFotosPublicasNoPidenSesion() throws Exception {
+    mvc.perform(
+            get(
+                "/fotos/00000000-0000-4000-8000-000000000001/"
+                    + "00000000-0000-4000-8000-000000000002"))
+        .andExpect(status().isNotFound());
+  }
+
+  /**
+   * Con la cadena de seguridad encendida, la foto sale con las cabeceras del controller: Spring
+   * Security no le pisa el permiso de guardarla una hora con su "no-store".
+   */
+  @Test
+  void laFotoPublicaSeDejaGuardarAunConLaCadenaDeSeguridad() throws Exception {
+    UUID entrega = UUID.fromString("00000000-0000-4000-8000-000000000001");
+    UUID foto = UUID.fromString("00000000-0000-4000-8000-000000000002");
+    when(fotos.leer(entrega, foto))
+        .thenReturn(
+            Optional.of(new FotosPublicasPuerto.Foto(new byte[] {1}, MediaType.IMAGE_JPEG)));
+
+    mvc.perform(get("/fotos/" + entrega + "/" + foto))
+        .andExpect(status().isOk())
+        .andExpect(header().string("Cache-Control", "max-age=3600, public"))
+        .andExpect(header().string("X-Content-Type-Options", "nosniff"));
+  }
+
+  /** El enlace de los avisos: cada área va a su seguimiento; sin sesión, a ingresar. */
+  @Test
+  void elEnlaceDeSeguimientoDeLosAvisosLlevaAlSeguimientoDelArea() throws Exception {
+    String enlace = "/seguimiento/7d9f0c1e-0000-4000-8000-000000000001";
+    mvc.perform(get(enlace).with(como("DONANTE"))).andExpect(redirectedUrl("/donante-seguimiento"));
+    mvc.perform(get(enlace).with(como("ENTIDAD"))).andExpect(redirectedUrl("/entidad-seguimiento"));
+    mvc.perform(get(enlace).with(como("ADMIN"))).andExpect(redirectedUrl("/admin-inicio"));
+    mvc.perform(get(enlace).with(como())).andExpect(redirectedUrl("/"));
+    mvc.perform(get(enlace)).andExpect(status().is3xxRedirection());
   }
 
   @Test

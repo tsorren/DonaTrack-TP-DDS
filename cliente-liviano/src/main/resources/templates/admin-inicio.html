@@ -1,16 +1,14 @@
 <!DOCTYPE html>
-<!--/* «Por decidir», el inicio del admin (RF-16, RF-17, RF-18 y RF-21, resumidos; guía, arquetipo A03
-       «Bandeja», #bandeja; ADM1-09 y ADM1-10, DA-04, DA-25, DA-29 y DA-30), según su ficha
-       (docs/interfaz/flujos/guia-adm-inicio-graficos.md). Arriba, la bandeja: la cabecera y la barra
-       de pestañas de la mesa (fragmentos de admin-asignaciones), con Propuestas marcada y las cuatro
-       cuentas (Propuestas y Conflictos, de la vista de asignaciones; Solicitudes y Por vencer, de las
-       decisiones de adminInicio), y la pestaña Propuestas abierta: la primera página de las
-       propuestas sin problemas en la tabla con selección, con «Aprobar» como única acción llena. El
-       formulario manda pestana=inicio: el envío vuelve acá. Con más de una página, «Ver las N
-       propuestas» lleva a /admin-asignaciones. Si las propuestas no llegan (asignaciones es null),
-       solo la pestaña muestra su aviso.
-       Debajo, «Cómo está todo» en un solo resumen (la lista de datos del catálogo, con su fecha y
-       sus salidas juntas debajo; DA-29: «Entregas para mirar hoy» de A03 no se dibuja, porque
+<!--/* "Pendientes", el inicio del admin (RF-16, RF-17, RF-18 y RF-21, resumidos; guía, arquetipo A03
+       "Bandeja", #bandeja; ADM1-09 y ADM1-10, DA-04, DA-25, DA-29 y DA-30), según su ficha
+       (docs/interfaz/flujos/guia-adm-inicio-graficos.md). Arriba, la cabecera de la mesa (fragmento
+       de admin-asignaciones) y "Necesitan atención" (prueba 4 B del 2026-12-13, "Lista y ficha"): el
+       bloque maestro con las asignaciones (en conflicto y sin problemas), las solicitudes y las
+       donaciones por vencer, cada una con su cuenta, y la ficha de la elegida (?tema=asignaciones,
+       solicitudes o vencer; sin tema, la primera con algo), con sus acciones, que vuelven acá. Si una
+       fuente no llega, solo su ficha muestra el aviso.
+       Debajo, "Cómo está todo" en un solo resumen (la lista de datos del catálogo, con su fecha y
+       sus salidas juntas debajo; DA-29: "Entregas para mirar hoy" de A03 no se dibuja, porque
        adminInicio trae cuentas y no entregas) y los gráficos de los últimos 12 meses (R11-42, DA-30):
        Mes a mes y Por categoría, cada uno en su lámina con su tabla al lado (debajo en el celular); el
        dibujo es un SVG armado en el servidor y oculto al lector, porque la tabla dice lo mismo. Los
@@ -22,7 +20,7 @@
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout-privado :: pagina(~{::title}, 'admin-inicio', ~{::contenido})}">
 <head>
-  <title>Por decidir - DonaTrack</title>
+  <title>Pendientes - DonaTrack</title>
 </head>
 <body>
 <th:block th:fragment="contenido"
@@ -39,14 +37,7 @@
              ev=${escenario == 'error-evolucion' ? null : adminInicio.evolucion},
              codigoEvolucion=${escenario == 'error-evolucion' or traceId == null ? 'a1b2c3d4e5f6' : traceId}">
   <div class="pila" data-espacio="5" data-pantalla="inicio">
-    <div class="pila" data-espacio="3"
-         th:with="cuentaSolicitudes=${!conDatos ? null : (vacioDeEjemplo ? 0 : d.entidades)},
-                  cuentaPorVencer=${!conDatos ? null : (vacioDeEjemplo ? 0 : d.vencen)}">
-      <header th:replace="~{admin-asignaciones :: cabecera(${adminInicio.fecha}, ${ultima}, false, 'inicio')}"></header>
-      <nav th:replace="~{admin-asignaciones :: pestanas('propuestas',
-                          ${cuentas == null ? null : (vacioDeEjemplo ? 0 : cuentas.sinProblemas)},
-                          ${cuentas == null ? null : (vacioDeEjemplo ? 0 : cuentas.enConflicto)})}"></nav>
-    </div>
+    <header th:replace="~{admin-asignaciones :: cabecera(${adminInicio.fecha}, ${ultima}, false, 'inicio')}"></header>
 
     <p th:if="${escenario == 'lento'}" class="cargando" role="status">Cargando tu inicio…</p>
     <div th:if="${escenario == 'lento'}" class="pila" data-espacio="2" aria-busy="true">
@@ -67,54 +58,180 @@
          th:href="@{/admin-inicio}">Volver a cargar</a>
     </div>
 
-    <!--/* La pestaña Propuestas, abierta: las que se aprueban sin problemas, en la tabla con selección.
-           Los vacíos dicen lo mismo que en /admin-asignaciones. */-->
-    <section th:if="${conDatos}" class="pila" data-espacio="3" aria-labelledby="propuestas-titulo">
-      <th:block th:if="${a == null}">
-        <h2 id="propuestas-titulo">Propuestas sin problemas</h2>
-        <div class="aviso" data-tipo="error" role="alert">
-          <svg th:replace="~{componentes/sello :: signo('problema')}"></svg>
-          <p class="aviso-titulo">No pudimos cargar las propuestas.</p>
-          <p>Es un problema nuestro: no cambió ninguna decisión. El resto de tu inicio está al día. Probá
-            de nuevo en unos minutos.</p>
-          <a class="boton" data-tono="secundario" data-tamano="chico" href="/admin-inicio"
-             th:href="@{/admin-inicio}">Volver a cargar</a>
-        </div>
-      </th:block>
-      <th:block th:if="${a != null}"
-          th:with="tramo=${a.propuestas}, filas=${vacioDeEjemplo ? {} : tramo.filas},
-                   n=${vacioDeEjemplo ? 0 : tramo.total},
-                   libres=${vacioDeEjemplo ? 0 : cuentas.sinProblemas},
-                   enConflicto=${vacioDeEjemplo ? 0 : cuentas.enConflicto},
-                   pendientes=${vacioDeEjemplo ? 0 : cuentas.pendientes},
-                   nTexto=${#numbers.formatInteger(n, 1, 'POINT')}">
-        <h2 id="propuestas-titulo" th:text="|Propuestas sin problemas · ${nTexto}|">Propuestas sin problemas · 6</h2>
-        <p th:if="${enConflicto > 0 and libres > 0}" class="aviso-breve" role="status"><span>
-          <th:block th:text="${enConflicto == 1} ? 'Hay 1 propuesta en conflicto. Se decide de a una en' : |Hay ${enConflicto} propuestas en conflicto. Se deciden de a una en|">Hay
-            2 propuestas en conflicto. Se deciden de a una en</th:block>
-          <a href="/admin-asignaciones?pestana=conflictos" th:href="@{/admin-asignaciones(pestana='conflictos')}"
-             hx-boost="true">Conflictos</a>.</span></p>
+    <!--/* Necesitan atención (prueba 4 B del 2026-12-13, "Lista y ficha", como Donantes): las tres cosas
+           que esperan una decisión en la lista del bloque maestro (el nombre, una pista y la cuenta) y
+           la ficha de la elegida (?tema=), fija mientras se resuelve, con lo necesario para resolver sin
+           salir: las tarjetas de conflicto y la tabla de las sin problemas (fragmentos de
+           admin-asignaciones), Aprobar y Pedir corrección de cada organización (admin-entidades ::
+           acciones) y Marcar como vencida de cada donación (admin-donaciones :: vencer), que vuelven acá.
+           Cada fuente que no responde muestra su aviso solo en su ficha. */-->
+    <section th:if="${conDatos}" class="pila" data-espacio="3" aria-labelledby="atencion-titulo"
+             th:with="enConflicto=${cuentas == null ? null : (vacioDeEjemplo ? 0 : cuentas.enConflicto)},
+                      libres=${cuentas == null ? null : (vacioDeEjemplo ? 0 : cuentas.sinProblemas)},
+                      nSolicitudes=${vacioDeEjemplo ? 0 : d.entidades},
+                      nVencen=${vacioDeEjemplo ? 0 : d.vencen}">
+      <h2 id="atencion-titulo">Necesitan atención</h2>
+      <ul class="maestro" data-lista="angosta" role="list">
+        <li id="tema-asignaciones">
+          <a href="/admin-inicio?tema=asignaciones#tema-asignaciones"
+             th:href="@{/admin-inicio(tema='asignaciones')} + '#tema-asignaciones'"
+             th:aria-current="${tema == 'asignaciones'} ? 'true' : null">
+            <span><b>Asignaciones con conflictos</b>
+              <small th:text="${libres == null} ? 'No pudimos cargarlas' : (${libres == 1} ? 'y 1 sin problemas' : |y ${#numbers.formatInteger(libres, 1, 'POINT')} sin problemas|)">y
+                5 sin problemas</small></span>
+            <b th:if="${enConflicto != null}" data-parte="cuenta" th:attr="data-tono=${enConflicto > 0} ? 'problema' : null"
+               th:text="${#numbers.formatInteger(enConflicto, 1, 'POINT')}">3</b>
+          </a>
+          <th:block th:if="${tema == 'asignaciones'}">
+          <section class="tarjeta maestro-ficha" id="ficha" aria-labelledby="ficha-titulo">
+            <div class="racimo" data-alinea="entre">
+              <h3 id="ficha-titulo">Asignaciones</h3>
+              <a href="/admin-asignaciones?pestana=conflictos" th:href="@{/admin-asignaciones(pestana='conflictos')}"
+                 hx-boost="true">Ver todo</a>
+            </div>
+            <div th:if="${a == null}" class="aviso" data-tipo="error" role="alert">
+              <svg th:replace="~{componentes/sello :: signo('problema')}"></svg>
+              <p class="aviso-titulo">No pudimos cargar las propuestas.</p>
+              <p>Es un problema nuestro: no cambió ninguna decisión. El resto de tu inicio está al día. Probá
+                de nuevo en unos minutos.</p>
+              <a class="boton" data-tono="secundario" data-tamano="chico" href="/admin-inicio"
+                 th:href="@{/admin-inicio}">Volver a cargar</a>
+            </div>
+            <th:block th:if="${a != null}"
+                th:with="tramo=${a.propuestas}, filas=${vacioDeEjemplo ? {} : tramo.filas},
+                         n=${vacioDeEjemplo ? 0 : tramo.total},
+                         pendientes=${vacioDeEjemplo ? 0 : cuentas.pendientes},
+                         nTexto=${#numbers.formatInteger(n, 1, 'POINT')}">
+              <section th:if="${pendientes == 0}" class="vacio" aria-labelledby="vacio-titulo">
+                <h4 id="vacio-titulo">No hay propuestas que esperen tu decisión.</h4>
+                <p>La próxima asignación corre esta noche, a las 0:00, o podés correrla ahora.</p>
+              </section>
 
-        <section th:if="${pendientes == 0}" class="vacio" aria-labelledby="vacio-titulo">
-          <h3 id="vacio-titulo">No hay propuestas que esperen tu decisión.</h3>
-          <p>La próxima asignación corre esta noche, a las 0:00, o podés correrla ahora.</p>
-        </section>
-        <section th:if="${pendientes > 0 and libres == 0}" class="vacio" aria-labelledby="todas-titulo">
-          <h3 id="todas-titulo"
-              th:text="${enConflicto == 1} ? 'La propuesta pendiente tiene un conflicto.' : |Las ${enConflicto} propuestas pendientes tienen un conflicto.|">Las
-            2 propuestas pendientes tienen un conflicto.</h3>
-          <p>Revisalas en <a href="/admin-asignaciones?pestana=conflictos"
-                             th:href="@{/admin-asignaciones(pestana='conflictos')}">Conflictos</a>.</p>
-        </section>
+              <!--/* Las que chocan, de a una (la tarjeta de Conflictos). */-->
+              <div th:if="${pendientes > 0 and conflictos == null}" class="aviso" data-tipo="error" role="alert">
+                <svg th:replace="~{componentes/sello :: signo('problema')}"></svg>
+                <p class="aviso-titulo">No pudimos cargar las propuestas en conflicto.</p>
+                <p>Probá de nuevo en unos minutos, o revisalas en
+                  <a href="/admin-asignaciones?pestana=conflictos" th:href="@{/admin-asignaciones(pestana='conflictos')}">Conflictos</a>.</p>
+              </div>
+              <div th:if="${pendientes > 0 and conflictos != null and enConflicto > 0}" class="pila" data-espacio="2"
+                   th:with="tramoConflictos=${conflictos.propuestas}">
+                <ul class="lista" data-forma="filas" role="list">
+                  <li th:each="p : ${tramoConflictos.filas}"><div
+                      th:replace="~{admin-asignaciones :: fila(${p}, 'inicio')}"></div></li>
+                </ul>
+                <p th:if="${tramoConflictos.paginas > 1}"><a href="/admin-asignaciones?pestana=conflictos"
+                   th:href="@{/admin-asignaciones(pestana='conflictos')}" hx-boost="true"
+                   th:text="|Ver las ${#numbers.formatInteger(tramoConflictos.total, 1, 'POINT')} en conflicto|">Ver las 9
+                  en conflicto</a></p>
+              </div>
 
-        <th:block th:if="${n > 0}"><form
-            th:replace="~{admin-asignaciones :: propuestas(${filas}, 'inicio')}"></form></th:block>
-        <p th:if="${n > 0}" class="texto-chico" data-tono="suave"
-           th:text="|Mostrando 1 a ${#lists.size(filas)} de ${nTexto} propuestas sin problemas.|">Mostrando 1 a 6 de 6
-          propuestas sin problemas.</p>
-        <p th:if="${n > 0 and tramo.paginas > 1}"><a href="/admin-asignaciones" th:href="@{/admin-asignaciones}"
-           hx-boost="true" th:text="|Ver las ${nTexto} propuestas|">Ver las 14 propuestas</a></p>
-      </th:block>
+              <!--/* Las sin problemas, al pie, como en la prueba: cuántas y "Aprobar las N" (manda las de la
+                     página, que son todas cuando entran en una; si no, solo se eligen en Asignaciones). */-->
+              <form th:if="${n > 0}" class="racimo" data-alinea="entre" method="post"
+                    action="/admin-asignaciones-aprobada" th:action="@{/admin-asignaciones-aprobada}" hx-boost="true"
+                    hx-indicator="#enviando-libres" hx-select-oob="#avisos" hx-disinherit="hx-indicator hx-select-oob"
+                    aria-labelledby="propuestas-titulo">
+                <input type="hidden" name="pestana" value="inicio">
+                <input th:each="p : ${filas}" type="hidden" name="propuesta" th:value="${p.clave}" value="lentejas">
+                <div class="pila" data-espacio="0">
+                  <b id="propuestas-titulo" th:text="${n == 1} ? '1 propuesta sin problemas' : |${nTexto} propuestas sin problemas|">5
+                    propuestas sin problemas</b>
+                  <a href="/admin-asignaciones" th:href="@{/admin-asignaciones}" hx-boost="true"
+                     th:text="${tramo.paginas > 1} ? 'Elegirlas en Asignaciones' : 'Ver cuáles son'">Ver cuáles son</a>
+                </div>
+                <th:block th:if="${tramo.paginas == 1}">
+                  <button class="boton" data-tono="principal" data-tamano="chico" type="submit"
+                          th:text="${n == 1} ? 'Aprobarla' : |Aprobar las ${nTexto}|">Aprobar las 5</button>
+                  <p th:replace="~{envio :: indicador('enviando-libres', 'Guardando…')}"></p>
+                </th:block>
+              </form>
+            </th:block>
+          </section>
+          </th:block>
+        </li>
+
+        <li id="tema-solicitudes">
+          <a href="/admin-inicio?tema=solicitudes#tema-solicitudes"
+             th:href="@{/admin-inicio(tema='solicitudes')} + '#tema-solicitudes'"
+             th:aria-current="${tema == 'solicitudes'} ? 'true' : null">
+            <span><b>Solicitudes pendientes</b>
+              <small th:text="${nSolicitudes == 1} ? 'organización que pide sumarse' : 'organizaciones que piden sumarse'">organizaciones
+                que piden sumarse</small></span>
+            <b data-parte="cuenta" th:text="${#numbers.formatInteger(nSolicitudes, 1, 'POINT')}">3</b>
+          </a>
+          <th:block th:if="${tema == 'solicitudes'}">
+          <section class="tarjeta maestro-ficha" id="ficha" aria-labelledby="ficha-titulo">
+            <div class="racimo" data-alinea="entre">
+              <h3 id="ficha-titulo">Solicitudes pendientes</h3>
+              <a href="/admin-entidades?ver=pendientes" th:href="@{/admin-entidades(ver='pendientes')}">Ver todo</a>
+            </div>
+            <div th:if="${solicitudes == null}" class="aviso" data-tipo="error" role="alert">
+              <svg th:replace="~{componentes/sello :: signo('problema')}"></svg>
+              <p class="aviso-titulo">No pudimos cargar las solicitudes.</p>
+              <p>Es un problema nuestro. Probá de nuevo en unos minutos, o revisalas en
+                <a href="/admin-entidades?ver=pendientes" th:href="@{/admin-entidades(ver='pendientes')}">Organizaciones</a>.</p>
+            </div>
+            <th:block th:if="${solicitudes != null}"
+                th:with="todas=${solicitudes.enPaginas != null ? solicitudes.enPaginas.registradas.filas : solicitudes.todas},
+                         es=${vacioDeEjemplo ? {} : todas.?[estado == 'pendiente']}">
+              <p th:if="${#lists.isEmpty(es)}">No hay organizaciones que pidan sumarse.</p>
+              <ul th:unless="${#lists.isEmpty(es)}" class="lista" data-forma="filas" role="list"
+                  th:with="volver='inicio'">
+                <li th:each="e : ${es}"><div>
+                  <span class="lista-signo" th:attr="data-tono=${e.falta != null} ? 'problema' : null"><svg
+                      th:replace="~{componentes/sello :: signo(${e.falta != null} ? 'problema' : 'espera')}"></svg></span>
+                  <span><b th:text="${e.nombre}">Hogar Ejemplo Norte</b><br><small
+                      th:text="${e.falta != null} ? |${e.tipo} · ${e.localidad}. Le falta: ${e.falta}.| : |${e.tipo} · ${e.localidad}. Mandó todos los datos.|">Hogar
+                    · Quilmes. Mandó todos los datos.</small></span>
+                  <th:block th:replace="~{admin-entidades :: acciones(${e})}"></th:block>
+                </div></li>
+              </ul>
+            </th:block>
+          </section>
+          </th:block>
+        </li>
+
+        <li id="tema-vencer">
+          <a href="/admin-inicio?tema=vencer#tema-vencer" th:href="@{/admin-inicio(tema='vencer')} + '#tema-vencer'"
+             th:aria-current="${tema == 'vencer'} ? 'true' : null">
+            <span><b>Donaciones por vencer</b><small>en los próximos 7 días</small></span>
+            <b data-parte="cuenta" th:text="${#numbers.formatInteger(nVencen, 1, 'POINT')}">4</b>
+          </a>
+          <th:block th:if="${tema == 'vencer'}">
+          <section class="tarjeta maestro-ficha" id="ficha" aria-labelledby="ficha-titulo">
+            <div class="racimo" data-alinea="entre">
+              <h3 id="ficha-titulo">Donaciones por vencer</h3>
+              <a href="/admin-donaciones?vence=pronto" th:href="@{/admin-donaciones(vence='pronto')}">Ver todo</a>
+            </div>
+            <div th:if="${porVencer == null}" class="aviso" data-tipo="error" role="alert">
+              <svg th:replace="~{componentes/sello :: signo('problema')}"></svg>
+              <p class="aviso-titulo">No pudimos cargar las donaciones por vencer.</p>
+              <p>Es un problema nuestro. Probá de nuevo en unos minutos, o revisalas en
+                <a href="/admin-donaciones?vence=pronto" th:href="@{/admin-donaciones(vence='pronto')}">Donaciones</a>.</p>
+            </div>
+            <th:block th:if="${porVencer != null}"
+                th:with="ds=${vacioDeEjemplo ? {} : porVencer.donaciones.filas}">
+              <p th:if="${#lists.isEmpty(ds)}">No hay donaciones del depósito que venzan en los próximos 7 días.</p>
+              <ul th:unless="${#lists.isEmpty(ds)}" class="lista" data-forma="filas" role="list"
+                  th:with="volver='inicio'">
+                <li th:each="x : ${ds}"><div>
+                  <span class="lista-signo"><svg th:replace="~{componentes/sello :: signo('registrada')}"></svg></span>
+                  <span><a href="/admin-donaciones-detalle?donacion=leche"
+                     th:href="@{/admin-donaciones-detalle(donacion=${x.clave})}" th:text="${x.cantidad != null} ? |${x.que} · ${x.cantidad}| : ${x.que}">Leche en
+                    polvo · 10 u</a><br><small th:text="${x.vence != null} ? |Vence el ${x.vence}.| : 'Sin fecha de vencimiento.'">Vence
+                    el 17 de octubre, en 2 días.</small></span>
+                  <span class="racimo"><th:block th:replace="~{admin-donaciones :: vencer(${x})}"></th:block></span>
+                </div></li>
+              </ul>
+              <p th:if="${porVencer.donaciones.paginas > 1}"><a href="/admin-donaciones?vence=pronto"
+                 th:href="@{/admin-donaciones(vence='pronto')}"
+                 th:text="|Ver las ${#numbers.formatInteger(porVencer.donaciones.total, 1, 'POINT')}|">Ver las 12</a></p>
+            </th:block>
+          </section>
+          </th:block>
+        </li>
+      </ul>
     </section>
 
     <!--/* Cómo está todo (DA-29): un solo resumen, con la fecha arriba. Cada cifra, con su nombre y

@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<!--/* Raíces, Ayuda (antes Para organizaciones; DA-05: la misma ruta con otro nombre; ficha
+<!--/* Raíces, Cómo funciona para la organización (pestaña y pie: "Cómo funciona", decidido 2026-12-13; antes Ayuda y antes Para organizaciones; DA-05: la misma ruta con otro nombre; ficha
        docs/interfaz/flujos/raices-conocer-y-activar.md, 4.3). Deriva del arquetipo A01 de la guía
        (docs/interfaz/guia/partes/50-pantallas.html#portada): el título sobre la trama con la única
        acción llena (sumar la organización), el recorrido de una entrega en la raíz numerada de 5
        pasos, cómo se suma en láminas de un solo tema, qué hace con su cuenta, qué datos se muestran y
-       las preguntas de siempre. Es la entrada «Ayuda» del menú de la organización y se llega también
-       desde el pie. «Organización», no «beneficiario» (tono). Sin estados: es texto fijo. */-->
+       las preguntas de siempre. Es "Cómo funciona" del menú de la cuenta de la organización (desde el
+       2026-12-13; antes, "Ayuda" en la barra) y se llega también desde el pie. "Organización", no "beneficiario" (tono). Sin estados: es texto fijo. */-->
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout-publico :: pagina(~{::title}, 'publico-conocer', ~{::contenido})}">
+      th:replace="~{${marco ?: 'layout-publico'} :: pagina(~{::title}, 'publico-conocer', ~{::contenido})}">
 <head>
-  <title>Ayuda - DonaTrack</title>
+  <title>Cómo funciona - DonaTrack</title>
 </head>
 <body>
 <th:block th:fragment="contenido"
@@ -21,14 +21,17 @@
                {nombre: 'La confirmás', avance: 'hecho', detalle: 'Con una foto. Quien donó ve que llegó.'} } }">
   <div class="pila" data-espacio="5">
     <header class="pila" data-espacio="3">
-      <p class="huerta-rotulo">Ayuda</p>
+      <p class="huerta-rotulo">Cómo funciona</p>
       <div class="trama">
         <h1>Sumá tu organización y recibí lo que necesita</h1>
       </div>
       <p class="huerta-bajada">Comedores, escuelas, parroquias y otras organizaciones de la comunidad
         publican lo que necesitan y reciben donaciones del depósito.</p>
       <div class="racimo" data-espacio="2">
+        <a class="boton" data-tono="principal" href="/entidad-inicio" th:if="${marco != null}"
+           th:href="${inicio}">Volver a mi inicio</a>
         <a class="boton" data-tono="principal" href="/publico-registro-entidad"
+           th:if="${marco == null and salidaDeLaCuenta == null}"
            th:href="@{/publico-registro-entidad}">Sumar mi organización</a>
         <a class="boton" data-tono="secundario" href="/publico-entidades"
            th:href="@{/publico-entidades}">Ver lo que piden otras organizaciones</a>
@@ -58,7 +61,7 @@
       </ol>
     </section>
 
-    <!--/* Un título de sección afuera y h3 en cada tarjeta, como en «Cómo se suma». La lista va dentro de
+    <!--/* Un título de sección afuera y h3 en cada tarjeta, como en "Cómo se suma". La lista va dentro de
            un div para que la pila deje su aire entre el título y la lista (.lista reinicia el margen). */-->
     <section class="pila" data-espacio="3" aria-labelledby="cuenta-y-datos-titulo">
       <h2 id="cuenta-y-datos-titulo">Tu cuenta y tus datos</h2>

@@ -10,8 +10,9 @@ import org.springframework.stereotype.Component;
 
 /**
  * Las seis entidades de ejemplo con necesidades vigentes (ficha raices-publico-navegable.md, 6.3),
- * las que escribían {@code datos-publicos} y la plantilla; "hoy" es el 15 de octubre de 2026. La
- * búsqueda, los filtros y los estados ({@code ?escenario=}) los muestra la plantilla.
+ * las que escribían {@code datos-publicos} y la plantilla; "hoy" es el 15 de octubre de 2026. Sus
+ * entregas confirmadas son las del mapa de ejemplo ({@link PublicoMapaMaqueta}); el club no tiene.
+ * La búsqueda, los filtros y los estados ({@code ?escenario=}) los muestra la plantilla.
  */
 @Component
 @ConditionalOnProperty(
@@ -207,7 +208,8 @@ class PublicoEntidadesMaqueta implements PublicoEntidadesPuerto {
           "octubre de 2026",
           true,
           true,
-          null);
+          null,
+          PublicoMapaMaqueta.entregasPorEntidad());
 
   @Override
   public PublicoEntidadesVista entidades() {

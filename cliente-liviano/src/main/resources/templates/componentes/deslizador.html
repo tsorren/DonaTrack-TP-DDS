@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!--/* El deslizador de pasos (pulido del 2026-12-12, opción A de "Somos nosotros"): un recorrido que
+       se mira de a un paso. Se mueve el selector (o se toca un número) y cambian el dibujo y el texto
+       del paso. Su hoja es static/css/componentes/deslizador.css y su lógica, el componente de Alpine
+       "deslizador" de static/js/deslizador.js. Anda con teclado: el selector con las flechas, Inicio y
+       Fin, y los números con Tab. Sin JavaScript se ve el paso 1 y la lista de los pasos, con su número
+       y su nombre corto; el selector queda oculto.
+       Uso: <section th:replace="~{componentes/deslizador :: deslizador(id='recorrido',
+            titulo='El recorrido de una donación', pasos=${recorrido})}"></section>
+       - id: la raíz de los id de adentro (el del título es id + "-titulo").
+       - titulo: el título de la sección, en un h2.
+       - pasos: una lista de {nombre, corto, detalle, dibujo, alt}: el nombre del paso, su rótulo corto
+         debajo del número, lo que pasa en él, la ilustración (un nombre de /img/ilustraciones, sin
+         .svg) y su texto alternativo.
+       lamina(dibujo, alt): la misma lámina del dibujo, suelta (la que queda fija al costado del texto
+       en Cómo funciona). alt vacío, decorativa.
+       No es una pantalla: SitioController solo sirve nombres con rol. */-->
+<html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section th:fragment="deslizador(id, titulo, pasos)" class="deslizador" x-data="deslizador"
+         th:aria-labelledby="${id + '-titulo'}" th:with="primero=${pasos[0]}, total=${#lists.size(pasos)}">
+  <h2 th:id="${id + '-titulo'}" th:text="${titulo}">El recorrido de una donación</h2>
+  <div class="deslizador-escena">
+    <figure class="deslizador-lamina">
+      <img src="/img/ilustraciones/paso-1-semillas.svg" alt="Semillas en la tierra" width="94" height="104"
+           th:src="@{/img/ilustraciones/{d}.svg(d=${primero.dibujo})}" th:alt="${primero.alt}" x-ref="dibujo">
+    </figure>
+    <div class="deslizador-texto" aria-live="polite">
+      <p class="huerta-rotulo" x-ref="paso" th:text="|Paso 1 de ${total}|">Paso 1 de 5</p>
+      <h3 x-ref="nombre" th:text="${primero.nombre}">Llevás tu donación</h3>
+      <p x-ref="detalle" th:text="${primero.detalle}">Al depósito. El equipo la registra a tu nombre.</p>
+    </div>
+  </div>
+  <div class="deslizador-control">
+    <label class="solo-lectores" th:for="${id + '-paso'}" hidden x-ref="rotulo">Paso del recorrido</label>
+    <input type="range" min="1" value="1" step="1" th:id="${id + '-paso'}" th:max="${total}" max="5"
+           th:aria-valuetext="|Paso 1 de ${total}: ${primero.nombre}|" hidden x-ref="rango"
+           x-on:input="mover">
+    <ol class="deslizador-marcas" role="list">
+      <li th:each="p, vuelta : ${pasos}">
+        <button type="button" th:data-paso="${vuelta.count}" th:data-nombre="${p.nombre}"
+                th:data-detalle="${p.detalle}" th:data-dibujo="@{/img/ilustraciones/{d}.svg(d=${p.dibujo})}"
+                th:data-alt="${p.alt}" th:aria-current="${vuelta.first} ? 'step' : null"
+                x-on:click="ir"><b th:text="${vuelta.count}">1</b> <span th:text="${p.corto}">Llevás</span></button>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<figure th:fragment="lamina(dibujo, alt)" class="deslizador-lamina">
+  <img src="/img/ilustraciones/paso-4-arbol.svg" alt="" width="173" height="252"
+       th:src="@{/img/ilustraciones/{d}.svg(d=${dibujo})}" th:alt="${alt}">
+</figure>
+</body>
+</html>

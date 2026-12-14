@@ -6,7 +6,7 @@
 /* sellos.css: los pictogramas (.iconos) no ocupan lugar, como en las demás de la organización. */
 @import url("sellos.css");
 
-/* La lámina «Para confirmar»: el relleno de la tarjeta, como la de la puerta del inicio. */
+/* La lámina "Para confirmar": el relleno de la tarjeta, como la de la puerta del inicio. */
 .tarjeta[data-papel="protagonista"] {
   --espacio-relleno: var(--espacio-4);
 }
@@ -26,8 +26,13 @@
   height: 100%;
 }
 
-/* El enlace suelto de una tarjeta o de una etiqueta («Ver el detalle», «Para tu necesidad de…»,
-   «Ver tu necesidad», «Ver lo que quedó asentado»): el color y el subrayado son los de la base;
+/* La confirmada sin foto va en una tarjeta: con su relleno, el texto no queda pegado al borde. */
+[aria-labelledby="confirmadas-titulo"] .tarjeta {
+  --espacio-relleno: var(--espacio-3);
+}
+
+/* El enlace suelto de una tarjeta o de una etiqueta ("Ver el detalle", "Para tu necesidad de…",
+   "Ver tu necesidad", "Ver lo que quedó asentado"): el color y el subrayado son los de la base;
    acá, solo su lugar para el dedo. */
 .tarjeta > a:not(.boton),
 [aria-labelledby="confirmadas-titulo"] li > a {

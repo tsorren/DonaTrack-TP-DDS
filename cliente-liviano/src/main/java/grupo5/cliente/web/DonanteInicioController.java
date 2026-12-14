@@ -13,8 +13,10 @@ import org.thymeleaf.context.LazyContextVariable;
 
 /**
  * El inicio del donante con los datos del puerto, en la versión de su tipo de cuenta. Las dos leen
- * {@code miInicio} (el arquetipo A04 de la guía: la donación con problema, la que viaja hoy, lo que
- * sigue en curso y lo ya confirmado, todo de sus donaciones); la persona (templates/persona/, ficha
+ * {@code miInicio} (el saludo, la hora de la lectura y, en la persona, la huerta y las novedades) y
+ * {@code miTablero}, la bandeja en tres columnas (prueba ABC del inicio de la empresa, 7 B,
+ * 2026-12-13): la primera página de cada columna, de a {@link
+ * grupo5.cliente.vistas.DonanteTableroVista#POR_COLUMNA}; la persona (templates/persona/, ficha
  * docs/interfaz/flujos/guia-don-inicio-persona.md) lee además {@code miAnio}, su año en doce meses
  * con las cifras como números. En la empresa {@code miAnio} queda diferido: solo lo lee la persona
  * de ejemplo de la maqueta ({@code ?cuenta=persona}, que cambia la plantilla después del
@@ -42,6 +44,7 @@ public class DonanteInicioController {
     UUID id = donante.get();
     String vista = pantallas.mostrarDonante("donante-inicio", id, model, pedido);
     model.addAttribute("miInicio", inicios.inicio(id));
+    model.addAttribute("miTablero", inicios.tablero(id, 1, 1, 1));
     if (vista.startsWith("persona/")) {
       model.addAttribute("miAnio", inicios.anio(id));
     } else {

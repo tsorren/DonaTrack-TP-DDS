@@ -1,0 +1,151 @@
+/* El deslizador de pasos (pulido del 2026-12-12, opción A de "Somos nosotros"): un recorrido que se
+   mira de a un paso, en una lámina común del sitio. Arriba, la escena (la lámina del dibujo y el texto
+   del paso, al lado desde la tableta); abajo, el selector y los números con su rótulo corto. El paso
+   que se ve lleva aria-current="step" y queda sobre salvia. La lámina del dibujo (.deslizador-lamina)
+   también va suelta, con el fragmento lamina. Fragmento: templates/componentes/deslizador.html; la
+   lógica, static/js/deslizador.js. Se carga en la capa `bloques` desde app.css. Catálogo:
+   docs/interfaz/componentes.md. */
+.deslizador {
+  /* Se acomoda al lugar que le dan, no a la pantalla: en una columna angosta (una celda del catálogo,
+     una ficha al costado) la escena se apila y los números bajan a otro renglón. */
+  container-type: inline-size;
+  display: grid;
+  gap: var(--espacio-3);
+  min-width: 0;
+  padding: var(--espacio-3);
+  border: var(--borde-fino);
+  border-radius: var(--radio-lamina);
+  background: var(--color-superficie);
+}
+
+.deslizador > h2 {
+  margin: 0;
+}
+
+.deslizador-escena {
+  display: grid;
+  gap: var(--espacio-3);
+  align-items: center;
+}
+
+/* El dibujo, entero y en el medio (object-fit: contain), sobre salvia. Alto fijo: no salta al cambiar
+   de paso, y el dibujo llena el alto de la lámina, sin pasarse. */
+.deslizador-lamina {
+  display: block;
+  box-sizing: border-box;
+  block-size: calc(var(--espacio-6) * 3);
+  margin: 0;
+  padding: var(--espacio-2);
+  border-radius: var(--radio-lamina);
+  background: var(--color-salvia);
+}
+
+.deslizador-lamina img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+/* El texto del paso: el rótulo "Paso n de 5" (huerta-rotulo), el nombre y el detalle. Con un alto
+   mínimo, para que el selector no se mueva cuando el detalle ocupa otro renglón. */
+.deslizador-texto {
+  display: grid;
+  align-content: start;
+  gap: var(--espacio-1);
+  min-block-size: calc(var(--espacio-6) * 2);
+}
+
+.deslizador-texto > * {
+  margin: 0;
+}
+
+.deslizador-texto h3 {
+  font-size: var(--tamano-titulo-2);
+}
+
+.deslizador-control {
+  display: grid;
+  gap: var(--espacio-1);
+}
+
+.deslizador-control input[type="range"] {
+  inline-size: 100%;
+  block-size: var(--medida-toque-minimo);
+  margin: 0;
+  accent-color: var(--color-accion-primaria);
+  cursor: pointer;
+}
+
+.deslizador-control input[hidden] {
+  display: none;
+}
+
+/* Los números: uno por paso, del mismo ancho, debajo del selector. Cada uno de 48 px como mínimo: si no
+   entran todos en un renglón, los que sobran bajan al siguiente. */
+.deslizador-marcas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--medida-toque-minimo), 1fr));
+  gap: var(--espacio-0);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deslizador-marcas button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--espacio-0);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--medida-toque-minimo);
+  margin: 0;
+  padding: var(--espacio-0);
+  border: 0;
+  border-radius: var(--radio-boton);
+  background: none;
+  color: var(--color-texto-suave);
+  font: 700 var(--tamano-micro) / 1.2 var(--fuente-texto);
+  text-align: center;
+  cursor: pointer;
+}
+
+.deslizador-marcas button:hover {
+  color: var(--color-tinta);
+}
+
+.deslizador-marcas button[aria-current="step"] {
+  background: var(--color-salvia);
+  color: var(--color-tinta);
+}
+
+.deslizador-marcas b {
+  display: grid;
+  place-items: center;
+  inline-size: calc(var(--tamano-micro) * 2);
+  aspect-ratio: 1;
+  border: var(--borde-tinta);
+  border-color: currentColor;
+  border-radius: var(--radio-pastilla);
+}
+
+/* Desde la tableta, más aire. */
+@media (min-width: 37.5em) {
+  .deslizador {
+    padding: var(--espacio-4);
+  }
+}
+
+/* La lámina a la izquierda del texto cuando el deslizador tiene lugar para los dos (antes miraba el ancho
+   de la pantalla y en una columna angosta dejaba el texto sin ancho, fuera de la página). */
+@container (min-width: 30rem) {
+  .deslizador-escena {
+    grid-template-columns: calc(var(--espacio-6) * 3.5) minmax(0, 1fr);
+    gap: var(--espacio-4);
+  }
+
+  .deslizador-texto {
+    min-block-size: 0;
+  }
+}

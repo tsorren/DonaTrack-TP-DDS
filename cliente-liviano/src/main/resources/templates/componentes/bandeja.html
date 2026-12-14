@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!--/* La bandeja en tres columnas (prueba ABC del inicio de la empresa, 7 B, 2026-12-13): lo que pide
+       atención, lo que se mueve y lo que ya llegó, una columna por grupo, cada una con su título, su
+       cuenta y hasta 3 fichas; cada ficha lleva a su detalle. Todas pesan igual: sin lámina
+       principal. En el celular las columnas se apilan en su orden. La usan el inicio de la empresa,
+       el de la persona que dona y el de la organización. Su hoja es
+       static/css/componentes/bandeja.css.
+       Uso, en la pantalla:
+         <div class="bandeja">
+           <section class="bandeja-columna" data-tono="problema" aria-labelledby="bandeja-tener">
+             <header th:replace="~{componentes/bandeja :: cabeza('bandeja-tener', 'Para tener en cuenta', 1, '1 donación')}"></header>
+             <ul class="bandeja-fichas" role="list"><li><a th:replace="~{componentes/bandeja :: ficha(...)}"></a></li></ul>
+             <p class="bandeja-vacia">Nada para tener en cuenta por ahora.</p>   (sin fichas)
+           </section>
+           …
+         </div>
+       data-tono de la columna: 'problema' (lo que pide atención), 'entregada' (lo que ya llegó) o
+       nada (lo que se mueve). Fragmentos:
+       - cabeza(id, titulo, total, lectura): el título (h2 con id, para el aria-labelledby de la
+         columna) y la cuenta; lectura, la cuenta para el lector ("2 donaciones"), o null. Con total
+         null (la columna no se pudo leer) va sin cuenta.
+       - ficha(ruta, titulo, estado, estadoTexto, detalle): una ficha, enlace a ruta (ya armada con
+         @{…}), con el título ("Lentejas secas, 15 kg"), la chapa del estado (componentes/sello,
+         con su palabra) y, chico, qué pasó; detalle null no se dibuja.
+       - falla(ruta): la columna que no se pudo leer, con "Volver a intentar" a ruta. */-->
+<html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="cabeza(id, titulo, total, lectura)" class="bandeja-cabeza">
+  <h2 th:id="${id}" id="bandeja-tener"><th:block th:text="${titulo}">Para tener en cuenta</th:block><span th:if="${lectura != null and total != null}" class="solo-lectores" th:text="|, ${lectura}|">, 1 donación</span></h2>
+  <b th:if="${total != null}" class="bandeja-cuenta" aria-hidden="true" th:text="${total}">1</b>
+</header>
+
+<a th:fragment="ficha(ruta, titulo, estado, estadoTexto, detalle)" class="bandeja-ficha" th:href="${ruta}" href="/donante-donaciones-detalle?donacion=utiles">
+  <strong th:text="${titulo}">Útiles escolares, 2 cajas</strong>
+  <span class="estado" th:data-estado="${estado}" data-estado="problema"><th:block
+      th:replace="~{componentes/sello :: sello(${estado})}"></th:block><th:block
+      th:text="${estadoTexto}">No pudo llegar</th:block></span>
+  <span th:if="${detalle != null}" class="bandeja-detalle" th:text="${detalle}">El camino estaba
+    cortado. Última noticia: 11 de octubre, 16:10. Todavía sin fecha de nueva salida.</span>
+</a>
+
+<p th:fragment="falla(ruta)" class="bandeja-vacia">No pudimos cargar esta columna. <a
+    th:href="${ruta}" href="/donante-inicio">Volver a intentar</a></p>
+</body>
+</html>

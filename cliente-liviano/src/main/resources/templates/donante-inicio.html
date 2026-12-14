@@ -1,14 +1,13 @@
 <!DOCTYPE html>
-<!--/* El inicio de la empresa donante: el arquetipo A04 de la guía «Huerta y galpón»
-       (docs/interfaz/guia/partes/50-pantallas.html, #inicio-donante), hecho con las piezas del
-       catálogo (docs/interfaz/componentes.md). De arriba abajo: el saludo y un aviso por donación con
-       problema (la nueva salida no llega: HG-01); la lámina protagonista con la donación que viaja hoy,
-       su raíz de 5 pasos, el mapa y la única acción llena, «Seguir esta donación» (la hora estimada no
-       llega: HG-02); y, debajo, «También en curso» y «Ya confirmadas», con un fruto por entrega
-       confirmada del mes (quién recibió no llega: HG-03, va la organización). Sin nada en camino, la
-       lámina lo dice y deja de ser protagonista. Todo sale de miInicio (el controller); el mapa es el
-       dibujo de la guía, decorativo: la posición va en el texto.
-       ?escenario=vacio, error, lento y, en la maqueta, sin-camino. */-->
+<!--/* El inicio de la empresa donante: la bandeja en tres columnas (prueba ABC del inicio de la
+       empresa, 7 B, aprobada el 2026-12-13; antes, el arquetipo A04 con la lámina de la que viaja).
+       De arriba abajo: el saludo con la hora de la lectura, cuántas esperan destino, las tres
+       columnas ("Para tener en cuenta", "En camino o por salir" y "Ya llegó"), con hasta 3 fichas
+       cada una que llevan a su detalle, y "Ver todas en Donaciones". Todas pesan igual: sin lámina
+       principal ni mapa. La bandeja es datos-donante :: bandeja (componentes/bandeja), la misma del
+       inicio de la persona; sale de miTablero (la primera página de cada columna) y el saludo, de
+       miInicio (el controller). ?escenario=vacio, error, lento y, en la maqueta, sin-camino y
+       muchas. */-->
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout-privado :: pagina(~{::title}, 'donante-inicio', ~{::contenido})}">
 <head>
@@ -22,37 +21,19 @@
 <th:block th:fragment="cuerpo"
     th:with="donaciones=${miInicio.donaciones},
              conPartes=${escenario != 'vacio' and escenario != 'error' and !donaciones.isEmpty()},
-             conDatos=${conPartes and escenario != 'lento'},
-             conProblema=${donaciones.?[estado.tono == 'con-problema']},
-             enCamino=${donaciones.?[estado.tono == 'en-camino']},
-             viaja=${enCamino.isEmpty() ? null : enCamino[0]},
-             claveViaja=${viaja == null ? '' : viaja.clave},
-             enCurso=${donaciones.?[estado.tono == 'pendiente' or (estado.tono == 'en-camino' and clave != #root.claveViaja)]},
-             confirmadas=${donaciones.?[estado.tono == 'entregada']},
-             confirmadasDelMes=${confirmadas.?[llego != null and llego.endsWith(#root.miInicio.mes)]},
-             pasoEstado=${ {'registrada', 'asignada', 'preparada', 'en-camino', 'confirmada'} },
-             pasoTexto=${ {'Registrada', 'Asignada', 'Preparada', 'En camino', 'Entrega confirmada'} }">
+             conDatos=${conPartes and escenario != 'lento'}">
   <div class="pila" data-espacio="5" id="inicio-empresa">
-    <div class="pila" data-espacio="3">
+    <div class="pila" data-espacio="1">
       <h1>Hola, <th:block th:text="${cuenta.nombre}">Distribuidora Ejemplo SA</th:block></h1>
-
-      <!--/* Una donación que no pudo llegar: un aviso, antes de todo lo demás. La nueva salida no
-             llega del backend (HG-01): se dice que todavía no tiene fecha. */-->
-      <th:block th:if="${conDatos}">
-        <div th:each="d : ${conProblema}" class="aviso" data-tipo="error">
-          <svg th:replace="~{componentes/sello :: signo('problema')}"></svg>
-          <p class="aviso-titulo"><a href="/donante-donaciones-detalle?donacion=utiles"
-             th:href="@{/donante-donaciones-detalle(donacion=${d.clave})}"
-             th:text="|${d.titulo}, ${d.cantidad}: no pudo llegar|">Útiles escolares, 2 cajas: no
-            pudo llegar</a></p>
-          <p><th:block th:if="${d.seguimiento != null}" th:text="|${d.seguimiento} |">El camino
-            estaba cortado. Última noticia: 11 de octubre, 16:10. </th:block>Todavía sin fecha de
-            nueva salida.</p>
-        </div>
-      </th:block>
+      <p th:if="${conDatos}" data-tono="suave" class="texto-chico"
+         th:text="|Actualizado hoy, ${miInicio.actualizado}.|">Actualizado hoy, 15 de octubre, 16:25.</p>
     </div>
 
     <p th:if="${escenario == 'lento'}" class="cargando" role="status">Cargando tu inicio…</p>
+    <div th:if="${escenario == 'lento'}" class="pila" data-espacio="3" aria-hidden="true">
+      <div class="esqueleto" data-tamano="alto"></div>
+      <div class="esqueleto"></div>
+    </div>
 
     <th:block th:if="${escenario == 'error'}">
       <section th:replace="~{datos-donante :: error('No pudimos cargar tu inicio.', '/donante-inicio')}"></section>
@@ -67,116 +48,13 @@
          th:href="@{/donante-entidades}">Conocer las organizaciones</a>
     </section>
 
-    <!--/* La donación que viaja hoy: la lámina protagonista (D7), con la única acción llena. */-->
-    <section th:if="${conPartes}" class="tarjeta pila" data-espacio="3"
-             th:data-papel="${conDatos and viaja != null} ? 'protagonista' : null"
-             th:aria-busy="${escenario == 'lento'} ? 'true' : null"
-             th:aria-labelledby="${conDatos} ? 'viaja-titulo' : null">
-      <div th:if="${escenario == 'lento'}" class="esqueleto" data-forma="hueco" data-tamano="alto"></div>
-      <th:block th:if="${conDatos and viaja != null}"
-                th:with="paso=${#lists.size(viaja.pasos.?[avance.name() == 'HECHO']) + 1}">
-        <h2 id="viaja-titulo">En camino ahora</h2>
-        <div class="grilla" data-espacio="4">
-          <div class="pila" data-espacio="3">
-            <p><strong th:text="|${viaja.titulo}, ${viaja.cantidad}|">Lentejas secas, 15 kg</strong><th:block
-                th:if="${viaja.destino != null}" th:text="|, para ${viaja.destino}.|">, para Comedor
-              Barrio Ejemplo.</th:block></p>
-            <div class="racimo">
-              <a class="boton" data-tono="principal" href="/donante-seguimiento?donacion=lentejas"
-                 th:href="@{/donante-seguimiento(donacion=${viaja.clave})}">Seguir esta donación</a>
-            </div>
-            <div class="pila" data-espacio="1">
-              <div class="racimo"><span class="estado" data-estado="en-camino"><th:block
-                  th:replace="~{componentes/sello :: sello('en-camino')}"></th:block>En camino</span></div>
-              <ol th:replace="~{componentes/huerta :: raiz-pasos(${viaja.pasos.![{nombre: nombre, avance: (avance.name() == 'PENDIENTE' ? 'falta' : avance.tono())}]}, 'acostada', |El recorrido de esta donación: va por el paso ${paso} de 5|, false)}"></ol>
-              <!--/* La hora de salida, sin la estimada de llegada (HG-02). */-->
-              <p data-tono="suave"
-                 th:text="|Paso ${paso} de 5. ${#strings.replace(#strings.replace(viaja.nota, 'Salió hoy a las ', 'En camino desde las '), 'Salió el ', 'En camino desde el ')}. Falta confirmar la entrega: la confirma ${viaja.destino != null ? viaja.destino : 'la organización'} con una foto.|">Paso
-                4 de 5. En camino desde las 14:30. Falta confirmar la entrega: la confirma Comedor
-                Barrio Ejemplo con una foto.</p>
-            </div>
-          </div>
-          <!--/* El mapa de la guía (mapa-recorrido.svg): decorativo; la posición, en el texto. */-->
-          <figure class="pila" data-espacio="1">
-            <div class="marco" data-proporcion="16-9">
-              <svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"
-                   focusable="false"><use
-                  href="/img/ilustraciones/mapa-recorrido.svg#mapa-recorrido"
-                  th:href="@{/img/ilustraciones/mapa-recorrido.svg} + '#mapa-recorrido'"/></svg>
-            </div>
-            <figcaption th:if="${viaja.seguimiento != null}" data-tono="suave" class="texto-chico"
-                        th:text="${viaja.seguimiento}">El camión va por la mitad del camino.
-              Posición aproximada, actualizada hoy a las 16:25.</figcaption>
-          </figure>
-        </div>
-      </th:block>
-      <th:block th:if="${conDatos and viaja == null}">
-        <h2 id="viaja-titulo">Nada en camino ahora</h2>
-        <p th:text="|Hoy, ${miInicio.hoy}, ningún camión lleva tus donaciones.|">Hoy, 15 de octubre,
-          ningún camión lleva tus donaciones.</p>
-      </th:block>
-    </section>
-
-    <div th:if="${conPartes}" class="grilla" data-espacio="5"
+    <!--/* La bandeja: tres columnas que pesan igual; en el celular, una debajo de la otra. */-->
+    <div th:if="${conPartes}" class="pila" data-espacio="3"
          th:aria-busy="${escenario == 'lento'} ? 'true' : null">
-      <!--/* Lo que sigue en curso, sin la que viaja: hasta 3, con el resto en Donaciones. */-->
-      <section class="pila" data-espacio="3" aria-labelledby="curso-titulo">
-        <h2 id="curso-titulo">También en curso</h2>
-        <div th:if="${escenario == 'lento'}" class="esqueleto" data-forma="hueco" data-tamano="bajo"></div>
-        <th:block th:if="${conDatos}">
-          <p th:if="${enCurso.isEmpty()}">No hay otras donaciones en curso.</p>
-          <ul th:unless="${enCurso.isEmpty()}" class="lista" data-forma="filas" role="list">
-            <li th:each="d, vuelta : ${enCurso}" th:if="${vuelta.index < 3}"
-                th:with="paso=${#lists.size(d.pasos.?[avance.name() == 'HECHO']) + 1}">
-              <a href="/donante-donaciones-detalle?donacion=leche"
-                 th:href="@{/donante-donaciones-detalle(donacion=${d.clave})}">
-                <strong th:text="|${d.titulo}, ${d.cantidad}|">Leche en polvo, 6 kg</strong>
-                <span class="estado" th:data-estado="${pasoEstado[paso - 1]}" data-estado="asignada"><th:block
-                    th:replace="~{componentes/sello :: sello(${pasoEstado[paso - 1]})}"></th:block><th:block
-                    th:text="${pasoTexto[paso - 1]}">Asignada</th:block></span>
-                <span data-tono="suave" class="texto-chico"
-                      th:text="|Paso ${paso} de 5. ${d.destino != null ? 'Para ' + d.destino + '.' : 'Todavía sin organización.'} ${d.seguimiento != null ? d.seguimiento : d.nota + '.'}|">Paso
-                  2 de 5. Para Merendero Ejemplo Sur. Sale del depósito el 16 de octubre.</span>
-              </a>
-            </li>
-          </ul>
-          <p data-tono="suave" class="texto-chico"
-             th:with="total=${#lists.size(enCurso) + (viaja == null ? 0 : 1)}"
-             th:text="|${total == 1 ? '1 donación en curso' : total + ' donaciones en curso'}${viaja == null ? '' : ', contando la que viaja ahora'}. Actualizado hoy, ${miInicio.actualizado}.|">5
-            donaciones en curso, contando la que viaja ahora. Actualizado hoy, 15 de octubre,
-            16:25.</p>
-          <p><a href="/donante-donaciones" th:href="@{/donante-donaciones}">Ver todas en
-            Donaciones</a></p>
-        </th:block>
-      </section>
-
-      <!--/* Lo ya confirmado en el mes (A04, como la persona): los frutos y las 2 últimas entregas
-             del mes, las mismas que cuenta el adaptador (llegaron este mes). Quién recibió no llega
-             (HG-03): va la organización. Sin foto, una lámina con el mismo sello. */-->
-      <section class="pila" data-espacio="3" aria-labelledby="confirmadas-titulo">
-        <h2 id="confirmadas-titulo" th:text="|Ya confirmadas en ${miInicio.nombreDelMes()}|">Ya confirmadas en octubre</h2>
-        <div th:if="${escenario == 'lento'}" class="esqueleto" data-forma="hueco" data-tamano="bajo"></div>
-        <th:block th:if="${conDatos}">
-          <div th:replace="~{componentes/huerta :: frutos(${miInicio.entregadasDelMes}, |del 1 al ${miInicio.hoy}|, false)}"></div>
-          <p th:if="${confirmadasDelMes.isEmpty()}">Cuando una organización confirme una entrega, la vas a
-            ver acá.</p>
-          <th:block th:each="d, vuelta : ${confirmadasDelMes}" th:if="${vuelta.index < 2}"
-                    th:with="recibio=|Recibió: ${d.destino != null ? d.destino : 'la organización'}${d.llego != null ? ', el ' + d.llego : ''}.|">
-            <th:block th:if="${d.foto != null}">
-              <article th:replace="~{componentes/etiqueta-entrega :: etiqueta-entrega(${d.foto}, ${d.fotoAlt}, (${#strings.startsWith(d.foto, '/img/')} ? 'Foto de ejemplo' : null), |${d.titulo}, ${d.cantidad}|, null, ${recibio}, 'Entrega confirmada', true)}"></article>
-            </th:block>
-            <article th:if="${d.foto == null}" class="tarjeta pila" data-espacio="2">
-              <h3 th:text="|${d.titulo}, ${d.cantidad}|">Fideos secos, 8 kg</h3>
-              <p data-tono="suave" class="texto-chico" th:text="${recibio}">Recibió: Comedor Barrio
-                Ejemplo, el 5 de octubre de 2026.</p>
-              <div class="racimo"><span class="estado" data-estado="entregada"><th:block
-                  th:replace="~{componentes/sello :: sello('entregada')}"></th:block>Entrega confirmada</span></div>
-            </article>
-          </th:block>
-          <p th:unless="${confirmadas.isEmpty()}"><a href="/donante-donaciones?estado=entregada"
-             th:href="@{/donante-donaciones(estado='entregada')}">Ver las confirmadas</a></p>
-        </th:block>
-      </section>
+      <div th:if="${escenario == 'lento'}" class="esqueleto" data-forma="hueco" data-tamano="alto"></div>
+      <th:block th:if="${conDatos and miTablero != null}">
+        <th:block th:replace="~{datos-donante :: bandeja(${miTablero}, ${miInicio.hoy})}"></th:block>
+      </th:block>
     </div>
   </div>
 </th:block>

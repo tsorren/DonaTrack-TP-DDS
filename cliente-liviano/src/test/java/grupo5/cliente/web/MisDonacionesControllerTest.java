@@ -3,6 +3,7 @@ package grupo5.cliente.web;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.stringContainsInOrder;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -185,9 +186,10 @@ class MisDonacionesControllerTest {
         .andExpect(
             content()
                 .string(
-                    containsString(
-                        "2 donaciones, de la más reciente a la primera. Actualizado hoy, 7 de"
-                            + " noviembre, 19:40.")))
+                    stringContainsInOrder(
+                        "<strong>2 donaciones</strong> ·",
+                        "de la más reciente a la primera · Actualizado hoy, 7 de noviembre,"
+                            + " 19:40.")))
         .andExpect(content().string(containsString(MOBILIARIO)));
 
     mvc.perform(get("/donante-donaciones?categoria=" + ALIMENTOS).session(sesion))
@@ -198,7 +200,7 @@ class MisDonacionesControllerTest {
   }
 
   /**
-   * El arquetipo A05 de la guía (#donaciones): el título «Donaciones», la tabla que se apila con
+   * El arquetipo A05 de la guía (#donaciones): el título "Donaciones", la tabla que se apila con
    * una raíz y un sello por fila, y las vistas por estado con su cuenta, que no cambia con el
    * estado elegido y conserva los demás filtros.
    */
@@ -208,7 +210,8 @@ class MisDonacionesControllerTest {
     mvc.perform(get("/donante-donaciones?donante=" + DONANTE).session(sesion))
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("<h1>Donaciones</h1>")))
-        .andExpect(content().string(containsString("<table class=\"tabla\">")))
+        .andExpect(
+            content().string(containsString("<table class=\"tabla\" data-movil=\"plegable\">")))
         .andExpect(content().string(containsString("data-rotulo=\"Para\"")))
         .andExpect(content().string(containsString("data-rotulo=\"Lo último\"")))
         .andExpect(content().string(containsString("Donación 0002")))
@@ -312,7 +315,10 @@ class MisDonacionesControllerTest {
     mvc.perform(get("/donante-donaciones?mes=2026-10&donante=" + DONANTE).session(sesion))
         .andExpect(status().isOk())
         .andExpect(
-            content().string(containsString("2 donaciones, de la más reciente a la primera.")))
+            content()
+                .string(
+                    stringContainsInOrder(
+                        "<strong>2 donaciones</strong> ·", "de la más reciente a la primera ·")))
         .andExpect(content().string(containsString("Página 1 de 2")))
         .andExpect(content().string(containsString("Silla plegable")))
         .andExpect(content().string(not(containsString("Fideos secos"))))
@@ -381,16 +387,19 @@ class MisDonacionesControllerTest {
 
     mvc.perform(get("/donante-donaciones?orden=antiguas").session(sesion))
         .andExpect(
-            content().string(containsString("2 donaciones, de la primera a la más reciente.")))
+            content()
+                .string(
+                    stringContainsInOrder(
+                        "<strong>2 donaciones</strong> ·", "de la primera a la más reciente ·")))
         .andExpect(content().string(containsString("Fideos secos")))
         .andExpect(content().string(not(containsString("Silla plegable"))))
         .andExpect(content().string(matchesPattern(elegida("antiguas", "Más antiguas primero"))));
   }
 
-  /** La opción {@code valor} del select, marcada como elegida. */
+  /** La opción {@code valor} (un radio de la barra), marcada como elegida. */
   private static Pattern elegida(String valor, String texto) {
     return Pattern.compile(
-        "(?s).*value=\"" + valor + "\"\\s+selected=\"selected\">" + texto + "</option>.*");
+        "(?s).*value=\"" + valor + "\" checked=\"checked\"><span>" + texto + "</span>.*");
   }
 
   /** B6 (RF-05): la subcategoría elegida queda marcada y la categoría muestra la suya. */
@@ -404,10 +413,13 @@ class MisDonacionesControllerTest {
                     + DONANTE)
                 .session(sesion))
         .andExpect(status().isOk())
+        // La subcategoría va al panel "Más filtros" (pulido del 2026-12-12): su sección dice lo
+        // elegido
         .andExpect(
             content()
                 .string(
-                    containsString("<label for=\"donaciones-subcategoria\">Subcategoría</label>")))
+                    containsString(
+                        "<summary><span>Subcategoría</span><span class=\"listado-valor\">Arroz</span>")))
         .andExpect(content().string(matchesPattern(elegida("arroz", "Arroz"))))
         .andExpect(content().string(matchesPattern(elegida(ALIMENTOS, "Alimentos"))))
         .andExpect(content().string(containsString("Fideos secos")))
@@ -426,7 +438,7 @@ class MisDonacionesControllerTest {
             content()
                 .string(
                     containsString("Comedor Barrio Ejemplo confirmó la entrega el 5 de octubre.")))
-        .andExpect(content().string(not(containsString("figurás como «"))))
+        .andExpect(content().string(not(containsString("figurás como &quot;"))))
         .andExpect(content().string(not(containsString("La foto de la organización"))));
 
     mvc.perform(get("/donante-donaciones-detalle?donacion=b").session(sesion))
@@ -447,8 +459,8 @@ class MisDonacionesControllerTest {
         .andExpect(content().string(containsString("href=\"/donante-seguimiento?donacion=c\"")))
         .andExpect(content().string(containsString("Ver dónde está el camión")))
         .andExpect(content().string(containsString("aria-current=\"step\"")))
-        .andExpect(content().string(containsString("figurás como «")))
-        // HG-02: la hora de salida con el texto de «Si no llega», como en el inicio.
+        .andExpect(content().string(containsString("figurás como &quot;")))
+        // HG-02: la hora de salida con el texto de "Si no llega", como en el inicio.
         .andExpect(content().string(containsString("En camino desde el 11 de octubre")))
         .andExpect(content().string(not(containsString("Salió el 11 de octubre"))))
         // La raíz nombra los pasos como la tabla de Donaciones, no como los trae el backend.
@@ -463,7 +475,7 @@ class MisDonacionesControllerTest {
 
   /**
    * A08 y HG-01: la con problema dice qué pasó una sola vez (el aviso, sin la última noticia, que
-   * va en «Qué sigue») y no inventa la nueva salida; el paso que no pudo ser lleva su signo.
+   * va en "Qué sigue") y no inventa la nueva salida; el paso que no pudo ser lleva su signo.
    */
   @Test
   void elDetalleConProblemaNoInventaLaNuevaSalida() throws Exception {

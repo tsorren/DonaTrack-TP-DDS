@@ -290,9 +290,10 @@ final class AdminPersonasEntidades {
         null,
         null,
         null,
-        null,
-        null,
-        null,
+        // Auditoría del 2026-12-13: la jurídica ya los trae, como en las pendientes.
+        juridica == null ? null : juridica.razonSocial(),
+        juridica == null ? null : juridica.documento(),
+        direccion(juridica),
         null,
         null,
         null,

@@ -1,6 +1,6 @@
 /* Bloque de pestañas (D33, B2-11; guía al código C1-22): varias secciones de una misma pantalla, de
    a una por vez. Se carga en la capa `bloques` desde app.css. Catálogo: docs/interfaz/componentes.md.
-   Como en la guía (docs/interfaz/guia/partes/10-componentes.css, «Pestañas», y su ajuste en
+   Como en la guía (docs/interfaz/guia/partes/10-componentes.css, "Pestañas", y su ajuste en
    15-pantallas.css): en el celular cada pestaña es un botón y bajan de renglón, así ninguna queda
    escondida; la elegida va llena de tinta. Desde 37,5 em (--medida-quiebre-chico), solapas sobre un
    filete de tinta, y la elegida, del papel de la página, pegada al filete. Ahí van en un renglón y, si
@@ -9,7 +9,8 @@
 
    Dos modos, el mismo aspecto:
    - Sin JavaScript, cada pestaña (`.pestana`) es un enlace a su sección (`.pestanas-panel`, con un id) y
-     el CSS muestra la elegida con :target (la primera al entrar). La pestaña marcada se elige por
+     el CSS muestra la elegida con :target (al entrar, la que lleva `data-inicial`, en la pestaña y en
+     su panel, o la primera). La pestaña marcada se elige por
      lugar (la 1.ª pestaña con el 1.er panel…, hasta 6): ponytail, una regla por número.
    - Con JavaScript, Alpine (`Alpine.data("pestanas")`) pone `data-interactivo` en `.pestanas`, marca la
      pestaña activa con `aria-selected="true"` y su panel con `data-activo`, y `data-recien` en el que
@@ -56,7 +57,8 @@
 .pestanas:not([data-interactivo]):has(.pestanas-panel:nth-of-type(4):target) .pestana:nth-of-type(4),
 .pestanas:not([data-interactivo]):has(.pestanas-panel:nth-of-type(5):target) .pestana:nth-of-type(5),
 .pestanas:not([data-interactivo]):has(.pestanas-panel:nth-of-type(6):target) .pestana:nth-of-type(6),
-.pestanas:not([data-interactivo]):not(:has(.pestanas-panel:target)) .pestana:first-of-type {
+.pestanas:not([data-interactivo]):not(:has(.pestanas-panel:target, [data-inicial])) .pestana:first-of-type,
+.pestanas:not([data-interactivo]):not(:has(.pestanas-panel:target)) .pestana[data-inicial] {
   border-color: var(--color-tinta);
   background: var(--color-tinta);
   color: var(--color-fondo-pagina);
@@ -101,7 +103,8 @@
   .pestanas:not([data-interactivo]):has(.pestanas-panel:nth-of-type(4):target) .pestana:nth-of-type(4),
   .pestanas:not([data-interactivo]):has(.pestanas-panel:nth-of-type(5):target) .pestana:nth-of-type(5),
   .pestanas:not([data-interactivo]):has(.pestanas-panel:nth-of-type(6):target) .pestana:nth-of-type(6),
-  .pestanas:not([data-interactivo]):not(:has(.pestanas-panel:target)) .pestana:first-of-type {
+  .pestanas:not([data-interactivo]):not(:has(.pestanas-panel:target, [data-inicial])) .pestana:first-of-type,
+  .pestanas:not([data-interactivo]):not(:has(.pestanas-panel:target)) .pestana[data-inicial] {
     z-index: 1;
     border-color: var(--color-tinta);
     background: var(--color-fondo-pagina);
@@ -120,7 +123,8 @@
   display: block;
 }
 
-.pestanas:not([data-interactivo]):not(:has(.pestanas-panel:target)) .pestanas-panel:first-of-type {
+.pestanas:not([data-interactivo]):not(:has(.pestanas-panel:target, [data-inicial])) .pestanas-panel:first-of-type,
+.pestanas:not([data-interactivo]):not(:has(.pestanas-panel:target)) .pestanas-panel[data-inicial] {
   display: block;
 }
 

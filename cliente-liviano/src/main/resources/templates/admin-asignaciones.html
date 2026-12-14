@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<!--/* Por decidir, la mesa completa del admin (RF-17, R11-24; guía, arquetipo A03 «Bandeja», #bandeja;
-       ADM1-05, DA-25 y DA-26). Arriba, la cabecera de Por decidir (el título, la fecha, la última
-       asignación, «Correr la asignación» y «Registrar donación») y la barra de pestañas con su
+<!--/* Pendientes, la mesa completa del admin (RF-17, R11-24; guía, arquetipo A03 "Bandeja", #bandeja;
+       ADM1-05, DA-25 y DA-26). Arriba, la cabecera de Pendientes (el título, la fecha, la última
+       asignación, "Correr la asignación" y "Registrar donación") y la barra de pestañas con su
        cuenta: Propuestas (a /admin-inicio, que abre Propuestas), Conflictos, Solicitudes (a
        /admin-entidades) y Por vencer (a /admin-donaciones?vence=pronto). Las dos son fragmentos que
        usa también /admin-inicio. Debajo, la vista pedida, con enlaces reales del servidor:
        Propuestas (de partida o ?pestana=propuestas), paginadas en la tabla con selección (P21), para
-       aprobar o descartar varias juntas, con el filtro «Ver» por algoritmo; Conflictos
+       aprobar o descartar varias juntas, con el filtro "Ver" por algoritmo; Conflictos
        (?pestana=conflictos), de a una, con su tarjeta y su franja; Destino (?pestana=destino y, con
        ?donacion=, todas las que piden esa donación); y Todas las decididas (?vista=decididas), de a
        20. Destino y las decididas se enlazan debajo de las pestañas. Todo llega paginado y contado
@@ -18,10 +18,10 @@
        Fragmentos:
        - hoja(accion): la pantalla entera; accion es '' (la lista), 'aprobada', 'descartada', 'error'
          o 'corrida'.
-       - cabecera(fecha, ultima, corriendo, volver): el título «Por decidir», la fecha (texto), la
+       - cabecera(fecha, ultima, corriendo, volver): el título "Pendientes", la fecha (texto), la
          frase de la última asignación (texto; '' o null no la dibuja) y las dos acciones; con
          corriendo, el botón de correr queda apagado y dice que está corriendo; volver es la pestaña
-         oculta a la que vuelve «Correr la asignación» ('propuestas' aquí, 'inicio' en /admin-inicio).
+         oculta a la que vuelve "Correr la asignación" ('propuestas' aquí, 'inicio' en /admin-inicio).
        - pestanas(actual, propuestas, conflictos): la barra de pestañas; actual es 'propuestas' o
          'conflictos' (la que queda marcada; otro valor no marca ninguna) y propuestas y conflictos,
          la cuenta de cada una (null no la dibuja). Solicitudes y Por vencer llevan la suya si quien
@@ -39,7 +39,7 @@
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout-privado :: pagina(~{::title}, 'admin-secciones', ~{::contenido})}">
 <head>
-  <title>Por decidir - DonaTrack</title>
+  <title>Pendientes - DonaTrack</title>
 </head>
 <body>
 <th:block th:fragment="contenido">
@@ -84,7 +84,7 @@
         th:text="${accion == 'aprobada'} ? 'Aprobaste la propuesta para Comedor Barrio Ejemplo. Las donaciones quedaron asignadas y salen del depósito cuando se arme la ruta.' : (${accion == 'descartada'} ? 'Descartaste la propuesta para Merendero Ejemplo Sur. Las donaciones siguen en el depósito para otra asignación.' : (${nuevas} ? 'La asignación generó 2 propuestas nuevas.' : 'La asignación no encontró donaciones para ninguna necesidad nueva.'))">La
       asignación no encontró donaciones para ninguna necesidad nueva.</p><button
         type="button" class="aviso-cerrar" data-cerrar aria-label="Cerrar el aviso">×</button></div></div>
-    <!--/* El envío que no se pudo hacer: el aviso del catálogo, sin código ni «Volver a cargar» (no es
+    <!--/* El envío que no se pudo hacer: el aviso del catálogo, sin código ni "Volver a cargar" (no es
            un error de carga). La propuesta que falló no entra en la aprobación juntas: acá se
            descarta. */-->
     <div th:if="${fallo != ''}" class="aviso" data-tipo="error" role="alert" tabindex="-1" autofocus>
@@ -153,6 +153,7 @@
                  enConflicto=${vacioDeEjemplo ? 0 : cuentas.enConflicto},
                  pendientes=${vacioDeEjemplo ? 0 : cuentas.pendientes}">
       <p th:if="${escenario == 'lento'}" class="cargando" role="status">Cargando las propuestas…</p>
+      <div th:if="${escenario == 'lento'}" class="esqueleto" aria-hidden="true"><i></i><i></i><i></i></div>
 
       <div th:if="${escenario == 'error'}" class="aviso" data-tipo="error" role="alert">
         <svg th:replace="~{componentes/sello :: signo('problema')}"></svg>
@@ -326,12 +327,12 @@
   </div>
 </th:block>
 
-<!--/* La cabecera de Por decidir (A03; DA-25): el título y, debajo, la fecha y la última asignación;
-       a la derecha (abajo en el celular), «Correr la asignación» (el POST de siempre) y «Registrar
-       donación». Ninguna va llena: la acción llena de la mesa es «Aprobar». */-->
+<!--/* La cabecera de Pendientes (A03; DA-25): el título y, debajo, la fecha y la última asignación;
+       a la derecha (abajo en el celular), "Correr la asignación" (el POST de siempre) y "Registrar
+       donación". Ninguna va llena: la acción llena de la mesa es "Aprobar". */-->
 <header th:fragment="cabecera(fecha, ultima, corriendo, volver)" class="racimo" data-alinea="entre arriba">
   <div class="pila" data-espacio="0">
-    <h1>Por decidir</h1>
+    <h1>Pendientes</h1>
     <p class="texto-chico" data-tono="suave"><th:block th:text="|${fecha}.|">Martes 24 de noviembre de 2026.</th:block><th:block
         th:if="${ultima != null and ultima != ''}" th:text="| ${ultima}|"> Última asignación: hoy, 0:00 · generó 12
       propuestas.</th:block></p>
@@ -351,9 +352,9 @@
   </div>
 </header>
 
-<!--/* La barra de pestañas de Por decidir (A03; DA-25), con la cuenta en b cuando llega. */-->
+<!--/* La barra de pestañas de Pendientes (A03; DA-25), con la cuenta en b cuando llega. */-->
 <nav th:fragment="pestanas(actual, propuestas, conflictos)" class="segmentos" data-forma="desliza"
-     aria-label="Qué hay por decidir">
+     aria-label="Qué hay pendiente">
   <a href="/admin-inicio" th:href="@{/admin-inicio}" th:attr="aria-current=${actual == 'propuestas'} ? 'page' : null">Propuestas<th:block th:if="${propuestas != null}"> <b th:text="${#numbers.formatInteger(propuestas, 1, 'POINT')}">4</b></th:block></a>
   <a href="/admin-asignaciones?pestana=conflictos" th:href="@{/admin-asignaciones(pestana='conflictos')}" th:attr="aria-current=${actual == 'conflictos'} ? 'page' : null" hx-boost="true">Conflictos<th:block th:if="${conflictos != null}"> <b th:text="${#numbers.formatInteger(conflictos, 1, 'POINT')}">4</b></th:block></a>
   <a href="/admin-entidades" th:href="@{/admin-entidades}">Solicitudes<th:block th:if="${cuentaSolicitudes != null}"> <b th:text="${#numbers.formatInteger(cuentaSolicitudes, 1, 'POINT')}">3</b></th:block></a>
@@ -361,14 +362,17 @@
 </nav>
 
 <!--/* Las propuestas sin problemas en la tabla con selección (P21; DA-26): se eligen varias y se
-       aprueban o se descartan juntas. «Aprobar» es la única acción llena; «Descartar» manda el mismo
+       aprueban o se descartan juntas. "Aprobar" es la única acción llena; "Descartar" manda el mismo
        formulario a otra dirección (formaction), con el motivo opcional. Cada casilla manda una
-       propuesta; el envío vuelve a la pestaña oculta (volver). En el celular se ven la casilla, la
-       donación y para quién es; el resto, desde 56 em. Todo anda sin JavaScript: la casilla de elegir
+       propuesta; el envío vuelve a la pestaña oculta (volver). En el celular, una lista desplegable
+       (data-movil="plegable", 2026-12-13, como las demás tablas de más de 3 columnas): cada fila
+       plegada muestra la casilla, que se marca sin desplegar (o el estado de la que no se pudo
+       aprobar), y la donación; el botón de la fila despliega el resto con su rótulo. Desde 56 em, la
+       tabla entera. Todo anda sin JavaScript (sin él, las filas no se pliegan): la casilla de elegir
        todas es un enlace que vuelve a la misma pantalla (/admin-inicio con volver 'inicio') con
        ?elegir=todas, que el servidor dibuja con todas marcadas, y la conserva con el filtro y la
-       página; marcada, el enlace las saca. La cuenta de las elegidas («Elegiste N de M.» y «Aprobar
-       las N», o «Aprobar la elegida» con una) la lleva la hoja de la tabla (un contador de CSS), así que no queda vieja si se destilda
+       página; marcada, el enlace las saca. La cuenta de las elegidas ("Elegiste N de M." y "Aprobar
+       las N", o "Aprobar la elegida" con una) la lleva la hoja de la tabla (un contador de CSS), así que no queda vieja si se destilda
        una. Por eso la barra va después de la tabla y la hoja la sube arriba. */-->
 <form th:fragment="propuestas(filas, volver)" class="pila" data-espacio="2" method="post"
       action="/admin-asignaciones-aprobada" th:action="@{/admin-asignaciones-aprobada}" hx-boost="true"
@@ -382,7 +386,7 @@
                fallida=${fallo != null and fallo != '' and fallo != 'cambio' ? 'leche' : ''},
                m=${#lists.size(filas) - (fallida != '' and #lists.contains(filas.![clave], fallida) ? 1 : 0)}">
   <input type="hidden" name="pestana" th:value="${volver}" value="propuestas">
-  <table class="tabla" data-forma="seleccion">
+  <table class="tabla" data-forma="seleccion" data-movil="plegable">
     <caption class="solo-lectores">Propuestas sin problemas</caption>
     <thead>
       <tr>
@@ -403,19 +407,19 @@
         <td th:if="${p.clave != fallida}"><label class="tabla-casilla"><input type="checkbox" name="propuesta" value="lentejas" th:value="${p.clave}"
             th:checked="${todas}" th:aria-label="|Elegir: ${p.cubre}, para ${p.entidad}|"
             aria-label="Elegir: Lentejas · 15 kg (de Juan Ejemplo), para Comedor Barrio Ejemplo"></label></td>
-        <td th:if="${p.clave == fallida}"><span class="estado" data-estado="problema"><svg
+        <td th:if="${p.clave == fallida}" data-parte="estado"><span class="estado" data-estado="problema"><svg
             th:replace="~{componentes/sello :: sello('problema')}"></svg><span class="solo-lectores">No se pudo
             aprobar</span></span></td>
         <th scope="row"><th:block th:text="${p.cubre}">Lentejas · 15 kg (de Juan Ejemplo)</th:block><small
             th:if="${p.clave == fallida}">No se pudo aprobar: descartala en el aviso de arriba.</small></th>
-        <td><th:block th:text="${p.entidad}">Comedor Barrio Ejemplo</th:block><small
+        <td data-rotulo="Para"><th:block th:text="${p.entidad}">Comedor Barrio Ejemplo</th:block><small
             th:text="|Pide ${p.pide}|">Pide Lentejas, 15 kg</small></td>
-        <td data-columna="ancha" th:text="${p.alcance}">Cubre la necesidad completa.</td>
-        <td data-columna="ancha"><th:block th:each="s, i : ${p.sugeridaPor}"><th:block
+        <td data-columna="ancha" data-rotulo="Cubre" th:text="${p.alcance}">Cubre la necesidad completa.</td>
+        <td data-columna="ancha" data-rotulo="Sugerida por"><th:block th:each="s, i : ${p.sugeridaPor}"><th:block
             th:text="|${s.algoritmo} · ${s.puesto}|">Quienes menos recibieron · 1.º de 6</th:block><br
             th:unless="${i.last}"></th:block><small th:if="${p.nota != null}" th:text="${p.nota}">Las
             donaciones son las que eligió Quienes menos recibieron.</small></td>
-        <td data-columna="ancha" th:text="${p.nueva} ? |De ${p.cuando}| : |Del ${p.cuando}|">Del 15 de octubre</td>
+        <td data-columna="ancha" data-rotulo="Propuesta" th:text="${p.nueva} ? |De ${p.cuando}| : |Del ${p.cuando}|">Del 15 de octubre</td>
       </tr>
     </tbody>
   </table>
@@ -448,6 +452,54 @@
        cuándo se propuso y Aprobar (no en la que ya no alcanza) y Descartar. pestana: a dónde vuelve el
        envío; fallo: el de la pantalla de error de la maqueta (la propuesta que falló solo ofrece
        Descartar). */-->
+<!--/* fila(p, pestana): la propuesta en conflicto en una fila de la lista (.lista en filas con su
+       signo), para la ficha de Pendientes (prueba 4 B, 2026-12-13): el signo del problema, qué y para
+       quién, el choque y, a la derecha, Aprobar (si se puede) y Descartar, que abre la ventana con el
+       motivo opcional. Mandan lo mismo que la tarjeta; pestana dice adónde se vuelve. */-->
+<div th:fragment="fila(p, pestana)" th:id="|propuesta-${p.clave}|">
+  <span class="lista-signo" data-tono="problema"><svg th:replace="~{componentes/sello :: signo('problema')}"></svg></span>
+  <span><b th:id="|propuesta-${p.clave}-titulo|" th:text="|${p.pide} → ${p.entidad}|">Arroz, 30 kg → Comedor Barrio
+    Ejemplo</b><br><small th:text="${p.franja != null} ? ${p.franja} : ${p.alcance}">Compite por Arroz · 25 kg con 1
+    propuesta más: alcanza para una.</small></span>
+  <span class="racimo" data-espacio="1">
+    <form th:if="${p.aprobable()}" action="/admin-asignaciones-aprobada" th:action="@{/admin-asignaciones-aprobada}"
+          method="post" hx-boost="true" th:hx-indicator="|#enviando-aprobar-${p.clave}|" hx-select-oob="#avisos">
+      <input type="hidden" name="propuesta" th:value="${p.clave}" value="arroz">
+      <input type="hidden" name="organizacion" th:value="${p.entidad}" value="Comedor Barrio Ejemplo">
+      <input type="hidden" name="pestana" th:value="${pestana}" value="inicio">
+      <button class="boton" data-tono="principal" data-tamano="chico" type="submit"
+              th:aria-label="|Aprobar: propuesta para ${p.entidad}|">Aprobar</button>
+      <p th:replace="~{envio :: indicador(|enviando-aprobar-${p.clave}|, 'Guardando…')}"></p>
+    </form>
+    <button type="button" class="boton" data-tono="secundario" data-tamano="chico"
+            th:popovertarget="|descartar-${p.clave}|" popovertarget="descartar-arroz"
+            th:aria-label="|Descartar: propuesta para ${p.entidad}|">Descartar</button>
+  </span>
+  <dialog class="dialogo" data-tono="quitar" th:id="|descartar-${p.clave}|" id="descartar-arroz" popover data-bloquea
+          th:aria-labelledby="|descartar-${p.clave}-titulo|">
+    <h3 class="dialogo-titulo" th:id="|descartar-${p.clave}-titulo|"
+        th:text="|¿Descartar la propuesta para ${p.entidad}?|">¿Descartar la propuesta para Comedor Barrio Ejemplo?</h3>
+    <form class="pila" data-espacio="3" action="/admin-asignaciones-descartada"
+          th:action="@{/admin-asignaciones-descartada}" method="post" hx-boost="true"
+          th:hx-indicator="|#enviando-descartar-${p.clave}|" hx-select-oob="#avisos">
+      <input type="hidden" name="propuesta" th:value="${p.clave}" value="arroz">
+      <input type="hidden" name="organizacion" th:value="${p.entidad}" value="Comedor Barrio Ejemplo">
+      <input type="hidden" name="pestana" th:value="${pestana}" value="inicio">
+      <div class="campo">
+        <label th:for="|motivo-${p.clave}|" for="motivo-arroz">Motivo (opcional)</label>
+        <textarea th:id="|motivo-${p.clave}|" id="motivo-arroz" name="motivo" rows="3" maxlength="500"
+                  placeholder="Contanos el motivo"></textarea>
+        <small>Queda guardado con la propuesta. Lo ven solo las cuentas de administración.</small>
+      </div>
+      <div class="racimo">
+        <button class="boton" data-tono="quitar" type="submit">Descartar propuesta</button>
+        <button type="button" class="boton" data-tono="secundario" th:popovertarget="|descartar-${p.clave}|"
+                popovertarget="descartar-arroz" popovertargetaction="hide" autofocus>Cancelar</button>
+      </div>
+      <p th:replace="~{envio :: indicador(|enviando-descartar-${p.clave}|, 'Guardando…')}"></p>
+    </form>
+  </dialog>
+</div>
 <article th:fragment="tarjeta(p, pestana, fallo)" class="tarjeta pila" data-espacio="3"
          th:id="|propuesta-${p.clave}|" th:aria-labelledby="|propuesta-${p.clave}-titulo|"
          th:with="sinAprobar=${!p.aprobable() or (fallo != '' and fallo != 'cambio' and p.clave == 'leche')}">
@@ -521,8 +573,8 @@
       <span th:if="${x.categoria != null}" class="chip" th:text="${x.categoria}">Alimentos</span></p>
     <small th:if="${x.quien != null}" th:text="${x.quien}">Aprobó Ana Pérez el 12 de noviembre de 2026, 10:15.</small>
     <small th:if="${x.motivo != null}"
-           th:text="${x.motivo == ''} ? 'Sin motivo anotado.' : |Motivo: «${x.motivo}»|">Motivo: «El merendero cerró
-      por vacaciones.»</small>
+           th:text="${x.motivo == ''} ? 'Sin motivo anotado.' : |Motivo: &quot;${x.motivo}&quot;|">Motivo: "El merendero cerró
+      por vacaciones."</small>
     <small th:unless="${#lists.isEmpty(x.cubria)}">La cubría: <th:block th:each="d, i : ${x.cubria}"><a
         href="/admin-donaciones?donacion=arroz" th:href="@{/admin-donaciones(donacion=${d.clave})}"
         th:text="${d.texto}">Arroz · 25 kg (de Ana Ejemplo)</a><th:block th:unless="${i.last}">, </th:block></th:block></small>

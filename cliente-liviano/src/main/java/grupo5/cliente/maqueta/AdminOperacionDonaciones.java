@@ -118,10 +118,10 @@ final class AdminOperacionDonaciones {
   private AdminOperacionDonaciones() {}
 
   /**
-   * De a 5 por página en la maqueta (en el sistema, de a 20): con sus 14 donaciones de ejemplo, el
-   * paginador provisorio se ve y se puede probar.
+   * De a 20 por página, como en el sistema (pulido del 2026-12-13): las 14 donaciones de ejemplo
+   * entran en una. El paginador se prueba en la muestra de /estilos.
    */
-  static final int POR_PAGINA = 5;
+  static final int POR_PAGINA = 20;
 
   private static final List<Criterio> CRITERIOS =
       List.of(

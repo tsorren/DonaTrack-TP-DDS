@@ -32,7 +32,7 @@ main figure.tarjeta {
   margin: 0;
 }
 
-/* Las preguntas frecuentes son plegables del catálogo: la pregunta a la izquierda y «Ver» a la derecha,
+/* Las preguntas frecuentes son plegables del catálogo: la pregunta a la izquierda y "Ver" a la derecha,
    como las filas del Mapa. */
 main .plegable > summary {
   grid-template-columns: minmax(0, 1fr) auto;
@@ -48,4 +48,44 @@ main .grilla {
 /* En las secciones de lectura (sin pila), el título se separa de su lista. */
 main .lectura:not([data-espacio]) > h2 {
   margin: 0 0 var(--espacio-2);
+}
+
+/* Cómo funciona (pulido del 2026-12-12, opción A de "Somos nosotros"): debajo del deslizador del
+   recorrido, el texto ("Cómo sabemos que llega" y "Quiénes somos") y la lámina del árbol. En el celular
+   la lámina va arriba del texto, chica. Desde la tableta grande, el texto a la izquierda y la lámina a
+   la derecha, fija mientras se baja (sticky) y sin pasarse del alto del texto: su columna mide lo que
+   el texto, y la lámina no pasa de esa columna. */
+[data-parte="texto-y-lamina"] {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+[data-parte="lamina-fija"] {
+  order: -1;
+}
+
+[data-parte="lamina-fija"] .deslizador-lamina {
+  block-size: calc(var(--espacio-6) * 2.25);
+}
+
+@media (min-width: 53.75em) {
+  [data-parte="texto-y-lamina"] {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: var(--espacio-5);
+  }
+
+  /* La columna de la lámina no estira la fila (pulido del 2026-12-12, sin el hueco antes de "Cómo
+     trabajamos"): no pide alto propio y toma el de la columna del texto, que es la que manda. */
+  [data-parte="lamina-fija"] {
+    order: 0;
+    block-size: 0;
+    min-block-size: 100%;
+  }
+
+  [data-parte="lamina-fija"] .deslizador-lamina {
+    position: sticky;
+    top: calc(var(--medida-cabecera-fija) + var(--espacio-3));
+    block-size: min(calc(var(--espacio-6) * 5.5), 70vh, 100%);
+    padding: var(--espacio-4);
+  }
 }

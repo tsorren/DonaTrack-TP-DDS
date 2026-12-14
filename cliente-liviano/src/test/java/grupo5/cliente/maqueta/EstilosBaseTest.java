@@ -16,7 +16,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * La base, el movimiento y las fichas de tokens de la guía «Huerta y galpón» (ola C1, lote c1-base,
+ * La base, el movimiento y las fichas de tokens de la guía "Huerta y galpón" (ola C1, lote c1-base,
  * ítems C1-01 a C1-04): el aro de foco de un solo color, la regla de movimiento reducido, las
  * animaciones con nombre que piden los otros lotes y las 14 fichas de tokens armadas con el
  * fragmento {@code componentes/muestra :: muestra}.

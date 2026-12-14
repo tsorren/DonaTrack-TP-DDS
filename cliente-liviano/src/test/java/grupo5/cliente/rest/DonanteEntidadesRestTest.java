@@ -200,4 +200,41 @@ class DonanteEntidadesRestTest {
     assertEquals(1, vista.total());
     assertEquals(List.of(), vista.categorias());
   }
+
+  /**
+   * HG-04: con el avance, la cuenta dice lo que falta asignar y la barra mide lo ya cubierto (lo
+   * que llegó más lo que va en camino); si falta todo, sin "de"; con uno, en singular.
+   */
+  @Test
+  void conElAvanceLaCuentaDiceLoQueFaltaYLaBarraLoCubierto() {
+    apis.expect(requestTo("http://donaciones/api/subcategorias")).andRespond(withServerError());
+    apis.expect(requestTo(ENTIDADES + "?page=0&size=6"))
+        .andRespond(
+            withSuccess(
+                "[{\"id\": \"%s\", \"razonSocial\": \"Hogar Ejemplo\", \"yaLeDono\": false}]"
+                    .formatted(HOGAR),
+                MediaType.APPLICATION_JSON));
+    apis.expect(requestTo("http://donaciones/api/necesidades/publicas?entidadId=" + HOGAR))
+        .andRespond(
+            withSuccess(
+                "[{\"descripcion\": \"Frazadas\", \"cantidadNecesitada\": 40,"
+                    + " \"avance\": {\"llegaron\": 6, \"asignadas\": 4, \"sinAsignar\": 30}},"
+                    + " {\"descripcion\": \"Jabón\", \"cantidadNecesitada\": 20,"
+                    + " \"avance\": {\"llegaron\": 0, \"asignadas\": 0, \"sinAsignar\": 20}},"
+                    + " {\"descripcion\": \"Sillas\", \"cantidadNecesitada\": 8,"
+                    + " \"avance\": {\"llegaron\": 7, \"asignadas\": 0, \"sinAsignar\": 1}}]",
+                MediaType.APPLICATION_JSON));
+
+    DonanteEntidadesVista vista = adaptador.entidades(DONANTE, new Consulta("", null, false, 1));
+
+    List<Pedido> pide = vista.entidades().getFirst().pide();
+
+    assertEquals("Faltan 30 de 40", pide.get(0).falta());
+    assertEquals(10, pide.get(0).recibido());
+    assertEquals(40, pide.get(0).total());
+    assertEquals("Faltan 20", pide.get(1).falta());
+    assertEquals(0, pide.get(1).recibido());
+    assertEquals("Falta 1 de 8", pide.get(2).falta());
+    assertEquals(7, pide.get(2).recibido());
+  }
 }

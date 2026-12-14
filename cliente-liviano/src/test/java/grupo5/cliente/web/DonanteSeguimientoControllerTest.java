@@ -86,7 +86,7 @@ class DonanteSeguimientoControllerTest {
                         "Posición aproximada, actualizada hoy, 7 de noviembre, a las 19:40.")))
         .andExpect(content().string(containsString("data-lat=\"-34.6\"")))
         .andExpect(content().string(containsString("Para Hogar Ejemplo")))
-        // HG-02: el texto de «Si no llega», con la hora de salida, como en el inicio.
+        // HG-02: el texto de "Si no llega", con la hora de salida, como en el inicio.
         .andExpect(
             content()
                 .string(

@@ -188,15 +188,12 @@ class FlujoEventosNotificacionesTest {
 
     assertTrue(
         listaBeneficiario.stream()
-            .anyMatch(
-                n ->
-                    n.mensaje()
-                        .contains("Se te ha asignado la donación del donante Carlos Donante")));
+            .anyMatch(n -> n.mensaje().contains("Te asignamos una donación de Carlos Donante")));
     assertTrue(
         listaBeneficiario.stream()
             .anyMatch(
                 n ->
-                    n.mensaje().contains("Ya llegó la donación")
+                    n.mensaje().contains("Ya llegó a tu sede la donación")
                         && n.mensaje().contains("AF-123-ZZ")));
   }
 }

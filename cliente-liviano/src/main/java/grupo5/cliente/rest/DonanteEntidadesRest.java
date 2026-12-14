@@ -35,8 +35,9 @@ import org.springframework.web.client.RestClientException;
  * /api/donantes/{id}/entidades} con la búsqueda, la categoría y "Ya doné" resueltas en el servicio
  * sobre todas las activas (el total en {@code X-Total-Count} y, en cada una, si el donante ya le
  * donó), las necesidades vigentes de cada una y la categoría y la unidad de su subcategoría. Las
- * categorías del filtro y de los grupos salen del mismo catálogo de subcategorías. Lo recibido de
- * cada necesidad no lo da la API (HB-18): el renglón va sin barra.
+ * categorías del filtro y de los grupos salen del mismo catálogo de subcategorías. Lo que falta de
+ * cada necesidad sale de su {@code avance} (HG-04): la barra mide lo ya cubierto (llegó o va en
+ * camino) y la cuenta dice lo que falta asignar; sin avance, "Piden …" y sin barra.
  */
 // @Primary solo para el análisis estático (S9352): la propiedad ya deja un único adaptador activo.
 @Component
@@ -170,13 +171,36 @@ class DonanteEntidadesRest implements DonanteEntidadesPuerto {
     boolean conCategoria =
         categoria != null && categoria.id() != null && categoria.nombre() != null;
     int cantidad = Objects.requireNonNullElse(n.cantidadNecesitada(), 0);
+    Categoria conUnidad = new Categoria(null, null, unidad, null, null, null);
+    Integer falta = falta(n.avance(), cantidad);
     return new Pedido(
         n.descripcion(),
         conCategoria ? categoria.id().toString() : null,
         conCategoria ? Comun.icono(categoria.nombre()) : null,
-        "Piden " + Comun.cantidad(cantidad, new Categoria(null, null, unidad, null, null, null)),
+        falta == null
+            ? "Piden " + Comun.cantidad(cantidad, conUnidad)
+            : faltan(falta, cantidad, conUnidad),
         n.fechaFin() == null ? "Sin fecha de cierre" : "Hasta el " + n.fechaFin().format(DIA),
-        null,
+        falta == null ? null : cantidad - falta,
         cantidad);
+  }
+
+  /**
+   * Lo que falta asignar (HG-04): {@code sinAsignar} del avance, entre 0 y lo pedido; null sin
+   * avance o sin cantidad pedida (el renglón va sin barra).
+   */
+  private static Integer falta(DonacionesApi.AvanceNecesidad avance, int cantidad) {
+    if (avance == null || avance.sinAsignar() == null || cantidad <= 0) {
+      return null;
+    }
+    return Math.clamp(avance.sinAsignar(), 0, cantidad);
+  }
+
+  /** "Faltan 30 de 40 kg"; si falta todo, "Faltan 40 kg"; con uno, "Falta 1 de 40 kg". */
+  private static String faltan(int falta, int cantidad, Categoria conUnidad) {
+    String verbo = falta == 1 ? "Falta " : "Faltan ";
+    return falta == cantidad
+        ? verbo + Comun.cantidad(cantidad, conUnidad)
+        : verbo + falta + " de " + Comun.cantidad(cantidad, conUnidad);
   }
 }

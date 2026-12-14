@@ -19,7 +19,9 @@
 .tabla {
   display: block;
   width: 100%;
-  margin: 0;
+  /* Solo a los costados: arriba y abajo manda el espacio de la pila que la contiene (con margin: 0
+     la tabla quedaba pegada a los filtros, pulido del 2026-12-13). */
+  margin-inline: 0;
   border-collapse: collapse;
   font-size: var(--tamano-base);
   line-height: var(--tamano-interlinea-texto);
@@ -104,9 +106,134 @@
   font-weight: 400;
 }
 
+/* --- Plegable en el celular (pulido del 2026-12-12) ---------------------------------------------
+   Las tablas de datos de más de 3 columnas llevan data-movil="plegable": en el celular, cada fila es
+   un desplegable que muestra el título (la celda th) y, si tiene, el estado (la celda con
+   data-parte="estado") y la casilla de selección (la celda con .tabla-casilla, 2026-12-13: sigue a
+   la vista y se marca sin desplegar); el resto aparece al tocar el botón .tabla-plegar, que pone
+   js/paneles.js. Sin JavaScript la fila no se pliega. Desde 56 em, la tabla de siempre, sin botón. */
+.tabla[data-movil="plegable"] tbody th[scope="row"] {
+  position: relative;
+  min-height: var(--medida-toque-minimo);
+  padding-inline-end: calc(var(--medida-toque-minimo) + var(--espacio-2));
+}
+
+.tabla[data-movil="plegable"] tbody tr[data-plegada="si"] > td:not([data-parte="estado"], :has(> .tabla-casilla)) {
+  display: none;
+}
+
+/* Con selección (data-forma="seleccion"): la primera celda de la fila (la casilla o, si no se puede
+   elegir, su estado) va en una columna de un toque a la izquierda del título, y el resto de los
+   datos, debajo del título. */
+.tabla[data-movil="plegable"][data-forma="seleccion"] tbody tr {
+  grid-template-columns: var(--medida-toque-minimo) minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--espacio-2);
+  padding-inline-start: var(--espacio-1);
+}
+
+.tabla[data-movil="plegable"][data-forma="seleccion"] tbody tr > :not(:first-child) {
+  grid-column: 2;
+}
+
+.tabla[data-movil="plegable"][data-forma="seleccion"] tbody tr > :first-child {
+  display: grid;
+  place-items: center;
+  align-self: start;
+}
+
+/* La casilla de elegir todas sigue a la vista, arriba de la primera casilla; los demás encabezados
+   no se ven (cada dato ya lleva su rótulo). */
+.tabla[data-movil="plegable"][data-forma="seleccion"] thead {
+  position: static;
+  display: block;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+
+.tabla[data-movil="plegable"][data-forma="seleccion"] thead tr {
+  display: grid;
+  grid-template-columns: var(--medida-toque-minimo);
+  padding-inline-start: var(--espacio-1);
+}
+
+.tabla[data-movil="plegable"][data-forma="seleccion"] thead th:not(:first-child) {
+  display: none;
+}
+
+.tabla[data-movil="plegable"][data-forma="seleccion"] thead th:first-child {
+  border-bottom: 0;
+  background: none;
+}
+
+.tabla-plegar {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  inline-size: var(--medida-toque-minimo);
+  block-size: var(--medida-toque-minimo);
+  margin: 0;
+  padding: 0;
+  border: var(--borde-fino);
+  border-radius: var(--radio-pastilla);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  cursor: pointer;
+}
+
+/* La flecha, dibujada con el borde: hacia abajo plegada y hacia arriba desplegada. */
+.tabla-plegar::before {
+  content: "";
+  inline-size: var(--espacio-1);
+  block-size: var(--espacio-1);
+  border-block-end: 2px solid currentcolor;
+  border-inline-end: 2px solid currentcolor;
+  translate: 0 -25%;
+  rotate: 45deg;
+}
+
+.tabla-plegar[aria-expanded="true"]::before {
+  translate: 0 25%;
+  rotate: -135deg;
+}
+
 @media (min-width: 56em) {
   .tabla {
     display: table;
+  }
+
+  .tabla[data-movil="plegable"] tbody th[scope="row"] {
+    position: static;
+    min-height: 0;
+    padding-inline-end: var(--espacio-3);
+  }
+
+  .tabla[data-movil="plegable"] tbody tr[data-plegada="si"] > td:not([data-parte="estado"], :has(> .tabla-casilla)),
+  .tabla[data-movil="plegable"][data-forma="seleccion"] tbody tr > :first-child,
+  .tabla[data-movil="plegable"][data-forma="seleccion"] thead th:not(:first-child) {
+    display: table-cell;
+  }
+
+  .tabla[data-movil="plegable"][data-forma="seleccion"] thead {
+    display: table-header-group;
+  }
+
+  .tabla[data-movil="plegable"][data-forma="seleccion"] thead tr {
+    display: table-row;
+    padding: 0;
+  }
+
+  .tabla[data-movil="plegable"][data-forma="seleccion"] thead th:first-child {
+    border-bottom: var(--borde-tinta);
+    background: var(--color-galpon-cabecera);
+  }
+
+  .tabla-plegar {
+    display: none;
   }
 
   .tabla thead {
@@ -206,13 +333,18 @@
    eligieron y las acciones del lote. La guía mide la casilla dibujada en 1,375 rem: va con el
    token más cercano (--espacio-4), y la tilde, con --espacio-1 y --espacio-2. */
 .tabla[data-forma="seleccion"] {
-  display: table;
   background: var(--color-superficie);
   font-size: var(--tamano-denso);
   line-height: var(--tamano-interlinea-denso);
 }
 
-.tabla[data-forma="seleccion"] thead {
+/* Una tabla en todos los anchos, salvo la plegable (data-movil="plegable"), que en el celular se
+   apila y pliega como las demás y desde 56 em vuelve a ser esta tabla. */
+.tabla[data-forma="seleccion"]:not([data-movil="plegable"]) {
+  display: table;
+}
+
+.tabla[data-forma="seleccion"]:not([data-movil="plegable"]) thead {
   position: static;
   width: auto;
   height: auto;
@@ -220,19 +352,26 @@
   clip-path: none;
 }
 
-.tabla[data-forma="seleccion"] tbody {
+.tabla[data-forma="seleccion"]:not([data-movil="plegable"]) tbody {
   display: table-row-group;
 }
 
-.tabla[data-forma="seleccion"] tbody tr {
+.tabla[data-forma="seleccion"]:not([data-movil="plegable"]) tbody tr {
   display: table-row;
   padding: 0;
 }
 
-.tabla[data-forma="seleccion"] :is(th, td) {
+.tabla[data-forma="seleccion"]:not([data-movil="plegable"]) :is(th, td) {
   display: table-cell;
   padding: var(--espacio-1) var(--espacio-2);
   vertical-align: middle;
+}
+
+@media (min-width: 56em) {
+  .tabla[data-forma="seleccion"][data-movil="plegable"] :is(th, td) {
+    padding: var(--espacio-1) var(--espacio-2);
+    vertical-align: middle;
+  }
 }
 
 .tabla[data-forma="seleccion"] thead th {
@@ -261,13 +400,20 @@
   padding: 0;
 }
 
-.tabla[data-forma="seleccion"] [data-columna="ancha"] {
+.tabla[data-forma="seleccion"]:not([data-movil="plegable"]) [data-columna="ancha"] {
   display: none;
 }
 
+/* Desde 56 em, la celda con un segundo renglón (`small`: qué pide la organización, la nota del
+   algoritmo) tiene un ancho mínimo: sin él, la tabla le deja el ancho de su palabra más larga y el
+   renglón baja palabra por palabra. */
 @media (min-width: 56em) {
   .tabla[data-forma="seleccion"] [data-columna="ancha"] {
     display: table-cell;
+  }
+
+  .tabla[data-forma="seleccion"] td:has(> small) {
+    min-width: calc(var(--medida-toque-minimo) * 4);
   }
 }
 
@@ -368,9 +514,9 @@
   content: counter(tabla-elegidas);
 }
 
-/* La acción llena dice «Aprobar la elegida» con una y «Aprobar las N» con más (la guía): el mismo
-   contador, escrito con dos estilos de contador, porque el CSS no puede contar «exactamente una»
-   con :has() (no se anida). El artículo: «la» con 1 y «las» con más; el resto: «elegida» con 1 y
+/* La acción llena dice "Aprobar la elegida" con una y "Aprobar las N" con más (la guía): el mismo
+   contador, escrito con dos estilos de contador, porque el CSS no puede contar "exactamente una"
+   con :has() (no se anida). El artículo: "la" con 1 y "las" con más; el resto: "elegida" con 1 y
    el número con más. */
 @counter-style tabla-articulo-varias {
   system: cyclic;

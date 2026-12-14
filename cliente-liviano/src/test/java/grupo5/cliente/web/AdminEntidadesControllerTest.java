@@ -6,6 +6,7 @@ import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -22,6 +23,7 @@ import grupo5.cliente.vistas.AdminEntidadesVista;
 import grupo5.cliente.vistas.AdminEntidadesVista.Entidad;
 import grupo5.cliente.vistas.CuentaVista;
 import grupo5.cliente.vistas.Tramo;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,9 +32,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.client.HttpClientErrorException;
 
 /**
  * Entidades fuera de la maqueta, sin la cadena de seguridad (la prueba SolicitudesConIngresoTest):
@@ -91,6 +96,9 @@ class AdminEntidadesControllerTest {
     mvc.perform(get("/admin-entidades?entidad=cuenta-1"))
         .andExpect(content().string(containsString("ONG · pidió sumarse")))
         .andExpect(content().string(containsString("Pendiente de aprobación")))
+        // Sin categoría (toda solicitud pendiente), el avatar lleva el ícono genérico, no queda
+        // vacío.
+        .andExpect(content().string(containsString("href=\"#cat-generico\"")))
         .andExpect(content().string(containsString("</span> CUIT 30-00000011-0")))
         .andExpect(content().string(containsString("data-signo=\"e-confirmada\"")))
         // Sin la falta: ni el renglón del problema ni el texto prellenado de la corrección
@@ -143,9 +151,9 @@ class AdminEntidadesControllerTest {
         .andExpect(content().string(containsString("Activas · 46")))
         .andExpect(content().string(containsString("Inactivas · 7")))
         .andExpect(content().string(containsString("Pendientes · 2")))
-        // R11-B04: la primera opción es la común de todas las listas, con su cuenta (antes, «Todas
-        // · 55»)
-        .andExpect(content().string(containsString(">Todos los estados · 55</option>")))
+        // R11-B04: la primera opción es la común de todas las listas, con su cuenta (antes, "Todas
+        // · 55")
+        .andExpect(content().string(containsString(">Todos los estados · 55</span>")))
         .andExpect(content().string(containsString("Sacar")));
     verify(personas).entidades("jose", filtro, 2);
   }
@@ -158,6 +166,17 @@ class AdminEntidadesControllerTest {
     mvc.perform(get("/admin-entidades").param("ver", "todas").param("tipo", "Otro"))
         .andExpect(status().isOk());
     verify(personas).entidades("", AdminEntidadesVista.Filtro.NINGUNO, 1);
+  }
+
+  @Test
+  void aprobarDesdePendientesVuelveASuFicha() throws Exception {
+    when(personas.aprobarEntidad("cuenta-1")).thenReturn("Hogar Ejemplo");
+
+    mvc.perform(
+            post("/admin-entidades-aprobada")
+                .param("entidad", "cuenta-1")
+                .param("volver", "inicio"))
+        .andExpect(redirectedUrl("/admin-inicio?tema=solicitudes"));
   }
 
   @Test
@@ -207,12 +226,56 @@ class AdminEntidadesControllerTest {
                 "escuela5@ejemplo.org"));
   }
 
+  // Auditoría del 2026-12-13: un 400 de Donaciones vuelve al formulario con lo escrito y el motivo
+  @Test
+  void siDonacionesNoAceptaLosDatosVuelveAlFormularioConElMotivo() throws Exception {
+    doThrow(
+            HttpClientErrorException.create(
+                HttpStatus.BAD_REQUEST,
+                "Bad Request",
+                HttpHeaders.EMPTY,
+                ("{\"code\":\"ERR-VAL-001\",\"details\":\"Validación fallida para 1 campo(s)\","
+                        + "\"errors\":[{\"field\":\"direccion.calle\",\"message\":\"La calle es"
+                        + " obligatoria\"}]}")
+                    .getBytes(StandardCharsets.UTF_8),
+                StandardCharsets.UTF_8))
+        .when(personas)
+        .registrarEntidad(any());
+
+    mvc.perform(
+            post("/admin-entidades-registrada")
+                .param("razonSocial", "Escuela Ejemplo N.º 5")
+                .param("tipo", "Institución")
+                .param("calle", " ")
+                .param("altura", "123")
+                .param("localidad", "Localidad Ejemplo")
+                .param("provincia", "Buenos Aires")
+                .param("pais", "Argentina")
+                .param("responsable", "Clara María Ejemplo")
+                .param("correo", "escuela5@ejemplo.org"))
+        .andExpect(redirectedUrl("/admin-entidades-registrar"))
+        .andExpect(flash().attribute("rechazo", List.of("La calle es obligatoria")))
+        .andExpect(
+            flash()
+                .attribute(
+                    "escritos",
+                    org.hamcrest.Matchers.hasEntry("razonSocial", "Escuela Ejemplo N.º 5")));
+  }
+
   /**
-   * DA-06 (ADM2-13): fuera de la maqueta, «registrada» no es una página; la respuesta es el aviso
+   * DA-06 (ADM2-13): fuera de la maqueta, "registrada" no es una página; la respuesta es el aviso
    * breve en Organizaciones, adonde vuelve el envío.
    */
   @Test
   void registradaNoEsUnaPaginaFueraDeLaMaqueta() throws Exception {
     mvc.perform(get("/admin-entidades-registrada")).andExpect(status().isNotFound());
+  }
+
+  /** Auditoría (tanda 2): las pantallas de después de una acción traen avisos de ejemplo. */
+  @Test
+  void lasPantallasDeDespuesDeUnaAccionNoExistenFueraDeLaMaqueta() throws Exception {
+    for (String accion : java.util.List.of("aprobada", "correccion", "rechazada")) {
+      mvc.perform(get("/admin-entidades-" + accion)).andExpect(status().isNotFound());
+    }
   }
 }

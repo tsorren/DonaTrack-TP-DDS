@@ -10,8 +10,11 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Primary;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -32,7 +35,13 @@ class PublicoRest implements PublicoPuerto {
   private static final String ENTIDADES = "Organizaciones en el mapa";
   private static final String DONANTES = "Donantes con al menos una donación";
 
+  private static final String PATRON_UUID =
+      "([0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})";
+  private static final Pattern FOTO_DE_ENTREGA =
+      Pattern.compile("/api/entregas/" + PATRON_UUID + "/fotos/" + PATRON_UUID + "$");
+
   private static final int DIAS_DEL_MES = 30;
+  private static final int DIAS_DEL_ANIO = 365;
   private static final int DIAS_DE_LA_SEMANA = 7;
   private static final DateTimeFormatter ACTUALIZADO =
       DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy, HH:mm", Comun.ES_AR);
@@ -52,29 +61,59 @@ class PublicoRest implements PublicoPuerto {
    * destacada no trae el barrio ni el texto de la foto: el lugar es la entidad y el texto
    * alternativo se arma con lo entregado.
    */
-  // ponytail: cuenta las que trae (hasta 50); si hacen falta más, el total está en X-Total-Count.
   @Override
   public PublicoEntregas entregasConfirmadas() {
+    return entregasConfirmadas("");
+  }
+
+  /** Las del último año ({@code periodo=ANIO} de Donaciones) o las del mes. */
+  @Override
+  public PublicoEntregas entregasConfirmadas(String periodo) {
+    // El ANIO del puerto ("anio"); el de esta clase es el formateador del año.
+    boolean anio = PublicoPuerto.ANIO.equals(periodo);
     MultiValueMap<String, String> filtros = new LinkedMultiValueMap<>();
-    filtros.add("periodo", "MES");
+    filtros.add("periodo", anio ? "ANIO" : "MES");
     filtros.add("limite", "50");
     LocalDateTime ahora = LocalDateTime.now(reloj);
     LocalDate hoy = ahora.toLocalDate();
     LocalDate semana = hoy.minusDays(DIAS_DE_LA_SEMANA);
+    ResponseEntity<List<DonacionesApi.Destacada>> respuesta = donaciones.destacadas(filtros);
+    List<DonacionesApi.Destacada> destacadas =
+        respuesta.getBody() == null ? List.of() : respuesta.getBody();
     List<PublicoEntregas.Entrega> lista =
-        donaciones.destacadas(filtros).stream()
+        destacadas.stream()
             .filter(d -> d.fechaEntrega() != null && d.fotos() != null && !d.fotos().isEmpty())
             .sorted(Comparator.comparing(DonacionesApi.Destacada::fechaEntrega).reversed())
             .map(d -> entrega(d, !d.fechaEntrega().toLocalDate().isBefore(semana)))
             .toList();
     return new PublicoEntregas(
         lista,
-        rango(hoy.minusDays(DIAS_DEL_MES), hoy),
+        rango(hoy.minusDays(anio ? DIAS_DEL_ANIO : DIAS_DEL_MES), hoy),
         rango(semana, hoy),
-        ACTUALIZADO.format(ahora));
+        ACTUALIZADO.format(ahora),
+        total(respuesta, destacadas.size(), lista.size()));
   }
 
-  private static PublicoEntregas.Entrega entrega(DonacionesApi.Destacada d, boolean semana) {
+  /**
+   * Cuántas del mes se pueden mostrar: las de la lista más las que no entraron en la página de 50
+   * ({@code X-Total-Count} menos las que vinieron). Las que vinieron sin foto no se muestran ni se
+   * cuentan. Sin la cabecera, o mal escrita, las de la lista.
+   */
+  private static int total(ResponseEntity<?> respuesta, int vinieron, int enLaLista) {
+    String total = respuesta.getHeaders().getFirst("X-Total-Count");
+    try {
+      int fueraDeLaPagina = total == null ? 0 : Math.max(0, Integer.parseInt(total) - vinieron);
+      return enLaLista + fueraDeLaPagina;
+    } catch (NumberFormatException malEscrito) {
+      return enLaLista;
+    }
+  }
+
+  /**
+   * Qué se entregó y cuánto ("Sillas, 6 unidades"); sin cantidad, solo qué. Lo usa también
+   * Organizaciones públicas para las entregas de cada organización.
+   */
+  static String que(DonacionesApi.Destacada d) {
     String nombre = d.subcategoria() != null ? d.subcategoria() : d.categoria();
     String cantidad =
         d.cantidad() == null
@@ -82,11 +121,15 @@ class PublicoRest implements PublicoPuerto {
             : Comun.cantidad(
                 d.cantidad(),
                 new DonacionesApi.Categoria(null, null, d.unidad(), null, null, null));
-    String que = cantidad == null ? nombre : nombre + ", " + cantidad;
+    return cantidad == null ? nombre : nombre + ", " + cantidad;
+  }
+
+  private static PublicoEntregas.Entrega entrega(DonacionesApi.Destacada d, boolean semana) {
+    String entregado = que(d);
     String icono = d.categoria() == null ? null : Comun.icono(d.categoria());
     LocalDate dia = d.fechaEntrega().toLocalDate();
     return new PublicoEntregas.Entrega(
-        que,
+        entregado,
         icono == null ? null : icono.substring("cat-".length()),
         d.categoria(),
         d.entidad(),
@@ -95,8 +138,18 @@ class PublicoRest implements PublicoPuerto {
         ANIO.format(dia),
         dia.toString(),
         semana,
-        d.fotos().getFirst(),
-        "Foto de " + que + " que subió " + d.entidad() + " al confirmar la entrega");
+        fotoPublica(d.fotos().getFirst()),
+        "Foto de " + entregado + " que subió " + d.entidad() + " al confirmar la entrega");
+  }
+
+  /**
+   * La foto de una entrega llega con la dirección de Logística detrás del gateway, que el navegador
+   * no alcanza: se cambia por la ruta propia que la sirve ({@code FotosController}). Cualquier otra
+   * dirección queda como vino.
+   */
+  static String fotoPublica(String url) {
+    Matcher foto = FOTO_DE_ENTREGA.matcher(url == null ? "" : url);
+    return foto.find() ? "/fotos/" + foto.group(1) + "/" + foto.group(2) : url;
   }
 
   /** "del 8 al 15 de octubre de 2026", "del 16 de septiembre al 15 de octubre de 2026". */

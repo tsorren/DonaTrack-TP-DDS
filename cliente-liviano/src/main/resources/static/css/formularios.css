@@ -47,7 +47,7 @@ main h1 em {
   color: var(--color-texto-suave);
 }
 
-/* La opción y la casilla (guía «Huerta y galpón», C1-12): el grupo de opciones (`fieldset` o `div`
+/* La opción y la casilla (guía "Huerta y galpón", C1-12): el grupo de opciones (`fieldset` o `div`
    `.opciones`) con un `label` por opción, que lleva adentro su radio o su casilla. Cada opción es un
    bloque que se toca entero. */
 .opciones {

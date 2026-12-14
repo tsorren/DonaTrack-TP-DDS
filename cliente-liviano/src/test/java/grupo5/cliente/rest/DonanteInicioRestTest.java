@@ -11,6 +11,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import grupo5.cliente.vistas.DonanteAnioVista;
 import grupo5.cliente.vistas.DonanteInicioVista;
 import grupo5.cliente.vistas.DonanteTableroVista;
+import grupo5.cliente.vistas.EstadoEntrega;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.YearMonth;
@@ -163,6 +164,9 @@ class DonanteInicioRestTest {
             withSuccess(
                 "[{\"id\": \"" + ENTIDAD + "\", \"razonSocial\": \"Comedor Barrio Ejemplo\"}]",
                 MediaType.APPLICATION_JSON));
+    // Octubre trae 3 de 7: sus entregadas las cuenta Donaciones ("Tu 2026", tanda 2); septiembre
+    // trae todas y se cuentan en el cliente.
+    pagina("&desde=2026-10-01&hasta=2026-10-31&estado=ENTREGADA&page=0&size=1", "[]", 2);
     String anio = "&desde=2026-01-01&hasta=2026-12-31";
     pagina(anio + "&estado=ENTREGADA&page=0&size=1", "[]", 4);
     pagina(anio + "&estado=EN_TRASLADO&estado=EN_PUERTA&page=0&size=1", "[]", 1);
@@ -193,6 +197,9 @@ class DonanteInicioRestTest {
     assertEquals(1, vista.enCamino());
     assertEquals(3, vista.enDeposito());
     assertTrue(vista.algunaVez());
+    assertEquals(1, vista.meses().get(8).entregadas());
+    assertEquals(2, vista.meses().get(9).entregadas());
+    assertEquals(0, vista.meses().get(0).entregadas());
   }
 
   @Test
@@ -295,5 +302,43 @@ class DonanteInicioRestTest {
     assertNull(tablero.enCurso());
     assertEquals(16, tablero.llego().pagina());
     assertEquals(0, tablero.tener().total());
+  }
+
+  /**
+   * La bandeja del inicio (prueba ABC, 7 B) pide la primera página de cada columna: la que no pudo
+   * llegar trae su motivo y la última noticia, que la ficha muestra sin prometer una nueva salida.
+   */
+  @Test
+  void laBandejaPideLaPrimeraPaginaYLaQueNoPudoLlegarTraeSuMotivo() {
+    pagina(
+        TENER + "&page=0&size=3",
+        """
+        [{"id": "6f1c2c1e-0000-4000-8000-000000000005", "descripcion": "Útiles escolares",
+          "estadoActual": "EntregaFallida", "fechaRegistro": "2026-10-08T10:00:00", "cantidad": 2,
+          "entidadBeneficiariaId": "%s",
+          "historial": [{"estadoNuevo": "EntregaFallida", "timestamp": "2026-10-11T19:10:00",
+                         "justificacion": "el camino estaba cortado"}]}]
+        """
+            .formatted(ENTIDAD),
+        1);
+    pagina("&estado=EN_DEPOSITO&page=0&size=1", "[]", 0);
+    pagina(CAMINO + "&page=0&size=3", "[]", 0);
+    pagina(LLEGO + "&page=0&size=3", "[]", 0);
+    apis.expect(requestTo("http://donaciones/api/entidades/publicas?page=0&size=100"))
+        .andRespond(
+            withSuccess(
+                "[{\"id\": \"" + ENTIDAD + "\", \"razonSocial\": \"Escuela Ejemplo\"}]",
+                MediaType.APPLICATION_JSON));
+
+    DonanteTableroVista tablero = adaptador.tablero(DONANTE, 1, 1, 1);
+
+    apis.verify();
+    assertEquals(1, tablero.tener().total());
+    assertEquals(EstadoEntrega.CON_PROBLEMA, tablero.tener().filas().getFirst().estado());
+    assertEquals(
+        "El camino estaba cortado. Última noticia: 11 de octubre, 16:10.",
+        tablero.tener().filas().getFirst().seguimiento());
+    assertTrue(tablero.camino().filas().isEmpty());
+    assertEquals(0, tablero.esperanDestino());
   }
 }

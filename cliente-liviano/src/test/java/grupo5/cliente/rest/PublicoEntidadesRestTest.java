@@ -30,6 +30,8 @@ class PublicoEntidadesRestTest {
   private static final String PARROQUIA = "6f1c2c1e-0000-4000-8000-0000000000e2";
   private static final String SIN_PEDIDOS = "6f1c2c1e-0000-4000-8000-0000000000e3";
   private static final String LEGUMBRES = "6f1c2c1e-0000-4000-8000-0000000000c1";
+  private static final String DESTACADAS =
+      DONACIONES + "/api/donaciones/destacadas?periodo=MES&limite=50";
 
   private MockRestServiceServer apis;
   private PublicoEntidadesRest adaptador;
@@ -73,6 +75,11 @@ class PublicoEntidadesRestTest {
                 MediaType.APPLICATION_JSON));
   }
 
+  /** Las destacadas del mes, de donde salen las entregas de cada entidad (prueba 6 de las ABC). */
+  private void destacadas(String cuerpo) {
+    apis.expect(requestTo(DESTACADAS)).andRespond(withSuccess(cuerpo, MediaType.APPLICATION_JSON));
+  }
+
   @Test
   void conSesionLosPedidosTraenCategoriaYUnidad() {
     entidadesYNecesidades();
@@ -85,13 +92,15 @@ class PublicoEntidadesRestTest {
                 """
                     .formatted(LEGUMBRES),
                 MediaType.APPLICATION_JSON));
+    destacadas("[]");
 
     PublicoEntidadesVista vista = adaptador.entidades();
 
     apis.verify();
     assertTrue(vista.conCategorias());
     assertFalse(vista.conEmergencias());
-    assertTrue(vista.nota().startsWith("Todavía no mostramos"));
+    // Sin nota: lo que falta mostrar no se anuncia en la pantalla.
+    assertNull(vista.nota());
     Entidad comedor = vista.entidades().getFirst();
     assertEquals("Comedor", comedor.tipo());
     assertEquals("alimentos", comedor.cat());
@@ -108,6 +117,7 @@ class PublicoEntidadesRestTest {
     entidadesYNecesidades();
     apis.expect(requestTo(DONACIONES + "/api/subcategorias"))
         .andRespond(withStatus(HttpStatus.UNAUTHORIZED));
+    destacadas("[]");
 
     PublicoEntidadesVista vista = adaptador.entidades();
 
@@ -123,6 +133,7 @@ class PublicoEntidadesRestTest {
     entidadesYNecesidades();
     apis.expect(requestTo(DONACIONES + "/api/subcategorias"))
         .andRespond(withStatus(HttpStatus.UNAUTHORIZED));
+    destacadas("[]");
 
     PublicoEntidadesVista vista = adaptador.entidades();
 
@@ -151,10 +162,65 @@ class PublicoEntidadesRestTest {
         .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
     apis.expect(requestTo(DONACIONES + "/api/subcategorias"))
         .andRespond(withStatus(HttpStatus.UNAUTHORIZED));
+    destacadas("[]");
 
     PublicoEntidadesVista vista = adaptador.entidades();
 
     assertTrue(vista.entidades().isEmpty());
     assertEquals(0, vista.total());
+  }
+
+  /**
+   * Las entregas de cada entidad salen de las destacadas del mes (públicas): por el id de la
+   * entidad, de la más reciente a la más vieja, con qué y cuánto, la fecha en palabras y la foto
+   * por la ruta propia del cliente. Una sin foto va sin foto.
+   */
+  @Test
+  void lasEntregasDeCadaEntidadSalenDeLasDestacadasDelMes() {
+    entidadesYNecesidades();
+    apis.expect(requestTo(DONACIONES + "/api/subcategorias"))
+        .andRespond(withStatus(HttpStatus.UNAUTHORIZED));
+    destacadas(
+        """
+        [{"id": "6f1c2c1e-0000-4000-8000-0000000000d1", "categoria": "Alimentos",
+          "subcategoria": "Arroz", "cantidad": 5, "unidad": "KILOGRAMO",
+          "entidadId": "%1$s", "entidad": "Comedor Barrio Ejemplo",
+          "fechaEntrega": "2026-11-02T15:00:00",
+          "fotos": ["https://fotos/1.jpg"]},
+         {"id": "6f1c2c1e-0000-4000-8000-0000000000d2", "categoria": "Alimentos",
+          "subcategoria": "Lentejas", "cantidad": 10, "unidad": "KILOGRAMO",
+          "entidadId": "%1$s", "entidad": "Comedor Barrio Ejemplo",
+          "fechaEntrega": "2026-11-08T15:00:00", "fotos": []}]
+        """
+            .formatted(COMEDOR));
+
+    PublicoEntidadesVista vista = adaptador.entidades();
+
+    apis.verify();
+    var delComedor = vista.entregas().get(COMEDOR);
+    assertEquals(2, delComedor.size());
+    assertEquals("Lentejas, 10 kg", delComedor.getFirst().que());
+    assertEquals("alimentos", delComedor.getFirst().cat());
+    assertNull(delComedor.getFirst().foto());
+    var arroz = delComedor.get(1);
+    assertEquals("Arroz, 5 kg", arroz.que());
+    assertEquals("2026-11-02", arroz.fecha());
+    assertEquals("2 de noviembre", arroz.dia());
+    assertEquals("https://fotos/1.jpg", arroz.foto());
+    assertNull(vista.entregas().get(PARROQUIA));
+  }
+
+  /** Si las destacadas no llegan, las tarjetas van sin entregas: no es una página de error. */
+  @Test
+  void sinDestacadasLasTarjetasVanSinEntregas() {
+    entidadesYNecesidades();
+    apis.expect(requestTo(DONACIONES + "/api/subcategorias"))
+        .andRespond(withStatus(HttpStatus.UNAUTHORIZED));
+    apis.expect(requestTo(DESTACADAS)).andRespond(withStatus(HttpStatus.BAD_GATEWAY));
+
+    PublicoEntidadesVista vista = adaptador.entidades();
+
+    assertEquals(2, vista.entidades().size());
+    assertTrue(vista.entregas().isEmpty());
   }
 }

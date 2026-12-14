@@ -17,8 +17,9 @@ import org.springframework.util.MultiValueMap;
 /**
  * Entidades y necesidades con los datos públicos de Donaciones por REST: las entidades activas
  * ({@code /api/entidades/publicas}, el total en {@code X-Total-Count}) y todas las necesidades
- * vigentes, en dos llamadas. El armado de la vista, lo que se muestra y lo que no, está en {@link
- * ArmadoDeEntidadesPublicas}, compartido con el adaptador GraphQL.
+ * vigentes, en dos llamadas, y las destacadas del mes (las entregas de cada entidad). El armado de
+ * la vista, lo que se muestra y lo que no, está en {@link ArmadoDeEntidadesPublicas}, compartido
+ * con el adaptador GraphQL.
  */
 // @Primary solo para el análisis estático (S9352): la propiedad ya deja un único adaptador activo.
 @Component
@@ -52,6 +53,7 @@ class PublicoEntidadesRest implements PublicoEntidadesPuerto {
         total(respuesta, publicas.size()),
         necesidades,
         ArmadoDeEntidadesPublicas.subcategorias(api),
+        ArmadoDeEntidadesPublicas.entregas(api),
         LocalDate.now(reloj));
   }
 

@@ -82,3 +82,159 @@
 .necesidad-texto:last-child {
   grid-row: span 2;
 }
+
+/* Apretada (`.necesidades[data-tamano="chico"]`, 2026-12-11): el ícono, la letra y la barra un
+   escalón más chicos, para mostrar dos donde entraba una (el renglón de Organizaciones). */
+.necesidades[data-tamano="chico"] {
+  --medida-necesidad-icono: calc(var(--espacio-3) * 2);
+  gap: var(--espacio-1);
+}
+
+.necesidades[data-tamano="chico"] > .necesidad {
+  grid-template-columns: var(--medida-necesidad-icono) minmax(0, 1fr);
+  gap: var(--espacio-0) var(--espacio-2);
+}
+
+.necesidades[data-tamano="chico"] .necesidad-icono {
+  width: var(--medida-necesidad-icono);
+  height: var(--medida-necesidad-icono);
+}
+
+.necesidades[data-tamano="chico"] .necesidad-icono > svg {
+  width: var(--espacio-4);
+  height: var(--espacio-4);
+}
+
+.necesidades[data-tamano="chico"] .necesidad-texto > b {
+  font-size: var(--tamano-base);
+}
+
+.necesidades[data-tamano="chico"] .necesidad-texto > span {
+  font-size: var(--tamano-micro);
+}
+
+.necesidades[data-tamano="chico"] .progreso {
+  height: var(--espacio-1);
+}
+
+/* Con su avance (`.necesidades[data-forma="avance"]`, 2026-12-12; prueba 4 de las ABC, opción A, con
+   los ajustes de la diseñadora): el ícono en un círculo que mide de alto lo mismo que el nombre y
+   la barra juntos (igual en todas, para que la grilla quede pareja); al lado, el nombre y, debajo,
+   la barra con un tope de ancho y el porcentaje (`.necesidad-cifra`) a su derecha, pegada al
+   nombre; en el último renglón, en tinta suave, lo que falta y hasta cuándo. Sin barra (la
+   necesidad no dice de cuánto), lo que falta sube al lugar de la barra. */
+.necesidades[data-forma="avance"] {
+  --medida-necesidad-icono: calc(
+    var(--tamano-grande) * var(--tamano-interlinea-denso) + var(--espacio-0) + var(--tamano-chico) *
+      var(--tamano-interlinea-texto)
+  );
+}
+
+.necesidades[data-forma="avance"] > .necesidad {
+  grid-template-columns: var(--medida-necesidad-icono) minmax(0, calc(var(--espacio-6) * 3)) minmax(0, 1fr);
+  gap: var(--espacio-0) var(--espacio-2);
+}
+
+.necesidades[data-forma="avance"] .necesidad-icono {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  align-self: start;
+  width: var(--medida-necesidad-icono);
+  height: var(--medida-necesidad-icono);
+  border-radius: var(--radio-pastilla);
+}
+
+.necesidades[data-forma="avance"] .necesidad-icono > svg {
+  width: 75%;
+  height: 75%;
+}
+
+.necesidades[data-forma="avance"] .necesidad[data-tono="emergencia"] .necesidad-icono > svg {
+  width: 55%;
+  height: 55%;
+}
+
+.necesidades[data-forma="avance"] .necesidad-texto {
+  display: contents;
+}
+
+.necesidades[data-forma="avance"] .necesidad-texto > b {
+  grid-column: 2 / -1;
+  line-height: var(--tamano-interlinea-denso);
+}
+
+.necesidades[data-forma="avance"] .necesidad-texto > span {
+  order: 1;
+  grid-column: 2 / -1;
+}
+
+.necesidades[data-forma="avance"] .progreso {
+  grid-column: 2;
+}
+
+.necesidad-cifra {
+  grid-column: 3;
+  color: var(--color-tinta);
+  font-size: var(--tamano-chico);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: var(--tamano-interlinea-texto);
+}
+
+/* Destacada (`.necesidades[data-forma="destacada"]`, 2026-12-13; prueba 8 de las ABC, opción A, "La
+   necesidad al frente"): una necesidad sola, en grande, en una caja del papel de la página que
+   ocupa el alto que le den (centra lo de adentro, así la tarjeta que la lleva mide lo mismo con una
+   necesidad o con cinco). Arriba, chico y en tinta suave, su rótulo (`.necesidad-rotulo`, "Lo que
+   más falta"); después, el ícono y el nombre en la letra de títulos; debajo, la barra a todo el
+   ancho y, en el último renglón, lo que falta y hasta cuándo. Sin barra, lo que falta queda debajo
+   del nombre. */
+.necesidades[data-forma="destacada"] {
+  --medida-necesidad-icono: calc(var(--espacio-3) * 2);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.necesidades[data-forma="destacada"] > .necesidad {
+  grid-template-columns: var(--medida-necesidad-icono) minmax(0, 1fr);
+  align-content: center;
+  gap: var(--espacio-1) var(--espacio-2);
+  padding: var(--espacio-2) var(--espacio-3);
+  border-radius: var(--radio-boton);
+  background: var(--color-fondo-pagina);
+}
+
+.necesidad-rotulo {
+  grid-column: 1 / -1;
+  color: var(--color-texto-suave);
+  font-size: var(--tamano-micro);
+  font-weight: 700;
+}
+
+.necesidades[data-forma="destacada"] .necesidad-icono {
+  grid-row: auto;
+  width: var(--medida-necesidad-icono);
+  height: var(--medida-necesidad-icono);
+}
+
+.necesidades[data-forma="destacada"] .necesidad-icono > svg {
+  width: 85%;
+  height: 85%;
+}
+
+.necesidades[data-forma="destacada"] .necesidad-texto {
+  display: contents;
+}
+
+.necesidades[data-forma="destacada"] .necesidad-texto > b {
+  font-size: var(--tamano-titulo-3);
+  line-height: var(--tamano-interlinea-titulo);
+  overflow-wrap: anywhere;
+}
+
+.necesidades[data-forma="destacada"] .necesidad-texto > span {
+  order: 1;
+  grid-column: 1 / -1;
+}
+
+.necesidades[data-forma="destacada"] .progreso {
+  grid-column: 1 / -1;
+}

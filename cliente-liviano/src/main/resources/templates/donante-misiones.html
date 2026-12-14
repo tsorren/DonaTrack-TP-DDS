@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--/* Misiones e insignias de la persona que dona (RF-07), según su ficha de la guía «Huerta y galpón»
+<!--/* Misiones e insignias de la persona que dona (RF-07), según su ficha de la guía "Huerta y galpón"
        (docs/interfaz/flujos/guia-don-misiones.md, DA-08), que hereda los datos, los estados y los
        textos de la anterior (raices-misiones.md). Solo para la cuenta de la persona (?cuenta=persona,
        en la sesión); la empresa ve "Sin permiso". Arriba, la categoría y la fecha del dato; después, la
@@ -7,8 +7,8 @@
        MisionFactory y la planta colgante de la huerta completa), cada uno un enlace de 48 × 48 px como
        mínimo (DA-21-misiones) con ?lugar=<clave>, sin JavaScript; al lado (debajo en el celular), la
        ficha del lugar elegido o, sin elegir, la categoría actual con el sello y el avance de cada
-       misión. Más abajo, las insignias, las categorías completas en un plegable cerrado y las que
-       vienen, solo con su nombre. Sin acción llena: es de consulta. La prueba A/B se cerró con la
+       misión. Más abajo, las insignias y tus categorías en pestañas (prueba ABC, opción A, 2026-12-13),
+       abiertas en el tuyo; los que vienen no muestran sus misiones. Sin acción llena: es de consulta. La prueba A/B se cerró con la
        huerta (DON-P1). Datos: misMisiones, de DonanteMisionesPuerto (de ejemplo o los de
        Incentivos). Estados de la maqueta: ?escenario=vacio (recién empieza), lento y error. Soltar
        la maceta elegida (R11-37): con JavaScript, tocar afuera de la ficha o apretar Esc toca "Ver
@@ -78,7 +78,6 @@
 
     <th:block th:if="${escenario == '' or nueva}"
               th:with="visibles=${categorias.?[estado != 'se abre después'].![nombre]},
-                       completas=${categorias.?[estado == 'completa']},
                        actual=${categorias.^[estado == 'tu categoría']},
                        siguientes=${categorias.?[estado == 'se abre después']}">
       <th:block th:replace="~{:: huerta}"></th:block>
@@ -94,7 +93,9 @@
        misión (historia), o null si no se sabe. La pintura va en el orden del dibujo (las hojas del
        piso tapan el estante). El dibujo de la diseñadora, separado en capas
        (img/ilustraciones/huerta/): el invernadero vacío de fondo y, encima, la planta del lugar
-       conseguido o la maceta con "?" del que falta. */-->
+       conseguido o, si falta, su maceta: con rayas si la misión avanza; vacía (las de la diseñadora,
+       2026-12-13) si ya se abrió y no tiene avance (en espera, o en curso en cero); con "?" si viene
+       más adelante. */-->
 <th:block th:fragment="huerta"
     th:with="pedido=${param.lugar != null ? param.lugar[0] : ''},
              lugares=${ {
@@ -116,9 +117,10 @@
            th:data-elegido="${elegido != null} ? ${elegido.clave} : null">
     <header class="pila" data-espacio="1">
       <h2 id="huerta-titulo">Tu huerta</h2>
-      <p th:text="|${conPlanta} de 8 macetas con planta. Cada misión completa hace crecer una; la que tiene un signo de pregunta todavía espera. Elegí una para ver cómo la conseguiste o qué le falta.|">3
-        de 8 macetas con planta. Cada misión completa hace crecer una; la que tiene un signo de pregunta
-        todavía espera. Elegí una para ver cómo la conseguiste o qué le falta.</p>
+      <p th:text="|${conPlanta} de 8 macetas con planta. Cada misión completa hace crecer una; la maceta con rayas está creciendo, la maceta vacía todavía no empezó y la que tiene un signo de pregunta viene más adelante. Elegí una para ver cómo la conseguiste o qué le falta.|">3
+        de 8 macetas con planta. Cada misión completa hace crecer una; la maceta con rayas está creciendo,
+        la maceta vacía todavía no empezó y la que tiene un signo de pregunta viene más adelante. Elegí una
+        para ver cómo la conseguiste o qué le falta.</p>
     </header>
 
     <!--/* La única lámina protagonista de la pantalla (P07). */-->
@@ -131,8 +133,10 @@
           <th:block th:each="k : ${pintura}"
                     th:with="l=${lugares.^[clave == #root.k]},
                              m=${l.tipo == 'mision' ? misiones.^[nombre == #root.l.titulo] : null},
-                             tiene=${l.tipo == 'bienvenida' or (l.tipo == 'final' and cuantas == 6) or (m != null and m.estado == 'completa')}">
-            <img th:src="${tiene} ? @{/img/ilustraciones/huerta/{k}.svg(k=${k})} : @{/img/ilustraciones/huerta/{k}-maceta.svg(k=${k})}"
+                             tiene=${l.tipo == 'bienvenida' or (l.tipo == 'final' and cuantas == 6) or (m != null and m.estado == 'completa')},
+                             sinAvance=${m != null and (m.estado == 'espera' or (m.estado == 'curso' and (m.progreso == null or m.progreso == 0)))},
+                             vacia=${sinAvance ? 'vacia' : (m != null and m.estado == 'curso' ? 'rayas' : 'maceta')}">
+            <img th:src="${tiene} ? @{/img/ilustraciones/huerta/{k}.svg(k=${k})} : @{/img/ilustraciones/huerta/{k}-{v}.svg(k=${k},v=${vacia})}"
                  src="/img/ilustraciones/huerta/piso-der.svg" alt="" th:data-lugar="${k}"
                  th:data-elegido="${elegido != null and elegido.clave == k} ? 'si' : null">
           </th:block>
@@ -144,13 +148,14 @@
                centrado en ella; en el celular, una columna de lugares debajo del dibujo, cada uno con
                su planta o su maceta, su nombre y, debajo, su estado en palabras con el sello del
                catálogo (las cerradas, sin sello: DA-08-misiones). El nombre del enlace: la misión y
-               cómo está («Gran Aporte, en curso»). */-->
+               cómo está ("Gran Aporte, en curso"). */-->
         <ol id="huerta-lugares" class="pila" data-espacio="1" role="list" aria-label="Las macetas de tu huerta">
           <li th:each="l : ${lugares}" th:data-lugar="${l.clave}"
               th:with="m=${l.tipo == 'mision' ? misiones.^[nombre == #root.l.titulo] : null},
                        c=${m != null ? categorias.^[nombre == #root.m.categoria] : null},
                        tiene=${l.tipo == 'bienvenida' or (l.tipo == 'final' and cuantas == 6) or (m != null and m.estado == 'completa')},
                        oculta=${c != null and c.estado == 'se abre después'},
+                       sinAvance=${m != null and (m.estado == 'espera' or (m.estado == 'curso' and (m.progreso == null or m.progreso == 0)))},
                        nombre=${oculta ? 'Una misión de ' + m.categoria : l.titulo},
                        como=${tiene ? 'completa' : (m != null and m.estado == 'curso' ? 'en curso'
                               : (m != null and m.estado == 'espera' ? 'en espera' : 'más adelante'))}">
@@ -158,7 +163,8 @@
                                 : @{/donante-misiones(lugar=${l.clave})} + '#huerta'"
                href="#" th:aria-label="|${nombre}, ${como}|"
                th:aria-current="${elegido != null and elegido.clave == l.clave} ? 'true' : null">
-              <img th:src="${tiene} ? @{/img/ilustraciones/huerta/{k}.svg(k=${l.clave})} : @{/img/ilustraciones/huerta/{k}-maceta.svg(k=${l.clave})}"
+              <img th:src="${tiene} ? @{/img/ilustraciones/huerta/{k}.svg(k=${l.clave})}
+                                   : @{/img/ilustraciones/huerta/{k}-{v}.svg(k=${l.clave},v=${sinAvance ? 'vacia' : (como == 'más adelante' ? 'maceta' : 'rayas')})}"
                    src="/img/ilustraciones/huerta/estante-izq.svg" alt="">
               <b th:text="${nombre}">Racha Inicial</b>
               <span th:if="${como != 'más adelante'}" class="estado"
@@ -196,7 +202,7 @@
         <p th:if="${actual != null and actual.siguiente != null}"
            th:text="|Las misiones avanzan de a una, en orden. Al completar las ${#lists.size(misiones.?[categoria == #root.actual.nombre])}, pasás a ${actual.siguiente}.|">Las
           misiones avanzan de a una, en orden. Al completar las 2, pasás a Transformador.</p>
-        <p>Elegí una planta para ver cómo la conseguiste, o una maceta con signo de pregunta para ver qué le
+        <p>Elegí una planta para ver cómo la conseguiste, o una maceta para ver qué le
           falta.</p>
       </th:block>
 
@@ -257,8 +263,8 @@
         </th:block>
         <p th:if="${m != null and m.estado == 'cerrada' and !oculta}"
            th:text="|Para que salga la planta: ${#strings.toLowerCase(m.pide)}.|">Para que salga la planta: …</p>
-        <p th:if="${oculta}" th:text="|Su misión se ve cuando completes las de ${c.anterior}.|">Su misión se ve
-          cuando completes las de Sostenedor.</p>
+        <p th:if="${oculta}" th:text="|Para conseguir esta planta, primero hay que pasar a la categoría ${m.categoria}.|">Para
+          conseguir esta planta, primero hay que pasar a la categoría Transformador.</p>
         <p th:if="${l.tipo == 'final'}"
            th:text="|La planta colgante sale cuando completes las 6 misiones. Llevás ${cuantas}.|">La planta
           colgante sale cuando completes las 6 misiones. Llevás 2.</p>
@@ -272,7 +278,7 @@
   </section>
 </th:block>
 
-<!--/* Debajo de la huerta: las insignias, las categorías completas plegadas, las que vienen y el pie. */-->
+<!--/* Debajo de la huerta: las insignias, tus categorías en pestañas y el pie. */-->
 <th:block th:fragment="resto">
   <!--/* Las insignias: una por misión de las categorías a la vista. La obtenida, el sello lleno con su
          fecha; la que falta, hueca y con su nombre. Las de las categorías que todavía no se abren no
@@ -294,30 +300,61 @@
     </ul>
   </section>
 
-  <!--/* Las categorías completas, plegadas en el plegable del catálogo, cerrado. */-->
-  <details th:each="c : ${completas}" class="plegable" data-categoria="completa"
-           th:with="suyas=${misiones.?[categoria == #root.c.nombre]}">
-    <summary>
-      <span class="plegable-titulo"><b th:text="|${c.nombre} · completa|">Colaborador · completa</b>
-        <span th:text="|${#lists.size(suyas)} de ${#lists.size(suyas)} misiones completas|">2 de 2 misiones
-          completas</span></span>
-      <span class="plegable-ver" aria-hidden="true">Ver las misiones</span>
-    </summary>
-    <div class="plegable-cuerpo">
-      <ul class="pila" data-espacio="3" role="list" th:aria-label="|Misiones de ${c.nombre}|">
-        <li th:each="m : ${suyas}">
-          <article th:replace="~{:: mision(${m})}"></article>
-        </li>
-      </ul>
+  <!--/* Tus categorías (prueba ABC de niveles y misiones, opción A, 2026-12-13; en pantalla se dice
+         categoría, 2026-12-13): una pestaña por categoría
+         (componente pestanas), que abre en la tuya (data-inicial). Cada categoría, su barra (cuántas de sus
+         misiones completaste) y sus misiones. Los completos dicen cuándo terminaste la última; los
+         que se abren después no muestran sus misiones: solo cuántas son y qué falta para abrirlos.
+         Reemplaza los plegables de las categorías completas y las láminas de las que vienen. */-->
+  <section class="pila" data-espacio="3" aria-labelledby="categorias-titulo">
+    <h2 id="categorias-titulo">Tus categorías</h2>
+    <div class="pestanas" x-data="pestanas" x-on:hashchange.window="desdeLaDireccion">
+      <nav class="pestanas-lista" aria-label="Categorías" x-on:keydown="teclear">
+        <a th:each="c : ${categorias}" class="pestana" x-on:click="elegir"
+           th:id="|pestana-categoria-${#strings.toLowerCase(c.nombre)}|"
+           th:href="|#categoria-${#strings.toLowerCase(c.nombre)}|"
+           th:attr="data-inicial=${c.estado == 'tu categoría'} ? 'true' : null"
+           href="#categoria-sostenedor"><th:block th:if="${c.estado == 'completa'}"><svg
+            th:replace="~{componentes/sello :: signo('confirmada')}"></svg></th:block><th:block
+            th:if="${c.estado == 'se abre después'}"><svg th:replace="~{componentes/sello :: signo('candado')}"></svg></th:block><th:block
+            th:text="${c.nombre}">Sostenedor</th:block><small
+            th:text="${c.estado == 'completa'} ? 'completa' : (${c.estado == 'se abre después'} ? 'se abre después' : 'tu categoría')">tu categoría</small></a>
+      </nav>
+      <section th:each="c : ${categorias}" class="pestanas-panel pila" data-espacio="3"
+               th:id="|categoria-${#strings.toLowerCase(c.nombre)}|"
+               th:attr="data-inicial=${c.estado == 'tu categoría'} ? 'true' : null"
+               th:with="suyas=${misiones.?[categoria == #root.c.nombre]},
+                        hechas=${#lists.size(suyas.?[estado == 'completa'])},
+                        total=${#lists.size(suyas)},
+                        ultima=${hechas > 0 ? suyas.$[estado == 'completa'] : null}"
+               th:aria-labelledby="|pestana-categoria-${#strings.toLowerCase(c.nombre)}|">
+        <th:block th:unless="${c.estado == 'se abre después'}">
+          <div class="pila" data-espacio="1">
+            <progress class="progreso" th:value="${hechas}" th:max="${total}" value="0" max="2"
+                      th:aria-label="|${c.nombre}: ${hechas} de ${total} misiones completas|"></progress>
+            <p class="racimo" data-alinea="entre">
+              <b th:text="|${hechas} de ${total} misiones completas|">0 de 2 misiones completas</b>
+              <span class="texto-chico" data-tono="suave"
+                    th:text="${c.estado == 'completa'} ? (${ultima != null} ? |Completo el ${ultima.fecha}| : 'Completo') : (${c.siguiente != null} ? |Al completarlas pasás a ${c.siguiente}| : 'Es la última categoría')">Al
+                completarlas pasás a Transformador</span>
+            </p>
+          </div>
+          <ul class="pila" data-espacio="3" role="list" th:aria-label="|Misiones de ${c.nombre}|">
+            <li th:each="m : ${suyas}">
+              <article th:replace="~{:: mision(${m})}"></article>
+            </li>
+          </ul>
+        </th:block>
+        <div th:if="${c.estado == 'se abre después'}" class="tarjeta pila" data-papel="hueco" data-espacio="1">
+          <p><span class="estado" data-estado="cerrada"><th:block
+              th:replace="~{componentes/sello :: sello('cerrada')}"></th:block>Se abre después</span></p>
+          <p><b th:text="|${c.nombre} tiene ${total} ${total == 1 ? 'misión' : 'misiones'}.|">Transformador tiene 2
+            misiones.</b></p>
+          <p th:text="|Se ven cuando completes las de ${c.anterior}.|">Se ven cuando completes las de
+            Sostenedor.</p>
+        </div>
+      </section>
     </div>
-  </details>
-
-  <!--/* Lo que viene: solo el nombre y cuándo se abre, en la lámina hueca de lo que falta; sin sello. */-->
-  <section th:each="c : ${siguientes}" class="tarjeta pila" data-papel="hueco" data-espacio="1"
-           data-categoria="despues" th:aria-labelledby="|cat-${c.nombre}|">
-    <h2 th:id="|cat-${c.nombre}|" th:text="|${c.nombre} · se abre después|">Transformador · se abre después</h2>
-    <p th:text="|Sus misiones se ven cuando completes las de ${c.anterior}.|">Sus misiones se ven cuando
-      completes las de Sostenedor.</p>
   </section>
 
   <p>Las misiones cuentan tus donaciones: las que llevás al depósito y, en Impacto Real, las que la

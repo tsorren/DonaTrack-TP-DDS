@@ -7,7 +7,8 @@ Carga seis meses de uso en todos los servicios (donantes, entidades, necesidades
 entregadas con fotos, rutas cerradas, misiones, insignias, rankings y avisos). También arma lo que
 pasa hoy: un camión en ruta, una entrega en la puerta, una entrega fallida y pendientes para el
 administrador. Todos los datos son sintéticos: correos `@demo.donatrack.test`, documentos de la
-serie 90…, teléfonos 11 5555 … y fotos dibujadas por el seeder.
+serie 90…, teléfonos 11 5555 … y fotos de recepción generadas, sin personas reales
+([`demo/seeder/fotos/`](../../demo/seeder/fotos/LEEME.md)); si una subcategoría no tiene, el seeder la dibuja.
 
 ## Cómo se usa
 
@@ -27,6 +28,10 @@ DEMO_PASSWORD='una-clave-de-10+' docker compose -f docker-compose.yml -f docker-
 `DEMO_PASSWORD` es la clave común de las cuentas de la demo: de 10 a 128 caracteres y sin `@`.
 Las demás credenciales salen del `.env` del stack: `KC_BOOTSTRAP_ADMIN_*`, `AUTH_ADMIN_*`,
 `POSTGRES_PASSWORD`, `LOGISTICA_MONGO_*` y `LOGISTICA_MINIO_PASSWORD`.
+
+`[PROPOSED]` Sobre el stack de Docker Swarm, el seeder corre con `scripts/swarm/sembrar.sh [todo|vivo]`
+([scripts/swarm/README.md](../../scripts/swarm/README.md#dirección-pública-y-datos-de-demo)). Todavía no se
+corrió contra un stack real.
 
 Al final se imprime la tabla de cuentas. Los protagonistas son:
 

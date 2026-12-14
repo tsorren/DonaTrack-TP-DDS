@@ -56,7 +56,7 @@ public class AdminDonacionesController {
       Model model,
       HttpServletRequest pedido) {
     if (donacion != null && !donacion.isBlank()) {
-      // Un enlace a una donación (como «La cubría» de Decididas o la ficha de Donantes) muestra
+      // Un enlace a una donación (como "La cubría" de Decididas o la ficha de Donantes) muestra
       // su detalle ahí mismo, sin redirigir: el detalle resuelve la que no existe
       return detalle(DETALLE, donacion, model);
     }
@@ -102,12 +102,7 @@ public class AdminDonacionesController {
       barra.quien("Donante", c.quien(), "Por ejemplo: Ana");
     }
     if (datos.conVence()) {
-      barra.otra(
-          new Listado.Eleccion(
-              "vence",
-              "Vence",
-              c.pronto() ? "pronto" : "",
-              opciones(AdminDonacionesVista.vencimientos())));
+      barra.casilla("vence", "pronto", "Vence pronto", c.pronto());
     }
     return barra
         .orden(c.orden(), opciones(datos.ordenes()))

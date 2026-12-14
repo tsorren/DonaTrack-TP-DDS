@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!--/* La barra apilada del bloque progreso (prueba ABC de Necesidades, 2.3 A, 2026-12-13): lo que llegó,
+       lleno, sobre lo que llegó más lo que viene, tenue. Su hoja es static/css/componentes/progreso.css.
+       apilada(valor, camino, max, tono, rotulo): valor, lo que llegó; camino, lo que viene (0 si
+       nada); max, el objetivo; tono, 'rojo' o null (el verde de la acción); rotulo, lo que dice la
+       barra al lector ("Llegaron 10 de 40 kg; 20 en camino"). La cuenta va también en texto al lado:
+       la barra acompaña. La barra tenue es decorativa. */-->
+<html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<span th:fragment="apilada(valor, camino, max, tono, rotulo)" class="progreso-pila" th:attr="data-tono=${tono}">
+  <progress class="progreso" max="40" value="30" th:max="${max}" th:value="${valor + camino}"
+            aria-hidden="true"></progress>
+  <progress class="progreso" max="40" value="10" th:max="${max}" th:value="${valor}"
+            th:aria-label="${rotulo}" aria-label="Llegaron 10 de 40 kg; 20 en camino"></progress>
+</span>
+</body>
+</html>

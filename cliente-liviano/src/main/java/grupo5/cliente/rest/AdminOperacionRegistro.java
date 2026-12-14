@@ -9,6 +9,7 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.net.URI;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import org.springframework.http.HttpMethod;
@@ -28,6 +29,34 @@ final class AdminOperacionRegistro {
 
   /** Un buscador para elegir uno: como máximo 10 resultados (ficha, §4.6). */
   static final int A_LA_VISTA = 10;
+
+  /**
+   * La dirección de cada depósito del formulario. Donaciones no tiene un catálogo de depósitos: los
+   * guarda con cada donación y rechaza el alta sin dirección (ERR-VAL-210).
+   */
+  /**
+   * Peso y volumen por unidad. Donaciones los exige mayores que cero (ERR-VAL-316) y el formulario
+   * todavía no los pide: va una estimación por unidad hasta que los pida.
+   */
+  private static final double PESO_ESTIMADO_KG = 1.0;
+
+  private static final double VOLUMEN_ESTIMADO_M3 = 0.002;
+
+  private static final Map<String, DonacionesApi.Direccion> DEPOSITOS =
+      Map.of(
+          "Depósito Central",
+          new DonacionesApi.Direccion(
+              "California", 2000, null, null, "C1289", "Barracas", "CABA", "Argentina"),
+          "Depósito Sur",
+          new DonacionesApi.Direccion(
+              "Av. Hipólito Yrigoyen",
+              8000,
+              null,
+              null,
+              "B1832",
+              "Lomas de Zamora",
+              "Buenos Aires",
+              "Argentina"));
 
   private final DonacionesApi api;
   private final RestClient subidas;
@@ -91,7 +120,13 @@ final class AdminOperacionRegistro {
             .map(
                 b ->
                     new DonacionesApi.ItemNuevo(
-                        b.que(), foto(b), b.vence(), b.estado(), null, null, b.cantidad()))
+                        b.que(),
+                        foto(b),
+                        b.vence(),
+                        b.estado(),
+                        PESO_ESTIMADO_KG,
+                        VOLUMEN_ESTIMADO_M3,
+                        b.cantidad()))
             .toList();
     api.registrarDonacion(
         new DonacionesApi.DonacionNueva(
@@ -99,7 +134,7 @@ final class AdminOperacionRegistro {
             donacion.descripcion(),
             items,
             donacion.deposito(),
-            null,
+            DEPOSITOS.get(donacion.deposito()),
             donacion.recepcion() == null ? null : donacion.recepcion().atStartOfDay(),
             null));
   }

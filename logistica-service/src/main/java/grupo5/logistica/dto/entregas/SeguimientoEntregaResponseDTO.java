@@ -25,6 +25,9 @@ import java.util.UUID;
  *
  * <p>{@code recibidoPor} es el nombre de quien recibió, si la organización lo dijo al confirmar
  * (HG-03): un dato personal, solo para estas lecturas privadas (DA-10).
+ *
+ * <p>{@code destino} es el punto de la sede a la que va la entrega; es {@code null} cuando el
+ * destino no tiene coordenadas. Es aditivo y opcional.
  */
 public record SeguimientoEntregaResponseDTO(
     UUID idEntrega,
@@ -45,7 +48,53 @@ public record SeguimientoEntregaResponseDTO(
     List<ParadaSeguimientoDTO> paradas,
     PosicionCamionDTO posicionCamion,
     @JsonFormat(shape = JsonFormat.Shape.STRING) Instant horaEstimadaLlegada,
-    String recibidoPor) {
+    String recibidoPor,
+    DestinoSeguimientoDTO destino) {
+
+  /** Seguimiento sin el punto del destino. */
+  @SuppressWarnings("java:S107")
+  public SeguimientoEntregaResponseDTO(
+      UUID idEntrega,
+      UUID idDonacion,
+      EstadoEntrega estadoEntrega,
+      boolean rutaAsignada,
+      UUID idRuta,
+      LocalDate fechaRuta,
+      EstadoRuta estadoRuta,
+      String patenteCamion,
+      Integer ordenVisita,
+      int totalParadas,
+      int paradasEntregadas,
+      int paradasProcesadas,
+      Instant horaSalida,
+      Instant horaArribo,
+      Instant ultimaActualizacion,
+      List<ParadaSeguimientoDTO> paradas,
+      PosicionCamionDTO posicionCamion,
+      Instant horaEstimadaLlegada,
+      String recibidoPor) {
+    this(
+        idEntrega,
+        idDonacion,
+        estadoEntrega,
+        rutaAsignada,
+        idRuta,
+        fechaRuta,
+        estadoRuta,
+        patenteCamion,
+        ordenVisita,
+        totalParadas,
+        paradasEntregadas,
+        paradasProcesadas,
+        horaSalida,
+        horaArribo,
+        ultimaActualizacion,
+        paradas,
+        posicionCamion,
+        horaEstimadaLlegada,
+        recibidoPor,
+        null);
+  }
 
   /** Seguimiento sin quien recibió (HG-02, antes de HG-03). */
   @SuppressWarnings("java:S107")
@@ -87,7 +136,7 @@ public record SeguimientoEntregaResponseDTO(
         paradas,
         posicionCamion,
         horaEstimadaLlegada,
-        null);
+        (String) null);
   }
 
   /** Seguimiento sin hora estimada de llegada ni quien recibió. */
