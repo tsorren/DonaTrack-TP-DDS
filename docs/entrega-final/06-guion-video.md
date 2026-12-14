@@ -1,5 +1,7 @@
 # Guion del video
 
+> **Reemplazado el 2026-12-14** por el guion de [`video/`](video/README.md), con el motor nuevo. Queda como registro.
+
 > **Estado:** `[PROPOSED]`, escrito el 2026-12-11. Es un borrador para que el grupo lo corrija: nada está
 > grabado. Cada integrante pasa su texto a sus palabras antes de grabar la voz; lo que no se cambia sin
 > avisar son los hechos, que salen del código de `ENTREGA_7`.

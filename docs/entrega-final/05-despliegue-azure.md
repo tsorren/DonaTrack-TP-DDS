@@ -111,9 +111,11 @@ El tablero de Grafana no sale a internet. Para verlo desde una PC del grupo:
   `ENV_FILE=.env.publica scripts/swarm/sembrar.sh vivo`
 - **Si la máquina se reinició:** `[INFERRED]` los datos siguen en los volúmenes (sin probar). Mirar con `docker ps` que el proxy esté
   arriba; si no, levantarlo con la segunda línea del paso 4. Después, repetir el paso 5.
-- **Empezar de cero** (otra carga de datos, o cambió el nombre público):
+- **Empezar de cero** (otra carga de datos, otra versión del código, o cambió el nombre público):
 
   ```bash
+  git log -1 --oneline                                   # la versión que se va a desplegar
+  docker compose -f docker-compose.preprod.yml build     # sin esto se despliegan las imágenes viejas
   docker compose --env-file .env.publica -f docker-compose.proxy.yml down   # sin -v: conserva el certificado
   docker stack rm donatrack
   # esperar a que `docker ps` no muestre contenedores del sistema
@@ -126,6 +128,9 @@ El tablero de Grafana no sale a internet. Para verlo desde una PC del grupo:
   Las cuentas creadas a mano y lo hecho en los ensayos no vuelven. Los datos de demo tienen fecha: lo
   que el cargador deja para «hoy» envejece, así que conviene empezar de cero el día de la grabación y
   otra vez antes de la defensa.
+
+  El stack corre las imágenes `donatrack/*:preprod` construidas en la máquina: actualizar el repo no
+  cambia lo que corre hasta volver a construirlas.
 - **Plan B para la grabación:** el entorno local con Docker Compose y el mismo cargador de datos, que
   es el camino ya probado. Está en [04-casos-de-prueba.md](04-casos-de-prueba.md#datos-de-demo).
 

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>codigo-inbox</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+.dos { position: absolute; display: flex; align-items: center; gap: 36px; width: 1086px; }
+.lado { width: 350px; flex: none; display: flex; flex-direction: column; gap: 14px; }
+.izq { width: 700px; flex: none; display: flex; flex-direction: column; gap: 14px; }
+.izq .lamina { width: 100%; }
+/* El borde del recorte se funde: un rótulo partido por el corte («or — Docker Swarm») no se lee como texto roto. */
+.izq .lamina::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 22px 16px var(--crema-claro); border-radius: inherit; }
+.atributos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.cuerpo { position: absolute; width: 1076px; display: flex; flex-direction: column; gap: 22px; }
+.ancho { width: 1302px; }
+.fila { display: flex; gap: 16px; align-items: stretch; }
+.caja { flex: 1; border-radius: var(--radio); background: var(--crema-claro); border: 2px solid var(--linea); padding: 16px 18px; font-size: 22px; line-height: 1.3; }
+.caja b { display: block; font: 800 26px/1.15 var(--titulos); margin-bottom: 6px; }
+.grande { font: 800 46px/1 var(--titulos); color: var(--verde); }
+.editores { position: absolute; width: 1302px; display: flex; flex-direction: column; gap: 14px; }
+.editores > .nota { align-self: flex-start; margin-top: 4px; }
+.captura { display: block; width: 100%; border-radius: var(--radio); border: 2px solid var(--linea); }
+.terminal .codigo { font-size: 18px; }
+.terminal .codigo > div > i { color: var(--hoja); }
+</style>
+</head>
+<body data-zoom="no">
+<!-- Generada por paginas.cjs desde paginas.datos.cjs: no se edita a mano. -->
+<div class="editores centrar"><div class="editor">
+  <div class="pestana"><span>NotificacionService.java</span><span>notificaciones › services › impl</span></div>
+  <div class="codigo">
+    <div id="l-207"><i>207</i><span>    <span class="kw">int</span> rows =</span></div>
+    <div id="l-208"><i>208</i><span>        jdbcTemplate.update(</span></div>
+    <div id="l-209" data-beat="insert"><i>209</i><span>            <span class="str">"INSERT INTO evento_procesado (event_id, fecha_procesamiento) VALUES (?, ?)"</span></span></div>
+    <div id="l-210" data-beat="insert"><i>210</i><span>                + <span class="str">" ON CONFLICT (event_id) DO NOTHING"</span>,</span></div>
+    <div id="l-211"><i>211</i><span>            eventId,</span></div>
+    <div id="l-212"><i>212</i><span>            LocalDateTime.now(ZONA_HORARIA));</span></div>
+    <div id="l-213" data-beat="insert"><i>213</i><span>    <span class="kw">if</span> (rows == 0) {</span></div>
+    <div id="l-214"><i>214</i><span>      log.info(<span class="str">"Evento duplicado ignorado (Inbox): {}"</span>, eventId);</span></div>
+    <div id="l-215"><i>215</i><span>      <span class="kw">return</span> <span class="kw">true</span>;</span></div>
+    <div id="l-216"><i>216</i><span>    }</span></div>
+  </div>
+</div>
+<p class="nota">Si la inserción no agrega filas, ya se había procesado</p></div>
+<script>
+for (const el of document.querySelectorAll(".centrar")) {
+  const r = el.getBoundingClientRect(), w = r.width, h = r.height;
+  const left = w > 1086 ? (1366 - w) / 2 : 583 - w / 2;
+  let top = (672 - h) / 2;
+  const anchos = [...el.querySelectorAll(":scope > *, .lado > *")].map((c) => c.getBoundingClientRect()).filter((c) => c.right - r.left + left > 1140);
+  const fondo = Math.max(0, ...anchos.map((c) => c.bottom - r.top));
+  if (anchos.length && top + fondo > 535) top = Math.max(12, 535 - fondo);
+  el.style.left = left + "px"; el.style.top = top + "px";
+}
+</script>
+</body>
+</html>

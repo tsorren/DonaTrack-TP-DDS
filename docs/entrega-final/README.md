@@ -28,6 +28,7 @@ abre con el enlace.
 | [09-documentacion-de-la-api.md](09-documentacion-de-la-api.md) | Dónde está cada parte de la documentación de la API (REST, GraphQL, mensajes y permisos) y cómo leerla. |
 | [10-bocetos-de-interfaz.md](10-bocetos-de-interfaz.md) | Los bocetos de la entrega 1, la guía de estilo y doce capturas del sitio construido. |
 | [11-indice-de-la-carpeta.md](11-indice-de-la-carpeta.md) | El índice que va dentro de la carpeta de Drive. La carpeta se arma con `node scripts/armar-carpeta-entrega.mjs <salida>`. |
+| [video/](video/README.md) | El video final (2026-12-14): guion por tramos, escenas, páginas y cómo se graba y se monta con el motor de `scripts/video/`. Reemplaza a 06 y 12. |
 | [12-grabacion.md](12-grabacion.md) | Cómo graba la pantalla el Claude Code de Nico, solo y en local: los programas de `scripts/grabacion/`, el orden de las tomas, qué hacer si una falla y el prompt para pegar. |
 
 ## Qué pide la consigna
