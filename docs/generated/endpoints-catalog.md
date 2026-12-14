@@ -112,7 +112,7 @@
 
 ## Microservicio: DonaTrack - Logística Service API (`openapi-logistica.yaml`)
 
-* **Versión:** `1.13.0`
+* **Versión:** `1.14.0`
 * **Descripción:** API REST para planificación de rutas de transporte, seguimiento por paradas planificadas, asignación de choferes, mapa público de donaciones entregadas y trazabilidad de entregas.
 * **Servidor Local:** `http://localhost:8083`
 

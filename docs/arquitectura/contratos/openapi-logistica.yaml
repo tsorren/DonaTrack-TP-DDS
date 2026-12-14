@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: DonaTrack - Logística Service API
-  version: 1.13.0
+  version: 1.14.0
   description: API REST para planificación de rutas de transporte, seguimiento por paradas planificadas, asignación de choferes, mapa público de donaciones entregadas y trazabilidad de entregas.
 servers:
   - url: http://localhost:8083
@@ -1269,6 +1269,24 @@ components:
           type: string
           nullable: true
           description: Nombre de quien recibió, si la organización lo dijo al confirmar (HG-03, desde 1.13.0); nulo si no lo dijo. Dato personal, privado; el mapa público no lo tiene.
+        destino:
+          type: object
+          nullable: true
+          description: Punto de la sede a la que va la entrega (DestinoSeguimientoDTO), con coordenadas exactas (ADR-E6-07). Es null cuando el destino no tiene coordenadas. Campo aditivo desde 1.14.0.
+          required:
+            - latitud
+            - longitud
+          properties:
+            latitud:
+              type: number
+              format: double
+              minimum: -90
+              maximum: 90
+            longitud:
+              type: number
+              format: double
+              minimum: -180
+              maximum: 180
     CambioEstadoEntregaResponseDTO:
       type: object
       required:

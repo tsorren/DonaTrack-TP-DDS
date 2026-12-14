@@ -5,6 +5,7 @@ import grupo5.common.exceptions.ErrorCatalog;
 import grupo5.common.exceptions.RecursoNoEncontradoException;
 import grupo5.common.exceptions.ValidationException;
 import grupo5.logistica.dto.entregas.*;
+import grupo5.logistica.dto.entregas.DestinoSeguimientoDTO;
 import grupo5.logistica.models.entities.camiones.Camion;
 import grupo5.logistica.models.entities.camiones.PosicionCamion;
 import grupo5.logistica.models.entities.entregas.*;
@@ -490,7 +491,8 @@ public class EntregasService implements IEntregasService {
           List.of(),
           null,
           null,
-          entrega.getRecibidoPor());
+          entrega.getRecibidoPor(),
+          destinoDe(entrega));
     }
 
     Camion camion = camionDe(ruta, camiones);
@@ -554,7 +556,8 @@ public class EntregasService implements IEntregasService {
         List.copyOf(paradas),
         aDTO(posicion),
         horaEstimadaLlegada(entrega, posicion, entregasDeRuta),
-        entrega.getRecibidoPor());
+        entrega.getRecibidoPor(),
+        destinoDe(entrega));
   }
 
   private static @Nullable PosicionCamionDTO aDTO(@Nullable PosicionCamion posicion) {
@@ -598,6 +601,11 @@ public class EntregasService implements IEntregasService {
     }
     tramos.add(destino);
     return EstimadorDeLlegada.estimar(posicion, tramos, pendientesPrevias.size());
+  }
+
+  private static @Nullable DestinoSeguimientoDTO destinoDe(Entrega entrega) {
+    CoordenadasGeograficas punto = coordenadasDe(entrega);
+    return punto != null ? new DestinoSeguimientoDTO(punto.latitud(), punto.longitud()) : null;
   }
 
   private static @Nullable CoordenadasGeograficas coordenadasDe(Entrega entrega) {

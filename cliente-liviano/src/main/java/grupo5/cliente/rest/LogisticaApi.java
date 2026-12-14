@@ -125,7 +125,11 @@ interface LogisticaApi {
       Instant horaArribo,
       Instant ultimaActualizacion,
       List<Parada> paradas,
-      Posicion posicionCamion) {}
+      Posicion posicionCamion,
+      PuntoDeDestino destino) {}
+
+  /** El punto de la sede a la que va la entrega; nulo si Logística no lo tiene. */
+  record PuntoDeDestino(Double latitud, Double longitud) {}
 
   record Parada(
       Integer ordenVisita, String estado, Boolean esEntregaConsultada, Instant horaArribo) {}

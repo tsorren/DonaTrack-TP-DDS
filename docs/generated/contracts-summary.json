@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T04:16:51.295Z",
+  "generatedAt": "2026-12-14T01:01:35.669Z",
   "harnessVersion": "6.4.0",
   "stats": {
     "servicesCount": 4,
@@ -1016,7 +1016,7 @@
     {
       "title": "DonaTrack - Logística Service API",
       "fileName": "openapi-logistica.yaml",
-      "version": "1.13.0",
+      "version": "1.14.0",
       "serverUrl": "http://localhost:8083",
       "endpoints": [
         {

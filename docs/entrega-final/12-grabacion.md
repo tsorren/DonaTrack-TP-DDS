@@ -77,6 +77,13 @@ Los datos de «hoy» dependen del día: ensayo y grabación van el mismo día, o
 | 7. Compose | `grabar.sh bajar`; `B-06`; después `docker compose up -d --build --wait`, `B-07` y `docker compose down` | `B-06` levanta y baja su propio entorno en los mismos puertos |
 | 8. Planilla | Llenar la [planilla de 04](04-casos-de-prueba.md#planilla-de-ejecución) con `resultados.tsv` y sacar `grabar.sh capturas D-06` | `D-06` es la planilla completa |
 
+> **Cuidado con el paso 7.** `[OBSERVED]` 2026-12-13, en la Mac de Nico: `run-preprod-tests.sh` corre
+> `mvn clean package` en la raíz y borra `target/`, con `target/grabacion/` adentro. Antes de `B-06` hay
+> que copiar `target/grabacion/` afuera del repositorio, o grabar `B-06` y `B-07` primero y el resto
+> después. Además, en macOS hacen falta bash 4 o más (`caos.sh` y `probar-rate-limit.sh` usan
+> `declare -A` y `mapfile`; `humo-jwt.sh` y `probar-rate-limit.sh` no tienen permiso de ejecución: se
+> corren con `bash`) y un `python` en el PATH (`run-preprod-tests.sh` no llama a `python3`).
+
 Comandos de la tanda B, desde la raíz del repo (`g` es `scripts/grabacion/grabar.sh`):
 
 ```bash

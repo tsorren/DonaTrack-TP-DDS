@@ -198,7 +198,9 @@ class EnVivo:
         entidad = self.mundo.entidad(entidad_clave)
         self.como(self.logistica, entidad.correo).patch(f"/api/entregas/{id_entrega}/estado", {
             "estado": "NO_RECIBIDA", "actor": " ".join(entidad.representante),
-            "justificacion": motivo, "replanificable": True})
+            # Sin replanificar: si se replanifica, Donaciones la vuelve a «asignada» en el acto y la
+            # organización no llega a ver la entrega con problema (CP-13)
+            "justificacion": motivo, "replanificable": False})
 
     # --- El recorrido completo -----------------------------------------------------------
 
@@ -265,7 +267,7 @@ class EnVivo:
         entregas = {i: self.db.entregas.find_one({"idDonacion": uuid.UUID(i),
                                                   "estado": {"$ne": "CANCELADA"}})["_id"]
                     for i in ids}
-        # Segunda parada: no había nadie (la entrega vuelve a planificarse)
+        # Segunda parada: no había nadie (queda con problema, a la espera de una nueva salida)
         if len(paradas) > 1:
             segunda, entidad = paradas[1]
             self.no_recibida(entidad, str(entregas[segunda]),

@@ -118,6 +118,28 @@ class DonanteSeguimientoRestTest {
     assertNull(vista.donaciones().getFirst().destino());
   }
 
+  /** Con el destino en el seguimiento, el mapa no pide la entrega (al donante le da 403). */
+  @Test
+  void elDestinoDelSeguimientoAlcanzaParaElMapaSinPedirLaEntrega() {
+    apis.expect(
+            requestTo(
+                "http://logistica/api/entregas/seguimiento/donantes/" + DONANTE + "?size=100"))
+        .andRespond(
+            withSuccess(
+                "[{\"idEntrega\": \"%s\", \"idDonacion\": \"%s\", \"posicionCamion\":"
+                        .formatted(ENTREGA, LENTEJAS)
+                    + " {\"latitud\": -34.63, \"longitud\": -58.41,"
+                    + " \"registradaEn\": \"2026-10-15T19:20:00Z\"},"
+                    + " \"destino\": {\"latitud\": -34.64, \"longitud\": -58.42}}]",
+                MediaType.APPLICATION_JSON));
+    conDonaciones();
+
+    DonanteSeguimientoVista vista = adaptador.seguimiento(DONANTE);
+
+    apis.verify();
+    assertEquals(new Punto(-34.63, -58.41, -34.64, -58.42), vista.puntos().get(LENTEJAS));
+  }
+
   @Test
   void sinLogisticaLaListaSeMuestraSinPosiciones() {
     apis.expect(

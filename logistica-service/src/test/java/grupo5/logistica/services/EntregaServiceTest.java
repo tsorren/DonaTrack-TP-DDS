@@ -12,6 +12,7 @@ import grupo5.logistica.dto.entregas.AdjuntarFotoRecepcionRequestDTO;
 import grupo5.logistica.dto.entregas.CambioEstadoEntregaRequestDTO;
 import grupo5.logistica.dto.entregas.ConsultaSeguimiento;
 import grupo5.logistica.dto.entregas.CrearEntregaRequestDTO;
+import grupo5.logistica.dto.entregas.DestinoSeguimientoDTO;
 import grupo5.logistica.dto.entregas.EntregaMapaPublicoResponseDTO;
 import grupo5.logistica.dto.entregas.EntregaResponseDTO;
 import grupo5.logistica.dto.entregas.EntregasDelMapaPublico;
@@ -891,6 +892,18 @@ class EntregaServiceTest {
 
     assertEquals(
         new PosicionCamionDTO(-34.6, -58.4, posicion.registradaEn()), dto.posicionCamion());
+  }
+
+  @Test
+  void obtenerSeguimientoPorDonacion_traeElPuntoDelDestinoSiTieneCoordenadas() {
+    Entrega entrega = EntregaMother.pendienteEn(new CoordenadasGeograficas(-34.64, -58.42));
+    when(entregasRepository.findByIdDonacion(entrega.getIdDonacion()))
+        .thenReturn(Optional.of(entrega));
+
+    SeguimientoEntregaResponseDTO dto =
+        entregasService.obtenerSeguimientoPorDonacion(entrega.getIdDonacion());
+
+    assertEquals(new DestinoSeguimientoDTO(-34.64, -58.42), dto.destino());
   }
 
   @Test
