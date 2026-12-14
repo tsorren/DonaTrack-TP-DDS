@@ -122,6 +122,8 @@ public class Grabacion {
         p.waitForTimeout(2000);
         if (p.getByText("Persona donante").count() > 0) clic(p, p.getByText("Persona donante").first());
         Formularios.completarPerfilDonante(p);
+        Locator terminos = p.getByLabel(Pattern.compile("acepto", Pattern.CASE_INSENSITIVE)).first();
+        if (terminos.count() > 0 && !terminos.isChecked()) clic(p, terminos);
         clic(p, boton(p, "Guardar mi perfil"));
         ver(p, "Valeria");
       });
@@ -132,12 +134,12 @@ public class Grabacion {
         ver(p, "Esta página no es para tu cuenta");
       });
       case "A-05" -> grabar(id, "CP-04", "lucia", p -> {
-        ir(p, SITIO);
-        quieto(p);
+        miInicio(p);
         clic(p, enlace(p, "Donaciones"));
         p.waitForTimeout(1500);
-        clic(p, p.getByRole(AriaRole.LINK).filter(new Locator.FilterOptions().setHasText(Pattern.compile("[Ee]ntregad"))).first()
-            .or(p.locator("a:has-text('Entregada')")).first());
+        clic(p, p.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName(Pattern.compile("^Confirmadas"))).first());
+        clic(p, p.locator("main a[href*='donante-donaciones-detalle']").first());
+        ver(p, "Entrega confirmada");
         p.waitForTimeout(2000);
         desplazar(p, 500);
         clic(p, enlace(p, "Misiones"));
@@ -146,10 +148,9 @@ public class Grabacion {
         desplazar(p, 600);
       });
       case "A-06" -> grabar(id, "CP-05", "lucia", p -> {
-        ir(p, SITIO);
-        quieto(p);
+        miInicio(p);
         clic(p, enlace(p, "Donaciones"));
-        clic(p, p.getByText("Lo que juntamos en el edificio esta semana").first());
+        clic(p, donacionDeHoy(p));
         p.waitForTimeout(1500);
         clic(p, p.getByText("Ver dónde está el camión").first());
         p.waitForTimeout(3000);
@@ -165,8 +166,10 @@ public class Grabacion {
         quieto(p);
         clic(p, enlace(p, "Organizaciones"));
         p.waitForTimeout(1500);
-        Locator fila = p.locator("li, tr, article").filter(new Locator.FilterOptions().setHasText("Hogar")).last();
-        clic(p, fila.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Aprobar")));
+        clic(p, p.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName(Pattern.compile("Hogar de Tránsito La Esperanza"))).first());
+        ver(p, "Pendiente de aprobación");
+        quieto(p);
+        clic(p, botonConTexto(p, "Aprobar"));
         p.waitForTimeout(1000);
         confirmarSiHay(p, "Aprobar");
         ver(p, "Aprobaste a");
@@ -174,8 +177,10 @@ public class Grabacion {
       case "A-09" -> grabar(id, "CP-15 (2)", "admin", p -> {
         ir(p, SITIO + "/admin-inicio");
         quieto(p);
-        clic(p, enlace(p, "Novedades"));
-        ver(p, "Quería saber si la entrega de ayer");
+        novedades(p);
+        ver(p, "Novedades");
+        verRe(p, "Nuevo mensaje de contacto Nº \\d+, sobre una entrega");
+        desplazar(p, 300);
       });
       case "A-10" -> grabar(id, "CP-06", "admin", p -> {
         ir(p, SITIO + "/admin-inicio");
@@ -191,12 +196,17 @@ public class Grabacion {
       case "A-11" -> grabar(id, "CP-07", "admin", p -> {
         ir(p, SITIO + "/admin-inicio");
         quieto(p);
-        clic(p, enlace(p, "Por decidir"));
-        clic(p, p.getByText("Propuestas", new Page.GetByTextOptions().setExact(true)).first());
         clic(p, boton(p, "Correr la asignación"));
         ver(p, "La asignación");
         quieto(p);
-        clic(p, boton(p, "Aprobar"));
+        if (enlace(p, "Ver cuáles son").count() > 0) {
+          clic(p, enlace(p, "Ver cuáles son"));
+          p.waitForTimeout(1500);
+          clic(p, p.locator("input[type=checkbox][name=propuesta]").first());
+          clic(p, boton(p, "Aprobar las elegidas"));
+        } else {
+          clic(p, botonConTexto(p, "Aprobar"));
+        }
         confirmarSiHay(p, "Aprobar");
         ver(p, "Aprobaste la propuesta");
       });
@@ -210,14 +220,15 @@ public class Grabacion {
         p.waitForTimeout(1000);
         clic(p, boton(p, "Importar"));
         ver(p, "Recibimos el archivo");
-        for (int i = 0; i < 12 && p.getByText("Terminó la importación").count() == 0; i++) {
+        // La página del archivo se queda en «importando» hasta que el lote termina: se vuelve a pedir
+        for (int i = 0; i < 12 && p.getByText("Importación terminada").count() == 0; i++) {
           p.waitForTimeout(5000);
           p.reload();
         }
-        ver(p, "Terminó la importación");
-        clic(p, p.getByText("Terminó la importación").first());
+        ver(p, "Importación terminada");
+        ver(p, "2 donantes nuevos");
+        verRe(p, "Filas con error\\s*·\\s*1");
         p.waitForTimeout(2500);
-        verRe(p, "(?i)error");
       });
       case "A-13" -> grabar(id, "CP-10", "admin", p -> {
         String patente = "AF" + (100 + (int) (System.currentTimeMillis() % 900)) + "VD";
@@ -240,11 +251,10 @@ public class Grabacion {
       });
       case "A-15" -> grabar(id, "CP-12", "comedor", p -> {
         Path foto = SALIDA.resolve("foto-cp12.jpg");
-        ir(p, SITIO);
-        quieto(p);
+        miInicio(p);
         clic(p, enlace(p, "Entregas"));
         p.waitForTimeout(1500);
-        clic(p, p.getByText("Confirmar recepción").first());
+        clic(p, p.locator("main a[href*='entidad-seguimiento-confirmar']").first());
         p.waitForTimeout(1500);
         p.locator("input[type=file]").first().setInputFiles(foto);
         escribir(p, campo(p, "remito"), "R-0001-" + (1000 + (int) (System.currentTimeMillis() % 9000)));
@@ -255,8 +265,7 @@ public class Grabacion {
         ver(p, "Confirmadas");
       });
       case "A-16" -> grabar(id, "CP-11", "comedor", p -> {
-        ir(p, SITIO);
-        quieto(p);
+        miInicio(p);
         clic(p, enlace(p, "Necesidades"));
         clic(p, p.getByText("Publicar otra necesidad").first());
         Formularios.completarNecesidad(p);
@@ -265,7 +274,7 @@ public class Grabacion {
         quieto(p);
         cerrarSesion(p);
         ir(p, SITIO + "/publico-entidades");
-        clic(p, p.getByText("Los Pibes").first());
+        clic(p, p.locator("summary").filter(new Locator.FilterOptions().setHasText("Comedor Los Pibes")).first());
         p.waitForTimeout(2500);
         ver(p, "Leche y cacao para la merienda de los chicos");
       });
@@ -278,20 +287,19 @@ public class Grabacion {
         desplazar(p, 300);
       });
       case "A-18" -> grabar(id, "CP-13", "escuela", p -> {
-        ir(p, SITIO);
-        quieto(p);
-        clic(p, p.getByText(Pattern.compile("no se pudo|problema", Pattern.CASE_INSENSITIVE)).first());
+        miInicio(p);
+        clic(p, p.locator("main a[href*='entidad-entrega-problema']").first()
+            .or(p.locator("main").getByText(Pattern.compile("no se pudo|no pudo llegar|problema", Pattern.CASE_INSENSITIVE)).first()).first());
         ver(p, "Qué sigue");
         desplazar(p, 600);
       });
       case "A-19" -> grabar(id, "CP-14", "lucia", p -> {
-        ir(p, SITIO);
-        quieto(p);
-        clic(p, p.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName(Pattern.compile("Novedades|notificaciones", Pattern.CASE_INSENSITIVE))).first());
+        miInicio(p);
+        novedades(p);
         p.waitForTimeout(2500);
         clic(p, enlace(p, "Donaciones"));
-        clic(p, p.getByText("Lo que juntamos en el edificio esta semana").first());
-        ver(p, "ntregad");
+        clic(p, donacionDeHoy(p));
+        ver(p, "Entrega confirmada");
         desplazar(p, 500);
         clic(p, enlace(p, "Misiones"));
         p.waitForTimeout(2500);
@@ -352,6 +360,9 @@ public class Grabacion {
     } catch (RuntimeException | AssertionError e) {
       resultado = "Falló";
       String m = (e.getMessage() == null ? e.toString() : e.getMessage()).replaceAll("\\s+", " ").trim();
+      // El timeout de Playwright dice qué esperaba recién en su «Call log»: eso es lo que sirve leer
+      java.util.regex.Matcher espera = Pattern.compile("waiting for (.{0,220})").matcher(m);
+      if (espera.find()) m = "Timeout esperando " + espera.group(1);
       detalle = m.length() > 300 ? m.substring(0, 300) : m;
       try {
         p.screenshot(new Page.ScreenshotOptions().setPath(SALIDA.resolve("errores/" + id + ".png")));
@@ -418,9 +429,43 @@ public class Grabacion {
     p.waitForTimeout(1500);
   }
 
+  /** Con la sesión iniciada, la raíz muestra la portada pública: al inicio del rol se entra por su botón. */
+  static void miInicio(Page p) {
+    ir(p, SITIO);
+    quieto(p);
+    // Según de dónde venga la sesión, la raíz ya lleva al inicio del rol
+    Locator entrar = enlace(p, "Ir a mi inicio");
+    try {
+      entrar.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(4000));
+      clic(p, entrar);
+    } catch (PlaywrightException yaEnElInicio) {
+      if (!p.url().contains("-inicio")) throw yaEnElInicio;
+    }
+    p.waitForTimeout(1200);
+  }
+
+  /** La campanita de la barra: abre las novedades de la cuenta. */
+  static Locator campanita(Page p) {
+    return p.locator("summary[aria-label^='Notificaciones']").first();
+  }
+
+  /** Abre la campanita y entra a la lista completa de novedades. */
+  static void novedades(Page p) {
+    clic(p, campanita(p));
+    p.waitForTimeout(1500);
+    clic(p, enlace(p, "Ver todas las notificaciones"));
+  }
+
+  /** La donación de hoy de Lucía que va al comedor: la lista muestra el bien, no la descripción de la donación. */
+  static Locator donacionDeHoy(Page p) {
+    Locator hoy = p.locator("main li, main tr, main article").filter(new Locator.FilterOptions().setHasText("Comedor Los Pibes"))
+        .locator("a[href*='donante-donaciones-detalle'], a[href*='donante-seguimiento']");
+    return hoy.count() > 0 ? hoy.first() : p.locator("main a[href*='donante-donaciones-detalle']").first();
+  }
+
   static void cerrarSesion(Page p) {
     Locator salir = p.getByText("Cerrar sesión").first();
-    if (!salir.isVisible()) clic(p, p.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(Pattern.compile("cuenta|perfil|menú", Pattern.CASE_INSENSITIVE))).first());
+    if (!salir.isVisible()) clic(p, p.locator("summary[aria-label^='Cuenta']").first());
     clic(p, p.getByText("Cerrar sesión").first());
     confirmarSiHay(p, "Cerrar sesión");
     p.waitForTimeout(1500);
@@ -458,9 +503,17 @@ public class Grabacion {
     BoundingBox b = uno.boundingBox();
     mover(p, b.x + b.width / 2, b.y + b.height / 2);
     p.waitForTimeout(350);
+    String antes = p.url();
+    Object destino = uno.evaluate("e => { const a = e.closest('a[href]'); return a ? a.href : null; }");
     p.mouse().click(cx, cy);
     p.waitForLoadState(LoadState.NETWORKIDLE);
     p.waitForTimeout(900);
+    // Si el clic cae justo cuando la página se refresca sola, el enlace no navega: se toca de nuevo
+    if (destino != null && !destino.toString().split("#")[0].equals(antes.split("#")[0]) && p.url().equals(antes)) {
+      p.mouse().click(cx, cy);
+      p.waitForLoadState(LoadState.NETWORKIDLE);
+      p.waitForTimeout(900);
+    }
     p.mouse().move(cx, cy);
   }
 
@@ -491,7 +544,7 @@ public class Grabacion {
 
   static void ver(Page p, String texto) {
     try {
-      p.getByText(texto).first().waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(15000));
+      p.getByText(texto).locator("visible=true").first().waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(15000));
     } catch (PlaywrightException e) {
       throw new AssertionError("No apareció «" + texto + "» en " + p.url());
     }
@@ -499,7 +552,9 @@ public class Grabacion {
 
   static void verRe(Page p, String regex) {
     try {
-      p.getByText(Pattern.compile(regex)).first().waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(15000));
+      // «(?i)» no existe en las expresiones del navegador: va como bandera
+      Pattern patron = regex.startsWith("(?i)") ? Pattern.compile(regex.substring(4), Pattern.CASE_INSENSITIVE) : Pattern.compile(regex);
+      p.getByText(patron).locator("visible=true").first().waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(15000));
     } catch (PlaywrightException e) {
       throw new AssertionError("No apareció /" + regex + "/ en " + p.url());
     }
@@ -512,6 +567,11 @@ public class Grabacion {
 
   static Locator boton(Page p, String nombre) {
     return p.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(nombre)).last();
+  }
+
+  /** El botón por lo que se lee en pantalla: su nombre accesible puede decir además a quién se aplica. */
+  static Locator botonConTexto(Page p, String texto) {
+    return p.locator("main button:visible:text-is(\"" + texto + "\")").first();
   }
 
   static Locator campo(Page p, String nombre) {
@@ -742,24 +802,40 @@ public class Grabacion {
 
     static void completarDonacion(Page p) {
       String hoy = java.time.LocalDate.now().toString();
-      completar(p, orden(
-          "donante", "", "descripci", "Cajas de leche larga vida para el comedor", "qué es", "", "cantidad", "12",
-          "dep[oó]sito", "", "recepci", hoy, "vence", java.time.LocalDate.now().plusMonths(4).toString()));
+      // 1. Quién dona: se busca por una palabra del nombre y se elige de la lista
+      escribir(p, p.locator("#donantes-buscar"), "Fernández");
+      clic(p, p.locator("form[role=search] button[type=submit]").first());
+      clic(p, p.locator("main a[href*='admin-donaciones-registrar?donante=']").first());
+      p.waitForTimeout(800);
+      escribir(p, p.locator("#descripcion"), "Cajas de leche larga vida para el comedor");
+      escribir(p, p.locator("#que-1"), "Leche larga vida");
+      escribir(p, p.locator("#cantidad-1"), "12");
+      Locator vence = p.locator("#vence-1");
+      clic(p, vence);
+      vence.fill(java.time.LocalDate.now().plusMonths(4).toString());
+      Locator recepcion = p.locator("#recepcion");
+      clic(p, recepcion);
+      recepcion.fill(hoy);
     }
 
     static void completarCamion(Page p, String patente) {
-      completar(p, orden("patente", patente, "capacidad|kg", "1500", "volumen|m3|m³", "12",
+      completar(p, orden("patente", patente, "capacidad|kg", "1500", "volumen|m3|m³", "12", "altura", "2.8",
           "modelo|marca", "Utilitario mediano"));
     }
 
     static void completarNecesidad(Page p) {
-      for (int paso = 0; paso < 3; paso++) {
-        completar(p, orden("descripci", "Leche y cacao para la merienda de los chicos",
-            "categor", "", "cantidad", "40", "hasta|fin", java.time.LocalDate.now().plusWeeks(3).toString(), "tipo", ""));
-        Locator seguir = p.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(Pattern.compile("Seguir|Siguiente|Continuar")));
-        if (seguir.count() == 0) break;
-        clic(p, seguir.first());
-      }
+      Locator que = p.locator("#que");
+      clic(p, que);
+      List<?> opciones = (List<?>) que.evaluate("e => [...e.options].filter(o => o.value).map(o => o.text.trim())");
+      String elegida = opciones.stream().map(Object::toString).filter(o -> o.startsWith("No Perecederos")).findFirst().orElse(opciones.get(0).toString());
+      que.selectOption(new SelectOption().setLabel(elegida));
+      p.waitForTimeout(500);
+      escribir(p, p.locator("#cuanto"), "40");
+      clic(p, p.getByLabel("Una sola vez").first());
+      Locator hasta = p.locator("#hasta");
+      clic(p, hasta);
+      hasta.fill(java.time.LocalDate.now().plusWeeks(3).toString());
+      escribir(p, p.locator("#motivo"), "Leche y cacao para la merienda de los chicos");
     }
   }
 

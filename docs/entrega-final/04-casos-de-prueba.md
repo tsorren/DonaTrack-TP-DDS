@@ -376,24 +376,24 @@ Se completa al correr cada caso. «Resultado» es Pasó, Falló o No se corrió.
 
 | Caso | Resultado | Fecha | Quién | Entorno | Observaciones |
 |---|---|---|---|---|---|
-| CP-01 | | | | | |
-| CP-02 | | | | | |
-| CP-03 | | | | | |
-| CP-04 | | | | | |
-| CP-05 | | | | | |
-| CP-06 | | | | | |
-| CP-07 | | | | | |
-| CP-08 | | | | | |
-| CP-09 | | | | | |
-| CP-10 | | | | | |
-| CP-11 | | | | | |
-| CP-12 | | | | | |
-| CP-13 | | | | | |
-| CP-14 | | | | | |
-| CP-15 | | | | | |
-| CA-01 | | | | | |
-| CA-02 | | | | | |
-| CA-03 | | | | | |
-| CA-04 | | | | | |
-| CA-05 | | | | | |
-| CA-06 | | | | | |
+| CP-01 | Pasó | 2026-12-13 | Nico | Swarm local en la Mac | Toma `A-01`. |
+| CP-02 | Pasó | 2026-12-13 | Nico | Swarm local en la Mac | Toma `A-03`. El perfil pide además tildar «Leí y acepto los términos y la política de privacidad». |
+| CP-03 | Pasó | 2026-12-13 | Nico | Swarm local en la Mac | Toma `A-04`. |
+| CP-04 | Pasó | 2026-12-13 | Nico | Swarm local en la Mac | Toma `A-05`. Categoría Sostenedor, 3 de 6 insignias y «Llevás 5 de 6». |
+| CP-05 | Falló | 2026-12-13 | Nico | Swarm local en la Mac | Toma `A-06`, dos veces. La pantalla muestra el estado «En camino» y el recorrido, pero no el mapa: dice «Todavía sin posición del camión». `[OBSERVED]` Logística responde 403 a `GET /api/entregas/{id}` con la sesión del donante y el cliente se queda sin el destino para dibujar el mapa. |
+| CP-06 | Pasó | 2026-12-13 | Nico | Swarm local en la Mac | Toma `A-10`. Antes del arreglo de esta rama el alta terminaba en una página en blanco: el cliente no mandaba la dirección del depósito (ERR-VAL-210) ni el peso y el volumen por unidad (ERR-VAL-316). La donación se ve en la lista en el acto. |
+| CP-07 | Pasó | 2026-12-13 | Nico | Swarm local en la Mac | Toma `A-11`. Cuando la corrida deja propuestas en conflicto no aparece «Ver cuáles son»: se aprueba con «Aprobar» en la fila. |
+| CP-08 | Pasó | 2026-12-13 | Nico | Swarm local en la Mac | Tomas `A-07`, `A-08` y `A-14`. |
+| CP-09 | Pasó | 2026-12-13 | Nico | Swarm local en la Mac | Toma `A-12`. La página del resultado se titula «Importación terminada»: 3 filas leídas, 2 donantes nuevos y 1 fila con error. Motivo informado: «Hay un dato que no pudimos leer: el tipo de persona, el documento o la fecha.». No se probó subir dos veces el mismo archivo. |
+| CP-10 | Pasó | 2026-12-13 | Nico | Swarm local en la Mac | Toma `A-13`. El formulario pide también la altura. |
+| CP-11 | Pasó | 2026-12-13 | Nico | Swarm local en la Mac | Toma `A-16`. El formulario es de un solo paso y pide «Por qué hace falta», que es lo que se ve en lo público. |
+| CP-12 | Pasó | 2026-12-13 | Nico | Swarm local en la Mac | Toma `A-15`. |
+| CP-13 | Pasó | 2026-12-13 | Nico | Swarm local en la Mac | Toma `A-18`. La página dice «El camión no pudo llegar el 13 de diciembre» y «Todavía sin fecha de nueva salida»; el motivo cargado lo ve la donante en su inicio, no la organización. El seeder deja la entrega sin replanificar: replanificada vuelve a «asignada» en el acto y el aviso no llega a verse. |
+| CP-14 | Pasó | 2026-12-13 | Nico | Swarm local en la Mac | Toma `A-19`. La parte del comedor figura como «Entrega confirmada». |
+| CP-15 | Pasó | 2026-12-13 | Nico | Swarm local en la Mac | Tomas `A-02` y `A-09`. Antes del arreglo de esta rama el envío sin sesión daba 403 (la cookie de sesión del token CSRF no llegaba a salir). El mensaje aparece en las novedades de administración como «Nuevo mensaje de contacto Nº *n*, sobre una entrega». |
+| CA-01 | Pasó | 2026-12-13 | Nico | Compose local en la Mac | Toma `B-06`. `run-preprod-tests.sh` necesita `python` en el PATH y corre `mvn clean`, que borra `target/grabacion/`. |
+| CA-02 | Pasó | 2026-12-13 | Nico | Swarm local en la Mac | Toma `B-01`. |
+| CA-03 | Pasó | 2026-12-13 | Nico | Swarm local en la Mac, seguridad apagada | Toma `B-02`. |
+| CA-04 | Pasó | 2026-12-13 | Nico | Swarm local en la Mac | Toma `B-03`. `caos.sh` necesita bash 4 o más. |
+| CA-05 | Pasó | 2026-12-13 | Nico | Swarm local en la Mac | Tomas `B-04` y `B-04-grafana`. |
+| CA-06 | Pasó | 2026-12-13 | Nico | Compose local en la Mac | Toma `B-07`. |
