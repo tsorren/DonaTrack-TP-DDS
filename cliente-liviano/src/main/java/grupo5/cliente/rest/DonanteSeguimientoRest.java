@@ -83,6 +83,13 @@ class DonanteSeguimientoRest implements DonanteSeguimientoPuerto {
         || s.idEntrega() == null) {
       return Optional.empty();
     }
+    // El seguimiento ya trae el destino: la entrega completa es solo de la entidad dueña, y al
+    // donante Logística le responde 403
+    LogisticaApi.PuntoDeDestino sede = s.destino();
+    if (sede != null && sede.latitud() != null && sede.longitud() != null) {
+      return Optional.of(
+          new Punto(camion.latitud(), camion.longitud(), sede.latitud(), sede.longitud()));
+    }
     try {
       LogisticaApi.Entrega entrega = logistica.entrega(s.idEntrega());
       LogisticaApi.Destino destino = entrega == null ? null : entrega.destino();
