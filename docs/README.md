@@ -155,7 +155,8 @@ docs/
 │
 ├── entrega-7/
 │   ├── arquitectura/diagramas/            # Borrador de componentes y despliegue en Docker Swarm (PlantUML + PNG)
-│   └── evidencia/                         # Evidencia de pruebas de E7 (O7: alertas; O5: punta a punta; S5: seguridad; I2: integración)
+│   ├── evidencia/                         # Evidencia de pruebas de E7 (O7: alertas; O5: punta a punta; S5: seguridad; I2: integración)
+│   └── presentacion/                      # Material de la defensa oral de E7 (resumen, reparto, hojas de repaso, límites, ensayo)
 │
 ├── entrega-final/                         # Entrega final: video, diagramas, entregables, casos de prueba, despliegue, guion, casos de uso, decisiones, API, bocetos e índice de la carpeta
 │
@@ -212,6 +213,7 @@ docs/
 * 🚨 **Evidencia de O7 (alertas M26, M24 y M25 verificadas en Swarm):** [entrega-7/evidencia/o7-verificacion-alertas.md](entrega-7/evidencia/o7-verificacion-alertas.md)
 * 🔗 **Evidencia de O5 (pedidos seguidos por trazas, logs y métricas en Swarm):** [entrega-7/evidencia/o5-verificacion-punta-a-punta.md](entrega-7/evidencia/o5-verificacion-punta-a-punta.md)
 * 🛡️ **Revisión de seguridad de S5 (Trivy, 401 de Keycloak y ADR del PR 1012), lista para el visto:** [entrega-7/evidencia/s5-revision-seguridad.md](entrega-7/evidencia/s5-revision-seguridad.md)
+* 🎤 **Material de la defensa oral de E7 (la entrega explicada desde cero, reparto, hojas de repaso con el guion de cada integrante, límites conocidos y guía del ensayo):** [entrega-7/presentacion/](entrega-7/presentacion/README.md)
 * 🧪 **Integración final de E7 (I2), con la prueba de humo en Swarm (una réplica verificada; dos, parcial) y el diagnóstico de Postgres y de las réplicas en Swarm:** [entrega-7/evidencia/i2-integracion-y-humo.md](entrega-7/evidencia/i2-integracion-y-humo.md)
 * 🎬 **Entrega final (opciones de video, diagramas, estado de los entregables, calendario, casos de prueba y despliegue en Azure):** [entrega-final/README.md](entrega-final/README.md) · [pasos del despliegue](entrega-final/05-despliegue-azure.md) · [guion del video](entrega-final/06-guion-video.md) · [casos de uso](entrega-final/07-casos-de-uso.md) · [decisiones de diseño](entrega-final/08-decisiones-de-diseno.md) · [documentación de la API](entrega-final/09-documentacion-de-la-api.md) · [bocetos](entrega-final/10-bocetos-de-interfaz.md) · [grabación de la pantalla](entrega-final/12-grabacion.md) · [índice de la carpeta](entrega-final/11-indice-de-la-carpeta.md)
 * 🧭 **Plan de trabajo de E6 sin autenticación ni estilos:** [requerimientos/plan-e6-trabajo-sin-auth.md](requerimientos/plan-e6-trabajo-sin-auth.md)

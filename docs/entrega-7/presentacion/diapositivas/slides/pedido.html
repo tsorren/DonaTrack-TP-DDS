@@ -1,0 +1,14 @@
+<section id="pedido">
+<div class="banda"><p>1 · Contexto</p><p>Tade</p></div>
+<h2>Qué pedía la entrega y qué implementamos</h2>
+<table style="font-size:32px; width:100%;">
+<tr><th style="width:38%;">Requisito del enunciado</th><th>Implementación</th></tr>
+<tr><td>Métricas, trazas y logs</td><td>OpenTelemetry hacia Grafana, Prometheus, Tempo y Loki</td></tr>
+<tr><td>Monitoreo con autorestart</td><td>Docker Swarm con chequeos de salud y dos réplicas</td></tr>
+<tr><td>Rate limiting</td><td>Cupos en el API Gateway, con contador en Redis</td></tr>
+<tr><td>gRPC o GraphQL</td><td>GraphQL de solo lectura en Donaciones</td></tr>
+</table>
+<p class="suave" style="margin-top:40px;">Entregables: diagramas de componentes y despliegue, implementación y servicio web con GraphQL.</p>
+<div class="avance"><p class="on">Contexto</p><p>Despliegue</p><p>Observabilidad</p><p>Tráfico y seguridad</p><p>GraphQL</p></div>
+<aside>Tade. Leer la columna de la izquierda como lo pide la cátedra y decir que cada fila tiene su bloque y su dueño. Sumamos medidas de seguridad además del rate limiting: validación de tokens, encabezados y escaneo con Trivy.</aside>
+</section>

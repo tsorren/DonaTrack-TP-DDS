@@ -1,0 +1,6 @@
+<section id="despliegue" style="padding:124px 32px 0;">
+<div class="banda"><p>2 · Despliegue</p><p>Ber</p></div>
+<h2 style="font-size:48px; margin:0 0 16px 96px;">Despliegue: una máquina con un nodo de Swarm</h2>
+<img src="/_blob/b3a4dcd3161c79b098e66883d0a8671c" alt="Diagrama UML de despliegue de DonaTrack: el dispositivo del usuario y un servidor con un nodo de Docker Swarm que contiene el borde (cliente liviano, API Gateway, Redis y Keycloak), los cuatro servicios de negocio y la infraestructura (otel-lgtm, MinIO, n8n, MongoDB, RabbitMQ y PostgreSQL)" width="1856" height="840" style="display:block; width:1856px; height:840px; object-fit:contain;">
+<aside>Ber. Es el diagrama de despliegue, la otra parte del primer entregable. Es una sola máquina con un nodo de Swarm. Abajo está el borde: cliente liviano, gateway, Redis y Keycloak. En el centro, los cuatro servicios. A la derecha, la infraestructura: otel-lgtm, MinIO, n8n, Mongo, RabbitMQ y Postgres. Donde dice "réplicas N", N vale 2 en la defensa. Hacia afuera del nodo se publican solo el cliente (8090), Keycloak (8180) y Grafana (3000). Si piden verlo más grande: "Nico, ¿podés abrir el diagrama y ampliarlo?". El archivo está en docs/arquitectura/diagramas/sistema/.</aside>
+</section>

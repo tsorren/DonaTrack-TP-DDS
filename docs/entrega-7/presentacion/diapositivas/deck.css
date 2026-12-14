@@ -1,0 +1,56 @@
+:root {
+  --papel: #fbf2d3;
+  --claro: #fffaea;
+  --tinta: #2a2a22;
+  --tinta-suave: #5d5c4c;
+  --acento: #2a7035;
+  --acento-hondo: #23602c;
+  --acento-claro: #e4efc9;
+  --agua: #cfe1d4;
+  --suelo: #3b3527;
+}
+body { font-family: 'DM Sans', Arial, sans-serif; color: #2a2a22; }
+section { background: #fffaea; color: #2a2a22; padding: 184px 128px 160px; box-sizing: border-box; }
+section.tapa { background: #fbf2d3; padding: 128px; }
+section.cierre { background: #23602c; color: #fffaea; padding: 128px; }
+
+.banda { position: absolute; left: 0; top: 0; width: 1920px; height: 104px; background: #2a7035; display: flex; justify-content: space-between; align-items: center; padding: 0 128px; box-sizing: border-box; }
+.banda p { font-size: 30px; color: #fffaea; font-weight: 500; }
+.avance { position: absolute; left: 128px; bottom: 64px; width: 1664px; height: 40px; display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap: 8px; }
+.avance p { font-size: 24px; color: #5d5c4c; border-top: 8px solid #cfe1d4; padding-top: 4px; }
+.avance p.on { color: #23602c; border-top: 8px solid #2a7035; font-weight: 700; }
+
+h1 { font-family: 'Archivo', 'Arial Narrow', sans-serif; font-size: 120px; font-weight: 700; line-height: 1.02; color: #2a2a22; }
+h2 { font-family: 'Archivo', 'Arial Narrow', sans-serif; font-size: 64px; font-weight: 700; line-height: 1.08; color: #2a2a22; margin-bottom: 48px; }
+h3 { font-family: 'Archivo', 'Arial Narrow', sans-serif; font-size: 44px; font-weight: 700; line-height: 1.1; }
+p, li { font-size: 32px; line-height: 1.35; }
+.problema { margin: -24px 0 32px; }
+.problema b { color: #23602c; }
+.suave { color: #5d5c4c; }
+.chico { font-size: 24px; }
+
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
+.dos-texto { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: start; }
+.lista { display: flex; flex-direction: column; gap: 20px; }
+.lista p { padding-left: 28px; border-left: 6px solid #2a7035; }
+
+.captura { border: 3px dashed #5d5c4c; border-radius: 16px; background: #fbf2d3; height: 520px; display: flex; align-items: center; justify-content: center; padding: 32px; box-sizing: border-box; }
+.captura p { font-size: 28px; color: #5d5c4c; text-align: center; }
+
+.duelo { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.carta { border-radius: 16px; padding: 36px 40px; display: flex; flex-direction: column; gap: 14px; }
+.elegida { border: 6px solid #2a7035; background: #fffaea; }
+.descartada { border: 3px solid #5d5c4c; background: #fbf2d3; }
+.etiqueta { font-size: 26px; font-weight: 700; letter-spacing: 1px; }
+.elegida .etiqueta { color: #23602c; }
+.descartada .etiqueta { color: #5d5c4c; }
+.cifra { display: flex; align-items: baseline; gap: 32px; margin-top: 36px; }
+.cifra h3 { font-size: 72px; color: #23602c; white-space: nowrap; }
+.cifra p { font-size: 28px; }
+
+.nodo { border: 3px solid #2a2a22; border-radius: 6px; background: #fffaea; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+.nodo .estereotipo { font-size: 24px; color: #5d5c4c; }
+.nodo .nombre { font-size: 30px; font-weight: 700; }
+.artefactos { display: flex; flex-wrap: wrap; gap: 12px; }
+.artefacto { font-size: 24px; border: 2px solid #2a2a22; border-radius: 4px; padding: 6px 12px; background: #fffaea; }
+.artefacto.nuevo { background: #e4efc9; border: 3px solid #2a7035; color: #23602c; font-weight: 700; }

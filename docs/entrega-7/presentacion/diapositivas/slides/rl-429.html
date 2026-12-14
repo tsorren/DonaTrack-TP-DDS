@@ -1,0 +1,15 @@
+<section id="rl-429">
+<div class="banda"><p>4 · Tráfico y seguridad</p><p>Miri</p></div>
+<h2>Al pasar el cupo, el gateway responde 429 con Retry-After</h2>
+<div class="dos-texto">
+<div class="lista">
+<p>La respuesta trae <b>Retry-After</b> y el traceId</p>
+<p>El cliente liviano muestra su propia página de error</p>
+<p>Un escenario de k6 prueba el cupo con dos réplicas del gateway</p>
+<p>Los tokens de Keycloak se validan en Swarm: sin token 401, sin permiso 403</p>
+</div>
+<div class="captura"><p>[captura: ráfaga con respuestas 429 y el encabezado Retry-After]</p></div>
+</div>
+<div class="avance"><p>Contexto</p><p>Despliegue</p><p>Observabilidad</p><p class="on">Tráfico y seguridad</p><p>GraphQL</p></div>
+<aside>Miri. En vivo: ráfaga con curl a /api/donaciones/contadores con X-Forwarded-For, como en la verificación de alertas (probar-rate-limit.sh pide una ruta sin token y con el JWT encendido recibe 401). El escenario de k6 con dos réplicas es de Ber (PR 1008, integrado en el 1017): comprueba que el tráfico normal pasa, que la ráfaga recibe 429 y que el cupo se comparte entre réplicas. Se corrió el 24/11 con el JWT apagado. La prueba de humo de tokens (humo-jwt.sh) recorre una ruta por servicio: sin token 401, con token 200, con un rol sin permiso 403. Dio 44 de 44 con una réplica el 02/12.</aside>
+</section>
