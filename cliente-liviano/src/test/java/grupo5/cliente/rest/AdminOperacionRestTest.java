@@ -1399,8 +1399,12 @@ class AdminOperacionRestTest {
                     """
                     {"idDonante": "%s", "descripcion": "Caja de alimentos",
                      "nombreDeposito": "Depósito Central", "fecha": "2026-11-10T00:00:00",
+                     "direccion": {"calle": "California", "altura": 2000,
+                       "codigoPostal": "C1289", "localidad": "Barracas", "provincia": "CABA",
+                       "pais": "Argentina"},
                      "items": [
                        {"descripcionBien": "Arroz", "fotoUrl": "fotos/1.jpg", "cantidad": 10,
+                        "pesoUnitario": 1.0, "volumenUnitario": 0.002,
                         "estadoBien": "NUEVO", "fechaVencimiento": "2027-01-31"},
                        {"descripcionBien": "Fideos", "fotoUrl": null, "cantidad": 5,
                         "estadoBien": "USADO", "fechaVencimiento": null}]}"""
