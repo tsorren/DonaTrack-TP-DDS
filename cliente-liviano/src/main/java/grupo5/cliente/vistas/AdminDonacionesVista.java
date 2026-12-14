@@ -85,7 +85,7 @@ public record AdminDonacionesVista(
   public static List<Opcion> estados() {
     return List.of(
         new Opcion("", "Todas"),
-        new Opcion("deposito", "En el depósito"),
+        new Opcion("deposito", "En depósito"),
         new Opcion("asignada", "Asignada"),
         new Opcion("camino", "En camino"),
         new Opcion("entregada", "Entregada"),

@@ -56,6 +56,7 @@ class AdminDonacionesEnvios {
   String marcarVencida(
       @RequestParam String donacion,
       @RequestParam(required = false) String motivo,
+      @RequestParam(required = false) String volver,
       HttpServletRequest pedido,
       RedirectAttributes atributos) {
     String actor = administrador.cuenta(pedido).orElse("Administración");
@@ -71,8 +72,14 @@ class AdminDonacionesEnvios {
           "Esta donación cambió mientras la mirabas: no la marcamos como vencida. Volvimos a"
               + " cargar su estado.";
     }
-    // La clave ya pasó por la API (un UUID válido).
-    return Envios.listo("admin-donaciones-detalle?donacion=" + donacion, aviso, atributos);
+    // Con volver=inicio (la ficha de Por vencer de Pendientes), vuelve a Pendientes. La clave ya
+    // pasó por la API (un UUID válido).
+    return Envios.listo(
+        "inicio".equals(volver)
+            ? "admin-inicio?tema=vencer"
+            : "admin-donaciones-detalle?donacion=" + donacion,
+        aviso,
+        atributos);
   }
 
   /**

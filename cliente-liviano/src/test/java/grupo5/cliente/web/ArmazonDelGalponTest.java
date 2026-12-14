@@ -54,14 +54,8 @@ class ArmazonDelGalponTest {
             .toList();
     assertThat(secciones)
         .containsExactly(
-            "Por decidir",
-            "Donaciones",
-            "Donantes",
-            "Organizaciones",
-            "Camiones",
-            "Ranking",
-            "Más");
-    // En la barra del celular van Por decidir, Donaciones y Camiones; las demás, en Más.
+            "Pendientes", "Donaciones", "Donantes", "Organizaciones", "Camiones", "Ranking", "Más");
+    // En la barra del celular van Pendientes, Donaciones y Camiones; las demás, en Más.
     assertThat(menu)
         .containsPattern("data-celular=\"si\"><a\\s+href=\"/admin-inicio\"")
         .containsPattern("data-celular=\"si\"><a\\s+href=\"/admin-donaciones\"")

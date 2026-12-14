@@ -307,7 +307,8 @@
       contenedor.querySelectorAll(".mapa-marcador").forEach(function (boton) {
         boton.toggleAttribute(
           "data-activo",
-          Boolean(elegido) && (boton === elegido.boton || (elegido.destino && boton === elegido.destino.boton)),
+          // Siempre un booleano: con undefined, toggleAttribute alterna en lugar de forzar.
+          Boolean(elegido && (boton === elegido.boton || (elegido.destino && boton === elegido.destino.boton))),
         );
       });
       if (mapa.getLayer("recorridos-hecho")) {
@@ -364,7 +365,9 @@
 
     function abrirFila(id, llevar) {
       const fila = document.getElementById(id);
-      const plegable = fila ? fila.querySelector("details") : null;
+      // La tarjeta de la organización (componentes/organizacion) se despliega con su details propio;
+      // el primero de la fila podría ser otro (un "Leer más.").
+      const plegable = fila ? fila.querySelector(".organizacion-mas") || fila.querySelector("details") : null;
       if (!plegable) {
         return false;
       }
@@ -436,7 +439,9 @@
       const id = new URL(enlace.href, location.href).hash.slice(1);
       if (a.abrirFila(id, true)) {
         evento.preventDefault();
-        const resumen = document.querySelector("#" + CSS.escape(id) + " summary");
+        const fila = "#" + CSS.escape(id);
+        const resumen =
+          document.querySelector(fila + " .organizacion-mas > summary") || document.querySelector(fila + " summary");
         if (resumen) {
           resumen.focus({ preventScroll: true });
         }

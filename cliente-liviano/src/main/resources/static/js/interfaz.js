@@ -143,7 +143,8 @@ document.addEventListener("alpine:init", () => {
   });
 
   // pestanas (B2-11): las pestañas de una pantalla (.pestanas). Sin JavaScript, cada pestaña es un
-  // enlace a su sección y el CSS muestra la elegida con :target (la primera al entrar). Con
+  // enlace a su sección y el CSS muestra la elegida con :target (al entrar, la de data-inicial o la
+  // primera). Con
   // JavaScript, esto toma el mando (data-interactivo): marca la pestaña y el panel activos, agrega los
   // roles de pestañas (que sin teclas de flechas serían una promesa falsa) y recorre con ← → Inicio
   // Fin. La pestaña elegida queda en la dirección (#sección), para que recargar o guardar vuelva a
@@ -172,7 +173,8 @@ document.addEventListener("alpine:init", () => {
         raiz.setAttribute("data-interactivo", "");
         // Llegar con #sección (al guardar, por ejemplo) abre esa pestaña, con la animación de siempre.
         const pedida = pestanas.find((pestana) => pestana.hash === location.hash);
-        this.activar(pedida || pestanas[0], { animar: Boolean(pedida) });
+        const inicial = pestanas.find((pestana) => pestana.hasAttribute("data-inicial"));
+        this.activar(pedida || inicial || pestanas[0], { animar: Boolean(pedida) });
       },
       activar(elegida, { animar = true, enfocar = false } = {}) {
         pestanasDe(raiz).forEach((pestana) => {
@@ -300,7 +302,8 @@ document.addEventListener("alpine:init", () => {
   // de error que trae el HTML para ese campo (el mismo del servidor) y le pasa el foco. El resumen
   // repite con x-text lo que eligió la persona. El envío es el submit de siempre (hx-boost) y el
   // servidor vuelve a validar. En el formulario de la página (sin ventana) no hay pasos: solo los
-  // textos de error y "Hasta cuándo" obligatoria con "Una sola vez".
+  // textos de error, "Hasta cuándo" obligatoria con "Una sola vez" y la vista previa "Así la ven los
+  // donantes" (prueba ABC de Necesidades, 5.B, 2026-12-13), que se completa mientras se escribe.
   Alpine.data("pasos", () => {
     const CADA = { semana: "Cada semana", quincena: "Cada quincena", mes: "Cada mes" };
     const PARA_EL_LECTOR = { hecho: "Hecho", actual: "Paso actual", falta: "Falta" };
@@ -339,11 +342,16 @@ document.addEventListener("alpine:init", () => {
       que: "",
       cuanto: "",
       cuando: "",
+      nombre: "",
+      detalle: "",
       init() {
         raiz = this.$el;
         this.enPasos = Boolean(raiz.closest('[data-forma="pasos"]'));
         this.repite();
-        if (!this.enPasos) return;
+        if (!this.enPasos) {
+          this.previa();
+          return;
+        }
         raiz.setAttribute("data-pasos", "");
         raiz.querySelector(".dialogo-indicador").hidden = false;
         this.ir(1, false);
@@ -422,6 +430,7 @@ document.addEventListener("alpine:init", () => {
         const campo = evento.target;
         if (campo.name === "repite") this.repite();
         ocultarError(campo);
+        if (!this.enPasos) this.previa();
       },
       // "Hasta cuándo" es obligatoria solo si es una sola vez (la misma regla del servidor).
       repite() {
@@ -451,6 +460,17 @@ document.addEventListener("alpine:init", () => {
         } else {
           this.cuando = "Una sola vez.";
         }
+      },
+      // La vista previa: el nombre y, debajo, cuánto falta y hasta cuándo, como la tarjeta del
+      // catálogo público. La opción dice "Nombre (unidad)"; lo que falta elegir queda nombrado.
+      previa() {
+        this.resumir();
+        const partes = /^(.*) \(([^)]*)\)$/.exec(this.que);
+        const unidad = partes ? partes[2] : "";
+        this.nombre = (partes ? partes[1] : this.que) || "Qué hace falta";
+        const falta = this.cuanto ? `Faltan ${this.cuanto} ${unidad}`.trim() : "Cuánto";
+        const cuando = this.cuando.replace(/\. El primer período empieza hoy\.$|\.$/, "");
+        this.detalle = `${falta} · ${cuando || "Hasta cuándo"}`;
       },
     };
   });

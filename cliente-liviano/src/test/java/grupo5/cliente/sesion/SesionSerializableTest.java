@@ -10,9 +10,11 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextImpl;
@@ -146,5 +148,22 @@ class SesionSerializableTest {
         .containsEntry("guardado", true)
         .containsEntry("recien", true)
         .containsEntry("provisoria", provisoria);
+  }
+
+  @Test
+  void loQueGuardaUnAltaRechazadaEsSerializable() throws Exception {
+    // RechazoDeDatos deja en el flash los motivos (la lista inmutable de Stream.toList()) y lo
+    // escrito en el formulario (un LinkedHashMap de textos).
+    List<String> rechazo = Stream.of("El CUIT no es válido", "Falta la calle").distinct().toList();
+    Map<String, String> escritos = new LinkedHashMap<>();
+    escritos.put("razonSocial", "Comedor de Ejemplo");
+    escritos.put("cuit", "30-00000000-0");
+    Map<String, Object> atributos = new HashMap<>();
+    atributos.put("rechazo", rechazo);
+    atributos.put("escritos", escritos);
+
+    Map<String, Object> recuperados = viajar(atributos);
+
+    assertThat(recuperados).containsEntry("rechazo", rechazo).containsEntry("escritos", escritos);
   }
 }

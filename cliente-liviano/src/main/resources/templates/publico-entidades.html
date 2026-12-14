@@ -5,11 +5,13 @@
        por organización (una tarjeta del catálogo de lado a lado; pedido del usuario, 2026-12-11),
        en una lista completa o, con ?agrupar=tipo, agrupados por tipo (pulido del 2026-12-12), y el paginador. Sin lámina protagonista: la de A02 es la entrega en la
        puerta, que lo público no tiene.
-       Cada renglón, una tarjeta desplegable (prueba 4 de las ABC, opción A, 2026-12-12): plegada, la
-       imagen, el nombre, las categorías que pide (.chip) y "Emergencia" si tiene una (un chip que abre
-       el globo que la explica, con el motivo y "Ver solo las emergencias"; prueba 2, opción C), "Ver
-       entregas en el mapa" y la flecha redonda; desplegada, la misión recortada, todas las
-       necesidades con su avance, lo cubierto del mes y el mapa abajo. Sin datos de contacto ni dirección
+       Cada renglón, una tarjeta desplegable (componentes/organizacion; prueba 4 de las ABC, opción A,
+       2026-12-12, y prueba 6, opción A, 2026-12-13): plegada, la imagen, el número del mapa (el
+       círculo del marcador), el nombre, las categorías que pide (.chip) y "Emergencia" si tiene una
+       (un chip que abre el globo que la explica, con el motivo y "Ver solo las emergencias"; prueba
+       2, opción C), "Ver entregas en el mapa" y la flecha redonda; desplegada, la misión recortada,
+       todas las necesidades con su avance, lo cubierto del mes, bajo un filete las entregas
+       confirmadas (de v.entregas, por clave; cada una con "Ver foto") y el mapa abajo. Sin datos de contacto ni dirección
        (RF-22, D24) y sin un botón por organización: la asignación la decide DonaTrack (RF-17).
        El avance de cada necesidad es la cuenta de hoy (HG-04): la barra (.progreso) solo cuando se
        sabe cuánto falta de cuánto, y la cuenta siempre en palabras. Lo que el puerto no da (la
@@ -23,7 +25,8 @@
        - pantalla: la pantalla entera (sin parámetros, con los atributos del controller). Con
          yaDonadas (las claves de las organizaciones a las que ya donó quien mira), suma la pista y
          "Ya le donaste" en cada renglón.
-       - organizacion(e): la tarjeta de una organización.
+       - organizacion(e): la tarjeta de una organización (componentes/organizacion), con sus partes:
+         yaLeDonaste, mision(e), necesidades(e, ya) y mapa(e).
        - chips(e): las categorías que pide, con su ícono, y "Emergencia" con su globo.
        - necesidad(p): una necesidad. */-->
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org"
@@ -162,62 +165,66 @@
   </div>
 </div>
 
-<!--/* Una organización, en una tarjeta desplegable (prueba 4 de las ABC, opción A, "Lámina del
-       catálogo", 2026-12-12). Plegada: la imagen (mientras no hay foto, el ícono de su categoría en la
-       caja de .plegable-foto), el nombre, las categorías (.chip; "Emergencia" abre el globo que la
-       explica), "Ver entregas en el mapa" y la flecha redonda (.flecha-redonda, el summary de un
-       details: anda sin JavaScript) que la despliega. Desplegada: el nombre y las categorías en un
-       renglón, la misión recortada a dos renglones (.recorte, con "Leer más."), todas las
-       necesidades con su avance (.necesidades data-forma="avance"; las emergencias van primero), lo
-       cubierto del mes, "Ver tus donaciones" y el botón del mapa, centrado abajo. Trae solo las
-       necesidades que cumplen los filtros; el total del mes sale de vigentes, sin filtrar. Con
-       ?abrir=<clave>, llega desplegada. */-->
-<li th:fragment="organizacion(e)" class="tarjeta" data-v="organizacion"
-    th:with="delMes=${e.cubiertas == null ? 0 : e.cubiertas + vigentes[e.clave]},
-             ya=${yaDonadas != null and #lists.contains(yaDonadas, e.clave)},
-             conMision=${e.mision != null and e.mision != ''}"
+<!--/* Una organización, en la tarjeta desplegable del catálogo (componentes/organizacion: prueba 4 de
+       las ABC, opción A, "Lámina del catálogo", 2026-12-12, y prueba 6, opción A, "Lista de
+       entregas", 2026-12-13). Plegada: la imagen (mientras no hay foto, el ícono de su categoría),
+       el número que lleva en el mapa (el círculo del marcador; sin número, sin círculo), el nombre,
+       "Ya le donaste", las categorías (.chip; "Emergencia" abre el globo que la explica), "Ver
+       entregas en el mapa" y la flecha redonda. Desplegada: la misión recortada a dos renglones
+       (.recorte, con "Leer más."), todas las necesidades con su avance (.necesidades
+       data-forma="avance"; las emergencias van primero), lo cubierto del mes y "Ver tus donaciones";
+       bajo un filete, las entregas confirmadas, cada una con "Ver foto"; y el botón del mapa,
+       centrado abajo. Trae solo las necesidades que cumplen los filtros; el total del mes sale de
+       vigentes, sin filtrar. Con ?abrir=<clave>, llega desplegada. */-->
+<li th:fragment="organizacion(e)" data-v="organizacion"
+    th:with="ya=${yaDonadas != null and #lists.contains(yaDonadas, e.clave)},
+             conMision=${e.mision != null and e.mision != ''},
+             abierta=${param.abrir != null and param.abrir[0] == e.clave},
+             entregas=${v.entregas[e.clave]}"
     th:attr="data-ya=${yaDonadas != null} ? (${ya} ? 'si' : 'no') : null">
-  <div data-v="cabeza">
-    <span class="plegable-foto" data-v="foto"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use
-        href="#cat-alimentos" th:href="${e.cat != null ? '#cat-' + e.cat : '#cat-generico'}"/></svg></span>
-    <div data-v="titulo">
-      <div class="racimo" data-espacio="1"><h3 data-v="nombre" th:id="${'entidad-' + e.clave}"
-          th:text="${e.nombre}">Comedor Barrio Ejemplo</h3><strong th:if="${ya}" class="texto-chico"
-          data-tono="acento">Ya le donaste</strong></div>
-      <span th:replace="~{publico-entidades :: chips(${e})}"></span>
-    </div>
-    <div th:if="${conMision}" class="recorte" data-renglones="2" data-v="descripcion">
-      <p class="recorte-texto" th:text="${e.mision}">Damos el almuerzo de lunes a viernes a unas 120 personas del
-        barrio.</p>
-      <details class="recorte-mas"><summary><span>Leer más.</span><span>Leer menos.</span></summary></details>
-    </div>
-    <a th:if="${e.numero != null}" class="boton" data-tamano="chico" data-v="mapa" href="/publico-mapa#entidad-comedor"
-       th:href="@{/publico-mapa} + '#entidad-' + ${e.clave}"
-       th:attr="aria-describedby=${'entidad-' + e.clave}">Ver entregas en el mapa</a>
-  </div>
-
-  <details data-v="mas" th:open="${param.abrir != null and param.abrir[0] == e.clave}">
-    <summary class="flecha-redonda"><span class="solo-lectores" th:text="|Ver las necesidades de ${e.nombre}|">Ver las
-      necesidades de Comedor Barrio Ejemplo</span></summary>
-    <div data-v="cuerpo">
-      <ul class="necesidades" data-forma="avance" role="list" th:aria-label="|Lo que pide ${e.nombre}|">
-        <th:block th:each="p : ${e.pedidos}">
-          <li th:replace="~{publico-entidades :: necesidad(${p})}"></li>
-        </th:block>
-      </ul>
-      <!--/* Con datos reales no llega lo cubierto del mes: sin nada que decir, sin pie. */-->
-      <div th:if="${e.cubiertas != null or ya}" class="pila" data-espacio="1" data-v="pie">
-        <p th:if="${e.cubiertas != null}" class="texto-chico" data-tono="suave"
-           th:text="|Necesidades satisfechas en ${#strings.substringBefore(v.periodo, ' de ')}: ${e.cubiertas} de ${delMes}.|">Necesidades
-          satisfechas en octubre: 3 de 8.</p>
-        <p th:if="${ya}"><a href="/donante-donaciones" th:href="@{/donante-donaciones}">Ver tus donaciones</a></p>
-      </div>
-      <a th:if="${e.numero != null}" class="boton" data-tamano="chico" data-v="mapa" href="/publico-mapa#entidad-comedor"
-         th:href="@{/publico-mapa} + '#entidad-' + ${e.clave}"
-         th:attr="aria-describedby=${'entidad-' + e.clave}">Ver entregas en el mapa</a>
-    </div>
-  </details>
+  <!--/* Sin el número del mapa en Organizaciones (pulido del 2026-12-13): solo lo lleva el panel del
+         mapa. "Ver entregas en el mapa" sigue apareciendo si la organización está en el mapa. */-->
+  <article th:replace="~{componentes/organizacion :: organizacion(nombreId=${'entidad-' + e.clave},
+      numero=null, nombre=${e.nombre}, icono=${e.cat}, ver=${'Ver las necesidades de ' + e.nombre},
+      abierta=${abierta}, grupo=null,
+      marca=(${ya} ? ~{publico-entidades :: yaLeDonaste} : null), chips=~{publico-entidades :: chips(${e})},
+      descripcion=(${conMision} ? ~{publico-entidades :: mision(${e})} : null),
+      cuerpo=~{publico-entidades :: necesidades(${e}, ${ya})}, entregas=${entregas},
+      accion=(${e.numero != null} ? ~{publico-entidades :: mapa(${e})} : null))}"></article>
 </li>
+
+<!--/* Al lado del nombre, si quien mira ya le donó. */-->
+<strong th:fragment="yaLeDonaste" class="texto-chico" data-tono="acento">Ya le donaste</strong>
+
+<!--/* La misión, recortada a dos renglones, con "Leer más.". */-->
+<div th:fragment="mision(e)" class="recorte" data-renglones="2" data-v="descripcion">
+  <p class="recorte-texto" th:text="${e.mision}">Damos el almuerzo de lunes a viernes a unas 120 personas del
+    barrio.</p>
+  <details class="recorte-mas"><summary><span>Leer más.</span><span>Leer menos.</span></summary></details>
+</div>
+
+<!--/* Desplegada: todas las necesidades con su avance y, si hay algo que decir, el pie con lo
+       cubierto del mes y "Ver tus donaciones". Con datos reales no llega lo cubierto del mes: sin
+       nada que decir, sin pie. */-->
+<th:block th:fragment="necesidades(e, ya)"
+          th:with="delMes=${e.cubiertas == null ? 0 : e.cubiertas + vigentes[e.clave]}">
+  <ul class="necesidades" data-forma="avance" role="list" th:aria-label="|Lo que pide ${e.nombre}|">
+    <th:block th:each="p : ${e.pedidos}">
+      <li th:replace="~{publico-entidades :: necesidad(${p})}"></li>
+    </th:block>
+  </ul>
+  <div th:if="${e.cubiertas != null or ya}" class="pila" data-espacio="1" data-v="pie">
+    <p th:if="${e.cubiertas != null}" class="texto-chico" data-tono="suave"
+       th:text="|Necesidades satisfechas en ${#strings.substringBefore(v.periodo, ' de ')}: ${e.cubiertas} de ${delMes}.|">Necesidades
+      satisfechas en octubre: 3 de 8.</p>
+    <p th:if="${ya}"><a href="/donante-donaciones" th:href="@{/donante-donaciones}">Ver tus donaciones</a></p>
+  </div>
+</th:block>
+
+<!--/* "Ver entregas en el mapa": plegada, en la cabeza; desplegada, centrado abajo. */-->
+<a th:fragment="mapa(e)" class="boton" data-tamano="chico" data-v="mapa" href="/publico-mapa#entidad-comedor"
+   th:href="@{/publico-mapa} + '#entidad-' + ${e.clave}"
+   th:attr="aria-describedby=${'entidad-' + e.clave}">Ver entregas en el mapa</a>
 
 <!--/* Las categorías que pide una organización, como chips con su ícono, y "Emergencia" si tiene una:
        un chip que abre el globo (componentes/info :: chip; prueba 2 de las ABC, opción C, con el

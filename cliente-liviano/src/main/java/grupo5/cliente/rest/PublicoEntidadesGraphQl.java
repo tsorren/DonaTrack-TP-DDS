@@ -119,6 +119,7 @@ class PublicoEntidadesGraphQl implements PublicoEntidadesPuerto {
         total,
         necesidades,
         ArmadoDeEntidadesPublicas.subcategorias(api),
+        ArmadoDeEntidadesPublicas.entregas(api),
         LocalDate.now(reloj));
   }
 

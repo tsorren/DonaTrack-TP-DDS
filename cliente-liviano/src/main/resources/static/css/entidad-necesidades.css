@@ -1,6 +1,6 @@
-/* Necesidades de la entidad, con el arquetipo A02 de la guía (ola ORG, ORG-04): la lámina
-   protagonista, "Lo que pediste" con sus pestañas y una tarjeta por necesidad vigente que se despliega
-   en su detalle; la historia de cada necesidad que se repite, una barra por período (A/B 2, usuario,
+/* Necesidades de la entidad, con el arquetipo A02 de la guía (ola ORG, ORG-04) y la prueba ABC de
+   Necesidades (2026-12-13): los contadores de lo que se mueve, "Lo que pediste" agrupado por cuándo
+   vence y una fila por necesidad vigente que se despliega en su detalle; la historia de cada necesidad que se repite, una barra por período (A/B 2, usuario,
    2026-11-01). Las piezas son del catálogo (tarjeta, plegable, pestañas, lista, progreso, sello,
    aviso, aviso breve); esta hoja solo dispone: sin colores, fuentes ni filetes. */
 @import url("privado.css");
@@ -17,16 +17,39 @@
   display: none;
 }
 
-/* La lámina protagonista: el relleno de la tarjeta y, en su cuerpo, el texto con el botón y la raíz
-   lado a lado cuando entran (como la lámina de la puerta de entidad-inicio). */
-.tarjeta[data-papel="protagonista"] {
-  --espacio-relleno: var(--espacio-4);
+/* --- Publicar (5.B): el formulario y, desde el quiebre ancho, la vista previa a su derecha, quieta
+   mientras se baja; en el celular y sin JavaScript, al final. -------------------------------------- */
+/* Las filas del formulario quedan sin hueco propio y el espacio va en cada campo: así la vista previa
+   puede abarcar todas las filas sin abrir huecos de más. */
+@media (min-width: 56em) {
+  .formulario:has(> aside) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    column-gap: var(--espacio-5);
+    row-gap: 0;
+    align-items: start;
+    max-width: none;
+  }
+
+  .formulario:has(> aside) > :not(aside) {
+    grid-column: 1;
+  }
+
+  .formulario:has(> aside) > :not(aside) + :not(aside) {
+    margin-top: var(--espacio-3);
+  }
 }
 
-.tarjeta[data-papel="protagonista"] > .grilla {
-  --medida-grilla: 18rem;
+/* La tarjeta de la vista previa va siempre en una columna: el bloque necesidades pasa a dos desde
+   53,75 em, pero acá tiene el ancho de la columna de al lado. */
+.formulario > aside .necesidades {
+  grid-template-columns: minmax(0, 1fr);
 
-  align-items: start;
+  .formulario:has(> aside) > aside {
+    position: sticky;
+    top: calc(var(--medida-cabecera-fija) + var(--espacio-4));
+    grid-column: 2;
+    grid-row: 1 / span 12;
+  }
 }
 
 /* --- Publicar y cambiar: el botón abre el formulario debajo -------------------------------------- */
@@ -41,40 +64,48 @@
   content: "−";
 }
 
-/* --- La lista: una tarjeta por necesidad, en columnas; la abierta ocupa el ancho entero. --------- */
+/* --- Sin vigentes (6.C): los primeros pasos, sin viñetas -------------------------------------- */
+.vacio ol {
+  padding: 0;
+  list-style: none;
+}
+
+.vacio ol .estado {
+  margin: 0;
+}
+
+/* --- La lista desplegable (2.3 A): una fila por necesidad, una debajo de la otra. ---------------- */
 .pedidos-lista {
-  --medida-columna: 26rem;
-  gap: var(--espacio-3);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-2);
 }
 
-.pedidos-lista > li {
-  display: grid;
-}
-
-.pedidos-lista > li:has(.pedido[open]) {
-  grid-column: 1 / -1;
-}
-
-/* La tarjeta plegada (el .plegable del catálogo), como la de la guía: el nombre con su chapa en el
-   primer renglón y, debajo, si se repite, la barra, lo que llegó y sus entregas; al pie, "Ver el
-   detalle", con la flecha del catálogo. Las columnas del resumen las pone la pantalla. */
-.pedido > summary {
+/* La fila plegada: el nombre con sus signos y "Ver el detalle" en el primer renglón; lo que llegó,
+   debajo. Desde el quiebre chico, las dos columnas y la flecha en un renglón. */
+.pedido > summary,
+.plegable:not(.pedido) > summary {
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  height: 100%;
 }
 
-.pedido[open] > summary {
-  height: auto;
+.pedido > summary h4,
+.plegable:not(.pedido) > summary h3 {
+  margin: 0;
 }
 
-.pedido > summary > :not(h3, .estado, .sello-pedido) {
+.pedido > summary > .pila {
   grid-column: 1 / -1;
+  grid-row: 2;
 }
 
-.pedido > summary > .plegable-ver {
-  justify-self: end;
-  align-self: end;
+@media (min-width: 37.5em) {
+  .pedido > summary {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto;
+  }
+
+  .pedido > summary > .pila {
+    grid-column: 2;
+    grid-row: 1;
+  }
 }
 
 /* --- El detalle (el .plegable-cuerpo): los filetes son los hr del cuerpo ------------------------ */
@@ -84,11 +115,11 @@
 }
 
 /* El cartel del cambio de cantidad (un .aviso del catálogo) y los filetes, a todo el ancho. */
-.pedido-detalle > :is(.aviso, hr) {
+.pedido-detalle > :is(.aviso, hr, p) {
   grid-column: 1 / -1;
 }
 
-.parte h3 {
+.parte h5 {
   margin: 0.75rem 0 0.375rem;
 }
 
@@ -192,21 +223,12 @@
 }
 
 @media (min-width: 68.75em) {
-  /* Datos y gráfico (A/B de la review de Sofía, 2026-11-02): a la izquierda, por qué hace falta y
-     quién donó lado a lado, y las entregas debajo; a la derecha, los períodos como barras que suben. */
+  /* El detalle en dos columnas (prueba ABC de Necesidades, 4.A, 2026-12-13): a la izquierda, por qué
+     hace falta, las entregas y quién donó, una debajo de la otra; a la derecha, los períodos como
+     barras que suben; las acciones, debajo de las dos. */
   .pedido-detalle {
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     column-gap: 3rem;
-  }
-
-  .pedido-partes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 2rem;
-  }
-
-  .pedido-partes > .parte:nth-child(2) {
-    grid-column: 1 / -1;
-    grid-row: 2;
   }
 
   .pedido-acciones {
@@ -217,11 +239,7 @@
   .pedido-detalle:not(:has(.parte--periodos)) .pedido-partes {
     grid-column: 1 / -1;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .pedido-detalle:not(:has(.parte--periodos)) .pedido-partes > .parte:nth-child(2) {
-    grid-column: auto;
-    grid-row: auto;
+    column-gap: var(--espacio-5);
   }
 
   /* Cada período, una barra vertical que se llena de abajo arriba, con el nombre y lo que llegó

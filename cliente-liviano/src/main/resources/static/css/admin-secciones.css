@@ -59,7 +59,7 @@
   }
 }
 
-/* --- Por decidir, la mesa (R11-24; A03, ADM1-05): la cabecera, las pestañas y la tabla con
+/* --- Pendientes, la mesa (R11-24; A03, ADM1-05): la cabecera, las pestañas y la tabla con
    selección son del catálogo; acá quedan las tarjetas de Conflictos y de Destino. ---------------- */
 
 /* Cada tarjeta (una propuesta de Conflictos o de Destino, una donación), con su relleno (parámetro
@@ -271,5 +271,24 @@
   [data-pantalla="registrar-donante"] form > [data-fijo] > .boton {
     align-self: start;
     margin-block-start: var(--espacio-entre);
+  }
+}
+
+/* --- Camiones (ADM1-07): la cabecera, el listado y la flota (componentes/flota) son del catálogo;
+   acá queda el ancho de la búsqueda. ------------------------------------------------------------ */
+
+/* En el celular, la búsqueda en su renglón y Estado y Capacidad debajo: las dos pastillas a la vista
+   no dejarían lugar para escribir. Desde la tableta, la búsqueda mide a lo sumo un formulario y
+   Estado y Capacidad van pegados a su derecha, en el mismo renglón (pedido de la diseñadora,
+   2026-12-13). */
+[data-pantalla="camiones"] .listado:has(> .listado-buscar):has(> .listado-linea) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 37.5em) {
+  [data-pantalla="camiones"] .listado:has(> .listado-buscar):has(> .listado-linea) {
+    grid-template-columns:
+      minmax(min(100%, var(--medida-cajon)), var(--medida-formulario))
+      minmax(0, max-content);
   }
 }

@@ -100,7 +100,7 @@ class ListadoEnAdminOperacionTest {
   }
 
   @Test
-  void camionesFiltraPorBusquedaYCapacidadYConservaLaPestanaYElCamion() throws Exception {
+  void camionesFiltraPorBusquedaEstadoYCapacidadYConservaElCamion() throws Exception {
     mvc.perform(get("/admin-camiones?buscar=sur"))
         .andExpect(status().isOk())
         .andExpect(content().string(containsString(BARRA)))
@@ -115,11 +115,23 @@ class ListadoEnAdminOperacionTest {
         .andExpect(
             content().string(containsString("class=\"listado-sacar\" href=\"/admin-camiones\"")));
 
+    // Estado es un filtro de la barra (antes, pestañas; 2026-12-13), con el mismo parámetro y las
+    // cuentas de lo que deja la búsqueda y la capacidad; el camión elegido sigue oculto
     mvc.perform(get("/admin-camiones?estado=disponible&camion=ad789gh"))
-        .andExpect(content().string(matchesPattern(oculto("estado", "disponible"))))
+        .andExpect(content().string(matchesPattern(elegida("disponible", "Disponibles · 2"))))
+        .andExpect(content().string(not(matchesPattern(oculto("estado", "disponible")))))
         .andExpect(content().string(matchesPattern(oculto("camion", "ad789gh"))))
         .andExpect(content().string(not(containsString("Camión Norte"))))
-        .andExpect(content().string(not(containsString(SACAR))));
+        .andExpect(content().string(not(containsString("class=\"segmentos\""))));
+
+    mvc.perform(get("/admin-camiones?estado=deposito"))
+        .andExpect(content().string(matchesPattern(elegida("deposito", "En depósito · 1"))))
+        .andExpect(content().string(containsString("Todos los estados · 5")))
+        .andExpect(content().string(containsString("Furgón Oeste")))
+        .andExpect(content().string(not(containsString("Furgón Centro"))));
+
+    mvc.perform(get("/admin-camiones?capacidad=chico"))
+        .andExpect(content().string(containsString("Todos los estados · 3")));
 
     // En la pantalla de un resultado, la barra filtra sobre esa pantalla
     mvc.perform(get("/admin-camiones-deshabilitado?capacidad=grande"))

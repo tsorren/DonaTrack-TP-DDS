@@ -2,6 +2,7 @@ package grupo5.cliente.web;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.stringContainsInOrder;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -135,34 +136,56 @@ class EntidadInicioControllerTest {
   }
 
   /**
-   * A09, sin nada en la puerta: la lámina deja de ser la protagonista y dice la última confirmada.
+   * La bandeja en tres columnas (prueba ABC del inicio de la empresa, 7 B, replicada en la
+   * organización): lo que pide atención, lo que viene y lo que ya llegó, en ese orden, sin lámina
+   * protagonista; al pie de "Ya llegó", el árbol con la cuenta del mes. Las necesidades, debajo.
    */
   @Test
-  void sinEntregaEnLaPuertaLaLaminaDiceLaUltimaConfirmada() throws Exception {
+  void elInicioEsLaBandejaEnTresColumnasConLasNecesidadesDebajo() throws Exception {
     mvc.perform(get(PANTALLA).param("entidad", ENTIDAD))
         .andExpect(status().isOk())
-        .andExpect(content().string(containsString("No tenés entregas para confirmar")))
+        .andExpect(
+            content()
+                .string(
+                    stringContainsInOrder(
+                        "<h1>Hola, ",
+                        "Actualizado hoy, 8 de noviembre, 18:30.",
+                        "class=\"bandeja\"",
+                        ">Para tener en cuenta<",
+                        "Aceite, 10 litros",
+                        ">En camino o por salir<",
+                        "href=\"/entidad-seguimiento?estado=en-camino#entrega-a\"",
+                        "Silla plegable, 1",
+                        ">Ya llegó<",
+                        "href=\"/entidad-seguimiento-sellada?entrega=c\"",
+                        "Fideos secos, 8 kg",
+                        "Recepción confirmada",
+                        "De un donante, la recibiste el 5 de noviembre.",
+                        "1 entrega confirmada</strong>",
+                        "por tu organización en noviembre.",
+                        "href=\"/entidad-seguimiento\">Ver todas en Entregas</a>",
+                        ">Tus necesidades<")))
         .andExpect(content().string(not(containsString("data-papel=\"protagonista\""))))
-        .andExpect(content().string(containsString("La última que confirmaste:")))
-        .andExpect(content().string(containsString("data-v=\"puerta\"")))
-        .andExpect(content().string(containsString(">Ver las confirmadas</a>")))
         .andExpect(content().string(not(containsString("puerta.svg"))))
-        .andExpect(content().string(containsString("Fideos secos, 8 kg")))
-        .andExpect(content().string(containsString("Entrega confirmada")))
-        .andExpect(content().string(containsString("1 entrega confirmada")))
-        .andExpect(content().string(containsString("por tu organización en noviembre")))
-        .andExpect(content().string(containsString("Al 8 de noviembre, 18:30.")));
+        .andExpect(content().string(not(containsString("No tenés entregas para confirmar"))));
   }
 
-  /** La entrega con problema va en un aviso arriba, sin la fecha de la nueva salida (HG-01). */
+  /** La entrega con problema va en "Para tener en cuenta", sin la nueva salida (HG-01). */
   @Test
-  void laEntregaConProblemaVaEnUnAvisoSinInventarLaNuevaSalida() throws Exception {
+  void laEntregaConProblemaVaEnLaBandejaSinInventarLaNuevaSalida() throws Exception {
     mvc.perform(get(PANTALLA).param("entidad", ENTIDAD))
         .andExpect(status().isOk())
-        .andExpect(content().string(containsString("class=\"aviso\" data-tipo=\"error\"")))
-        .andExpect(content().string(containsString("Aceite, 10 litros: con problema")))
-        .andExpect(content().string(containsString("El camión no pudo llegar el 7 de noviembre.")))
-        .andExpect(content().string(containsString("Todavía sin fecha de nueva salida.")));
+        .andExpect(
+            content()
+                .string(
+                    stringContainsInOrder(
+                        "data-tono=\"problema\" aria-labelledby=\"bandeja-tener\"",
+                        "class=\"bandeja-ficha\" href=\"/entidad-entrega-problema?entrega=b\"",
+                        "Aceite, 10 litros",
+                        "data-estado=\"problema\"",
+                        "Con problema",
+                        "El camión no pudo llegar el 7 de noviembre. Todavía sin fecha de nueva"
+                            + " salida.")));
   }
 
   /** El avance de cada necesidad con la cuenta de hoy (HG-04); sin cuenta, sin barra. */

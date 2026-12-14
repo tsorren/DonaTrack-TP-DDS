@@ -185,20 +185,27 @@ class PortadaConSesionMaquetaTest {
     }
   }
 
-  /** La bandeja del inicio de la organización: un renglón con su botón por cada entrega. */
+  /**
+   * La bandeja del inicio de la organización (prueba ABC del inicio de la empresa, 7 B): las dos
+   * que esperan su confirmación, cada una una ficha que lleva a confirmarla, en "Para tener en
+   * cuenta".
+   */
   @Test
-  void elInicioDeLaOrganizacionEsUnaBandejaConUnRenglonPorEntrega() throws Exception {
+  void elInicioDeLaOrganizacionEsUnaBandejaConUnaFichaPorEntrega() throws Exception {
     String pagina =
         mvc.perform(get("/entidad-inicio"))
             .andExpect(status().isOk())
-            .andExpect(content().string(containsString("Llegaron 2 entregas")))
+            .andExpect(content().string(containsString("class=\"bandeja\"")))
+            .andExpect(
+                content()
+                    .string(containsString("class=\"bandeja-cuenta\" aria-hidden=\"true\">3<")))
             .andReturn()
             .getResponse()
             .getContentAsString();
     assertEquals(2, pagina.split("entidad-seguimiento-confirmar\\?entrega=", -1).length - 1);
     mvc.perform(get("/entidad-inicio?escenario=sin-puerta"))
-        .andExpect(content().string(containsString("No tenés entregas para confirmar")))
-        .andExpect(content().string(containsString(">Ver las confirmadas</a>")))
+        .andExpect(content().string(containsString("Aceite de girasol, 10 litros")))
+        .andExpect(content().string(containsString(">Ya llegó<")))
         .andExpect(content().string(not(containsString("entidad-seguimiento-confirmar"))));
   }
 

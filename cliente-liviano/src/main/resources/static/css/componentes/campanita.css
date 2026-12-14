@@ -124,8 +124,24 @@
   display: none;
 }
 
+/* Mientras HTMX la pide, los renglones del esqueleto (pulido del 2026-12-13: esqueletos, nunca un
+   texto de carga a la vista); el texto queda solo para los lectores de pantalla. */
+.campanita .campanita-esqueleto {
+  display: none;
+}
+
+.campanita.htmx-request .campanita-esqueleto {
+  display: grid;
+}
+
 .campanita.htmx-request .campanita-cargando {
   display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .campanita.htmx-request .campanita-estado {

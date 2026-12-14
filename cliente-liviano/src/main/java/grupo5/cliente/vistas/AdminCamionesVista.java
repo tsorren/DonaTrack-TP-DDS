@@ -16,9 +16,10 @@ public record AdminCamionesVista(
 
   /**
    * Un camión. {@code clave} va en la dirección y en los formularios; {@code estado} es {@code
-   * ruta}, {@code disponible} o {@code deshabilitado}; {@code tamano}, {@code chico}, {@code
-   * mediano} o {@code grande}; {@code forma}, el dibujo ({@code camion} o {@code furgon}). {@code
-   * nuevo}: recién agregado, todavía sin rutas.
+   * ruta}, {@code deposito} (disponible para Logística, con una ruta pendiente y su carga asignada:
+   * decisión de la diseñadora, 2026-12-13), {@code disponible} o {@code deshabilitado}; {@code
+   * tamano}, {@code chico}, {@code mediano} o {@code grande}; {@code forma}, el dibujo ({@code
+   * camion} o {@code furgon}). {@code nuevo}: recién agregado, todavía sin rutas.
    */
   public record Camion(
       String clave,
@@ -41,7 +42,12 @@ public record AdminCamionesVista(
   public record Chofer(
       String nombre, String iniciales, String tel, String telTexto, String correo) {}
 
-  /** La ruta en curso: etapa, recorrido, posición, próxima parada y carga. */
+  /**
+   * La ruta en curso o, en el depósito, la pendiente: etapa, recorrido, posición, próxima parada y
+   * carga. {@code salida} y {@code llegada}, ya escritas ("16 de octubre, 10:35"): en ruta, la
+   * salida real; en el depósito, la programada; null si Logística no las da. {@code enUso}, lo que
+   * lleva ("2.625 kg"); {@code donaciones}, una línea por cada entrega asignada que falta hacer.
+   */
   public record Viaje(
       Integer etapa,
       Integer km,
@@ -59,10 +65,15 @@ public record AdminCamionesVista(
       String cargaKg,
       String cargaM3,
       Integer bultos,
-      List<String> cats) {
+      List<String> cats,
+      String salida,
+      String llegada,
+      String enUso,
+      List<String> donaciones) {
 
     public Viaje {
       cats = List.copyOf(cats);
+      donaciones = List.copyOf(donaciones);
     }
   }
 

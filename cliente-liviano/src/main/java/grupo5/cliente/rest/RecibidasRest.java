@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
@@ -41,8 +42,9 @@ import org.springframework.util.MultiValueMap;
  * quién donó ({@code quienDono} del listado: la entidad no puede leer la donación original). Las
  * recibidas son las entregadas en el mes en curso. La que llegó a la puerta ({@code EN_PUERTA},
  * HB-22) va a "Esperan tu confirmación", con la hora de su cambio de estado; la que viene en
- * camino, a "En camino". El pedido que cubre no llega (HB-17), ni cuántas notificaciones hay sin
- * leer.
+ * camino, a "En camino". La necesidad que cubre sale de {@code necesidadId} y de las necesidades de
+ * la entidad (auditoría del 2026-12-13: una lectura más, solo si alguna donación tiene necesidad);
+ * cuántas notificaciones hay sin leer no se pide (ninguna pantalla de la entidad lo muestra).
  *
  * <p>Desde R11-43 la pantalla pide de a una página de {@value #POR_PAGINA}, con los grupos
  * filtrados por Donaciones ({@code estado}) en el orden de lo que hay que atender ({@code
@@ -121,7 +123,7 @@ class RecibidasRest implements RecibidasPuerto {
                 .sorted(
                     Comparator.comparing((Fila f) -> ORDEN.indexOf(f.grupo()))
                         .thenComparing(Fila::desde, Comparator.reverseOrder()))
-                .map(RecibidasRest::recibida)
+                .map(conNecesidades(entidad, pagina))
                 .toList();
     return new RecibidasVista(asignadas, ahora.format(MES), ahora.format(AHORA), null);
   }
@@ -168,7 +170,10 @@ class RecibidasRest implements RecibidasPuerto {
             });
     DonacionesApi.Conteos conteos = api.conteos(entidad, null);
     List<Recibida> asignadas =
-        tramo.filas().stream().map(RecibidasRest::fila).map(RecibidasRest::recibida).toList();
+        tramo.filas().stream()
+            .map(RecibidasRest::fila)
+            .map(conNecesidades(entidad, tramo.filas()))
+            .toList();
     return new RecibidasVista(
         asignadas,
         ahora.format(MES),
@@ -234,7 +239,47 @@ class RecibidasRest implements RecibidasPuerto {
     return new Fila(d, estado, grupo, desde(d, desdeQue));
   }
 
-  private static Recibida recibida(Fila f) {
+  /** Una necesidad de la entidad: su id (para "Ver tu necesidad") y su nombre en minúscula. */
+  private record Pedido(String clave, String nombre) {}
+
+  /**
+   * Arma cada fila con la necesidad que cubre: las necesidades de la entidad se leen una vez, y
+   * solo si alguna de las donaciones tiene una. El nombre es el de la subcategoría, como en
+   * Necesidades (si no, la descripción).
+   */
+  private Function<Fila, Recibida> conNecesidades(
+      UUID entidad, List<DonacionesApi.Donacion> donaciones) {
+    boolean alguna =
+        donaciones != null && donaciones.stream().anyMatch(d -> d.necesidadId() != null);
+    Map<UUID, Pedido> pedidos = alguna ? pedidos(entidad) : Map.of();
+    return f -> recibida(f, f.d().necesidadId() == null ? null : pedidos.get(f.d().necesidadId()));
+  }
+
+  private Map<UUID, Pedido> pedidos(UUID entidad) {
+    MultiValueMap<String, String> filtros = new LinkedMultiValueMap<>();
+    filtros.add("entidadId", entidad.toString());
+    List<DonacionesApi.Necesidad> necesidades = api.necesidades(filtros);
+    if (necesidades == null || necesidades.isEmpty()) {
+      return Map.of();
+    }
+    Map<UUID, String> subcategorias = new LinkedHashMap<>();
+    api.subcategorias().stream()
+        .filter(c -> c.id() != null && c.nombre() != null)
+        .forEach(c -> subcategorias.put(c.id(), c.nombre()));
+    Map<UUID, Pedido> pedidos = new LinkedHashMap<>();
+    for (DonacionesApi.Necesidad n : necesidades) {
+      if (n.id() == null) {
+        continue;
+      }
+      String nombre = subcategorias.getOrDefault(n.idSubcategoria(), n.descripcion());
+      if (nombre != null && !nombre.isBlank()) {
+        pedidos.put(n.id(), new Pedido(n.id().toString(), nombre.strip().toLowerCase(ES_AR)));
+      }
+    }
+    return pedidos;
+  }
+
+  private static Recibida recibida(Fila f, Pedido pedido) {
     DonacionesApi.Donacion d = f.d();
     Categoria categoria = categoria(d);
     boolean recibida = RECIBIDA.equals(f.grupo());
@@ -247,8 +292,8 @@ class RecibidasRest implements RecibidasPuerto {
         categoria == null ? null : categoria.nombre(),
         cantidad(d.cantidad(), categoria),
         dono,
-        null,
-        null,
+        pedido == null ? null : pedido.clave(),
+        pedido == null ? null : pedido.nombre(),
         f.grupo(),
         paso(f.estado(), f.desde()),
         recibida ? String.valueOf(f.desde().getDayOfMonth()) : null,

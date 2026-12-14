@@ -123,14 +123,16 @@ class PublicoMapaControllerTest {
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("Lugar por lugar")))
         .andExpect(content().string(containsString("Palermo")))
-        .andExpect(content().string(containsString("Entrega de 12,5 kg · 2 de noviembre")))
+        .andExpect(content().string(containsString("<b>Entrega de 12,5 kg</b>")))
+        .andExpect(
+            content().string(containsString("<time datetime=\"2026-11-02\">2 de noviembre</time>")))
         .andExpect(content().string(containsString("data-lat=\"-34.6037\"")))
         .andExpect(content().string(containsString("en 1 lugar, del 11 de octubre")))
         .andExpect(
             content().string(containsString("Actualizado el 10 de noviembre de 2026, 14:30")))
         .andExpect(content().string(containsString("Mostramos la localidad, nunca la dirección")))
         .andExpect(content().string(containsString("Todavía no mostramos X.")))
-        .andExpect(content().string(not(containsString("Ver la foto de la entrega</button>"))))
+        .andExpect(content().string(not(containsString("Ver foto"))))
         .andExpect(content().string(not(containsString("Qué se donó"))))
         .andExpect(content().string(not(containsString("Pide:"))))
         .andExpect(content().string(not(containsString("Comedor Barrio Ejemplo"))));
@@ -175,9 +177,19 @@ class PublicoMapaControllerTest {
     String pagina =
         mvc.perform(get("/publico-mapa"))
             .andExpect(status().isOk())
-            .andExpect(content().string(containsString("<details class=\"plegable\"")))
-            .andExpect(content().string(containsString("name=\"lugar-del-mapa\"")))
+            .andExpect(
+                content()
+                    .string(
+                        containsString(
+                            "<details class=\"organizacion-mas\" name=\"lugar-del-mapa\">")))
             .andExpect(content().string(containsString("Número 1 en el mapa.")))
+            // El número, en el mismo círculo que el marcador del mapa (prueba 6 de las ABC)
+            .andExpect(
+                content()
+                    .string(
+                        containsString(
+                            "<span class=\"mapa-marcador\" data-tamano=\"chico\""
+                                + " aria-hidden=\"true\">1</span>")))
             .andExpect(content().string(not(containsString("aria-label=\"Páginas de"))))
             .andReturn()
             .getResponse()
@@ -186,7 +198,64 @@ class PublicoMapaControllerTest {
     int botones = pagina.indexOf("Quiero donar");
     assertTrue(pagina.indexOf("data-mapa ") < botones, "los botones van después del mapa");
     assertTrue(botones < pagina.indexOf("id=\"lista-del-mapa\""), "y antes de la lista");
-    assertFalse(pagina.contains("<details class=\"plegable\" name=\"lugar-del-mapa\" open"));
+    assertFalse(
+        pagina.contains("<details class=\"organizacion-mas\" name=\"lugar-del-mapa\" open"));
+  }
+
+  /**
+   * El panel de cada punto es la tarjeta de la organización (prueba 6 de las ABC, opción A): debajo
+   * del nombre, el barrio y la cuenta; desplegada, lo que pide y, bajo un filete, cada entrega con
+   * su ícono, qué, la fecha y "Ver foto", que abre la foto en grande.
+   */
+  @Test
+  void cadaPuntoEsLaTarjetaDeLaOrganizacionConSusEntregas() throws Exception {
+    datos =
+        new PublicoMapaVista(
+            List.of(
+                new Estacion(
+                    "comedor",
+                    1,
+                    -34.64,
+                    -58.42,
+                    "Comedor Ejemplo",
+                    "Barrio Ejemplo",
+                    List.of("Arroz"),
+                    List.of(
+                        new Entrega(
+                            "Arroz, 5 kg",
+                            "alimentos",
+                            "Alimentos",
+                            "9 de octubre",
+                            "2026",
+                            "2026-10-09",
+                            "Comedor Ejemplo",
+                            "/img/ejemplo-entrega.svg",
+                            "Cajas junto a la puerta")))),
+            "del 16 de septiembre al 15 de octubre de 2026",
+            "15 de octubre de 2026, 14:30",
+            true,
+            true,
+            null);
+
+    String pagina =
+        mvc.perform(get("/publico-mapa"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("class=\"tarjeta organizacion\"")))
+            .andExpect(content().string(containsString(">Barrio Ejemplo · 1 entrega confirmada<")))
+            .andExpect(content().string(containsString("<p>Pide: Arroz.</p>")))
+            .andExpect(content().string(containsString("<hr class=\"organizacion-filete\">")))
+            .andExpect(content().string(containsString("href=\"#cat-alimentos\"")))
+            .andExpect(
+                content()
+                    .string(
+                        containsString("popovertarget=\"nombre-comedor-foto-1\">Ver foto<span")))
+            .andExpect(content().string(containsString("id=\"nombre-comedor-foto-1\" popover")))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    assertTrue(
+        pagina.indexOf("Pide: Arroz.") < pagina.indexOf("<b>Arroz, 5 kg</b>"),
+        "lo que pide va antes de las entregas");
   }
 
   @Test
@@ -249,7 +318,8 @@ class PublicoMapaControllerTest {
             content()
                 .string(
                     containsString(
-                        "<details class=\"plegable\" name=\"lugar-del-mapa\" open=\"open\">")))
+                        "<details class=\"organizacion-mas\" name=\"lugar-del-mapa\""
+                            + " open=\"open\">")))
         .andExpect(content().string(containsString("href=\"/publico-mapa?pagina=1\"")));
   }
 
@@ -302,10 +372,10 @@ class PublicoMapaControllerTest {
 
     mvc.perform(get("/publico-mapa"))
         .andExpect(status().isOk())
-        .andExpect(content().string(containsString("Ropa de abrigo, 5 unidades · Ropa")));
+        .andExpect(content().string(containsString("<b>Ropa de abrigo, 5 unidades</b>")));
     mvc.perform(get("/publico-mapa").param("categoria", "otra"))
         .andExpect(status().isOk())
-        .andExpect(content().string(containsString("Ropa de abrigo, 5 unidades · Ropa")));
+        .andExpect(content().string(containsString("<b>Ropa de abrigo, 5 unidades</b>")));
     mvc.perform(get("/publico-mapa").param("categoria", "alimentos"))
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("Todavía no hay entregas de alimentos")));

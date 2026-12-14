@@ -2,7 +2,6 @@ package grupo5.cliente.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
@@ -28,6 +27,7 @@ import grupo5.cliente.vistas.AdminInicioVista.Evolucion;
 import grupo5.cliente.vistas.AdminInicioVista.Fila;
 import grupo5.cliente.vistas.AdminInicioVista.Mes;
 import grupo5.cliente.vistas.ConsultaAsignaciones;
+import grupo5.cliente.vistas.ConsultaDonaciones;
 import grupo5.cliente.vistas.CuentaVista;
 import grupo5.cliente.vistas.Tramo;
 import java.nio.charset.StandardCharsets;
@@ -45,8 +45,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.client.ResourceAccessException;
 
 /**
- * El inicio del admin, "Por decidir" (A03, DA-04 y DA-25): la cabecera y las pestañas de la mesa,
- * la primera página de las propuestas sin problemas en la tabla con selección y, debajo, "Cómo está
+ * El inicio del admin, "Pendientes" (A03, DA-04 y DA-25): la cabecera y las pestañas de la mesa, la
+ * primera página de las propuestas sin problemas en la tabla con selección y, debajo, "Cómo está
  * todo" como un solo resumen (DA-29) y los gráficos (R11-42, DA-30), con lo que dan las APIs y no
  * tiene la maqueta.
  */
@@ -143,78 +143,54 @@ class AdminInicioControllerTest {
   }
 
   @Test
-  void esPorDecidirConLaCabeceraLasCuatroPestanasYLaTablaDePropuestas() throws Exception {
+  void esPorDecidirConLaCabeceraYLaListaYFichaDeLoQueNecesitaAtencion() throws Exception {
     when(personas.inicio()).thenReturn(inicio(TRES_Y_CUATRO, null, CIFRAS));
 
-    mvc.perform(get("/admin-inicio"))
-        .andExpect(status().isOk())
-        .andExpect(content().string(containsString("<title>Por decidir - DonaTrack</title>")))
-        .andExpect(content().string(matchesPattern("(?s).*<h1[^>]*>Por decidir</h1>.*")))
-        .andExpect(content().string(containsString("Martes 10 de noviembre de 2026.")))
-        .andExpect(content().string(containsString("Última asignación: hoy, 0:00 · generó 7")))
-        .andExpect(
-            content()
-                .string(
-                    matchesPattern(
-                        "(?s).*<a href=\"/admin-inicio\"[^>]*aria-current=\"page\">Propuestas"
-                            + " <b>2</b></a>.*")))
-        .andExpect(
-            content()
-                .string(
-                    matchesPattern(
-                        "(?s).*<a href=\"/admin-asignaciones\\?pestana=conflictos\"[^>]*>Conflictos"
-                            + " <b>1</b></a>.*")))
-        .andExpect(
-            content()
-                .string(
-                    matchesPattern(
-                        "(?s).*<a href=\"/admin-entidades\"[^>]*>Solicitudes <b>3</b></a>.*")))
-        .andExpect(
-            content()
-                .string(
-                    matchesPattern(
-                        "(?s).*<a href=\"/admin-donaciones\\?vence=pronto\"[^>]*>Por vencer"
-                            + " <b>4</b></a>.*")))
-        .andExpect(content().string(containsString("Propuestas sin problemas · 2")))
-        .andExpect(content().string(containsString("action=\"/admin-asignaciones-aprobada\"")))
-        .andExpect(content().string(containsString("name=\"pestana\" value=\"inicio\"")))
-        .andExpect(content().string(containsString("name=\"propuesta\" value=\"lentejas\"")))
-        .andExpect(content().string(containsString("name=\"propuesta\" value=\"arroz\"")))
-        .andExpect(content().string(containsString("Lentejas · 15 kg (de Juan Ejemplo)")))
-        .andExpect(
-            content().string(containsString("Mostrando 1 a 2 de 2 propuestas sin problemas.")))
-        // Una sola página: no hace falta ir a la lista.
-        .andExpect(content().string(not(containsString("Ver las 2 propuestas"))))
-        .andExpect(content().string(not(containsString("Hola, Leo"))))
-        .andExpect(content().string(not(containsString("Lo que espera tu decisión"))))
-        .andExpect(content().string(not(containsString("tarjeta decision"))))
-        .andExpect(content().string(not(containsString("null"))));
-    // La única acción llena de la pantalla es "Aprobar" de la tabla.
-    assertThat(html("/admin-inicio").split("data-tono=\"principal\"", -1)).hasSize(2);
+    String html = html("/admin-inicio");
+    assertThat(html)
+        .contains("<title>Pendientes - DonaTrack</title>")
+        .containsPattern("<h1[^>]*>Pendientes</h1>")
+        .contains("Martes 10 de noviembre de 2026.")
+        .contains("Última asignación: hoy, 0:00 · generó 7")
+        .contains("<h2 id=\"atencion-titulo\">Necesitan atención</h2>")
+        // Prueba 4 B: la lista con la cuenta de cada tema; sin tema, el de las asignaciones.
+        .containsPattern(
+            "(?s)href=\"/admin-inicio\\?tema=asignaciones#tema-asignaciones\"\\s*aria-current=\"true\">"
+                + "\\s*<span><b>Asignaciones con conflictos</b>\\s*<small>y 2 sin problemas</small></span>"
+                + "\\s*<b data-parte=\"cuenta\" data-tono=\"problema\">1</b>")
+        .containsPattern("(?s)<b>Solicitudes pendientes</b>.*?<b data-parte=\"cuenta\">3</b>")
+        .containsPattern("(?s)<b>Donaciones por vencer</b>.*?<b data-parte=\"cuenta\">4</b>")
+        .contains("<h3 id=\"ficha-titulo\">Asignaciones</h3>")
+        // Las sin problemas, al pie: "Aprobar las 2" manda las dos y vuelve acá.
+        .contains("<b id=\"propuestas-titulo\">2 propuestas sin problemas</b>")
+        .contains(">Aprobar las 2</button>")
+        .contains("name=\"pestana\" value=\"inicio\"")
+        .contains("name=\"propuesta\" value=\"lentejas\"")
+        .contains("name=\"propuesta\" value=\"arroz\"")
+        .doesNotContain("aria-label=\"Qué hay pendiente\"")
+        .doesNotContain("Hola, Leo")
+        .doesNotContain("null");
     verify(operacion, org.mockito.Mockito.atLeastOnce())
         .asignaciones(
             argThat(c -> ConsultaAsignaciones.PROPUESTAS.equals(c.pestana()) && c.pagina() == 1),
             eq(""));
+    verify(operacion)
+        .asignaciones(argThat(c -> ConsultaAsignaciones.CONFLICTOS.equals(c.pestana())), eq(""));
   }
 
   @Test
-  void conMasDeUnaPaginaLlevaALaListaDePropuestas() throws Exception {
+  void conMasDeUnaPaginaLasSinProblemasSeEligenEnAsignaciones() throws Exception {
     when(personas.inicio()).thenReturn(inicio(NADA, null, CIFRAS));
     when(operacion.asignaciones(any(), eq(""))).thenReturn(asignaciones(1_234, 0, 124));
 
-    mvc.perform(get("/admin-inicio"))
-        .andExpect(status().isOk())
-        .andExpect(content().string(containsString("Propuestas sin problemas · 1.234")))
-        .andExpect(
-            content()
-                .string(
-                    matchesPattern(
-                        "(?s).*<a href=\"/admin-asignaciones\"[^>]*>Ver las 1.234"
-                            + " propuestas</a>.*")));
+    assertThat(html("/admin-inicio"))
+        .contains("1.234 propuestas sin problemas")
+        .containsPattern("<a href=\"/admin-asignaciones\"[^>]*>Elegirlas en Asignaciones</a>")
+        .doesNotContain("Aprobar las 1.234");
   }
 
   @Test
-  void sinNadaQueDecidirLaPestanaMuestraSuVacioYElRestoSigue() throws Exception {
+  void sinNadaQueDecidirLaFichaMuestraSuVacioYElRestoSigue() throws Exception {
     when(personas.inicio()).thenReturn(inicio(NADA, null, CIFRAS));
     when(operacion.asignaciones(any(), eq(""))).thenReturn(asignaciones(0, 0, 0));
 
@@ -228,32 +204,38 @@ class AdminInicioControllerTest {
   }
 
   @Test
-  void siLasPropuestasNoLlegaronLaPestanaMuestraSuAvisoYElRestoSigue() throws Exception {
+  void siLasPropuestasNoLlegaronSuFichaMuestraElAvisoYElRestoSigue() throws Exception {
     when(personas.inicio()).thenReturn(inicio(TRES_Y_CUATRO, null, CIFRAS));
     when(operacion.asignaciones(any(), eq("")))
         .thenThrow(new ResourceAccessException("Donaciones no respondió"));
 
-    mvc.perform(get("/admin-inicio"))
-        .andExpect(status().isOk())
-        .andExpect(content().string(matchesPattern("(?s).*<h1[^>]*>Por decidir</h1>.*")))
-        .andExpect(content().string(containsString("class=\"aviso\" data-tipo=\"error\"")))
-        .andExpect(content().string(containsString("No pudimos cargar las propuestas.")))
-        .andExpect(content().string(not(containsString("name=\"propuesta\""))))
-        // Sin la vista de asignaciones, Propuestas y Conflictos van sin cuenta; las otras, con la
-        // suya.
-        .andExpect(
-            content()
-                .string(
-                    matchesPattern(
-                        "(?s).*<a href=\"/admin-inicio\"[^>]*aria-current=\"page\">Propuestas</a>.*")))
-        .andExpect(
-            content()
-                .string(
-                    matchesPattern(
-                        "(?s).*<a href=\"/admin-entidades\"[^>]*>Solicitudes <b>3</b></a>.*")))
-        .andExpect(content().string(containsString("<dd>1.207</dd>")))
-        .andExpect(content().string(containsString("Cómo está todo")))
-        .andExpect(content().string(not(containsString("null"))));
+    assertThat(html("/admin-inicio?tema=asignaciones"))
+        .containsPattern("<h1[^>]*>Pendientes</h1>")
+        .contains("class=\"aviso\" data-tipo=\"error\"")
+        .contains("No pudimos cargar las propuestas.")
+        .contains("<small>No pudimos cargarlas</small>")
+        .doesNotContain("name=\"propuesta\"")
+        .containsPattern("(?s)<b>Solicitudes pendientes</b>.*?<b data-parte=\"cuenta\">3</b>")
+        .contains("<dd>1.207</dd>")
+        .contains("Cómo está todo")
+        .doesNotContain("null");
+    // Sin tema y sin saber de las asignaciones, abre la primera que tiene algo: las solicitudes.
+    assertThat(html("/admin-inicio"))
+        .contains("<h3 id=\"ficha-titulo\">Solicitudes pendientes</h3>");
+  }
+
+  @Test
+  void laFichaDeSolicitudesPideLasPendientesYLaDePorVencerLasDelDeposito() throws Exception {
+    when(personas.inicio()).thenReturn(inicio(TRES_Y_CUATRO, null, CIFRAS));
+
+    assertThat(html("/admin-inicio?tema=solicitudes"))
+        .contains("<h3 id=\"ficha-titulo\">Solicitudes pendientes</h3>")
+        .contains("No pudimos cargar las solicitudes.");
+    verify(personas).entidades(eq(""), argThat(f -> "pendientes".equals(f.ver())), eq(1));
+    assertThat(html("/admin-inicio?tema=vencer"))
+        .contains("<h3 id=\"ficha-titulo\">Donaciones por vencer</h3>")
+        .contains("No pudimos cargar las donaciones por vencer.");
+    verify(operacion).donaciones(argThat(ConsultaDonaciones::pronto), eq(""));
   }
 
   // DA-29: "Cómo está todo" es un solo resumen con la lista de datos, su fecha y sus salidas

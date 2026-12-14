@@ -122,6 +122,7 @@
     </div>
 
     <p th:if="${escenario == 'lento'}" class="cargando" role="status">Cargando los donantes…</p>
+    <div th:if="${escenario == 'lento'}" class="esqueleto" aria-hidden="true"><i></i><i></i><i></i></div>
 
     <div th:if="${escenario == 'error'}" class="aviso" data-tipo="error" role="alert">
       <svg th:replace="~{componentes/sello :: signo('problema')}"></svg>
@@ -182,7 +183,7 @@
       </form>
     </section>
 
-    <section th:if="${escenario != 'error' and !vacio}" class="pila" data-espacio="3"
+    <section th:if="${escenario != 'error' and !vacio}" class="pila" data-espacio="4"
              aria-labelledby="lista-titulo" th:aria-busy="${escenario == 'lento'} ? 'true' : null">
       <!--/* Al cambiar de página, el foco vuelve al título de la lista. */-->
       <h2 id="lista-titulo" tabindex="-1"
@@ -204,7 +205,7 @@
              conservan la búsqueda, los filtros, el orden y la página.
              Si el pedido no está en la página (llega de un enlace), su ficha o el aviso de que no está
              van antes de los renglones: en el celular, arriba; desde la tableta, en su columna. */-->
-      <ul th:if="${conDatos and n > 0}" class="maestro" role="list" th:with="base=${c.renglon(tramo.pagina)}">
+      <ul th:if="${conDatos and n > 0}" class="maestro" data-ficha="fija" role="list" th:with="base=${c.renglon(tramo.pagina)}">
         <li th:if="${fichaAviso != null}"><section
             th:replace="~{admin-donantes :: ficha-aviso(${fichaAviso})}"></section></li>
         <li th:if="${donanteFuera != null}"><section
@@ -242,7 +243,7 @@
        acciones. "Cerrar la ficha" solo se ve en el celular: vuelve a la lista, en la misma página. */-->
 <section th:fragment="ficha(d, base)" id="ficha" class="tarjeta maestro-ficha" aria-labelledby="ficha-titulo"
          th:with="estados=${ {activo: 'Activo', pendiente: 'Sin activar su cuenta', baja: 'Dado de baja'} },
-                  palabras=${ {deposito: 'En el depósito', asignada: 'Asignada', camino: 'En camino',
+                  palabras=${ {deposito: 'En depósito', asignada: 'Asignada', camino: 'En camino',
                                entregada: 'Entregada', vencida: 'Vencida'} },
                   sellos=${ {activo: 'hecho', pendiente: 'pendiente', baja: 'falta'} }">
   <div data-parte="identidad">
@@ -289,7 +290,7 @@
         role="list">
       <li th:each="r : ${s.recientes}"><a href="/admin-donaciones-detalle?donacion=arroz"
           th:href="@{/admin-donaciones-detalle(donacion=${r.clave})}"><span
-          th:text="|${r.que} — ${palabras[r.estado]} — ${r.registrada}|">Arroz · 25 kg — En el depósito —
+          th:text="|${r.que} — ${palabras[r.estado]} — ${r.registrada}|">Arroz · 25 kg — En depósito —
         11 de octubre</span></a></li>
     </ul>
   </div>

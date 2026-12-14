@@ -49,7 +49,29 @@ public record DonanteAnioVista(
    * @param clave "2026-10", el filtro de Mis donaciones para "Ver todas"
    * @param total las donaciones del mes, contadas por Donaciones
    * @param primeras las más recientes, hasta {@link #POR_MES}
+   * @param entregadas las del mes con la entrega confirmada ("Tu 2026", tanda 2, 2026-12-13): el
+   *     número del círculo del mes
    */
   public record Mes(
-      int numero, String nombre, String clave, long total, List<DonanteDonacionVista> primeras) {}
+      int numero,
+      String nombre,
+      String clave,
+      long total,
+      List<DonanteDonacionVista> primeras,
+      long entregadas) {
+
+    /**
+     * Sin la cuenta de entregadas: las cuenta en {@code primeras}, que alcanza cuando trae todas
+     * las del mes.
+     */
+    public Mes(
+        int numero, String nombre, String clave, long total, List<DonanteDonacionVista> primeras) {
+      this(numero, nombre, clave, total, primeras, entregadas(primeras));
+    }
+
+    /** Cuántas de {@code donaciones} tienen la entrega confirmada. */
+    public static long entregadas(List<DonanteDonacionVista> donaciones) {
+      return donaciones.stream().filter(d -> d.estado() == EstadoEntrega.ENTREGADA).count();
+    }
+  }
 }

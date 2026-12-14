@@ -160,13 +160,13 @@ public class AdminAsignacionesController {
     try {
       return puerto.inicio();
     } catch (RestClientException noRespondio) {
-      LOG.warn("No se pudieron leer las cuentas de Por decidir", noRespondio);
+      LOG.warn("No se pudieron leer las cuentas de Pendientes", noRespondio);
       return null;
     }
   }
 
   /**
-   * La fecha de la cabecera de Por decidir (A03, DA-25) cuando no llega la del inicio, en palabras:
+   * La fecha de la cabecera de Pendientes (A03, DA-25) cuando no llega la del inicio, en palabras:
    * "Martes 24 de noviembre de 2026".
    */
   static String hoy() {

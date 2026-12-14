@@ -2,6 +2,7 @@ package grupo5.cliente.web;
 
 import grupo5.cliente.puertos.AdminPersonasPuerto;
 import grupo5.cliente.puertos.PersonaNueva;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import java.text.Normalizer;
 import java.util.List;
@@ -76,6 +77,7 @@ public class AdminDonantesEnvioController {
       @RequestParam(required = false) String provincia,
       @RequestParam(required = false) String pais,
       @RequestParam(required = false) String postal,
+      HttpServletRequest pedido,
       RedirectAttributes atributos) {
     PersonaNueva persona;
     String quien;
@@ -94,7 +96,11 @@ public class AdminDonantesEnvioController {
       persona = new PersonaNueva.Humana(nombre.trim(), apellido.trim(), correo.trim());
       quien = nombre.trim() + " " + apellido.trim();
     }
-    personas.registrarDonante(persona);
+    try {
+      personas.registrarDonante(persona);
+    } catch (HttpClientErrorException.BadRequest rechazo) {
+      return RechazoDeDatos.volver("admin-donantes-registrar", rechazo, pedido, atributos);
+    }
     return Envios.listo("admin-donantes", "Registraste a " + quien + " como donante.", atributos);
   }
 

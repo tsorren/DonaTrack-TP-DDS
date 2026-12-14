@@ -86,7 +86,8 @@ class ArmazonFijoTest {
   }
 
   @Test
-  void laPantallaDeCargaSeVeAlEmpezarYNoTapaLosToques() {
+  void noHayPantallaDeCarga() {
+    // Pulido del 2026-12-13: esqueletos, nunca un indicador de carga a la vista (enunciado).
     conPagina(
         1280,
         900,
@@ -98,12 +99,7 @@ class ArmazonFijoTest {
                       pagina.evaluate(
                           "() => document.getAnimations().some(a => a.animationName"
                               + " === 'pantalla-de-carga')"))
-              .isTrue();
-          assertThat(
-                  pagina.evaluate(
-                      "() => getComputedStyle(document.body, '::before').pointerEvents"))
-              .isEqualTo("none");
-          pagina.waitForFunction("() => !(" + CARGA_VISIBLE + ")()");
+              .isFalse();
         });
   }
 

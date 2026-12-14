@@ -36,6 +36,7 @@
     <p class="campanita-cargando" role="status"
        th:text="${area == 'admin'} ? 'Buscando las notificaciones de la administración…' : (${organizacion} ? 'Buscando tus novedades…' : 'Buscando tus notificaciones…')">Buscando
       tus notificaciones…</p>
+    <div class="esqueleto campanita-esqueleto" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="campanita-estado" aria-live="polite"></div>
     <a class="campanita-todas" href="/donante-notificaciones" th:href="@{/{a}-notificaciones(a=${area})}"
        th:text="${organizacion} ? 'Ver todas las novedades' : 'Ver todas las notificaciones'">Ver todas las

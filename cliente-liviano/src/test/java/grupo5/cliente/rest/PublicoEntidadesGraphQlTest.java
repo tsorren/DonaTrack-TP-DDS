@@ -93,9 +93,18 @@ class PublicoEntidadesGraphQlTest {
         .formatted(entidades, necesidades);
   }
 
+  /** Sin sesión, ni las subcategorías; las entregas del mes (destacadas) vienen vacías. */
   private void sinSesion() {
     apis.expect(requestTo(DONACIONES + "/api/subcategorias"))
         .andRespond(withStatus(HttpStatus.UNAUTHORIZED));
+    sinDestacadas(apis);
+  }
+
+  /** Las entregas de cada tarjeta salen de las destacadas del mes, por REST como en el REST. */
+  private static void sinDestacadas(MockRestServiceServer servidor) {
+    servidor
+        .expect(requestTo(DONACIONES + "/api/donaciones/destacadas?periodo=MES&limite=50"))
+        .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
   }
 
   @Test
@@ -145,6 +154,7 @@ class PublicoEntidadesGraphQlTest {
                 """
                     .formatted(LEGUMBRES),
                 MediaType.APPLICATION_JSON));
+    sinDestacadas(apis);
 
     PublicoEntidadesVista vista = adaptador.entidades();
 
@@ -402,6 +412,7 @@ class PublicoEntidadesGraphQlTest {
                 MediaType.APPLICATION_JSON));
     rest.expect(requestTo(DONACIONES + "/api/subcategorias"))
         .andRespond(withStatus(HttpStatus.UNAUTHORIZED));
+    sinDestacadas(rest);
     PublicoEntidadesVista porRest =
         new PublicoEntidadesRest(
                 ClientesHttp.cliente(builder, DONACIONES, DonacionesApi.class),

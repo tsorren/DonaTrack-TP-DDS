@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--/* Raíces, Necesidades: el formulario para publicar abierto, con dos errores de datos (cuánto y la fecha), como lo devolvería el servidor; el resumen arriba recibe el foco y lo escrito vuelve a su lugar (docs/interfaz/flujos/raices-necesidades.md). */-->
+<!--/* Raíces, Necesidades: la página de publicar (5.B), con dos errores de datos (cuánto y la fecha), como lo devolvería el servidor; el resumen arriba recibe el foco y lo escrito vuelve a su lugar (docs/interfaz/flujos/raices-necesidades.md). */-->
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout-privado :: pagina(~{::title}, 'entidad-necesidades', ~{::contenido})}">
 <head>
@@ -7,7 +7,7 @@
 </head>
 <body>
 <th:block th:fragment="contenido">
-  <th:block th:replace="~{entidad-necesidades :: hoja('publicar-error')}"></th:block>
+  <th:block th:replace="~{entidad-necesidades :: publicar('publicar-error')}"></th:block>
 </th:block>
 </body>
 </html>

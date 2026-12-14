@@ -6,6 +6,8 @@ import grupo5.cliente.vistas.PublicoMapaVista.Entrega;
 import grupo5.cliente.vistas.PublicoMapaVista.Estacion;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
@@ -236,6 +238,16 @@ class PublicoMapaMaqueta implements PublicoMapaPuerto {
 
   private static Entrega alimentos(String que, String dia) {
     return entrega(que, ALIMENTOS, dia, COMEDOR, FOTO_COMEDOR, ALT_COMEDOR);
+  }
+
+  /**
+   * Las entregas de cada entidad del mapa, por su clave: las mismas que muestran las tarjetas de
+   * Organizaciones públicas (prueba 6 de las ABC, 2026-12-13), para que las dos pantallas digan lo
+   * mismo.
+   */
+  static Map<String, List<Entrega>> entregasPorEntidad() {
+    return MAPA.estaciones().stream()
+        .collect(Collectors.toMap(Estacion::clave, Estacion::entregas));
   }
 
   @Override

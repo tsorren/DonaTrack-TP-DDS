@@ -1,37 +1,5 @@
-/* El inicio de quien dona. La empresa (donante-inicio.html) es el arquetipo A04 de la guía
-   (50-pantallas.html, #inicio-donante): las piezas son del catálogo (tarjeta, aviso, lista en filas,
-   sello, la raíz y los frutos de huerta, la etiqueta de una entrega y el marco del mapa); esta hoja
-   solo dice dónde va cada una. La persona (persona/donante-inicio.html) dispone lo suyo en
-   persona-inicio.css, que importa esta hoja. */
+/* El inicio de quien dona. La empresa (donante-inicio.html) es la bandeja en tres columnas
+   (componentes/bandeja, prueba ABC del inicio de la empresa, 7 B, 2026-12-13): el bloque ya dispone
+   sus columnas, así que esta hoja no suma nada propio. La persona (persona/donante-inicio.html)
+   dispone lo suyo en persona-inicio.css, que importa esta hoja. */
 @import url("donante-comun.css");
-
-/* --- La empresa (A04) --------------------------------------------------------------------------- */
-
-/* La lámina de la donación que viaja: su relleno, y el texto y el mapa lado a lado cuando entran. */
-#inicio-empresa > .tarjeta {
-  --espacio-relleno: var(--espacio-4);
-}
-
-#inicio-empresa > .tarjeta > .grilla {
-  --medida-grilla: 18rem;
-
-  align-items: start;
-}
-
-/* También en curso y Ya confirmadas: dos columnas cuando entran. */
-#inicio-empresa > .grilla {
-  --medida-grilla: 24rem;
-
-  align-items: start;
-}
-
-/* Una entrega confirmada sin foto: la lámina con su relleno. */
-#inicio-empresa > .grilla .tarjeta {
-  --espacio-relleno: var(--espacio-4);
-}
-
-@media (min-width: 37.5em) {
-  #inicio-empresa > .tarjeta {
-    --espacio-relleno: var(--espacio-5);
-  }
-}

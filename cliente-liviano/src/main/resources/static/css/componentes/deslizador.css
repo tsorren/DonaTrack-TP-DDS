@@ -6,6 +6,9 @@
    lógica, static/js/deslizador.js. Se carga en la capa `bloques` desde app.css. Catálogo:
    docs/interfaz/componentes.md. */
 .deslizador {
+  /* Se acomoda al lugar que le dan, no a la pantalla: en una columna angosta (una celda del catálogo,
+     una ficha al costado) la escena se apila y los números bajan a otro renglón. */
+  container-type: inline-size;
   display: grid;
   gap: var(--espacio-3);
   min-width: 0;
@@ -78,11 +81,11 @@
   display: none;
 }
 
-/* Los números: uno por paso, del mismo ancho, debajo del selector. */
+/* Los números: uno por paso, del mismo ancho, debajo del selector. Cada uno de 48 px como mínimo: si no
+   entran todos en un renglón, los que sobran bajan al siguiente. */
 .deslizador-marcas {
   display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
+  grid-template-columns: repeat(auto-fit, minmax(var(--medida-toque-minimo), 1fr));
   gap: var(--espacio-0);
   margin: 0;
   padding: 0;
@@ -127,12 +130,16 @@
   border-radius: var(--radio-pastilla);
 }
 
-/* Desde la tableta, más aire, y la lámina a la izquierda del texto. */
+/* Desde la tableta, más aire. */
 @media (min-width: 37.5em) {
   .deslizador {
     padding: var(--espacio-4);
   }
+}
 
+/* La lámina a la izquierda del texto cuando el deslizador tiene lugar para los dos (antes miraba el ancho
+   de la pantalla y en una columna angosta dejaba el texto sin ancho, fuera de la página). */
+@container (min-width: 30rem) {
   .deslizador-escena {
     grid-template-columns: calc(var(--espacio-6) * 3.5) minmax(0, 1fr);
     gap: var(--espacio-4);

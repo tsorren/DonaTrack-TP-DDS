@@ -11,8 +11,9 @@
        confirmó entregas, con su globo, y la atribución visible.
        Desde R11-19 (lote p1-mapa, 2026-11-12):
        - Los botones de salida van debajo del mapa (en la computadora, fijos con él).
-       - La lista "Entidad por entidad" / "Lugar por lugar" va plegada (una fila por lugar: número,
-         nombre y cantidad, .plegable dentro de cada .estacion-ficha), de a 10 por página, con el
+       - La lista "Entidad por entidad" / "Lugar por lugar" va plegada (una tarjeta por lugar:
+         número, nombre y cantidad; desde el 2026-12-13, la de componentes/organizacion dentro de
+         cada .estacion-ficha, que reemplaza la fila .plegable), de a 10 por página, con el
          paginador del sitio. Una fila abierta por vez (name compartido). Sigue siendo la alternativa
          completa del mapa (RF-CL-06): todos los lugares están en alguna página, con lo del globo y
          cada entrega. Es lo que se ve sin JavaScript.
@@ -145,38 +146,18 @@
           </div>
         </template>
         <ol class="estaciones" role="list">
-          <li th:each="e : ${l.pagina.filas}" th:with="n=${#lists.size(e.entregas)}" class="estacion-ficha"
-              th:id="${'entidad-' + e.clave}" tabindex="-1">
-            <details class="plegable" name="lugar-del-mapa" th:open="${abierta == e.clave}">
-              <summary>
-                <svg class="estacion-sello" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle
-                    class="sello-tinta" cx="24" cy="24" r="19"/><circle class="sello-disco" cx="21" cy="21" r="19"/><text
-                    class="estacion-numero" x="21" y="28" th:text="${e.numero}">1</text></svg>
-                <span class="plegable-titulo">
-                  <b th:text="${e.nombre}">Comedor Barrio Ejemplo</b>
-                  <span th:text="|${n} ${n == 1 ? 'entrega confirmada' : 'entregas confirmadas'}|">6 entregas confirmadas</span>
-                </span>
-                <span class="solo-lectores" th:text="|Número ${e.numero} en el mapa.|">Número 1 en el mapa.</span>
-                <span class="plegable-ver" aria-hidden="true">Ver</span>
-              </summary>
-              <div class="plegable-cuerpo">
-                <p th:unless="${e.barrio.isEmpty()}" th:text="${e.barrio}">Barrio Ejemplo</p>
-                <p th:unless="${e.pide.isEmpty()}" th:text="|Pide: ${#strings.listJoin(e.pide, ', ')}.|">Pide: lentejas secas, arroz.</p>
-                <ul class="estacion-entregas" role="list">
-                  <li th:each="f : ${e.entregas}" th:with="id=${'foto-' + e.clave + '-' + fStat.count}">
-                    <svg th:if="${f.cat != null}" class="categoria-icono" viewBox="-14 -14 128 128" aria-hidden="true" focusable="false"><use width="100" height="100"
-                        href="#cat-alimentos" th:href="${'#cat-' + f.cat}"/></svg>
-                    <p th:id="${id + '-que'}" th:text="${f.categoria != null} ? |${f.que} · ${f.categoria} · ${f.dia}| : |${f.que} · ${f.dia}|">Lentejas
-                      secas, 10 kg · Alimentos · 10 de octubre</p>
-                    <th:block th:if="${f.foto != null}">
-                    <button type="button" class="boton" data-tamano="chico" th:attr="popovertarget=${id},aria-describedby=${id + '-que'}">Ver
-                      la foto de la entrega</button>
-                    <div th:replace="~{datos-publicos :: fotoVentana(${id}, ${f})}"></div>
-                    </th:block>
-                  </li>
-                </ul>
-              </div>
-            </details>
+          <!--/* Cada punto, la tarjeta desplegable de su organización (componentes/organizacion; prueba 6
+                 de las ABC, opción A, 2026-12-13): el número del mapa en el círculo del marcador, el
+                 nombre, el barrio y cuántas entregas; desplegada, lo que pide y sus entregas, cada una
+                 con "Ver foto". Una abierta por vez (name compartido). La imagen, el ícono de la
+                 categoría de su entrega más reciente (sin categoría, el de respaldo). */-->
+          <li th:each="e : ${l.pagina.filas}" class="estacion-ficha" th:id="${'entidad-' + e.clave}" tabindex="-1">
+            <article th:replace="~{componentes/organizacion :: organizacion(nombreId=${'nombre-' + e.clave},
+                numero=${e.numero}, nombre=${e.nombre}, icono=${e.entregas.isEmpty() ? null : e.entregas[0].cat},
+                ver=${'Ver las entregas de ' + e.nombre}, abierta=${abierta == e.clave}, grupo='lugar-del-mapa',
+                marca=null, chips=~{publico-mapa :: cuenta(${e})},
+                descripcion=(${e.pide.isEmpty()} ? null : ~{publico-mapa :: pide(${e})}),
+                cuerpo=null, entregas=${e.entregas}, accion=null)}"></article>
           </li>
         </ol>
         <nav th:replace="~{componentes/paginas :: paginas(${paginador})}"></nav>
@@ -205,5 +186,13 @@
     <script th:if="${hay}" src="/js/mapa.js" th:src="@{/js/mapa.js}" defer></script>
   </div>
 </th:block>
+<!--/* Debajo del nombre: el barrio (o la provincia) y cuántas entregas confirmó en el último mes. */-->
+<p th:fragment="cuenta(e)" class="texto-chico" data-tono="suave"
+   th:with="n=${#lists.size(e.entregas)}"
+   th:text="|${e.barrio.isEmpty() ? '' : e.barrio + ' · '}${n} ${n == 1 ? 'entrega confirmada' : 'entregas confirmadas'}|">Barrio
+  Ejemplo · 6 entregas confirmadas</p>
+
+<!--/* La descripción, desplegada: lo que pide la organización (vacío si no se sabe: sin descripción). */-->
+<p th:fragment="pide(e)" th:text="|Pide: ${#strings.listJoin(e.pide, ', ')}.|">Pide: lentejas secas, arroz.</p>
 </body>
 </html>

@@ -12,7 +12,7 @@
   border: var(--borde-tinta);
   border-radius: var(--radio-pastilla);
   background: var(--color-campo);
-  color: var(--color-accion-primaria);
+  color: var(--color-progreso-relleno, var(--color-accion-primaria));
 }
 
 .progreso::-webkit-progress-bar {
@@ -20,9 +20,43 @@
 }
 
 .progreso::-webkit-progress-value {
-  background: var(--color-accion-primaria);
+  background: var(--color-progreso-relleno, var(--color-accion-primaria));
 }
 
 .progreso::-moz-progress-bar {
-  background: var(--color-accion-primaria);
+  background: var(--color-progreso-relleno, var(--color-accion-primaria));
+}
+
+/* El relleno rojo (prueba ABC de Necesidades, 2.3 A, 2026-12-13: lo que llegó de una necesidad). */
+.progreso[data-tono="rojo"],
+.progreso-pila[data-tono="rojo"] {
+  --color-progreso-relleno: var(--color-problema-sello);
+}
+
+/* La barra apilada (2.3 A): dos barras nativas superpuestas en la misma celda. Debajo, la tenue (lo
+   que llegó más lo que viene, el relleno mezclado con el campo); encima, sin fondo, la llena (lo que
+   llegó). El fragmento es templates/componentes/progreso.html :: apilada. */
+.progreso-pila {
+  display: grid;
+}
+
+.progreso-pila > .progreso {
+  grid-area: 1 / 1;
+}
+
+.progreso-pila > .progreso:first-child {
+  --color-progreso-tenue: color-mix(in srgb, var(--color-progreso-relleno, var(--color-accion-primaria)) 35%, var(--color-campo));
+}
+
+.progreso-pila > .progreso:first-child::-webkit-progress-value {
+  background: var(--color-progreso-tenue);
+}
+
+.progreso-pila > .progreso:first-child::-moz-progress-bar {
+  background: var(--color-progreso-tenue);
+}
+
+.progreso-pila > .progreso:last-child,
+.progreso-pila > .progreso:last-child::-webkit-progress-bar {
+  background: transparent;
 }

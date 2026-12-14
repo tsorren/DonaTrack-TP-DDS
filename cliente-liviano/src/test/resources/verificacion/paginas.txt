@@ -47,11 +47,12 @@
 /entidad-necesidades?escenario=conflicto
 /entidad-necesidades?escenario=cambiar-datos
 /entidad-necesidades?escenario=error-cambiar
-/entidad-necesidades?escenario=error-publicar
+/entidad-necesidades-publicar?escenario=error-publicar
 /entidad-necesidades?escenario=error-baja
-/entidad-necesidades?escenario=sin-conexion
+/entidad-necesidades-publicar?escenario=sin-conexion
 /entidad-necesidades?escenario=entidad-inactiva
 /entidad-necesidades?escenario=ya-no-vigente
+/entidad-necesidades-publicar
 /entidad-necesidades-publicar-error
 /entidad-necesidades-publicada
 /entidad-necesidades-cambiada

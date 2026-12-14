@@ -161,7 +161,7 @@ class ListadoEnLaMaquetaTest {
     mvc.perform(get("/admin-donaciones?donante=ana&estado=deposito"))
         .andExpect(content().string(containsString("name=\"donante\" value=\"ana\"")))
         .andExpect(content().string(containsString("href=\"/admin-donaciones?donante=ana\"")))
-        .andExpect(content().string(matchesPattern(elegida("deposito", "En el depósito"))));
+        .andExpect(content().string(matchesPattern(elegida("deposito", "En depósito"))));
 
     // "Vence pronto" es una pastilla de sí o no (pulido del 2026-12-12): prendida, lleva a la lista
     // sin el filtro

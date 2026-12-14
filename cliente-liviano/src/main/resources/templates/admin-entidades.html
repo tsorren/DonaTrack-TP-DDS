@@ -207,11 +207,11 @@
               </div>
               <dl>
                 <div th:if="${e.mision != null}"><dt>Misión:</dt> <dd th:text="${e.mision}">Damos almuerzo de lunes a viernes.</dd></div>
-                <th:block th:if="${e.estado == 'pendiente'}">
-                  <div th:if="${e.razon != null}"><dt>Razón social:</dt> <dd th:text="${e.razon}">Asociación Civil</dd></div>
-                  <div th:if="${e.cuit != null}"><dt>CUIT:</dt> <dd th:text="${e.cuit}">30-00000011-0</dd></div>
-                  <div th:if="${e.direccion != null}"><dt>Dirección:</dt> <dd th:text="${e.direccion}">Calle Ejemplo 1234</dd></div>
-                </th:block>
+                <!--/* Razón social, CUIT y dirección: de las pendientes y, desde la auditoría del
+                       2026-12-13, también de las registradas (la jurídica ya los trae). */-->
+                <div th:if="${e.razon != null}"><dt>Razón social:</dt> <dd th:text="${e.razon}">Asociación Civil</dd></div>
+                <div th:if="${e.cuit != null}"><dt>CUIT:</dt> <dd th:text="${e.cuit}">30-00000011-0</dd></div>
+                <div th:if="${e.direccion != null}"><dt>Dirección:</dt> <dd th:text="${e.direccion}">Calle Ejemplo 1234</dd></div>
                 <div th:if="${e.estado == 'inactiva' and e.motivo != null}"><dt>Motivo de la baja:</dt> <dd th:text="${e.motivo}">La
                   organización pidió la baja.</dd></div>
               </dl>
@@ -300,7 +300,8 @@
       th:data-estado="${e.estado == 'pendiente'} ? (${e.falta != null and !enCorreccion} ? 'camino' : 'pendiente') : (${e.estado == 'inactiva'} ? 'inactiva' : 'recibida')"
       th:text="${enCorreccion} ? 'Esperando corrección' : (${e.estado == 'pendiente'} ? (${e.falta != null} ? 'Le falta un dato' : 'Pendiente') : (${e.estado == 'inactiva'} ? 'Inactiva' : 'Activa'))">Activa</span>
 
-<!--/* Las tres acciones de una pendiente. Aprobar no pregunta (ficha, 4.3); Pedir corrección y
+<!--/* Las tres acciones de una pendiente. Si quien las usa define volver (con th:with, alrededor),
+       Aprobar vuelve allí ('inicio': la ficha de Solicitudes de Pendientes). Aprobar no pregunta (ficha, 4.3); Pedir corrección y
        Rechazar abren un diálogo con su campo obligatorio, que bloquea el fondo (data-bloquea,
        R11-32: con JavaScript, showModal() desde static/js/interfaz.js; sin él, el popover). */-->
 <th:block th:fragment="acciones(e)">
@@ -308,6 +309,7 @@
     <form action="/admin-entidades-aprobada" th:action="@{/admin-entidades-aprobada}" method="post"
           hx-boost="true" th:hx-indicator="|#enviando-aprobar-${e.clave}|" hx-select-oob="#avisos">
       <input type="hidden" name="entidad" th:value="${e.clave}" value="hogar">
+      <input th:if="${volver != null}" type="hidden" name="volver" th:value="${volver}">
       <button class="boton" data-tono="secundario" type="submit" th:aria-label="|Aprobar: ${e.nombre}|">Aprobar</button>
       <p th:replace="~{envio :: indicador(|enviando-aprobar-${e.clave}|, 'Aprobando…')}"></p>
     </form>
@@ -329,7 +331,7 @@
           ejemplo: "Falta la constancia de domicilio".</small>
         <textarea th:id="|correccion-${e.clave}|" id="correccion-hogar" name="correccion" rows="3" required autofocus
                   th:aria-describedby="|correccion-${e.clave}-ayuda|"
-                  th:text="${e.falta != null} ? 'Falta la constancia de domicilio.' : ''"></textarea>
+                  th:text="${e.falta != null} ? |${e.falta}.| : ''"></textarea>
       </div>
       <div class="racimo">
         <button class="boton" data-tono="principal" type="submit">Pedir corrección</button>

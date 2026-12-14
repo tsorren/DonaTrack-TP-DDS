@@ -5,7 +5,6 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.stringContainsInOrder;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -24,9 +23,11 @@ import grupo5.cliente.vistas.DonanteDonacionVista;
 import grupo5.cliente.vistas.DonanteDonacionVista.Carta;
 import grupo5.cliente.vistas.DonanteInicioVista;
 import grupo5.cliente.vistas.DonanteInicioVista.Aviso;
+import grupo5.cliente.vistas.DonanteTableroVista;
 import grupo5.cliente.vistas.EstadoEntrega;
 import grupo5.cliente.vistas.PasoRecorrido;
 import grupo5.cliente.vistas.PasoRecorrido.Avance;
+import grupo5.cliente.vistas.Tramo;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -152,9 +153,8 @@ class DonanteInicioControllerTest {
   }
 
   @Test
-  void laEmpresaVeElProblemaLaQueViajaLoQueSigueYLoConfirmadoEnEseOrden() throws Exception {
-    when(inicios.inicio(DONANTE))
-        .thenReturn(inicio(List.of(LENTEJAS, SILLA, UTILES, ROPA, FIDEOS), 2));
+  void laEmpresaVeLaBandejaEnTresColumnasEnEseOrden() throws Exception {
+    dado(inicio(List.of(LENTEJAS, SILLA, UTILES, ROPA, FIDEOS), 2));
 
     String html =
         mvc.perform(get("/donante-inicio"))
@@ -164,77 +164,77 @@ class DonanteInicioControllerTest {
                     .string(
                         stringContainsInOrder(
                             "<h1>Hola, ",
-                            "class=\"aviso\" data-tipo=\"error\"",
-                            "Útiles escolares, 2 cajas: no pudo llegar",
-                            "data-papel=\"protagonista\"",
-                            ">En camino ahora<",
+                            "Actualizado hoy, 7 de noviembre, 19:40.",
+                            "class=\"bandeja\"",
+                            "data-tono=\"problema\" aria-labelledby=\"bandeja-tener\"",
+                            ">Para tener en cuenta<",
+                            "Útiles escolares, 2 cajas",
+                            "No pudo llegar",
+                            "aria-labelledby=\"bandeja-camino\"",
+                            ">En camino o por salir<",
                             "Lentejas secas, 15 kg",
-                            ">Seguir esta donación<",
-                            ">También en curso<",
                             "Silla plegable, 1 unidad",
-                            ">Ya confirmadas en noviembre<",
+                            "data-tono=\"entregada\" aria-labelledby=\"bandeja-llego\"",
+                            ">Ya llegó<",
                             "Ropa de abrigo, 12 prendas",
-                            "Fideos secos, 8 kg")))
+                            "Recibió Merendero Ejemplo Sur, el 5 de noviembre de 2026.",
+                            "Fideos secos, 8 kg",
+                            "href=\"/donante-donaciones\">Ver todas en Donaciones</a>")))
+            // Cada ficha lleva a su detalle; la que viaja, a su seguimiento.
             .andExpect(
-                content().string(containsString("href=\"/donante-seguimiento?donacion=l1\"")))
+                content()
+                    .string(
+                        containsString(
+                            "class=\"bandeja-ficha\" href=\"/donante-seguimiento?donacion=l1\"")))
             .andExpect(
                 content()
                     .string(containsString("href=\"/donante-donaciones-detalle?donacion=u1\"")))
             .andExpect(
                 content()
                     .string(containsString("href=\"/donante-donaciones-detalle?donacion=s1\"")))
-            // La de la foto de ejemplo va en la etiqueta; la otra, en una lámina con el mismo
-            // sello. Quién recibió no llega (HG-03): la organización.
             .andExpect(
                 content()
-                    .string(containsString("class=\"etiqueta-entrega etiqueta-entrega--costado\"")))
-            .andExpect(content().string(containsString(">Foto de ejemplo<")))
-            .andExpect(
-                content()
-                    .string(
-                        containsString(
-                            "Recibió: Merendero Ejemplo Sur, el 5 de noviembre de 2026.")))
+                    .string(containsString("href=\"/donante-donaciones-detalle?donacion=r1\"")))
             .andReturn()
             .getResponse()
             .getContentAsString();
 
-    // Una sola lámina protagonista y una sola acción llena.
-    assertThat(cuantas(html, "data-papel=\"protagonista\"")).isEqualTo(1);
-    assertThat(cuantas(html, "data-tono=\"principal\"")).isEqualTo(1);
+    // Todas pesan igual: sin lámina protagonista, sin acción llena, sin mapa ni raíz.
+    assertThat(cuantas(html, "data-papel=\"protagonista\"")).isZero();
+    assertThat(cuantas(html, "data-tono=\"principal\"")).isZero();
+    assertThat(html).doesNotContain("mapa-recorrido").doesNotContain("data-forma=\"acostada\"");
+    assertThat(cuantas(html, "class=\"bandeja-columna\"")).isEqualTo(3);
     assertThat(cuantas(html, "Entrega confirmada</span>")).isEqualTo(2);
-    // A04 no usa el tablero de antes: solo la lista del inicio.
-    verify(inicios, never()).tablero(any(), anyInt(), anyInt(), anyInt());
+    // La bandeja sale del tablero: la primera página de cada columna.
+    verify(inicios).tablero(DONANTE, 1, 1, 1);
   }
 
-  /**
-   * La empresa, como la persona (A04): "Ya confirmadas en noviembre" muestra solo las que llegaron
-   * en noviembre, con el período del 1 a hoy; sin ninguna del mes, el texto de espera.
-   */
+  /** La cuenta de cada columna es el total del servicio, no las fichas que entran (hasta 3). */
   @Test
-  void laEmpresaVeEnYaConfirmadasSoloLasDelMes() throws Exception {
-    DonanteDonacionVista deOctubre = llegoEl(FIDEOS, "28 de octubre de 2026");
+  void cadaColumnaDiceSuTotalYMuestraHastaTresFichas() throws Exception {
+    List<DonanteDonacionVista> confirmadas =
+        IntStream.rangeClosed(1, 3)
+            .mapToObj(i -> confirmada("c" + i, "Confirmada " + i, i + " kg", null))
+            .toList();
+    dado(inicio(confirmadas, 3));
+    when(inicios.tablero(DONANTE, 1, 1, 1))
+        .thenReturn(
+            new DonanteTableroVista(
+                tramo(List.of(), 0), tramo(List.of(), 0), tramo(confirmadas, 48), 0));
 
-    when(inicios.inicio(DONANTE)).thenReturn(inicio(List.of(LENTEJAS, ROPA, deOctubre), 1));
-    String conUna = pagina("/donante-inicio");
-    String seccion = conUna.substring(conUna.indexOf(">Ya confirmadas en noviembre<"));
-    assertThat(seccion)
-        .contains("del 1 al 7 de noviembre")
-        .contains("Ropa de abrigo, 12 prendas", "el 5 de noviembre de 2026")
-        .doesNotContain("Fideos secos")
-        .doesNotContain("28 de octubre")
-        .doesNotContain("Cuando una organización confirme");
-
-    when(inicios.inicio(DONANTE)).thenReturn(inicio(List.of(LENTEJAS, deOctubre), 0));
-    String sinDelMes = pagina("/donante-inicio");
-    assertThat(sinDelMes.substring(sinDelMes.indexOf(">Ya confirmadas en noviembre<")))
-        .contains("Cuando una organización confirme una entrega")
-        .contains("href=\"/donante-donaciones?estado=entregada\">Ver las confirmadas")
-        .doesNotContain("Fideos secos");
+    String html = pagina("/donante-inicio");
+    String llego = html.substring(html.indexOf("id=\"bandeja-llego\""));
+    assertThat(llego)
+        .contains("<span class=\"solo-lectores\">, 48 donaciones</span>")
+        .contains("class=\"bandeja-cuenta\" aria-hidden=\"true\">48<");
+    assertThat(cuantas(llego, "class=\"bandeja-ficha\"")).isEqualTo(3);
+    // Nada espera destino: no hay línea de "Además".
+    assertThat(html).doesNotContain("class=\"bandeja-nota\"");
   }
 
   @Test
-  void laQueViajaDiceDesdeCuandoSinHoraEstimada() throws Exception {
-    when(inicios.inicio(DONANTE)).thenReturn(inicio(List.of(LENTEJAS), 0));
+  void laFichaDeLaQueViajaDiceParaQuienElPasoYDesdeCuandoSinHoraEstimada() throws Exception {
+    dado(inicio(List.of(LENTEJAS), 0));
 
     mvc.perform(get("/donante-inicio"))
         .andExpect(status().isOk())
@@ -242,73 +242,35 @@ class DonanteInicioControllerTest {
             content()
                 .string(
                     stringContainsInOrder(
-                        "<strong>Paso 4 de 5</strong> ·",
-                        "En camino desde las 14:30",
-                        "Falta confirmar la entrega: la confirma <strong>Comedor Barrio"
-                            + " Ejemplo</strong> con una foto.")))
-        .andExpect(
-            content()
-                .string(
-                    containsString(
-                        ">Posición aproximada, actualizada hoy a las 16:25.</figcaption>")))
+                        "Lentejas secas, 15 kg",
+                        "data-estado=\"en-camino\"",
+                        "En camino</span>",
+                        "Para Comedor Barrio Ejemplo · paso 4 de 5 · desde las 14:30")))
         .andExpect(content().string(not(containsString("estimada"))))
         .andExpect(content().string(not(containsString("Salió hoy"))));
 
-    // La nota de Donaciones con el día: el texto lo conserva.
-    when(inicios.inicio(DONANTE))
-        .thenReturn(
-            inicio(
-                List.of(
-                    donacion(
-                        "l2",
-                        "Arroz",
-                        "5 kg",
-                        null,
-                        EstadoEntrega.EN_CAMINO,
-                        "Salió el 6 de noviembre, 9:15",
-                        null,
-                        null,
-                        3)),
-                0));
+    // La nota de Donaciones con el día, sin organización todavía.
+    dado(
+        inicio(
+            List.of(
+                donacion(
+                    "l2",
+                    "Arroz",
+                    "5 kg",
+                    null,
+                    EstadoEntrega.EN_CAMINO,
+                    "Salió el 6 de noviembre, 9:15",
+                    null,
+                    null,
+                    3)),
+            0));
     mvc.perform(get("/donante-inicio"))
         .andExpect(
-            content()
-                .string(
-                    stringContainsInOrder(
-                        "En camino desde el 6 de noviembre, 9:15",
-                        "Falta confirmar la entrega: la confirma <strong>la organización</strong>"
-                            + " con una foto.")))
-        .andExpect(content().string(not(containsString("</figcaption>"))));
+            content().string(containsString(">paso 4 de 5 · desde el 6 de noviembre, 9:15<")));
   }
 
   @Test
-  void laRaizDeLaQueViajaMarcaLoHechoElPasoActualYLoQueFalta() throws Exception {
-    when(inicios.inicio(DONANTE)).thenReturn(inicio(List.of(LENTEJAS), 0));
-
-    String html =
-        mvc.perform(get("/donante-inicio"))
-            .andExpect(status().isOk())
-            .andExpect(
-                content()
-                    .string(
-                        containsString(
-                            "data-forma=\"acostada\" aria-label=\"El recorrido de esta donación:"
-                                + " va por el paso 4 de 5\"")))
-            .andExpect(content().string(not(containsString("data-paso=\"pendiente\""))))
-            // El mapa es el dibujo de la guía, decorativo: la posición va en el texto.
-            .andExpect(content().string(containsString("mapa-recorrido.svg#mapa-recorrido")))
-            .andExpect(content().string(not(containsString("role=\"img\""))))
-            .andReturn()
-            .getResponse()
-            .getContentAsString();
-
-    assertThat(cuantas(html, "data-paso=\"hecho\"")).isEqualTo(3);
-    assertThat(cuantas(html, "data-paso=\"actual\" aria-current=\"step\"")).isEqualTo(1);
-    assertThat(cuantas(html, "data-paso=\"falta\"")).isEqualTo(1);
-  }
-
-  @Test
-  void tambienEnCursoMuestraHastaTresConSuPasoYLlevaADonaciones() throws Exception {
+  void enCaminoOPorSalirMuestraHastaTresConSuPasoYLasQueEsperanDestinoVanAparte() throws Exception {
     List<DonanteDonacionVista> todas = new ArrayList<>();
     todas.add(LENTEJAS);
     IntStream.rangeClosed(1, 5)
@@ -320,45 +282,35 @@ class DonanteInicioControllerTest {
                     i + " kg",
                     i == 1 ? null : "Hogar Ejemplo",
                     EstadoEntrega.PENDIENTE,
-                    "En el depósito, espera destino",
+                    i == 1 ? "En el depósito, espera destino" : "Asignada, espera el camión",
                     null,
                     i == 1 ? null : "Sale del depósito el 9 de noviembre.",
                     i == 1 ? 0 : 1))
         .forEach(todas::add);
-    when(inicios.inicio(DONANTE)).thenReturn(inicio(todas, 0));
+    dado(inicio(todas, 0));
 
-    mvc.perform(get("/donante-inicio"))
-        .andExpect(status().isOk())
-        .andExpect(
-            content()
-                .string(
-                    stringContainsInOrder(
-                        "Pendiente 1, 1 kg",
-                        "data-estado=\"registrada\"",
-                        "Registrada</span>",
-                        "<strong>Paso 1 de 5</strong> ·",
-                        "Todavía sin organización",
-                        "En el depósito, espera destino.",
-                        "Pendiente 2, 2 kg",
-                        "data-estado=\"asignada\"",
-                        "Asignada</span>",
-                        "<strong>Paso 2 de 5</strong> ·",
-                        "Para <strong>Hogar Ejemplo</strong>",
-                        "Sale del depósito el 9 de noviembre.",
-                        "Pendiente 3, 3 kg")))
-        .andExpect(content().string(not(containsString("Pendiente 4, 4 kg"))))
-        .andExpect(
-            content()
-                .string(
-                    stringContainsInOrder(
-                        "<strong>6 donaciones en curso</strong>, contando la que viaja ahora ·",
-                        "Actualizado hoy, 7 de noviembre, 19:40.")))
-        .andExpect(content().string(containsString("href=\"/donante-donaciones\">Ver todas en")));
+    String html = pagina("/donante-inicio");
+    assertThat(html)
+        .containsSubsequence(
+            "class=\"bandeja-nota\"",
+            "href=\"/donante-donaciones?estado=pendiente\">1 donación espera destino en el"
+                + " depósito</a>.",
+            "id=\"bandeja-camino\"",
+            "class=\"bandeja-cuenta\" aria-hidden=\"true\">5<",
+            "Lentejas secas, 15 kg",
+            "Pendiente 2, 2 kg",
+            "data-estado=\"asignada\"",
+            "Asignada</span>",
+            "Para Hogar Ejemplo · paso 2 de 5 · Sale del depósito el 9 de noviembre.",
+            "Pendiente 3, 3 kg")
+        .doesNotContain("Pendiente 4, 4 kg")
+        // La que espera destino es una cifra, no una ficha.
+        .doesNotContain("Pendiente 1, 1 kg");
   }
 
   @Test
-  void elAvisoDelProblemaNoPrometeUnaNuevaSalida() throws Exception {
-    when(inicios.inicio(DONANTE)).thenReturn(inicio(List.of(UTILES), 0));
+  void laQueNoPudoLlegarNoPrometeUnaNuevaSalida() throws Exception {
+    dado(inicio(List.of(UTILES), 0));
 
     mvc.perform(get("/donante-inicio"))
         .andExpect(status().isOk())
@@ -366,75 +318,52 @@ class DonanteInicioControllerTest {
             content()
                 .string(
                     stringContainsInOrder(
-                        "<p class=\"aviso-titulo\"><a"
-                            + " href=\"/donante-donaciones-detalle?donacion=u1\">Útiles escolares,"
-                            + " 2 cajas: no pudo llegar</a></p>",
-                        "El camino estaba cortado. Última noticia: 6 de noviembre, 16:10.",
-                        "Todavía sin fecha de",
-                        "nueva salida.")))
+                        "class=\"bandeja-ficha\""
+                            + " href=\"/donante-donaciones-detalle?donacion=u1\"",
+                        "Útiles escolares, 2 cajas",
+                        "data-estado=\"problema\"",
+                        "No pudo llegar",
+                        "El camino estaba cortado. Última noticia: 6 de noviembre, 16:10. Todavía"
+                            + " sin fecha de nueva salida.")))
         .andExpect(content().string(not(containsString("sale de nuevo"))))
         .andExpect(content().string(not(containsString("17 de octubre"))));
   }
 
   @Test
-  void sinNadaEnCaminoLaLaminaLoDiceYNoEsProtagonista() throws Exception {
-    when(inicios.inicio(DONANTE)).thenReturn(inicio(List.of(SILLA), 0));
-
+  void lasColumnasVaciasLoDicenSinCelebrar() throws Exception {
+    dado(inicio(List.of(SILLA), 0));
     mvc.perform(get("/donante-inicio"))
         .andExpect(status().isOk())
-        .andExpect(content().string(containsString(">Nada en camino ahora<")))
+        .andExpect(content().string(containsString("Nada para tener en cuenta por ahora.")))
+        .andExpect(content().string(containsString("Todavía no llegó ninguna.")));
+
+    dado(inicio(List.of(UTILES), 0));
+    mvc.perform(get("/donante-inicio"))
         .andExpect(
             content()
-                .string(containsString("Hoy, 7 de noviembre, ningún camión lleva tus donaciones.")))
-        .andExpect(
-            content()
-                .string(
-                    stringContainsInOrder(
-                        "<strong>1 donación en curso</strong> ·", "Actualizado hoy")))
-        .andExpect(content().string(not(containsString("data-papel=\"protagonista\""))))
-        .andExpect(content().string(not(containsString("Seguir esta donación"))));
+                .string(containsString("Ninguna en camino ni por salir hoy, 7 de noviembre.")));
   }
 
+  /** Una columna que no se pudo leer lo dice, sin cuenta, y las otras se ven. */
   @Test
-  void sinOtrasEnCursoNiConfirmadasLoDiceSinCelebrar() throws Exception {
-    when(inicios.inicio(DONANTE)).thenReturn(inicio(List.of(LENTEJAS), 0));
+  void unaColumnaQueNoSePudoLeerLoDiceYLasOtrasSeVen() throws Exception {
+    dado(inicio(List.of(UTILES, ROPA), 1));
+    when(inicios.tablero(DONANTE, 1, 1, 1))
+        .thenReturn(
+            new DonanteTableroVista(tramo(List.of(UTILES), 1), null, tramo(List.of(ROPA), 1), 0));
 
-    mvc.perform(get("/donante-inicio"))
-        .andExpect(status().isOk())
-        .andExpect(content().string(containsString("No hay otras donaciones en curso.")))
-        .andExpect(
-            content()
-                .string(
-                    containsString(
-                        "<strong>Todavía no hay entregas confirmadas</strong> del 1 al 7 de noviembre.")))
-        .andExpect(content().string(containsString("Cuando una organización confirme una entrega")))
-        .andExpect(content().string(not(containsString("class=\"huerta-frutos\""))))
-        .andExpect(content().string(not(containsString("Ver las confirmadas"))));
-  }
-
-  @Test
-  void muestraLaCuentaDeEntregasConfirmadasDelMesSinFrutos() throws Exception {
-    when(inicios.inicio(DONANTE)).thenReturn(inicio(List.of(ROPA, FIDEOS), 2));
-
-    mvc.perform(get("/donante-inicio"))
-        .andExpect(status().isOk())
-        .andExpect(
-            content()
-                .string(
-                    containsString(
-                        "<strong>2 entregas confirmadas</strong> del 1 al 7 de noviembre.</span>")))
-        // Pulido del 2026-12-12: los frutos salieron, queda solo la cuenta.
-        .andExpect(content().string(not(containsString("class=\"huerta-frutos\""))))
-        .andExpect(
-            content()
-                .string(
-                    containsString(
-                        "href=\"/donante-donaciones?estado=entregada\">Ver las confirmadas")));
+    String html = pagina("/donante-inicio");
+    String camino =
+        html.substring(html.indexOf("id=\"bandeja-camino\""), html.indexOf("id=\"bandeja-llego\""));
+    assertThat(camino)
+        .contains("No pudimos cargar esta columna.", "href=\"/donante-inicio\">Volver a intentar")
+        .doesNotContain("bandeja-cuenta");
+    assertThat(html).contains("Útiles escolares, 2 cajas", "Ropa de abrigo, 12 prendas");
   }
 
   @Test
   void elMenuDeLaEmpresaEsInicioDonacionesOrganizacionesYComoDonar() throws Exception {
-    when(inicios.inicio(DONANTE)).thenReturn(inicio(List.of(SILLA), 0));
+    dado(inicio(List.of(SILLA), 0));
 
     String html =
         mvc.perform(get("/donante-inicio"))
@@ -455,7 +384,7 @@ class DonanteInicioControllerTest {
   @Test
   void elMenuDeLaPersonaConIngresoSumaMisionesAntesDeComoDonar() throws Exception {
     when(perfiles.tipo(DONANTE)).thenReturn(Tipo.PERSONA);
-    when(inicios.inicio(DONANTE)).thenReturn(CON_SILLA);
+    dado(CON_SILLA);
     when(inicios.anio(DONANTE)).thenReturn(ANIO_CON_SILLA);
 
     String html =
@@ -579,7 +508,7 @@ class DonanteInicioControllerTest {
 
   @Test
   void laEmpresaNoVeLaHuertaNiQuePlantaSos() throws Exception {
-    when(inicios.inicio(DONANTE)).thenReturn(CON_SILLA);
+    dado(CON_SILLA);
 
     mvc.perform(get("/donante-inicio"))
         .andExpect(status().isOk())
@@ -590,15 +519,14 @@ class DonanteInicioControllerTest {
   }
 
   /**
-   * DA-03c y DA-08: la persona deriva de A04 (saludo, en camino, también en curso, ya confirmadas y
-   * novedades), con la huerta como tarjeta chica debajo y sin lo que es solo de la empresa. Pide lo
-   * mismo que la empresa, más su año.
+   * La persona ve arriba la misma bandeja que la empresa y, debajo y sin cambios, la huerta (una
+   * tarjeta chica si hay una en camino), su año y las novedades. Pide lo mismo que la empresa, más
+   * su año.
    */
   @Test
-  void laPersonaVeSuInicioComoA04ConLaHuertaYSinLoDeLaEmpresa() throws Exception {
+  void laPersonaVeLaBandejaArribaYDebajoLaHuertaSuAnioYLasNovedades() throws Exception {
     when(perfiles.tipo(DONANTE)).thenReturn(Tipo.PERSONA);
-    when(inicios.inicio(DONANTE))
-        .thenReturn(conAvisos(List.of(LENTEJAS, SILLA, ROPA, FIDEOS), 2, 4));
+    dado(conAvisos(List.of(LENTEJAS, SILLA, ROPA, FIDEOS), 2, 4));
     when(inicios.anio(DONANTE)).thenReturn(ANIO_CON_SILLA);
 
     String html =
@@ -609,22 +537,21 @@ class DonanteInicioControllerTest {
                     .string(
                         stringContainsInOrder(
                             "<h1>Hola, ",
-                            "data-papel=\"protagonista\"",
-                            ">En camino ahora<",
+                            "Actualizado hoy, 7 de noviembre, a las 19:40.",
+                            ">Para tener en cuenta<",
+                            ">En camino o por salir<",
+                            "href=\"/donante-seguimiento?donacion=l1\"",
                             "Lentejas secas, 15 kg",
-                            "data-tono=\"principal\" href=\"/donante-seguimiento?donacion=l1\"",
-                            ">Seguir esta donación<",
-                            ">También en curso<",
                             "Silla plegable, 1 unidad",
-                            ">Ya confirmadas en noviembre<",
-                            "<strong>2 entregas confirmadas</strong> del 1 al 7 de noviembre.",
+                            ">Ya llegó<",
                             "Ropa de abrigo, 12 prendas",
+                            "href=\"/donante-donaciones\">Ver todas en Donaciones</a>",
                             "id=\"anio-huerta\"",
                             "data-tono=\"secundario\" href=\"/donante-misiones\">Ver mi huerta<",
                             "id=\"anio-meses\"",
                             ">Últimas novedades<",
                             "href=\"/donante-notificaciones\">Ver todas</a>")))
-            .andExpect(content().string(containsString("Recibió: Merendero Ejemplo Sur")))
+            .andExpect(content().string(containsString("Recibió Merendero Ejemplo Sur")))
             .andExpect(content().string(containsString(">Misiones<")))
             .andExpect(content().string(not(containsString("Ver las 6 en una tabla"))))
             .andExpect(content().string(not(containsString("tu empresa"))))
@@ -637,68 +564,14 @@ class DonanteInicioControllerTest {
 
     // La cabecera sin botones (DA-03a): Seguimiento se abre desde la donación.
     assertThat(html).doesNotContain(">Mis donaciones</a>").doesNotContain(">Ver seguimiento<");
-    // Una sola lámina protagonista y una sola acción llena.
-    assertThat(cuantas(html, "data-papel=\"protagonista\"")).isEqualTo(1);
-    assertThat(cuantas(html, "data-tono=\"principal\"")).isEqualTo(1);
+    // Con una en camino, nada es protagonista: la bandeja pesa igual y la huerta es una tarjeta.
+    assertThat(cuantas(html, "data-papel=\"protagonista\"")).isZero();
+    assertThat(cuantas(html, "data-tono=\"principal\"")).isZero();
     // Las 3 últimas novedades, no las 4.
     assertThat(cuantas(html, "<li class=\"noticia")).isEqualTo(3);
-    // La persona pide lo mismo que la empresa, más su año; nunca el tablero.
     verify(inicios).inicio(DONANTE);
     verify(inicios).anio(DONANTE);
-    verify(inicios, never()).tablero(any(), anyInt(), anyInt(), anyInt());
-  }
-
-  /**
-   * "Ya confirmadas en noviembre" muestra solo las que llegaron en noviembre, las mismas que cuenta
-   * el adaptador; sin ninguna del mes, el texto de espera y el enlace a todas las confirmadas.
-   */
-  @Test
-  void yaConfirmadasMuestraSoloLasDelMes() throws Exception {
-    when(perfiles.tipo(DONANTE)).thenReturn(Tipo.PERSONA);
-    when(inicios.anio(DONANTE)).thenReturn(ANIO_CON_SILLA);
-    DonanteDonacionVista deOctubre = llegoEl(FIDEOS, "28 de octubre de 2026");
-
-    when(inicios.inicio(DONANTE)).thenReturn(inicio(List.of(LENTEJAS, ROPA, deOctubre), 1));
-    String conUna = pagina("/donante-inicio");
-    String seccion =
-        conUna.substring(
-            conUna.indexOf(">Ya confirmadas en noviembre<"), conUna.indexOf("id=\"anio-huerta\""));
-    assertThat(seccion)
-        .contains("Ropa de abrigo, 12 prendas", "el 5 de noviembre de 2026")
-        .doesNotContain("Fideos secos")
-        .doesNotContain("28 de octubre")
-        .doesNotContain("Cuando una organización confirme");
-
-    when(inicios.inicio(DONANTE)).thenReturn(inicio(List.of(LENTEJAS, deOctubre), 0));
-    String sinDelMes = pagina("/donante-inicio");
-    String vacia =
-        sinDelMes.substring(
-            sinDelMes.indexOf(">Ya confirmadas en noviembre<"),
-            sinDelMes.indexOf("id=\"anio-huerta\""));
-    assertThat(vacia)
-        .contains("Cuando una organización confirme una entrega")
-        .contains("href=\"/donante-donaciones?estado=entregada\">Ver las confirmadas")
-        .doesNotContain("Fideos secos");
-  }
-
-  private static DonanteDonacionVista llegoEl(DonanteDonacionVista d, String llego) {
-    return new DonanteDonacionVista(
-        d.clave(),
-        d.numero(),
-        d.titulo(),
-        d.cantidad(),
-        d.categoria(),
-        d.categoriaTexto(),
-        d.destino(),
-        d.donada(),
-        llego,
-        d.estado(),
-        d.nota(),
-        d.foto(),
-        d.fotoAlt(),
-        d.seguimiento(),
-        d.pasos(),
-        d.cartas());
+    verify(inicios).tablero(DONANTE, 1, 1, 1);
   }
 
   /** DON-P3: sin nada en camino, la huerta es la protagonista; con una en camino, una tarjeta. */
@@ -707,36 +580,35 @@ class DonanteInicioControllerTest {
     when(perfiles.tipo(DONANTE)).thenReturn(Tipo.PERSONA);
     when(inicios.anio(DONANTE)).thenReturn(ANIO_CON_SILLA);
 
-    when(inicios.inicio(DONANTE)).thenReturn(inicio(List.of(SILLA, ROPA), 1));
+    dado(inicio(List.of(SILLA, ROPA), 1));
     String sinCamino = pagina("/donante-inicio");
     assertThat(sinCamino)
         .contains(
             "id=\"anio-huerta\" class=\"tarjeta huerta-caja\" data-papel=\"protagonista\"",
             "data-tono=\"principal\" href=\"/donante-misiones\">Ver mi huerta<")
-        .doesNotContain("Nada en camino ahora")
         .doesNotContain("Seguir esta donación");
     assertThat(cuantas(sinCamino, "data-papel=\"protagonista\"")).isEqualTo(1);
     assertThat(cuantas(sinCamino, "data-tono=\"principal\"")).isEqualTo(1);
     assertThat(sinCamino.indexOf("id=\"anio-huerta\""))
-        .as("la huerta, arriba de lo que sigue en curso")
-        .isLessThan(sinCamino.indexOf(">También en curso<"));
+        .as("la huerta, debajo de la bandeja")
+        .isGreaterThan(sinCamino.indexOf("id=\"bandeja-llego\""));
 
-    when(inicios.inicio(DONANTE)).thenReturn(inicio(List.of(LENTEJAS, SILLA), 0));
+    dado(inicio(List.of(LENTEJAS, SILLA), 0));
     String conCamino = pagina("/donante-inicio");
     assertThat(conCamino)
         .contains(
-            "data-tono=\"principal\" href=\"/donante-seguimiento?donacion=l1\"",
+            "href=\"/donante-seguimiento?donacion=l1\"",
             "id=\"anio-huerta\" class=\"tarjeta huerta-caja\" aria-labelledby",
             "data-tono=\"secundario\" href=\"/donante-misiones\">Ver mi huerta<");
-    assertThat(cuantas(conCamino, "data-papel=\"protagonista\"")).isEqualTo(1);
-    assertThat(cuantas(conCamino, "data-tono=\"principal\"")).isEqualTo(1);
+    assertThat(cuantas(conCamino, "data-papel=\"protagonista\"")).isZero();
+    assertThat(cuantas(conCamino, "data-tono=\"principal\"")).isZero();
   }
 
-  /** DA-08: con una donación con problema, el aviso va arriba de la lámina y no promete fecha. */
+  /** La que tuvo un problema va primera en la bandeja de la persona y no promete fecha. */
   @Test
-  void conUnaConProblemaElAvisoVaArribaDeLaLamina() throws Exception {
+  void laPersonaVeLaQueTuvoUnProblemaPrimeraEnLaBandeja() throws Exception {
     when(perfiles.tipo(DONANTE)).thenReturn(Tipo.PERSONA);
-    when(inicios.inicio(DONANTE)).thenReturn(inicio(List.of(UTILES, LENTEJAS), 0));
+    dado(inicio(List.of(UTILES, LENTEJAS), 0));
     when(inicios.anio(DONANTE)).thenReturn(ANIO_CON_SILLA);
 
     mvc.perform(get("/donante-inicio"))
@@ -746,13 +618,13 @@ class DonanteInicioControllerTest {
                 .string(
                     stringContainsInOrder(
                         "<h1>Hola, ",
-                        "class=\"aviso\" data-tipo=\"error\"",
+                        ">Para tener en cuenta<",
                         "href=\"/donante-donaciones-detalle?donacion=u1\"",
-                        "Útiles escolares, 2 cajas: no pudo llegar",
+                        "Útiles escolares, 2 cajas",
                         "El camino estaba cortado.",
                         "Todavía sin fecha de nueva salida.",
-                        "data-papel=\"protagonista\"",
-                        ">En camino ahora<")))
+                        ">En camino o por salir<",
+                        "Lentejas secas, 15 kg")))
         .andExpect(content().string(not(containsString("sale de nuevo"))));
   }
 
@@ -763,7 +635,7 @@ class DonanteInicioControllerTest {
   @Test
   void elAlmanaqueTieneDoceMesesConFrutosYSinListaMesPorMes() throws Exception {
     when(perfiles.tipo(DONANTE)).thenReturn(Tipo.PERSONA);
-    when(inicios.inicio(DONANTE)).thenReturn(inicio(List.of(LENTEJAS, ROPA, FIDEOS), 2));
+    dado(inicio(List.of(LENTEJAS, ROPA, FIDEOS), 2));
     when(inicios.anio(DONANTE)).thenReturn(anio(5, List.of(LENTEJAS, ROPA, FIDEOS), true));
 
     String html = pagina("/donante-inicio");
@@ -776,12 +648,14 @@ class DonanteInicioControllerTest {
     assertThat(cuantas(almanaque, "data-mes=\"con\"")).isEqualTo(1);
     assertThat(cuantas(almanaque, "data-mes=\"sin\"")).isEqualTo(10);
     assertThat(cuantas(almanaque, "data-mes=\"por-venir\"")).isEqualTo(1);
+    // "Tu 2026" (tanda 2, 2026-12-13): el círculo dice solo las entregas confirmadas del mes; el
+    // mes actual se marca con data-hoy y su texto para lectores.
     assertThat(almanaque)
         .contains("href=\"/donante-donaciones?mes=2026-11\"")
-        .contains(">Este mes<")
-        .contains(">5<")
-        .contains(" donaciones, 2 con la entrega confirmada entre las 3 más recientes")
-        .contains(">+2<")
+        .contains("data-hoy=\"si\"")
+        .containsPattern("data-entregadas aria-hidden=\"true\">2<")
+        .contains("Noviembre, este mes: 5 donaciones, 2 con la entrega confirmada")
+        .doesNotContain(">+2<")
         .doesNotContain("planta-")
         .doesNotContain("<img");
     // Pulido del 2026-12-12: sin frutos; las confirmadas se cuentan en el texto de los lectores.
@@ -789,16 +663,16 @@ class DonanteInicioControllerTest {
     assertThat(html).doesNotContain("id=\"mes-").doesNotContain("mes a mes");
     // El mes sin donaciones, tranquilo: sin marca de falta ni racha.
     assertThat(almanaque)
-        .contains("Sin donaciones")
+        .contains("sin donaciones")
         .doesNotContain("racha")
         .doesNotContain("falta");
   }
 
-  /** DON-P2: un mes sin confirmadas entre las que trae no lleva frutos ni dice de cuáles cuenta. */
+  /** Un mes sin confirmadas: el círculo dice 0, sin frutos ni "entre las". */
   @Test
   void unMesSinConfirmadasNoLlevaFrutos() throws Exception {
     when(perfiles.tipo(DONANTE)).thenReturn(Tipo.PERSONA);
-    when(inicios.inicio(DONANTE)).thenReturn(inicio(List.of(LENTEJAS, SILLA), 0));
+    dado(inicio(List.of(LENTEJAS, SILLA), 0));
     when(inicios.anio(DONANTE)).thenReturn(anio(4, List.of(LENTEJAS, SILLA, UTILES), true));
 
     String html = pagina("/donante-inicio");
@@ -806,8 +680,8 @@ class DonanteInicioControllerTest {
     String almanaque = html.substring(desde, html.indexOf("</ol>", desde));
 
     assertThat(almanaque)
-        .containsPattern("class=\"solo-lectores\"\\s*> donaciones</span>")
-        .contains(">+1<")
+        .containsPattern("data-entregadas aria-hidden=\"true\">0<")
+        .contains("4 donaciones, 0 con la entrega confirmada")
         .doesNotContain("huerta-frutos")
         .doesNotContain("entre las");
   }
@@ -815,14 +689,14 @@ class DonanteInicioControllerTest {
   @Test
   void sinTipoEsPersonaSinHuertaNiMisiones() throws Exception {
     when(perfiles.tipo(DONANTE)).thenReturn(Tipo.SIN_TIPO);
-    when(inicios.inicio(DONANTE)).thenReturn(inicio(List.of(SILLA), 0));
+    dado(inicio(List.of(SILLA), 0));
     when(inicios.anio(DONANTE)).thenReturn(ANIO_CON_SILLA);
 
     mvc.perform(get("/donante-inicio"))
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("id=\"anio-meses\"")))
-        // Sin la huerta, la variante b no aplica: la lámina dice que no hay nada en camino.
-        .andExpect(content().string(containsString(">Nada en camino ahora<")))
+        // Sin la huerta, nada es protagonista: arriba, la bandeja.
+        .andExpect(content().string(containsString("class=\"bandeja\"")))
         .andExpect(content().string(not(containsString("data-papel=\"protagonista\""))))
         .andExpect(content().string(not(containsString("Ver mi huerta"))))
         .andExpect(content().string(not(containsString("href=\"/donante-misiones\""))))
@@ -832,7 +706,7 @@ class DonanteInicioControllerTest {
   @Test
   void laPersonaSinDonacionesVeElEstadoVacio() throws Exception {
     when(perfiles.tipo(DONANTE)).thenReturn(Tipo.PERSONA);
-    when(inicios.inicio(DONANTE)).thenReturn(vacio());
+    dado(vacio());
     when(inicios.anio(DONANTE)).thenReturn(anio(0, List.of(), false));
 
     String html = pagina("/donante-inicio");
@@ -845,13 +719,13 @@ class DonanteInicioControllerTest {
             "Cuando lleves algo al depósito y lo registren, aparece acá.",
             "data-tono=\"secundario\" href=\"/donante-entidades\">Conocer las organizaciones<")
         .doesNotContain("id=\"anio-meses\"")
-        .doesNotContain("En camino ahora");
+        .doesNotContain("class=\"bandeja\"");
     assertThat(cuantas(html, "data-tono=\"principal\"")).isEqualTo(1);
   }
 
   @Test
   void laPersonaDeEjemploDeLaMaquetaLeeSuAnioYLaEmpresaNoLoPide() throws Exception {
-    when(inicios.inicio(DONANTE)).thenReturn(CON_SILLA);
+    dado(CON_SILLA);
     when(inicios.anio(DONANTE)).thenReturn(ANIO_CON_SILLA);
 
     mvc.perform(get("/donante-inicio"))
@@ -899,14 +773,13 @@ class DonanteInicioControllerTest {
 
   @Test
   void unaCuentaSinDonacionesVeElEstadoVacio() throws Exception {
-    when(inicios.inicio(DONANTE)).thenReturn(vacio());
+    dado(vacio());
 
     mvc.perform(get("/donante-inicio"))
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("Todavía no hay donaciones de tu empresa.")))
         .andExpect(content().string(containsString("href=\"/donante-entidades\"")))
-        .andExpect(content().string(not(containsString("En camino ahora"))))
-        .andExpect(content().string(not(containsString("También en curso"))));
+        .andExpect(content().string(not(containsString("class=\"bandeja\""))));
   }
 
   private static DonanteInicioVista vacio() {
@@ -953,5 +826,37 @@ class DonanteInicioControllerTest {
         "7 de noviembre, 19:40",
         "2026-11-07",
         "2026-11-06");
+  }
+
+  /** El inicio que da el puerto y, con las mismas donaciones, su tablero (como la maqueta). */
+  private void dado(DonanteInicioVista v) {
+    when(inicios.inicio(DONANTE)).thenReturn(v);
+    when(inicios.tablero(DONANTE, 1, 1, 1)).thenReturn(tablero(v.donaciones()));
+  }
+
+  private static DonanteTableroVista tablero(List<DonanteDonacionVista> todas) {
+    List<DonanteDonacionVista> tener =
+        todas.stream().filter(d -> d.estado() == EstadoEntrega.CON_PROBLEMA).toList();
+    List<DonanteDonacionVista> camino =
+        todas.stream()
+            .filter(
+                d ->
+                    d.estado() == EstadoEntrega.EN_CAMINO
+                        || (d.estado() == EstadoEntrega.PENDIENTE && d.destino() != null))
+            .toList();
+    List<DonanteDonacionVista> llego =
+        todas.stream().filter(d -> d.estado() == EstadoEntrega.ENTREGADA).toList();
+    long esperan =
+        todas.stream()
+            .filter(d -> d.estado() == EstadoEntrega.PENDIENTE && d.destino() == null)
+            .count();
+    int por = DonanteTableroVista.POR_COLUMNA;
+    return new DonanteTableroVista(
+        Tramo.de(tener, 1, por), Tramo.de(camino, 1, por), Tramo.de(llego, 1, por), esperan);
+  }
+
+  /** La primera página de una columna con sus filas y el total del servicio. */
+  private static Tramo<DonanteDonacionVista> tramo(List<DonanteDonacionVista> filas, long total) {
+    return new Tramo<>(filas, total, 1, Tramo.paginas(total, DonanteTableroVista.POR_COLUMNA));
   }
 }

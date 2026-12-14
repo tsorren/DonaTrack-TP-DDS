@@ -225,7 +225,7 @@ class AdminDonacionesEnviosTest {
         .andExpect(status().isOk())
         .andExpect(content().string(matchesPattern(estado)))
         .andExpect(content().string(not(containsString("data-estado=\"problema\""))))
-        .andExpect(content().string(not(containsString("popovertarget=\"vencida\""))))
+        .andExpect(content().string(not(containsString("popovertarget=\"vencida-"))))
         .andExpect(content().string(not(containsString("Solo se puede marcar como vencida"))));
   }
 
@@ -252,6 +252,16 @@ class AdminDonacionesEnviosTest {
                 .attribute(
                     Envios.AVISO, "La marcaste como vencida el 10 de noviembre de 2026, 18:30."));
     verify(operacion).marcarVencida(ID, CUENTA_DE_LEO, "Se rompió el envase");
+  }
+
+  @Test
+  void marcarVencidaDesdePendientesVuelveASuFicha() throws Exception {
+    mvc.perform(
+            post("/admin-donaciones-detalle-vencida")
+                .param("donacion", ID)
+                .param("volver", "inicio"))
+        .andExpect(redirectedUrl("/admin-inicio?tema=vencer"));
+    verify(operacion).marcarVencida(ID, CUENTA_DE_LEO, null);
   }
 
   @Test

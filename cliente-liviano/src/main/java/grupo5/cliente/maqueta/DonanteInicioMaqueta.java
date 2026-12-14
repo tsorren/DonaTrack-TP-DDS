@@ -30,12 +30,11 @@ import org.springframework.web.context.request.ServletRequestAttributes;
  * la persona de ejemplo ({@code ?cuenta=persona}, leída como en {@link DonantePerfilMaqueta}), el
  * inicio es el de Martina Ruiz: sus ocho donaciones, copiadas de
  * templates/persona/datos-persona.html (las que siguen leyendo su detalle y su seguimiento), una
- * por mes desde junio y cuatro en octubre; el año de la persona sale de esas ocho. El tablero corta
- * las siete de la empresa por columna con {@link Tramo#de}; con {@code ?escenario=muchas}, suma
- * donaciones de ejemplo solo al tablero (1, 5 y 48, los totales del boceto A) para ver los
- * paginadores, sin cambiar las cifras ni el hito del inicio. Con {@code ?escenario=sin-camino}, el
- * inicio va sin la donación en camino (A04 sin lámina protagonista; la persona, con la huerta en su
- * lugar).
+ * por mes desde junio y cuatro en octubre; el año de la persona sale de esas ocho. El tablero (la
+ * bandeja del inicio) corta las mismas donaciones del inicio por columna con {@link Tramo#de}; con
+ * {@code ?escenario=muchas}, la empresa suma donaciones de ejemplo solo al tablero (1, 5 y 48, los
+ * totales del boceto A), sin cambiar las cifras del inicio. Con {@code ?escenario=sin-camino}, el
+ * inicio y el tablero van sin la donación en camino (la persona, con la huerta como protagonista).
  */
 @Component
 @ConditionalOnProperty(
@@ -306,7 +305,12 @@ class DonanteInicioMaqueta implements DonanteInicioPuerto {
       String foto) {}
 
   private static List<DonanteDonacionVista> de(Predicate<DonanteDonacionVista> columna) {
-    return INICIO.donaciones().stream().filter(columna).toList();
+    return de(INICIO, columna);
+  }
+
+  private static List<DonanteDonacionVista> de(
+      DonanteInicioVista inicio, Predicate<DonanteDonacionVista> columna) {
+    return inicio.donaciones().stream().filter(columna).toList();
   }
 
   /**
@@ -455,7 +459,8 @@ class DonanteInicioMaqueta implements DonanteInicioPuerto {
         nombre,
         "2026-%02d".formatted(numero),
         delMes.size(),
-        delMes.stream().limit(DonanteAnioVista.POR_MES).toList());
+        delMes.stream().limit(DonanteAnioVista.POR_MES).toList(),
+        DonanteAnioVista.Mes.entregadas(delMes));
   }
 
   private static long contar(EstadoEntrega estado) {
@@ -480,13 +485,16 @@ class DonanteInicioMaqueta implements DonanteInicioPuerto {
 
   @Override
   public DonanteTableroVista tablero(UUID donante, int tener, int camino, int llego) {
-    boolean muchas = MUCHAS.equals(escenario());
+    // Las mismas donaciones que el inicio (la empresa o la persona, con o sin la que viaja); con
+    // ?escenario=muchas, las copias de la empresa para ver los totales del boceto.
+    boolean muchas = MUCHAS.equals(escenario()) && !esPersona();
+    DonanteInicioVista base = inicio(donante);
     int porColumna = DonanteTableroVista.POR_COLUMNA;
     return new DonanteTableroVista(
-        Tramo.de(muchas ? MUCHAS_TENER : de(TENER), tener, porColumna),
-        Tramo.de(muchas ? MUCHAS_CAMINO : de(CAMINO), camino, porColumna),
-        Tramo.de(muchas ? MUCHAS_LLEGO : de(LLEGO), llego, porColumna),
-        INICIO.donaciones().stream()
+        Tramo.de(muchas ? MUCHAS_TENER : de(base, TENER), tener, porColumna),
+        Tramo.de(muchas ? MUCHAS_CAMINO : de(base, CAMINO), camino, porColumna),
+        Tramo.de(muchas ? MUCHAS_LLEGO : de(base, LLEGO), llego, porColumna),
+        base.donaciones().stream()
             .filter(d -> d.estado() == EstadoEntrega.PENDIENTE && d.destino() == null)
             .count());
   }

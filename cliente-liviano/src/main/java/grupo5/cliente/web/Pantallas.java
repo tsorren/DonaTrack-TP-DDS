@@ -53,6 +53,24 @@ public class Pantallas {
   private static final String NO_EXISTE = "No existe esa pantalla";
   private static final String PERFIL = "perfil";
   private static final String CUENTA = "cuenta";
+
+  /**
+   * En el modelo: adónde lleva "Cómo funciona" en el menú de la cuenta, o nada si el área no lo
+   * tiene.
+   */
+  private static final String COMO_FUNCIONA = "comoFunciona";
+
+  /** El texto de "Cómo funciona", que marca la entrada del menú de la cuenta. */
+  private static final String COMO_FUNCIONA_TEXTO = "Cómo funciona";
+
+  /**
+   * "Cómo funciona" en el menú de la cuenta (correcciones de la tanda 2, decidido el 2026-12-13):
+   * reemplaza a "Ayuda" de la barra de la organización, y lleva a lo que explica su área; la
+   * administración no lo tiene.
+   */
+  private static final Map<Area, String> COMO_FUNCIONA_DEL_AREA =
+      Map.of(Area.ENTIDAD, "publico-para-entidades", Area.DONANTE, "publico-nosotros");
+
   private static final String DONACIONES = "Donaciones";
 
   /**
@@ -65,7 +83,7 @@ public class Pantallas {
   /**
    * Pantallas que son parte de una sección aunque su nombre no empiece con el de ella: la pestaña
    * Importaciones es de Donantes (R11-20), la pestaña Actividad, de Administradores (R11-26),
-   * Asignar y sus respuestas, de Por decidir (DA-25), la entrega con problema, de Entregas de la
+   * Asignar y sus respuestas, de Pendientes (DA-25), la entrega con problema, de Entregas de la
    * organización (ORG-08), y el seguimiento de quien dona, que se abre desde el detalle de una
    * donación, de Donaciones (DA-03a).
    */
@@ -98,8 +116,8 @@ public class Pantallas {
 
   /**
    * Las secciones de cada área, en el orden del menú. Notificaciones va aparte, en la cabecera. La
-   * del admin es la del galpón (DA-04, DA-17 y DA-25): Por decidir reemplaza a Inicio y a Asignar,
-   * y sus íconos son el símbolo {@code i-<icono>} de {@code iconos :: comunes} (layout-privado).
+   * del admin es la del galpón (DA-04, DA-17 y DA-25): Pendientes reemplaza a Inicio y a Asignar, y
+   * sus íconos son el símbolo {@code i-<icono>} de {@code iconos :: comunes} (layout-privado).
    */
   private static final Map<Area, List<Seccion>> MENUS =
       Map.of(
@@ -113,11 +131,10 @@ public class Pantallas {
           List.of(
               new Seccion(INICIO, ICONO_INICIO, "entidad-inicio"),
               new Seccion("Necesidades", "necesidades", "entidad-necesidades"),
-              new Seccion("Entregas", "entregas", "entidad-seguimiento"),
-              new Seccion("Ayuda", "ayuda", "publico-para-entidades")),
+              new Seccion("Entregas", "entregas", "entidad-seguimiento")),
           Area.ADMIN,
           List.of(
-              new Seccion("Por decidir", "bandeja", "admin-inicio"),
+              new Seccion("Pendientes", "bandeja", "admin-inicio"),
               new Seccion(DONACIONES, "caja", "admin-donaciones"),
               new Seccion("Donantes", "cuenta", "admin-donantes"),
               new Seccion("Organizaciones", "gente", "admin-entidades"),
@@ -148,7 +165,7 @@ public class Pantallas {
   /**
    * Las pantallas que no son de ningún área y, con la sesión iniciada, se ven con el marco privado
    * del rol (docs/interfaz/flujos/raices-paginas-de-error.md, R11-05): Contacto y las informativas
-   * (Cómo funciona, Cómo donar y Ayuda).
+   * (Cómo funciona, Cómo donar y el Cómo funciona de las organizaciones).
    */
   private static final Set<String> CON_MARCO_DE_LA_CUENTA =
       Set.of(
@@ -312,6 +329,7 @@ public class Pantallas {
     model.addAttribute(CUENTA, cuentas.de(prefijo).orElse(null));
     model.addAttribute("sinLeer", area.isPresent() ? sinLeer(prefijo) : 0L);
     model.addAttribute(PERFIL, area.map(Pantallas::miPerfil).orElse(null));
+    model.addAttribute(COMO_FUNCIONA, area.map(Pantallas::comoFunciona).orElse(null));
     if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes pedido) {
       if (CON_MARCO_DE_LA_CUENTA.contains(pantalla)) {
         conMarcoDeLaCuenta(pedido.getRequest(), model, pantalla);
@@ -359,13 +377,22 @@ public class Pantallas {
   }
 
   /**
+   * Adónde lleva "Cómo funciona" en el menú de la cuenta del área, o {@code null} si no lo tiene.
+   */
+  private static String comoFunciona(Area area) {
+    String pantalla = COMO_FUNCIONA_DEL_AREA.get(area);
+    return pantalla == null ? null : "/" + pantalla;
+  }
+
+  /**
    * Las páginas que no son de ningún área (las de error, Contacto y las informativas: Cómo
-   * funciona, Cómo donar y Ayuda) con la sesión iniciada: el marco privado del área de la cuenta,
-   * con su menú sin ninguna sección marcada, su cuenta, la campanita sin número y {@code inicio},
-   * la dirección de "Volver a mi inicio". Solo usa lo que ya está en la sesión (el área del token,
-   * y el tipo de la cuenta si ya se guardó): no pide nada a ningún servicio, porque una falla de
-   * uno rompería también la página de error. Sin sesión, con la cuenta sin perfil o pendiente, o si
-   * el marco no se puede armar, el modelo queda como estaba y la página usa el marco público.
+   * funciona, Cómo donar y la de organizaciones) con la sesión iniciada: el marco privado del área
+   * de la cuenta, con su menú sin ninguna sección marcada, su cuenta, la campanita sin número y
+   * {@code inicio}, la dirección de "Volver a mi inicio". Solo usa lo que ya está en la sesión (el
+   * área del token, y el tipo de la cuenta si ya se guardó): no pide nada a ningún servicio, porque
+   * una falla de uno rompería también la página de error. Sin sesión, con la cuenta sin perfil o
+   * pendiente, o si el marco no se puede armar, el modelo queda como estaba y la página usa el
+   * marco público.
    */
   public void conMarcoDeLaCuenta(HttpServletRequest pedido, Model model) {
     conMarcoDeLaCuenta(pedido, model, null);
@@ -373,7 +400,8 @@ public class Pantallas {
 
   /**
    * Lo mismo, marcando en el menú la sección de {@code pantalla} si es una de las del área: Cómo
-   * donar y Ayuda son páginas informativas que también están en el menú de la cuenta.
+   * donar es una página informativa que también está en el menú del área; "Cómo funciona" del área
+   * se marca en el menú de la cuenta.
    */
   private void conMarcoDeLaCuenta(HttpServletRequest pedido, Model model, String pantalla) {
     AreaDeLaSesion sesion = sesiones == null ? null : sesiones.getIfAvailable();
@@ -394,10 +422,15 @@ public class Pantallas {
       Seccion actual =
           menu.stream().filter(s -> s.pantalla().equals(pantalla)).findFirst().orElse(null);
       model.addAttribute("navegacion", opciones(menu, actual));
-      model.addAttribute("seccion", actual == null ? null : actual.texto());
+      boolean enComoFunciona =
+          pantalla != null && pantalla.equals(COMO_FUNCIONA_DEL_AREA.get(area));
+      model.addAttribute(
+          "seccion",
+          actual != null ? actual.texto() : (enComoFunciona ? COMO_FUNCIONA_TEXTO : null));
       model.addAttribute(CUENTA, cuenta);
       model.addAttribute("sinLeer", 0L);
       model.addAttribute(PERFIL, miPerfil(area));
+      model.addAttribute(COMO_FUNCIONA, comoFunciona(area));
       model.addAttribute(ICONO_INICIO, area.inicio());
       model.addAttribute(MARCO, MARCO_PRIVADO);
     } catch (RuntimeException noSePudoArmar) {
@@ -431,6 +464,7 @@ public class Pantallas {
       if (activa.isPresent()) {
         model.addAttribute(CUENTA, cuenta);
         model.addAttribute(PERFIL, miPerfil(area));
+        model.addAttribute(COMO_FUNCIONA, comoFunciona(area));
         model.addAttribute(SALIDA_DE_LA_CUENTA, new SalidaDeLaCuenta(area.inicio(), false));
       } else {
         model.addAttribute(

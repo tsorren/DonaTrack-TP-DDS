@@ -1,68 +1,19 @@
-/* Inicio de la organización: el arquetipo A09 de la guía (50-pantallas.html, #inicio-organizacion).
-   Las piezas son del catálogo (tarjeta, aviso, lista en filas, progreso y sello); esta hoja solo dice
-   dónde va cada una. La lámina principal es una bandeja, sin la escena de la puerta (2026-12-11).
-   Las salidas (.salidas) siguen en entidad-comun.css. */
+/* Inicio de la organización: la bandeja en tres columnas (componentes/bandeja, prueba ABC del inicio
+   de la empresa, 7 B, replicada el 2026-12-13), que ya dispone sus columnas, y tus necesidades
+   debajo. Las piezas son del catálogo (bandeja, lista en filas, progreso y sello); esta hoja solo
+   dice dónde va cada una. Las salidas (.salidas) siguen en entidad-comun.css. */
 @import url("entidad-comun.css");
 
-/* La lámina de la puerta: su relleno. */
-main > .pila > .tarjeta {
-  --espacio-relleno: var(--espacio-4);
-}
-
-/* Lo que viene y tus necesidades: dos columnas cuando entran. */
-main > .pila > .grilla {
-  --medida-grilla: 24rem;
-
-  align-items: start;
-}
-
-@media (min-width: 37.5em) {
-  main > .pila > .tarjeta {
-    --espacio-relleno: var(--espacio-5);
-  }
-}
-
-/* --- La lámina como bandeja (2026-12-11): arriba, el título y el árbol con la cuenta del mes;
-   debajo, un renglón por entrega a lo ancho, con su botón a la derecha cuando entra. ------------- */
-[data-v="tope"] {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espacio-3) var(--espacio-5);
-  align-items: center;
-  justify-content: space-between;
-}
-
+/* Al pie de "Ya llegó": el árbol con la cuenta de confirmadas del mes. */
 [data-v="cuenta"] {
   display: flex;
   gap: var(--espacio-2);
   align-items: center;
   margin: 0;
+  padding-inline: var(--espacio-1);
 }
 
 [data-v="cuenta"] > img {
   width: auto;
   height: calc(var(--espacio-6) * 1.5);
-}
-
-[data-v="cuenta"] > span {
-  max-width: var(--medida-cajon);
-}
-
-/* El renglón de la lista en filas: el texto y, a la derecha, su botón; en el celular, debajo. */
-[data-v="puerta"] > li > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espacio-2) var(--espacio-4);
-  justify-content: space-between;
-  padding-block: var(--espacio-3);
-}
-
-[data-v="puerta"] > li > div > .pila {
-  flex: 1 1 var(--medida-cajon);
-}
-
-[data-v="puerta"] > li > div > a:not(.boton) {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--medida-toque-minimo);
 }

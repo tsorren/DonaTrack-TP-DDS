@@ -67,6 +67,7 @@
           <p th:if="${estado == 'vacio'}" class="vacio" data-forma="filetes">
             Todavía no hay entregas confirmadas. Se cuentan cuando cada organización confirma lo que recibe.</p>
           <p th:if="${estado == 'lento'}" class="cargando" role="status">Cargando las cifras…</p>
+          <div th:if="${estado == 'lento'}" class="esqueleto" data-tamano="bajo" aria-hidden="true"></div>
           <th:block th:if="${estado == 'error'}">
             <section th:replace="~{datos-publicos :: avisoError('No pudimos cargar las cifras.',
                 'Es un problema nuestro. Probá de nuevo en unos minutos;', '/publico-nosotros', true)}"></section>

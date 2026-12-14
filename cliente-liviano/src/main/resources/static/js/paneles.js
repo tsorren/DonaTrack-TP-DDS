@@ -62,11 +62,32 @@ function indicadorCarga(visible) {
   if (indicador) indicador.setAttribute("aria-hidden", visible ? "false" : "true");
 }
 
-document.addEventListener("htmx:beforeRequest", () => {
+// Lo que se va a reemplazar, mientras llega (esqueletos en uso real, tanda 2, 2026-12-13): pasados
+// los mismos 300 ms, la parte queda ocupada (aria-busy) y carga.css dibuja el esqueleto encima.
+const esperando = new Set();
+
+function marcarEsperando(destino, ocupado) {
+  if (!destino?.setAttribute) return;
+  if (ocupado) {
+    destino.setAttribute("aria-busy", "true");
+    destino.dataset.esperando = "si";
+    esperando.add(destino);
+  } else {
+    destino.removeAttribute("aria-busy");
+    delete destino.dataset.esperando;
+    esperando.delete(destino);
+  }
+}
+
+document.addEventListener("htmx:beforeRequest", (evento) => {
   solicitudesEnCurso += 1;
+  const destino = evento.detail?.target;
   if (solicitudesEnCurso === 1) {
     clearTimeout(temporizadorIndicador);
-    temporizadorIndicador = setTimeout(() => indicadorCarga(true), 300);
+    temporizadorIndicador = setTimeout(() => {
+      indicadorCarga(true);
+      marcarEsperando(destino, true);
+    }, 300);
   }
 });
 
@@ -75,6 +96,7 @@ document.addEventListener("htmx:afterRequest", () => {
   if (solicitudesEnCurso === 0) {
     clearTimeout(temporizadorIndicador);
     indicadorCarga(false);
+    [...esperando].forEach((destino) => marcarEsperando(destino, false));
   }
 });
 

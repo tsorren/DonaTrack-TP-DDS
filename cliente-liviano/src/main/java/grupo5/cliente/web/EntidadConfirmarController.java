@@ -9,16 +9,22 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiFunction;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Confirmar recepción (RF-12) y las pantallas que usan su fragmento de entregas: el acta con
  * errores y Llegó con un problema, con las que esperan la confirmación; Recepción confirmada
  * (DA-06, la única respuesta con página propia), con la entrega ya confirmada y lo que quedó
  * asentado (las {@code -sellada-<clave>} son las respuestas de la maqueta) y las recibidas del mes,
- * que la plantilla cuenta como frutos, como Inicio. Sin entidad, manda a ingresar.
+ * que la plantilla cuenta como frutos, como Inicio. Sin entidad, manda a ingresar. Fuera de la
+ * maqueta, sus respuestas de ejemplo ({@code -confirmar-error} y las {@code -sellada-<clave>}) no
+ * existen: el acta real vuelve a {@code -sellada?entrega=}.
  */
 @Controller
 public class EntidadConfirmarController {
@@ -29,16 +35,27 @@ public class EntidadConfirmarController {
   private final RecibidasPuerto recibidas;
   private final CuentaActual cuentas;
   private final Pantallas pantallas;
+  private final boolean maqueta;
 
   EntidadConfirmarController(
       EntidadConfirmarPuerto confirmar,
       RecibidasPuerto recibidas,
       CuentaActual cuentas,
-      Pantallas pantallas) {
+      Pantallas pantallas,
+      Environment entorno) {
     this.confirmar = confirmar;
     this.recibidas = recibidas;
     this.cuentas = cuentas;
     this.pantallas = pantallas;
+    this.maqueta = entorno.acceptsProfiles(Profiles.of("maqueta"));
+  }
+
+  private void soloEnLaMaqueta(String pantalla) {
+    if (!maqueta
+        && (pantalla.equals("entidad-seguimiento-confirmar-error")
+            || pantalla.startsWith(SELLADA))) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe esa pantalla");
+    }
   }
 
   @GetMapping({
@@ -47,6 +64,7 @@ public class EntidadConfirmarController {
     "/entidad-seguimiento-problema"
   })
   String acta(Model model, HttpServletRequest pedido) {
+    soloEnLaMaqueta(Entidad.pantalla(pedido));
     return mostrar(model, pedido, pedido.getParameter("entrega"), confirmar::entregas);
   }
 
@@ -65,6 +83,7 @@ public class EntidadConfirmarController {
   })
   String confirmada(Model model, HttpServletRequest pedido) {
     String pantalla = Entidad.pantalla(pedido);
+    soloEnLaMaqueta(pantalla);
     String pedida = pedido.getParameter("entrega");
     boolean respuesta = Boolean.TRUE.equals(model.getAttribute("recien"));
     if (pedida == null && pantalla.startsWith(SELLADA)) {

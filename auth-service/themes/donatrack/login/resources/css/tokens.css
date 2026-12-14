@@ -319,6 +319,8 @@
   --medida-pagina: 72rem;
   --medida-formulario: 34rem;
   --medida-cajon: 15rem;
+  /* El disco del signo en la chapa de estado (prueba ABC de etiquetas, opción A, 2026-12-13). */
+  --medida-signo-chapa: 1.25rem;
   /* Los puntos de quiebre del sitio. El medio queda aunque ningún var() lo nombre: las media
      queries no pueden usar var() y escriben su valor, que solo vale si está declarado acá
      (cliente-liviano/AGENTS.md). */
