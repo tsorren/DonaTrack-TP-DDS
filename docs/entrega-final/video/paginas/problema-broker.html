@@ -27,18 +27,18 @@
 </head>
 <body data-zoom="no">
 <!-- Generada por paginas.cjs desde paginas.datos.cjs: no se edita a mano. -->
-<div class="dos centrar"><div class="izq"><h1 class="titulo">Selector de transportista</h1>
-<div class="caja" style="flex:none"><b>Donaciones</b>elige el proveedor y le manda el pedido, por RabbitMQ o por HTTP</div>
+<div class="dos centrar"><div class="izq"><h1 class="titulo">Selector de servicio externo</h1>
+<div class="caja" style="flex:none"><b>Donaciones</b>elige el servicio externo y le manda el pedido, por RabbitMQ o por HTTP</div>
 <div class="fila">
-  <div class="caja" data-beat="acuse"><b>Rechazado</b>no llegó a ninguna cola: se prueba con el siguiente proveedor</div>
+  <div class="caja" data-beat="acuse"><b>Rechazado</b>no llegó a ninguna cola: se prueba con el siguiente</div>
   <div class="caja" data-beat="incierto"><b>Incierto</b>no hubo respuesta a tiempo: reintenta con el mismo, que descarta el repetido</div>
 </div></div>
 <div class="lado">
-  <p class="rotulo">Integración · transportistas</p>
-  <div class="tarjeta problema" data-zoom="no" data-beat="problema"><b>El problema</b>Transportistas que reciben los pedidos de formas distintas.</div>
-  <div class="tarjeta mitigacion" data-zoom="no" data-beat="mitigacion"><b>Cómo lo mitigamos</b>Un selector de transportista, dentro de Donaciones, elige el proveedor y el canal.</div>
+  <p class="rotulo">Integración · servicios externos de logística</p>
+  <div class="tarjeta problema" data-zoom="no" data-beat="problema"><b>El problema</b>Servicios externos de logística que reciben los pedidos de formas distintas.</div>
+  <div class="tarjeta mitigacion" data-zoom="no" data-beat="mitigacion"><b>Cómo lo mitigamos</b>Un selector, dentro de Donaciones, elige el servicio externo y el canal.</div>
   <div class="tarjeta costo" data-zoom="no" data-beat="costo"><b>Qué costo aceptamos</b>Lo que sigue dudoso tras varios intentos queda fallido y se revisa a mano.</div>
-  <div class="atributos"><span class="chip">Extensibilidad</span><span class="chip">Confiabilidad</span></div>
+  <div class="atributos"><span class="chip">Interoperabilidad</span><span class="chip">Confiabilidad</span></div>
 </div></div>
 <script>
 for (const el of document.querySelectorAll(".centrar")) {

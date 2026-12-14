@@ -41,16 +41,36 @@
    "titulo": "Apertura"
   },
   {
-   "id": "diseno",
-   "titulo": "Diseño"
+   "id": "arquitectura",
+   "titulo": "Arquitectura"
   },
   {
-   "id": "demo",
-   "titulo": "Demo"
+   "id": "donaciones",
+   "titulo": "Donaciones"
   },
   {
-   "id": "codigo",
-   "titulo": "Código"
+   "id": "necesidades",
+   "titulo": "Necesidades"
+  },
+  {
+   "id": "sitio",
+   "titulo": "El sitio"
+  },
+  {
+   "id": "logistica",
+   "titulo": "Logística"
+  },
+  {
+   "id": "notificaciones",
+   "titulo": "Notificaciones"
+  },
+  {
+   "id": "despliegue",
+   "titulo": "Despliegue"
+  },
+  {
+   "id": "incentivos",
+   "titulo": "Incentivos"
   },
   {
    "id": "cierre",
@@ -61,61 +81,62 @@
   {
    "id": "t01-tade",
    "persona": "Tade",
-   "tema": "El problema y la arquitectura",
+   "tema": "El problema, los requerimientos y la arquitectura",
    "rotulo": "Arquitectura"
   },
   {
-   "id": "t02-nico",
-   "persona": "Nico",
-   "tema": "Mensajería: que nada se pierda ni se repita",
-   "rotulo": "Mensajería"
-  },
-  {
-   "id": "t03-miri",
-   "persona": "Miri",
-   "tema": "Seguridad y la puerta de entrada",
-   "rotulo": "Seguridad"
-  },
-  {
-   "id": "t04-ber",
+   "id": "t02-ber",
    "persona": "Ber",
-   "tema": "Despliegue, réplicas y fallas",
-   "rotulo": "Despliegue"
+   "tema": "Comunicación, datos y la puerta de entrada",
+   "rotulo": "Comunicación y datos"
+  },
+  {
+   "id": "t03-nico",
+   "persona": "Nico",
+   "tema": "El servicio de Donaciones por dentro",
+   "rotulo": "Dominio, asignación y outbox"
+  },
+  {
+   "id": "t04-belen",
+   "persona": "Belén",
+   "tema": "Necesidades y carga de donantes",
+   "rotulo": "Publicar y cargar"
   },
   {
    "id": "t05-sofi",
    "persona": "Sofi",
-   "tema": "La organización pide, la donante se suma",
-   "rotulo": "Necesidad y donante"
+   "tema": "El sitio, la donante y la asignación",
+   "rotulo": "Sitio y asignación"
   },
   {
-   "id": "t06-belen",
-   "persona": "Belén",
-   "tema": "La asignación",
-   "rotulo": "Asignación"
-  },
-  {
-   "id": "t07-martin",
+   "id": "t06-martin",
    "persona": "Martín",
-   "tema": "El camión, la ruta y la recepción",
-   "rotulo": "Camión y recepción"
+   "tema": "Logística por dentro",
+   "rotulo": "Entregas, rutas y archivos"
+  },
+  {
+   "id": "t07-aylen",
+   "persona": "Aylén",
+   "tema": "Logística en el sitio y las pruebas",
+   "rotulo": "Entregas y pruebas"
   },
   {
    "id": "t08-anush",
    "persona": "Anush",
-   "tema": "Avisos y misiones",
-   "rotulo": "Avisos y misiones"
+   "tema": "Notificaciones y seguridad",
+   "rotulo": "Notificaciones y seguridad"
   },
   {
-   "id": "t09-aylen",
-   "persona": "Aylén",
-   "tema": "El dominio, el código y las pruebas",
-   "rotulo": "Dominio y código"
+   "id": "t09-belen",
+   "persona": "Belén",
+   "tema": "Despliegue y fallas",
+   "rotulo": "Swarm, caos y Azure"
   },
   {
-   "id": "t10-tade",
-   "persona": "Tade",
-   "tema": "Cierre"
+   "id": "t10-miri",
+   "persona": "Miri",
+   "tema": "Incentivos y cierre",
+   "rotulo": "Misiones, ranking y n8n"
   }
  ],
  "escenas": [
@@ -133,8 +154,15 @@
    "beats": [
     {
      "id": "hola",
-     "dice": "Hola, soy Tade, del grupo cinco de Diseño de Sistemas. Les presentamos DonaTrack.",
-     "extra": 1
+     "dice": "Somos el grupo cinco de Diseño de Sistemas, y este es DonaTrack. Es una plataforma para que las donaciones lleguen a quien las necesita y se puedan seguir hasta su entrega.",
+     "extra": 1,
+     "texto": "Somos el grupo cinco de Diseño de Sistemas, y este es DonaTrack"
+    },
+    {
+     "id": "partes",
+     "extra": 0.5,
+     "dice": "En el video, cada uno cuenta la parte del sistema en la que trabajó, siguiendo el camino de una donación.",
+     "texto": "En el video, cada uno cuenta la parte del sistema en la…"
     }
    ]
   },
@@ -148,112 +176,130 @@
    "beats": [
     {
      "id": "donacion",
-     "texto": "Una donación cualquiera: leche y cacao para un comedor",
-     "dice": "Pensemos en una donación cualquiera. Alguien junta leche y cacao en su edificio y quiere que llegue a un comedor del barrio."
+     "texto": "Pensemos en una donación cualquiera",
+     "dice": "Pensemos en una donación cualquiera: alguien junta leche y cacao en su edificio y quiere que llegue a un comedor del barrio."
     },
     {
      "id": "manos",
-     "texto": "En el camino intervienen muchas manos",
-     "dice": "En el camino intervienen varios: quien dona, la organización que recibe, quien arma la ruta y el camión que la lleva.",
+     "texto": "En el camino intervienen varios, entre quien dona, la organización que recibe,…",
+     "dice": "En el camino intervienen varios, entre quien dona, la organización que recibe, quien arma la ruta y el camión que la lleva.",
      "extra": 1
     },
     {
      "id": "riesgo",
-     "texto": "Sin seguimiento, se pierde, se duplica o llega tarde",
-     "dice": "Si nadie sabe en qué paso está la donación, se pierde, se duplica o llega tarde. Y quien donó no se entera de nada.",
+     "texto": "Si nadie sabe en qué paso está, la donación se pierde, se…",
+     "dice": "Si nadie sabe en qué paso está, la donación se pierde, se duplica o llega tarde, y quien donó no se entera de nada.",
      "extra": 1
     },
     {
      "id": "solucion",
-     "texto": "DonaTrack registra, asigna, planifica y «avisa»",
+     "texto": "DonaTrack ordena ese recorrido",
      "dice": "DonaTrack ordena ese recorrido: registra cada donación, la asigna a una necesidad, planifica la entrega y avisa a cada uno cuando algo cambia.",
      "extra": 1
     }
    ]
   },
   {
-   "id": "parte-1",
-   "tramo": "t01-tade",
-   "capitulo": "diseno",
-   "entrada": "capitulo",
-   "tipo": "placa",
-   "placa": {
-    "tipo": "parte",
-    "numero": 1,
-    "titulo": "Diseño",
-    "sub": "Qué resuelve, qué problemas aparecieron y qué costos aceptamos",
-    "partes": [
-     "Diseño",
-     "Demo",
-     "Código"
-    ],
-    "actual": 0
-   },
-   "beats": [
-    {
-     "id": "partes",
-     "dice": "El video tiene tres partes: primero el diseño, después una demo que sigue una donación de punta a punta, y al final el código.",
-     "extra": 0.5
-    }
-   ]
-  },
-  {
    "id": "requerimientos",
    "tramo": "t01-tade",
-   "capitulo": "diseno",
+   "capitulo": "apertura",
    "entrada": "fundido",
    "tipo": "pagina",
    "pagina": "paginas/requerimientos.html",
    "beats": [
     {
      "id": "actores",
-     "texto": "Quién lo usa: cuatro tipos de usuario",
-     "dice": "Primero, quién lo usa. Un visitante sin cuenta ve las entregas y las necesidades. El donante dona y sigue sus entregas. La organización publica lo que le falta y confirma lo que recibe. Y la administración registra, aprueba y asigna.",
+     "texto": "Lo usan cuatro tipos de persona",
+     "dice": "Lo usan cuatro tipos de persona. Un visitante sin cuenta ve las entregas y las necesidades, y el donante dona y sigue sus entregas. La organización publica lo que le falta y confirma lo que recibe, y la administración registra, aprueba y asigna.",
      "extra": 1
     },
     {
      "id": "atributos",
-     "texto": "Lo que más pesó: cuatro atributos de calidad",
-     "dice": "Lo que más pesó en el diseño: que si un servicio falla, ningún aviso se pierda ni se repita; que cada uno vea solo lo suyo; que el sistema siga si se cae una copia, y poder seguir cada pedido. Cada parte de lo que sigue trata uno de esos.",
+     "texto": "Entre los atributos de calidad, el que más pesó fue la confiabilidad,…",
+     "dice": "Entre los atributos de calidad, el que más pesó fue la confiabilidad, para que ningún aviso se pierda ni se repita. Después, la seguridad, para que cada uno vea solo lo suyo. También la disponibilidad, para seguir andando si se cae una copia, y la observabilidad, para seguir cada pedido.",
      "extra": 1
     },
     {
      "id": "stack",
-     "texto": "El stack: Java 21 y Spring Boot, en Docker",
-     "dice": "Está hecho en Java con Spring Boot. Los datos van en PostgreSQL y MongoDB, los mensajes por RabbitMQ, y las cuentas las maneja Keycloak. Todo corre en contenedores Docker.",
+     "texto": "Está hecho en Java con Spring Boot, con los datos en PostgreSQL…",
+     "dice": "Está hecho en Java con Spring Boot, con los datos en PostgreSQL y MongoDB y los mensajes por RabbitMQ. Las cuentas las maneja Keycloak, y todo corre en contenedores Docker, del desarrollo a la nube.",
      "extra": 1
     }
    ]
   },
   {
+   "id": "casos-de-uso",
+   "tipo": "pagina",
+   "pagina": "paginas/casos-de-uso.html",
+   "beats": [
+    {
+     "id": "visitante",
+     "extra": 0.5,
+     "dice": "Los casos de uso los separamos en dos diagramas. En este están el visitante y el donante, y sin cuenta ya se pueden ver las entregas con su mapa, recorrer las organizaciones y registrarse.",
+     "texto": "Los casos de uso los separamos en dos diagramas"
+    },
+    {
+     "id": "donante",
+     "extra": 0.5,
+     "dice": "Con cuenta, el donante consulta sus donaciones, sigue sus entregas, lee sus avisos y mira sus misiones e insignias.",
+     "texto": "Con cuenta, el donante consulta sus donaciones, sigue sus entregas, lee sus…"
+    }
+   ],
+   "tramo": "t01-tade",
+   "capitulo": "apertura",
+   "entrada": "fundido"
+  },
+  {
+   "id": "casos-de-uso-2",
+   "tipo": "pagina",
+   "pagina": "paginas/casos-de-uso-2.html",
+   "beats": [
+    {
+     "id": "organizacion",
+     "extra": 0.5,
+     "dice": "En el segundo están la organización y la administración. La organización publica sus necesidades, sigue las entregas que va a recibir y confirma la recepción con fotos.",
+     "texto": "En el segundo están la organización y la administración"
+    },
+    {
+     "id": "admin",
+     "extra": 0.5,
+     "dice": "La administración registra las donaciones, importa donantes desde un archivo, aprueba las propuestas de asignación y las organizaciones nuevas, y administra los camiones.",
+     "texto": "La administración registra las donaciones, importa donantes desde un archivo, aprue…"
+    }
+   ],
+   "tramo": "t01-tade",
+   "capitulo": "apertura",
+   "entrada": "fundido"
+  },
+  {
    "id": "arquitectura",
    "tramo": "t01-tade",
-   "capitulo": "diseno",
+   "capitulo": "apertura",
    "entrada": "fundido",
    "tipo": "pagina",
    "pagina": "paginas/arquitectura.html",
    "beats": [
     {
      "id": "cliente",
-     "texto": "Todo entra por el navegador al Cliente Liviano",
-     "dice": "Así está armado. Todo entra por el navegador al cliente liviano, una aplicación web que arma las pantallas en el servidor.",
+     "texto": "La arquitectura es de microservicios, y todo entra por el navegador al…",
+     "dice": "La arquitectura es de microservicios, y todo entra por el navegador al cliente liviano, una aplicación web que arma las pantallas en el servidor.",
      "extra": 1.5
     },
     {
      "id": "gateway",
-     "texto": "El API Gateway es la única puerta a los servicios",
-     "dice": "El cliente no habla con los servicios directamente. Todo pedido a un servicio pasa por el gateway, la única puerta hacia ellos.",
+     "texto": "El cliente nunca habla directo con los servicios",
+     "dice": "El cliente nunca habla directo con los servicios: todo pedido pasa por el API Gateway, que es la única puerta hacia ellos.",
      "extra": 1.5
     },
     {
      "id": "keycloak",
-     "texto": "Keycloak inicia la sesión y firma el token",
-     "dice": "Quién es cada uno lo resuelve Keycloak: inicia la sesión y firma un token con los roles de la cuenta.",
+     "texto": "Quién es cada uno lo resuelve Keycloak, que inicia la sesión y…",
+     "dice": "Quién es cada uno lo resuelve Keycloak, que inicia la sesión y firma un token con los roles de la cuenta.",
      "extra": 1.5
     },
     {
      "id": "servicios",
-     "texto": "Cuatro servicios, uno por parte del negocio",
+     "texto": "Detrás del gateway hay cuatro servicios, uno por parte del negocio",
      "dice": "Detrás del gateway hay cuatro servicios, uno por parte del negocio. Donaciones registra y asigna, Logística planifica las entregas, Incentivos premia a quien dona con misiones, y Notificaciones avisa.",
      "extra": 1.5
     }
@@ -261,617 +307,456 @@
   },
   {
    "id": "datos",
-   "tramo": "t01-tade",
-   "capitulo": "diseno",
-   "entrada": "fundido",
+   "tramo": "t02-ber",
+   "capitulo": "arquitectura",
+   "entrada": "capitulo",
    "tipo": "pagina",
    "pagina": "paginas/datos.html",
    "beats": [
     {
      "id": "rabbit",
-     "texto": "Entre servicios, comunicación asincrónica por RabbitMQ",
-     "dice": "Entre servicios la comunicación es asincrónica, por RabbitMQ: si uno está caído, el aviso lo espera en una cola. Solo el pedido del navegador es sincrónico.",
+     "texto": "Entre los servicios la comunicación es asincrónica, por RabbitMQ, así que si…",
+     "dice": "Entre los servicios la comunicación es asincrónica, por RabbitMQ, así que si uno está caído, el aviso lo espera en una cola. Lo único sincrónico es el pedido que llega del navegador.",
      "extra": 1.5
     },
     {
      "id": "bases",
-     "texto": "Tres bases en PostgreSQL y Logística en MongoDB",
+     "texto": "Y cada servicio guarda sus datos en su propia base",
      "dice": "Y cada servicio guarda sus datos en su propia base: Donaciones, Incentivos y Notificaciones en PostgreSQL, y Logística en MongoDB.",
      "extra": 1.5
     }
    ]
   },
   {
+   "id": "eventos",
+   "tipo": "pagina",
+   "pagina": "paginas/eventos.html",
+   "beats": [
+    {
+     "id": "viaje",
+     "extra": 0.5,
+     "dice": "Lo que viaja por RabbitMQ son eventos. Cada paso de una donación sale como un evento, cuando se asigna, cuando sale y cuando llega.",
+     "texto": "Lo que viaja por RabbitMQ son eventos"
+    },
+    {
+     "id": "escuchan",
+     "extra": 0.5,
+     "dice": "Notificaciones los escucha para escribirle al donante, e Incentivos para contar las donaciones de sus misiones.",
+     "texto": "Notificaciones los escucha para escribirle al donante, e Incentivos para contar las…"
+    },
+    {
+     "id": "version",
+     "extra": 0.5,
+     "dice": "Cada evento lleva su versión en el nombre, como donación punto asignada punto v1. Así lo podemos cambiar sin romper a quien ya lo escucha, y con eso cuidamos la mantenibilidad.",
+     "texto": "Cada evento lleva su versión en el nombre, como donación punto asignada…"
+    }
+   ],
+   "tramo": "t02-ber",
+   "capitulo": "arquitectura",
+   "entrada": "fundido"
+  },
+  {
    "id": "decision-bases",
-   "tramo": "t01-tade",
-   "capitulo": "diseno",
+   "tramo": "t02-ber",
+   "capitulo": "arquitectura",
    "entrada": "fundido",
    "tipo": "pagina",
    "pagina": "paginas/decision-bases.html",
    "beats": [
     {
      "id": "antes",
-     "texto": "Antes: una sola base, un esquema por servicio",
-     "dice": "Al principio no era así. Teníamos una sola base con un esquema por servicio. Funcionaba, pero un permiso mal puesto alcanzaba para que un servicio leyera las tablas de otro.",
+     "texto": "Con las bases no empezamos así",
+     "dice": "Con las bases no empezamos así. Al principio había una sola base con un esquema por servicio. Pero un permiso mal puesto alcanzaba para que un servicio leyera las tablas de otro.",
      "extra": 1
     },
     {
      "id": "ahora",
-     "texto": "Ahora: una base por servicio, en el mismo motor",
-     "dice": "Pasamos a una base por servicio en el mismo motor. PostgreSQL no cruza consultas entre bases, y cada base acepta solo a su dueño.",
+     "texto": "Entonces pasamos a una base por servicio, en el mismo motor de…",
+     "dice": "Entonces pasamos a una base por servicio, en el mismo motor de PostgreSQL, y cada base acepta solo a su dueño. Con esto cuidamos la seguridad.",
      "extra": 1
     },
     {
      "id": "descartada",
-     "texto": "Un motor por servicio: más aislamiento, mucha más memoria",
-     "dice": "Descartamos un motor por servicio: aísla más, pero suma unos doscientos megas por motor a un sistema que ya era pesado.",
+     "texto": "También pensamos en un motor por servicio, que aísla todavía más, pero…",
+     "dice": "También pensamos en un motor por servicio, que aísla todavía más, pero suma unos doscientos megas por motor a un sistema que ya era pesado.",
      "extra": 1
     },
     {
      "id": "costo",
-     "texto": "El costo: un solo motor para todas las bases",
-     "dice": "El costo es que sigue habiendo un solo motor. Si se cae, se caen todas las bases. Para este alcance, lo aceptamos."
+     "texto": "Aceptamos que siga habiendo un solo motor",
+     "dice": "Aceptamos que siga habiendo un solo motor: si se cae, se caen todas las bases."
     }
    ]
   },
   {
    "id": "codigo-bases",
-   "tramo": "t01-tade",
-   "capitulo": "diseno",
+   "tramo": "t02-ber",
+   "capitulo": "arquitectura",
    "entrada": "fundido",
    "tipo": "pagina",
    "pagina": "paginas/codigo-bases.html",
    "beats": [
     {
      "id": "crear",
-     "texto": "Una base por servicio, con su dueño",
-     "dice": "En el script que crea las bases se ve: una base por servicio con su dueño, más las de Keycloak y el cliente liviano. Logística tiene su base reservada, pero en el despliegue usa MongoDB.",
+     "texto": "En el script que crea las bases se ve la decisión",
+     "dice": "En el script que crea las bases se ve la decisión: una base por servicio con su dueño, más las de Keycloak y el cliente liviano.",
      "extra": 1.5
     },
     {
      "id": "revoke",
-     "texto": "Nadie más se puede conectar",
-     "dice": "Y al resto se le quita el permiso de conectarse. Nico sigue con cómo se avisan los servicios entre sí.",
+     "texto": "Y al resto de los usuarios se le quita el permiso de…",
+     "dice": "Y al resto de los usuarios se le quita el permiso de conectarse.",
      "extra": 1.5
-    }
-   ]
-  },
-  {
-   "id": "persona-nico",
-   "tramo": "t02-nico",
-   "capitulo": "diseno",
-   "entrada": "fundido",
-   "tipo": "placa",
-   "placa": {
-    "tipo": "persona"
-   },
-   "beats": [
-    {
-     "id": "hola",
-     "dice": "Soy Nico. Les cuento cómo se comunican los servicios y qué problemas nos trajo.",
-     "extra": 0.5
-    }
-   ]
-  },
-  {
-   "id": "outbox",
-   "tramo": "t02-nico",
-   "capitulo": "diseno",
-   "entrada": "fundido",
-   "tipo": "pagina",
-   "pagina": "paginas/problema-outbox.html",
-   "beats": [
-    {
-     "id": "flujo",
-     "texto": "Donaciones guarda el cambio y avisa a Logística",
-     "dice": "Cuando se aprueba una asignación, Donaciones guarda el cambio y después le avisa a Logística por RabbitMQ.",
-     "extra": 1
-    },
-    {
-     "id": "problema",
-     "texto": "Si se cae entre guardar y avisar, el aviso «se pierde»",
-     "dice": "El problema está en el medio. Si el servicio se cae justo después de guardar, el aviso no sale nunca y la entrega no se planifica.",
-     "extra": 1.5
-    },
-    {
-     "id": "mitigacion",
-     "texto": "Bandeja de salida: el aviso se guarda en la misma transacción",
-     "dice": "Lo resolvimos con una bandeja de salida. El aviso se guarda en una tabla, en la misma transacción que el cambio: o quedan los dos, o ninguno.",
-     "extra": 1.5
-    },
-    {
-     "id": "costo",
-     "texto": "El costo: consistencia eventual y algún aviso repetido",
-     "dice": "El costo es consistencia eventual: el aviso puede tardar unos segundos. Y si se publica y algo falla antes de marcarlo, sale dos veces.",
-     "extra": 1.5
-    }
-   ]
-  },
-  {
-   "id": "codigo-relay",
-   "tramo": "t02-nico",
-   "capitulo": "diseno",
-   "entrada": "fundido",
-   "tipo": "pagina",
-   "pagina": "paginas/codigo-relay.html",
-   "beats": [
-    {
-     "id": "relay",
-     "texto": "Cada «diez segundos», publica lo pendiente",
-     "dice": "Este es el proceso que vacía la bandeja: cada diez segundos toma lo pendiente y lo publica.",
-     "extra": 1.5
-    }
-   ]
-  },
-  {
-   "id": "inbox",
-   "tramo": "t02-nico",
-   "capitulo": "diseno",
-   "entrada": "fundido",
-   "tipo": "pagina",
-   "pagina": "paginas/problema-inbox.html",
-   "beats": [
-    {
-     "id": "problema",
-     "texto": "Un mismo aviso puede llegar dos veces",
-     "dice": "Eso nos lleva al segundo problema. RabbitMQ entrega cada mensaje por lo menos una vez, no exactamente una.",
-     "extra": 1.5
-    },
-    {
-     "id": "efecto",
-     "texto": "Dos mails iguales, o la misma donación contada dos veces",
-     "dice": "Si Notificaciones procesa dos veces el mismo aviso, quien donó recibe dos mails. Si lo hace Incentivos, cuenta dos veces la misma donación."
-    },
-    {
-     "id": "mitigacion",
-     "texto": "Cada aviso se anota antes de procesarlo",
-     "dice": "Cada mensaje lleva un identificador. En la misma transacción en que lo procesa, el que lo recibe lo anota en una tabla de eventos procesados. Si ya estaba, lo ignora; si el proceso falla, la anotación se deshace.",
-     "extra": 1.5
-    },
-    {
-     "id": "costo",
-     "texto": "El costo: una escritura más por mensaje",
-     "dice": "El costo es una escritura más por cada mensaje y una tabla que crece.",
-     "extra": 1.5
-    }
-   ]
-  },
-  {
-   "id": "codigo-inbox",
-   "tramo": "t02-nico",
-   "capitulo": "diseno",
-   "entrada": "fundido",
-   "tipo": "pagina",
-   "pagina": "paginas/codigo-inbox.html",
-   "beats": [
-    {
-     "id": "insert",
-     "texto": "Si la inserción no agrega filas, ya se había procesado",
-     "dice": "Es una sola consulta. Si la inserción no agrega ninguna fila, el aviso ya se había procesado y se descarta.",
-     "extra": 1.5
-    }
-   ]
-  },
-  {
-   "id": "broker",
-   "tramo": "t02-nico",
-   "capitulo": "diseno",
-   "entrada": "fundido",
-   "tipo": "pagina",
-   "pagina": "paginas/problema-broker.html",
-   "beats": [
-    {
-     "id": "problema",
-     "texto": "Transportistas que reciben pedidos de formas distintas",
-     "dice": "El tercer problema: queríamos poder sumar proveedores de transporte que reciben los pedidos de formas distintas.",
-     "extra": 1
-    },
-    {
-     "id": "mitigacion",
-     "texto": "Un selector de transportista elige y manda el pedido",
-     "dice": "Armamos un selector de transportista dentro de Donaciones. Elige el proveedor y le manda el pedido por RabbitMQ o por HTTP, según cuál sea.",
-     "extra": 1.5
-    },
-    {
-     "id": "acuse",
-     "texto": "Si no llega a ninguna cola, prueba con «el siguiente»",
-     "dice": "Por RabbitMQ, el envío espera el acuse. Si el mensaje no llega a ninguna cola, vuelve, y se prueba con el siguiente proveedor.",
-     "extra": 1
-    },
-    {
-     "id": "incierto",
-     "texto": "Si no hay respuesta a tiempo, reintenta con el mismo",
-     "dice": "Si la respuesta no llega a tiempo, no sabemos si llegó. Entonces reintenta con el mismo proveedor, y el que recibe descarta el repetido."
-    },
-    {
-     "id": "costo",
-     "texto": "Lo dudoso queda fallido y se «revisa a mano»",
-     "dice": "Lo que pagamos: un pedido que sigue dudoso después de varios intentos queda como fallido y alguien lo revisa a mano. Miri sigue con la seguridad.",
-     "extra": 1.5
-    }
-   ]
-  },
-  {
-   "id": "persona-miri",
-   "tramo": "t03-miri",
-   "capitulo": "diseno",
-   "entrada": "fundido",
-   "tipo": "placa",
-   "placa": {
-    "tipo": "persona"
-   },
-   "beats": [
-    {
-     "id": "hola",
-     "dice": "Soy Miri. Me toca la seguridad y la puerta de entrada al sistema.",
-     "extra": 0.5
-    }
-   ]
-  },
-  {
-   "id": "sesion",
-   "tramo": "t03-miri",
-   "capitulo": "diseno",
-   "entrada": "fundido",
-   "tipo": "pagina",
-   "pagina": "paginas/problema-sesion.html",
-   "beats": [
-    {
-     "id": "roles",
-     "texto": "Donante, organización, administración y servicios",
-     "dice": "Hay cuatro tipos de cuenta que entran al sistema: donante, organización, administración y los propios servicios. Cada una puede hacer cosas distintas."
-    },
-    {
-     "id": "keycloak",
-     "texto": "La identidad la maneja Keycloak",
-     "dice": "Para no programar el ingreso en cada servicio, la identidad la maneja Keycloak. El cliente liviano inicia la sesión con él.",
-     "extra": 1.5
-    },
-    {
-     "id": "token",
-     "texto": "Un token firmado con los roles viaja en cada pedido",
-     "dice": "Keycloak devuelve un token firmado con los roles, y cada pedido lleva ese token.",
-     "extra": 1
-    },
-    {
-     "id": "doble",
-     "texto": "Lo valida el gateway y lo vuelve a validar cada servicio",
-     "dice": "El gateway lo valida primero y cada servicio lo vuelve a validar. Si alguien saltea el gateway, el servicio igual lo rechaza.",
-     "extra": 1.5
-    },
-    {
-     "id": "costo",
-     "texto": "Lo que aceptamos: sin Keycloak, nadie inicia sesión",
-     "dice": "Lo que aceptamos: un poco de trabajo de más en cada pedido, y que sin Keycloak nadie pueda iniciar sesión.",
-     "extra": 1
-    }
-   ]
-  },
-  {
-   "id": "codigo-humo",
-   "tramo": "t03-miri",
-   "capitulo": "diseno",
-   "entrada": "fundido",
-   "tipo": "pagina",
-   "pagina": "paginas/codigo-humo.html",
-   "beats": [
-    {
-     "id": "prueba",
-     "texto": "Publicado: sin token 401, administración 200, sin el rol 403",
-     "dice": "Lo probamos con un script sobre el despliegue publicado, con la validación encendida. Sin token, cuatrocientos uno. Con administración, doscientos. Con un token válido sin el rol, cuatrocientos tres.",
-     "extra": 2
     }
    ]
   },
   {
    "id": "limite",
-   "tramo": "t03-miri",
-   "capitulo": "diseno",
+   "tramo": "t02-ber",
+   "capitulo": "arquitectura",
    "entrada": "fundido",
    "tipo": "pagina",
    "pagina": "paginas/problema-limite.html",
    "beats": [
     {
      "id": "limite",
-     "texto": "El gateway limita los pedidos por minuto",
-     "dice": "El gateway también limita cuántos pedidos puede hacer cada cuenta por minuto. Así un error o un abuso no tira todo el sistema.",
+     "texto": "En la entrada también decidimos limitar los pedidos",
+     "dice": "En la entrada también decidimos limitar los pedidos. El API Gateway controla cuántos puede hacer cada cuenta por minuto, así un error o un abuso no tira todo el sistema.",
      "extra": 1
     },
     {
      "id": "problema",
-     "texto": "Con dos réplicas, cada una cuenta aparte: el límite se duplica",
-     "dice": "El problema apareció con las réplicas. Con dos copias del gateway, si cada una cuenta en su memoria, el límite real es el doble.",
+     "texto": "El problema apareció con las réplicas, porque con dos copias del gateway,…",
+     "dice": "El problema apareció con las réplicas, porque con dos copias del gateway, si cada una cuenta en su memoria, el límite real es el doble.",
      "extra": 1.5
     },
     {
      "id": "mitigacion",
-     "texto": "El contador vive en «Redis», compartido",
-     "dice": "Por eso el contador vive en Redis, compartido por todas las copias. Hay un solo cupo, entre por donde entre el pedido.",
+     "texto": "Por eso el contador vive en Redis, compartido por todas las copias,…",
+     "dice": "Por eso el contador vive en Redis, compartido por todas las copias, y hay un solo cupo, entre por donde entre el pedido.",
      "extra": 1.5
     },
     {
      "id": "costo",
-     "texto": "A cambio: si Redis no responde, los pedidos pasan sin contar",
-     "dice": "A cambio, dependemos de Redis. Si no responde, el gateway deja pasar los pedidos sin contarlos: preferimos eso a cortar el sitio.",
+     "texto": "Aceptamos depender de Redis",
+     "dice": "Aceptamos depender de Redis. Si no responde, el gateway deja pasar los pedidos sin contarlos, porque preferimos eso antes que cortar el sitio: priorizamos la disponibilidad.",
      "extra": 1.5
     }
    ]
   },
   {
    "id": "codigo-limite",
-   "tramo": "t03-miri",
-   "capitulo": "diseno",
+   "tramo": "t02-ber",
+   "capitulo": "arquitectura",
    "entrada": "fundido",
    "tipo": "pagina",
    "pagina": "paginas/codigo-limite.html",
    "beats": [
     {
      "id": "cupos",
-     "texto": "300 lecturas y 60 escrituras por minuto por usuario",
-     "dice": "Son trescientas lecturas y sesenta escrituras por minuto por usuario, y un cupo más chico por dirección. Ber cuenta cómo lo desplegamos.",
+     "texto": "Quedó en trescientas lecturas y sesenta escrituras por minuto por usuario, más…",
+     "dice": "Quedó en trescientas lecturas y sesenta escrituras por minuto por usuario, más un cupo más chico por dirección.",
      "extra": 2
     }
    ]
   },
   {
-   "id": "persona-ber",
-   "tramo": "t04-ber",
-   "capitulo": "diseno",
-   "entrada": "fundido",
-   "tipo": "placa",
-   "placa": {
-    "tipo": "persona"
-   },
-   "beats": [
-    {
-     "id": "hola",
-     "dice": "Soy Ber. Les cuento cómo lo desplegamos y qué pasa cuando algo se cae.",
-     "extra": 0.5
-    }
-   ]
-  },
-  {
-   "id": "swarm",
-   "tramo": "t04-ber",
-   "capitulo": "diseno",
+   "id": "traza",
+   "tramo": "t02-ber",
+   "capitulo": "arquitectura",
    "entrada": "fundido",
    "tipo": "pagina",
-   "pagina": "paginas/problema-swarm.html",
+   "pagina": "paginas/problema-traza.html",
    "beats": [
     {
      "id": "problema",
-     "texto": "Más disponibilidad: varias copias de cada servicio",
-     "dice": "Queríamos más disponibilidad: varias copias de cada servicio, para que si una se cae otra siga atendiendo. La pregunta era con qué herramienta."
-    },
-    {
-     "id": "kubernetes",
-     "texto": "Kubernetes: lo más completo, unos seis días de trabajo",
-     "dice": "Kubernetes era lo más completo, pero armarlo nos llevaba unos seis días de trabajo que el plan no tenía.",
-     "extra": 1
+     "texto": "Con tantos servicios, seguir un pedido se volvió difícil, porque un error…",
+     "dice": "Con tantos servicios, seguir un pedido se volvió difícil, porque un error en Notificaciones podía venir de un clic en el cliente."
     },
     {
      "id": "mitigacion",
-     "texto": "Docker Swarm en una máquina, con los archivos de siempre",
-     "dice": "Elegimos Docker Swarm en una sola máquina. Usa los mismos archivos de Compose que ya teníamos y reemplaza solo lo que se cae.",
+     "texto": "Para la trazabilidad, cada pedido lleva un identificador de traza",
+     "dice": "Para la trazabilidad, cada pedido lleva un identificador de traza. Lo crea el cliente liviano, lo propaga el gateway y viaja también en los mensajes.",
      "extra": 1.5
     },
     {
-     "id": "replicas",
-     "texto": "Servicios, gateway y cliente, con dos réplicas",
-     "dice": "Los cuatro servicios, el gateway y el cliente liviano corren con dos réplicas. Las bases, RabbitMQ y Keycloak, con una.",
-     "extra": 1
-    },
-    {
-     "id": "costo",
-     "texto": "El costo: una sola máquina",
-     "dice": "El costo es que es una sola máquina: si se cae la máquina, se cae todo.",
+     "id": "grafana",
+     "texto": "Después, en Grafana, buscamos ese identificador y aparecen juntos los registros del…",
+     "dice": "Después, en Grafana, buscamos ese identificador y aparecen juntos los registros del gateway y de Donaciones.",
      "extra": 1
     }
    ]
   },
   {
-   "id": "caos",
-   "tramo": "t04-ber",
-   "capitulo": "diseno",
+   "id": "codigo-traza",
+   "tramo": "t02-ber",
+   "capitulo": "arquitectura",
    "entrada": "fundido",
    "tipo": "pagina",
-   "pagina": "paginas/caos.html",
+   "pagina": "paginas/codigo-traza.html",
    "beats": [
     {
-     "id": "prueba",
-     "texto": "Réplicas de Incentivos, matadas y congeladas a propósito",
-     "dice": "Lo probamos matando y congelando a propósito réplicas de Incentivos, con un script de caos.",
-     "extra": 1
-    },
-    {
-     "id": "muerta",
-     "texto": "Matada: volvió en «27 s», sin pedidos fallidos",
-     "dice": "Una réplica muerta volvió en veintisiete segundos, sin pedidos fallidos.",
-     "extra": 1.5
-    },
-    {
-     "id": "congelada",
-     "texto": "Congelada: salió a los 28 s; fallaron 5 de 35 pedidos",
-     "dice": "Una congelada fue peor: Swarm la sacó a los veintiocho segundos, y en ese rato fallaron cinco pedidos de treinta y cinco.",
+     "id": "gateway",
+     "texto": "En el código del gateway se ve cómo copia ese identificador en…",
+     "dice": "En el código del gateway se ve cómo copia ese identificador en el pedido que le manda al servicio.",
      "extra": 1.5
     }
    ]
   },
   {
-   "id": "shedlock",
-   "tramo": "t04-ber",
-   "capitulo": "diseno",
-   "entrada": "fundido",
+   "id": "donaciones-paquetes",
    "tipo": "pagina",
-   "pagina": "paginas/problema-shedlock.html",
+   "pagina": "paginas/donaciones-paquetes.html",
    "beats": [
     {
-     "id": "problema",
-     "texto": "Con dos réplicas, cada tarea programada corría «dos veces»",
-     "dice": "Las réplicas trajeron un problema nuevo. Hay tareas programadas, como la planificación de entregas de las dos de la mañana. Con dos copias, corrían dos veces.",
-     "extra": 1
-    },
-    {
-     "id": "mitigacion",
-     "texto": "Un candado compartido en MongoDB: una sola la corre",
-     "dice": "Usamos un candado compartido en MongoDB, con ShedLock. La primera réplica que lo toma hace la tarea; la otra la saltea.",
-     "extra": 1.5
-    },
-    {
-     "id": "costo",
-     "texto": "Nos cuesta una colección y elegir cuánto dura el candado",
-     "dice": "Nos cuesta una colección más y decidir cuánto dura cada candado, por si se cae la réplica que lo tiene.",
-     "extra": 1
-    }
-   ]
-  },
-  {
-   "id": "codigo-shedlock",
-   "tramo": "t04-ber",
-   "capitulo": "diseno",
-   "entrada": "fundido",
-   "tipo": "pagina",
-   "pagina": "paginas/codigo-shedlock.html",
-   "beats": [
-    {
-     "id": "anotacion",
-     "texto": "Una anotación con un «nombre único» por tarea",
-     "dice": "En el código es una anotación arriba de cada tarea, con un nombre único.",
-     "extra": 1.5
-    }
-   ]
-  },
-  {
-   "id": "azure",
-   "tramo": "t04-ber",
-   "capitulo": "diseno",
-   "entrada": "fundido",
-   "tipo": "pagina",
-   "pagina": "paginas/problema-azure.html",
-   "beats": [
-    {
-     "id": "problema",
-     "texto": "Con dos réplicas, los topes suman casi «12 GB»",
-     "dice": "Por último, el sistema es pesado. Con dos réplicas, los topes de memoria suman casi doce gigas.",
-     "extra": 1
-    },
-    {
-     "id": "mitigacion",
-     "texto": "Publicado en Azure: 16 GB, con https y volúmenes",
-     "dice": "Lo publicamos en una máquina virtual de Azure de dieciséis gigas, con el plan para estudiantes. Adelante, Caddy pone el https, y las bases guardan sus datos en volúmenes.",
-     "extra": 1.5
-    },
-    {
-     "id": "costo",
-     "texto": "Lo que resignamos: RabbitMQ sin volumen",
-     "dice": "Lo que resignamos: RabbitMQ no tiene volumen. La bandeja de salida cubre la caída de un servicio, no la de RabbitMQ: si se reinicia, lo que esperaba en una cola se pierde.",
-     "extra": 1
-    }
-   ]
-  },
-  {
-   "id": "parte-2",
-   "tramo": "t04-ber",
-   "capitulo": "demo",
-   "entrada": "capitulo",
-   "tipo": "placa",
-   "placa": {
-    "tipo": "parte",
-    "numero": 2,
-    "titulo": "Demo",
-    "sub": "Una donación, de punta a punta",
-    "partes": [
-     "Diseño",
-     "Demo",
-     "Código"
-    ],
-    "actual": 1
-   },
-   "beats": [
-    {
-     "id": "demo",
-     "dice": "Ahora vamos a la demo, que arranca Sofi. Vamos a seguir una donación desde que un comedor la pide hasta que la recibe.",
-     "extra": 0.5
-    }
-   ]
-  },
-  {
-   "id": "persona-sofi",
-   "tramo": "t05-sofi",
-   "capitulo": "demo",
-   "entrada": "fundido",
-   "tipo": "placa",
-   "placa": {
-    "tipo": "persona"
-   },
-   "beats": [
-    {
-     "id": "hola",
-     "dice": "Soy Sofi. Arranco la demo con una organización que pide ayuda y una donante que se suma.",
+     "id": "paquetes",
      "extra": 0.5,
-     "dur": 7.5
+     "dice": "El servicio de Donaciones es el más grande, así que lo dividimos en paquetes por tema: donantes, donaciones, necesidades, propuestas, algoritmos de asignación, categorías y beneficiarios.",
+     "texto": "El servicio de Donaciones es el más grande, así que lo dividimos…"
+    },
+    {
+     "id": "leer",
+     "extra": 0.5,
+     "dice": "Cada paquete agrupa sus clases, y así el modelo se puede leer de a una parte. Ahora vamos al centro del modelo, que es la donación.",
+     "texto": "Cada paquete agrupa sus clases, y así el modelo se puede leer…"
+    }
+   ],
+   "tramo": "t03-nico",
+   "capitulo": "donaciones",
+   "entrada": "capitulo"
+  },
+  {
+   "id": "dominio-donacion",
+   "tramo": "t03-nico",
+   "capitulo": "donaciones",
+   "entrada": "fundido",
+   "tipo": "pagina",
+   "pagina": "paginas/dominio-donacion.html",
+   "beats": [
+    {
+     "id": "donacion",
+     "texto": "La donación la modelamos como un agregado",
+     "dice": "La donación la modelamos como un agregado: tiene sus ítems, y cada ítem es un bien con su cantidad, su estado y su vencimiento.",
+     "extra": 1.5
+    },
+    {
+     "id": "estado",
+     "texto": "Su estado avanza en un orden fijo, de cargada a normalizada y…",
+     "dice": "Su estado avanza en un orden fijo, de cargada a normalizada y a segmentada, y cada cambio queda guardado en un historial.",
+     "extra": 1
+    },
+    {
+     "id": "eventos",
+     "texto": "Además, cada paso registra un evento de dominio, que es lo que…",
+     "dice": "Además, cada paso registra un evento de dominio, que es lo que después escuchan los otros servicios.",
+     "extra": 1
     }
    ]
   },
   {
-   "id": "portada",
-   "tramo": "t05-sofi",
-   "capitulo": "demo",
+   "id": "codigo-estado",
+   "tramo": "t03-nico",
+   "capitulo": "donaciones",
    "entrada": "fundido",
-   "tipo": "app",
-   "rol": "publico",
+   "tipo": "pagina",
+   "pagina": "paginas/codigo-estado.html",
    "beats": [
     {
-     "id": "publico",
-     "texto": "La portada pública, sin iniciar sesión",
-     "dice": "Esta es la portada pública. Sin iniciar sesión, cualquiera entiende cómo funciona: llevás tu donación al depósito, el equipo la registra y ves a qué organización va.",
-     "extra": 3,
-     "dur": 11
+     "id": "guarda",
+     "texto": "En el código, la propia donación protege sus estados",
+     "dice": "En el código, la propia donación protege sus estados. Por ejemplo, marcarNormalizada solo funciona si la donación está cargada, y si no, tira una excepción.",
+     "extra": 1.5
+    },
+    {
+     "id": "historial",
+     "texto": "Y todos los cambios pasan por avanzarEstado, que deja el registro en…",
+     "dice": "Y todos los cambios pasan por avanzarEstado, que deja el registro en el historial antes de cambiar el estado.",
+     "extra": 1
+    }
+   ]
+  },
+  {
+   "id": "der-donaciones",
+   "tramo": "t03-nico",
+   "capitulo": "donaciones",
+   "entrada": "fundido",
+   "tipo": "pagina",
+   "pagina": "paginas/der-donaciones.html",
+   "beats": [
+    {
+     "id": "tablas",
+     "texto": "En la base, la donación, sus ítems y el historial de estados…",
+     "dice": "En la base, la donación, sus ítems y el historial de estados van cada uno en su tabla. Se unen por el identificador de la donación.",
+     "extra": 1.5
+    },
+    {
+     "id": "partir",
+     "extra": 0.5,
+     "dice": "Algo que decidimos fue partir cada donación, porque puede traer cosas para distintas necesidades. Entonces, al asignarla, la dividimos en donaciones independientes, cada una para una sola necesidad.",
+     "texto": "Algo que decidimos fue partir cada donación, porque puede traer cosas para…"
+    },
+    {
+     "id": "version",
+     "extra": 0.5,
+     "dice": "Y como varias personas pueden tocar una donación independiente al mismo tiempo, esa tabla lleva un campo de versión, para que dos cambios no se pisen.",
+     "texto": "Y como varias personas pueden tocar una donación independiente al mismo tiempo,…"
+    }
+   ]
+  },
+  {
+   "id": "algoritmos",
+   "tipo": "pagina",
+   "pagina": "paginas/algoritmos.html",
+   "beats": [
+    {
+     "id": "plantilla",
+     "extra": 0.5,
+     "dice": "Para elegir a dónde va cada donación usamos un método plantilla. La clase base recorre las necesidades y arma las propuestas, y cada algoritmo decide el orden y qué donaciones le sirven.",
+     "texto": "Para elegir a dónde va cada donación usamos un método plantilla"
+    },
+    {
+     "id": "dos",
+     "extra": 0.5,
+     "dice": "Prioridad a subatendidos pone primero a las organizaciones que menos recibieron en el último trimestre. Compatibilidad semántica, en cambio, prefiere las donaciones cuya descripción comparte más palabras con lo pedido.",
+     "texto": "Prioridad a subatendidos pone primero a las organizaciones que menos recibieron en…"
+    },
+    {
+     "id": "planificador",
+     "extra": 0.5,
+     "dice": "Un planificador los corre solo, según un horario, y una persona aprueba o rechaza cada propuesta. Sumar un criterio nuevo es sumar una subclase, y con eso cuidamos la extensibilidad.",
+     "texto": "Un planificador los corre solo, según un horario, y una persona aprueba…"
+    }
+   ],
+   "tramo": "t03-nico",
+   "capitulo": "donaciones",
+   "entrada": "fundido"
+  },
+  {
+   "id": "codigo-algoritmo",
+   "tipo": "pagina",
+   "pagina": "paginas/codigo-algoritmo.html",
+   "beats": [
+    {
+     "id": "orden",
+     "extra": 0.5,
+     "dice": "En el código, prioridad a subatendidos redefine un solo paso, ordenarNecesidades, que ordena por cuántas donaciones recibió cada organización, de menor a mayor. Todo lo demás lo hace la clase base.",
+     "texto": "En el código, prioridad a subatendidos redefine un solo paso, ordenarNecesidades, q…"
+    }
+   ],
+   "tramo": "t03-nico",
+   "capitulo": "donaciones",
+   "entrada": "fundido"
+  },
+  {
+   "id": "outbox",
+   "tramo": "t03-nico",
+   "capitulo": "donaciones",
+   "entrada": "fundido",
+   "tipo": "pagina",
+   "pagina": "paginas/problema-outbox.html",
+   "beats": [
+    {
+     "id": "flujo",
+     "texto": "Cuando se aprueba una asignación, Donaciones guarda el cambio y después le…",
+     "dice": "Cuando se aprueba una asignación, Donaciones guarda el cambio y después le avisa a Logística por RabbitMQ.",
+     "extra": 1
+    },
+    {
+     "id": "problema",
+     "texto": "Pero si se cae justo entre las dos cosas, el aviso nunca…",
+     "dice": "Pero si se cae justo entre las dos cosas, el aviso nunca sale, y entonces esa entrega no se planifica nunca.",
+     "extra": 1.5
+    },
+    {
+     "id": "mitigacion",
+     "texto": "Para eso usamos el patrón outbox",
+     "dice": "Para eso usamos el patrón outbox: el aviso se guarda en una tabla, en la misma transacción que el cambio. Así se guardan los dos o ninguno.",
+     "extra": 1.5
+    },
+    {
+     "id": "costo",
+     "texto": "Con esto cuidamos la confiabilidad",
+     "dice": "Con esto cuidamos la confiabilidad. Aceptamos que el aviso llegue unos segundos tarde, o que salga dos veces si algo falla justo después de publicarlo.",
+     "extra": 1.5
+    }
+   ]
+  },
+  {
+   "id": "codigo-relay",
+   "tramo": "t03-nico",
+   "capitulo": "donaciones",
+   "entrada": "fundido",
+   "tipo": "pagina",
+   "pagina": "paginas/codigo-relay.html",
+   "beats": [
+    {
+     "id": "relay",
+     "texto": "El proceso que vacía esa tabla corre cada diez segundos",
+     "dice": "El proceso que vacía esa tabla corre cada diez segundos: toma lo pendiente y lo publica.",
+     "extra": 1.5
     }
    ]
   },
   {
    "id": "necesidad",
-   "tramo": "t05-sofi",
-   "capitulo": "demo",
-   "entrada": "fundido",
+   "tramo": "t04-belen",
+   "capitulo": "necesidades",
+   "entrada": "capitulo",
    "tipo": "app",
    "rol": "comedor",
    "beats": [
     {
      "id": "entrar",
      "texto": "El Comedor Los Pibes publica una necesidad",
-     "dice": "Ahora entramos como el Comedor Los Pibes, de Barracas. Desde su inicio va a Necesidades y elige publicar una nueva.",
-     "extra": 4,
-     "dur": 10.5
+     "dice": "Ahora entramos como el Comedor Los Pibes, una organización de Barracas. Desde su inicio vamos a Necesidades y elegimos publicar una nueva.",
+     "extra": 2
     },
     {
      "id": "que",
      "texto": "Cuarenta unidades de no perecederos, una sola vez",
-     "dice": "Primero dice qué hace falta: no perecederos, cuarenta kilos. Después, cuándo: una sola vez, con fecha límite dentro de tres semanas. Si fuera algo fijo, podría elegir cada semana.",
-     "extra": 6,
-     "dur": 13
+     "dice": "Primero decimos qué hace falta, no perecederos, cuarenta kilos. Después, cuándo: una sola vez, con fecha límite dentro de tres semanas.",
+     "extra": 3
     },
     {
      "id": "motivo",
      "texto": "El motivo: la merienda de los chicos",
-     "dice": "Y cuenta para qué la necesita: leche y cacao para la merienda de los chicos. Al costado ve cómo la van a leer los donantes.",
-     "extra": 6,
-     "dur": 12.5
+     "dice": "Y contamos para qué la necesita, leche y cacao para la merienda de los chicos. Al costado se ve cómo la van a leer los donantes.",
+     "extra": 3
     },
     {
      "id": "publicar",
      "texto": "«Publicamos tu necesidad»",
-     "dice": "Al publicarla, el sitio confirma que ya la ven los donantes y el catálogo público, sin sus datos de contacto.",
-     "extra": 4,
-     "dur": 9.5
+     "dice": "Publicamos, y el sitio confirma que ya la ven los donantes y el catálogo público, sin los datos de contacto del comedor.",
+     "extra": 2
     }
    ]
   },
   {
+   "id": "necesidades",
+   "tipo": "pagina",
+   "pagina": "paginas/necesidades.html",
+   "beats": [
+    {
+     "id": "tipos",
+     "extra": 0.5,
+     "dice": "Por eso una necesidad puede ser de dos tipos. La extraordinaria, como esta, tiene una fecha límite, y la recurrente se repite cada cierto tiempo, por ejemplo cada quince días.",
+     "texto": "Por eso una necesidad puede ser de dos tipos"
+    },
+    {
+     "id": "usa",
+     "extra": 0.5,
+     "dice": "Las dos piden una subcategoría y una cantidad, que es lo que mira después la asignación para proponer.",
+     "texto": "Las dos piden una subcategoría y una cantidad, que es lo que…"
+    }
+   ],
+   "tramo": "t04-belen",
+   "capitulo": "necesidades",
+   "entrada": "fundido"
+  },
+  {
    "id": "necesidad-publica",
-   "tramo": "t05-sofi",
-   "capitulo": "demo",
+   "tramo": "t04-belen",
+   "capitulo": "necesidades",
    "entrada": "fundido",
    "tipo": "app",
    "rol": "publico",
@@ -879,16 +764,93 @@
     {
      "id": "ver",
      "texto": "La necesidad ya se ve en la página pública",
-     "dice": "Lo comprobamos desde la página pública de organizaciones: abrimos el Comedor Los Pibes y el pedido de leche y cacao ya aparece entre sus necesidades.",
-     "extra": 5,
-     "dur": 11.5
+     "dice": "Lo comprobamos desde la página pública de organizaciones: abrimos el Comedor Los Pibes, y el pedido de leche y cacao ya aparece entre sus necesidades.",
+     "extra": 3
+    }
+   ]
+  },
+  {
+   "id": "csv",
+   "tipo": "pagina",
+   "pagina": "paginas/csv.html",
+   "beats": [
+    {
+     "id": "carga",
+     "extra": 0.5,
+     "dice": "Cuando hay muchos donantes para dar de alta, la administración los carga juntos con un archivo CSV.",
+     "texto": "Cuando hay muchos donantes para dar de alta, la administración los carga…"
+    },
+    {
+     "id": "clave",
+     "extra": 0.5,
+     "dice": "El archivo se guarda en el almacenamiento con una clave propia, nunca con el nombre con que llegó, y después se lee fila por fila.",
+     "texto": "El archivo se guarda en el almacenamiento con una clave propia, nunca…"
+    },
+    {
+     "id": "errores",
+     "extra": 0.5,
+     "dice": "Una fila con error no frena la carga: queda listada con su motivo para corregirla. Aceptamos que, si la base falla después de guardar el archivo, quede un archivo suelto, porque entre los dos no hay transacción.",
+     "texto": "Una fila con error no frena la carga"
+    }
+   ],
+   "tramo": "t04-belen",
+   "capitulo": "necesidades",
+   "entrada": "fundido"
+  },
+  {
+   "id": "sitio",
+   "tipo": "pagina",
+   "pagina": "paginas/sitio.html",
+   "beats": [
+    {
+     "id": "cliente",
+     "extra": 0.5,
+     "dice": "El sitio es un cliente liviano: las páginas se arman en el servidor con Thymeleaf. Después htmx cambia solo la parte que hace falta, sin una aplicación aparte en el navegador.",
+     "texto": "El sitio es un cliente liviano"
+    },
+    {
+     "id": "bocetos",
+     "extra": 0.5,
+     "dice": "Antes de programar dibujamos los bocetos de cada pantalla. Después armamos un sistema visual cerrado, donde los colores, las letras y los espacios salen de un solo archivo. La regla es que ninguna pantalla escriba un color a mano.",
+     "texto": "Antes de programar dibujamos los bocetos de cada pantalla"
+    },
+    {
+     "id": "iguales",
+     "extra": 0.5,
+     "dice": "Así todas las pantallas se ven iguales, aunque las hicimos entre varios, y con eso cuidamos la usabilidad.",
+     "texto": "Así todas las pantallas se ven iguales, aunque las hicimos entre varios,…"
+    },
+    {
+     "id": "estilos",
+     "extra": 0.5,
+     "dice": "Además hay una página de estilos con todos los componentes, y cada pantalla nueva se arma con esos.",
+     "texto": "Además hay una página de estilos con todos los componentes, y cada…"
+    }
+   ],
+   "tramo": "t05-sofi",
+   "capitulo": "sitio",
+   "entrada": "capitulo"
+  },
+  {
+   "id": "portada",
+   "tramo": "t05-sofi",
+   "capitulo": "sitio",
+   "entrada": "fundido",
+   "tipo": "app",
+   "rol": "publico",
+   "beats": [
+    {
+     "id": "publico",
+     "texto": "La portada pública, sin iniciar sesión",
+     "dice": "Esta es la portada pública. Sin iniciar sesión se entiende cómo funciona: llevás tu donación al depósito, el equipo la registra y ves a qué organización va.",
+     "extra": 2
     }
    ]
   },
   {
    "id": "alta-donante",
    "tramo": "t05-sofi",
-   "capitulo": "demo",
+   "capitulo": "sitio",
    "entrada": "fundido",
    "tipo": "app",
    "rol": "publico",
@@ -896,55 +858,33 @@
     {
      "id": "quiero",
      "texto": "Una persona nueva se suma desde Quiero donar",
-     "dice": "Del otro lado están quienes donan. Una persona nueva, Valeria, entra a la portada y se suma desde el botón Quiero donar.",
-     "extra": 4,
-     "dur": 11.5
+     "dice": "Del otro lado están los que donan. Valeria, una persona nueva, entra a la portada y se suma desde el botón Quiero donar.",
+     "extra": 2
     },
     {
      "id": "registro",
      "texto": "El registro lo hace Keycloak",
-     "dice": "El registro lo hace Keycloak, no nuestra aplicación: Valeria pone su correo, una clave, su nombre y su apellido. Así la clave nunca pasa por nuestros servicios.",
-     "extra": 8,
-     "dur": 14
+     "dice": "El registro lo hace Keycloak y no nuestra aplicación. Valeria pone su correo, una clave, su nombre y su apellido, y la clave nunca pasa por nuestros servicios.",
+     "extra": 4
     },
     {
      "id": "perfil",
      "texto": "Elige Persona donante y completa su perfil",
-     "dice": "Después elige cómo va a participar: como persona donante, como empresa u ONG que dona, o como organización que recibe. Valeria elige persona donante y completa su perfil: nombre, apellido y la aceptación de los términos y la política de privacidad.",
-     "extra": 12,
-     "dur": 21
+     "dice": "Después elige cómo va a participar: como persona donante, como empresa u ONG que dona, o como organización que recibe. Elige persona donante y completa su perfil, con la aceptación de los términos y la política de privacidad.",
+     "extra": 6
     },
     {
      "id": "listo",
      "texto": "Toda cuenta nueva nace como donante",
-     "dice": "Y listo, ya es donante: toda cuenta nueva nace con ese rol. Su inicio todavía está vacío, porque no donó nada. Cómo llega una donación a quien la necesita lo cuenta Belén.",
-     "extra": 3,
-     "dur": 14
-    }
-   ]
-  },
-  {
-   "id": "persona-belen",
-   "tramo": "t06-belen",
-   "capitulo": "demo",
-   "entrada": "fundido",
-   "tipo": "placa",
-   "placa": {
-    "tipo": "persona"
-   },
-   "beats": [
-    {
-     "id": "hola",
-     "dice": "Soy Belén, y me toca la asignación: cómo cada donación encuentra a quien la necesita.",
-     "extra": 0.5,
-     "dur": 7.5
+     "dice": "Y ya es donante, porque toda cuenta nueva nace con ese rol. Su inicio todavía está vacío, porque no donó nada. Cuando le registremos una donación, va a aparecer ahí.",
+     "extra": 2
     }
    ]
   },
   {
    "id": "registrar-donacion",
-   "tramo": "t06-belen",
-   "capitulo": "demo",
+   "tramo": "t05-sofi",
+   "capitulo": "sitio",
    "entrada": "fundido",
    "tipo": "app",
    "rol": "admin",
@@ -952,37 +892,33 @@
     {
      "id": "donaciones",
      "texto": "La administración registra lo que se recibe",
-     "dice": "Las donaciones las registra la administración cuando llegan al depósito. Entramos como administración, en Donaciones, donde está la lista de todo lo recibido.",
-     "extra": 4,
-     "dur": 10.5
+     "dice": "Ahora entramos como administración, que es quien registra las donaciones cuando llegan al depósito, y vamos a Donaciones, donde está todo lo recibido.",
+     "extra": 2
     },
     {
      "id": "quien",
      "texto": "Primero, quién dona: «Lucía Fernández»",
-     "dice": "Primero, quién dona. Usamos a Lucía Fernández, que ya tenía cuenta, y la buscamos por apellido. Así la donación queda a su nombre y ella la puede seguir.",
-     "extra": 7,
-     "dur": 15
+     "dice": "Primero buscamos quién dona: Lucía Fernández, una donante que ya tenía cuenta. Así la donación queda a su nombre y la puede seguir desde su inicio.",
+     "extra": 4
     },
     {
      "id": "que",
      "texto": "Qué se dona, cuánto y cuándo vence",
-     "dice": "Después, qué dona: doce cajas de leche larga vida. Como es un alimento, lleva su fecha de vencimiento, y el depósito donde queda guardada. Con eso, la asignación sabe qué se puede mandar y hasta cuándo.",
-     "extra": 12,
-     "dur": 19
+     "dice": "Después cargamos qué dona, doce cajas de leche larga vida. Como es un alimento, le ponemos la fecha de vencimiento y el depósito donde queda, que es lo que usa la asignación.",
+     "extra": 6
     },
     {
      "id": "listo",
      "texto": "«Registraste la donación»",
-     "dice": "La donación queda registrada en el Depósito Central, disponible para asignar.",
-     "extra": 4,
-     "dur": 8.5
+     "dice": "Guardamos, y la donación queda en el Depósito Central, lista para asignar.",
+     "extra": 2
     }
    ]
   },
   {
    "id": "asignacion",
-   "tramo": "t06-belen",
-   "capitulo": "demo",
+   "tramo": "t05-sofi",
+   "capitulo": "sitio",
    "entrada": "fundido",
    "tipo": "app",
    "rol": "admin",
@@ -990,76 +926,234 @@
     {
      "id": "inicio",
      "texto": "La administración ve lo que espera una decisión",
-     "dice": "Volvemos al inicio de la administración, donde se ve todo lo que está esperando la decisión de una persona.",
-     "extra": 3,
-     "dur": 10.5
+     "dice": "Volvemos al inicio de la administración, donde se ve todo lo que espera la decisión de una persona.",
+     "extra": 2
     },
     {
      "id": "que-hace",
      "texto": "Cruza donaciones disponibles con necesidades publicadas",
      "dice": "La asignación cruza las donaciones disponibles con las necesidades publicadas, y propone a qué organización va cada una.",
-     "extra": 1,
-     "dur": 9.5
+     "extra": 1
     },
     {
      "id": "correr",
      "texto": "«Correr la asignación»",
-     "dice": "Corremos la asignación, que revisa todas las donaciones disponibles de una vez.",
-     "extra": 5,
-     "dur": 7.5
+     "dice": "La corremos ahora, sin esperar al horario, y revisa todas las donaciones disponibles de una vez.",
+     "extra": 3
     },
     {
      "id": "propuestas",
      "texto": "No decide sola: deja «propuestas» para revisar",
-     "dice": "El sistema no decide solo. Deja propuestas, y una persona las revisa antes de aprobarlas. Cada propuesta dice qué donaciones van a qué organización.",
-     "extra": 4,
-     "dur": 11.5
+     "dice": "El sistema no decide solo: deja propuestas, y una persona las revisa antes de aprobarlas. Cada propuesta dice qué donaciones van a qué organización.",
+     "extra": 2
     },
     {
      "id": "aprobar",
      "texto": "«Aprobaste la propuesta»",
-     "dice": "Aprobamos una propuesta. Las que pedían la misma donación pasan a Conflictos, para resolverlas a mano.",
-     "extra": 6,
-     "dur": 8.5
+     "dice": "Aprobamos una, y las que pedían la misma donación pasan a Conflictos, para resolverlas a mano.",
+     "extra": 3
     },
     {
      "id": "despues",
      "texto": "El pedido de entrega queda en la bandeja de salida",
-     "dice": "Al aprobarla, Donaciones guarda la asignación y deja el pedido de entrega en la bandeja de salida que contó Nico. Logística lo recibe enseguida, y la donación sale cuando se arme la ruta.",
-     "extra": 1,
-     "dur": 13.5
-    },
-    {
-     "id": "pase",
-     "texto": "Sigue Logística",
-     "dice": "De ahí en adelante sigue Martín, con el camión y la ruta.",
-     "extra": 1,
-     "dur": 6
+     "dice": "Al aprobarla, Donaciones guarda la asignación y deja el pedido de entrega en el outbox. Así Logística lo recibe enseguida, y la donación sale cuando se arme la ruta.",
+     "extra": 1
     }
    ]
   },
   {
-   "id": "persona-martin",
-   "tramo": "t07-martin",
-   "capitulo": "demo",
-   "entrada": "fundido",
-   "tipo": "placa",
-   "placa": {
-    "tipo": "persona"
-   },
+   "id": "logistica-documentos",
+   "tipo": "pagina",
+   "pagina": "paginas/logistica-documentos.html",
    "beats": [
     {
-     "id": "hola",
-     "dice": "Soy Martín. Les muestro la parte de Logística: el camión, la ruta, el seguimiento y la recepción.",
+     "id": "decision",
      "extra": 0.5,
-     "dur": 8
+     "dice": "En Logística decidimos guardar cada entrega como un solo documento en MongoDB, con todo lo que hace falta para mostrarla adentro.",
+     "texto": "En Logística decidimos guardar cada entrega como un solo documento en MongoDB,…"
+    },
+    {
+     "id": "documento",
+     "extra": 0.5,
+     "dice": "En el diagrama se ve: el destino, la asignación al camión, las fotos de recepción y el historial de estados van como subdocumentos de la entrega.",
+     "texto": "En el diagrama se ve"
+    },
+    {
+     "id": "lectura",
+     "extra": 0.5,
+     "dice": "Así, el seguimiento de una entrega es una sola lectura, sin uniones, y cuidamos el rendimiento. La donación y la organización quedan solo como identificadores, porque esos datos son de Donaciones.",
+     "texto": "Así, el seguimiento de una entrega es una sola lectura, sin uniones,…"
+    }
+   ],
+   "tramo": "t06-martin",
+   "capitulo": "logistica",
+   "entrada": "capitulo"
+  },
+  {
+   "id": "entregas-rutas",
+   "tipo": "pagina",
+   "pagina": "paginas/entregas-rutas.html",
+   "beats": [
+    {
+     "id": "estados",
+     "extra": 0.5,
+     "dice": "Una entrega pasa por pendiente, en traslado, en la puerta y entregada, o queda como no recibida si no había nadie.",
+     "texto": "Una entrega pasa por pendiente, en traslado, en la puerta y entregada,…"
+    },
+    {
+     "id": "rutas",
+     "extra": 0.5,
+     "dice": "Cada noche a las dos, Logística arma las rutas: reparte las entregas entre los camiones según la capacidad que les queda, y después las ordena.",
+     "texto": "Cada noche a las dos, Logística arma las rutas"
+    },
+    {
+     "id": "posicion",
+     "extra": 0.5,
+     "dice": "Mientras el camión viaja, una tarea guarda su posición, y cuando llega, la entrega pasa sola a en la puerta para que la organización confirme.",
+     "texto": "Mientras el camión viaja, una tarea guarda su posición, y cuando llega,…"
+    }
+   ],
+   "tramo": "t06-martin",
+   "capitulo": "logistica",
+   "entrada": "fundido"
+  },
+  {
+   "id": "codigo-reparto",
+   "tipo": "pagina",
+   "pagina": "paginas/codigo-reparto.html",
+   "beats": [
+    {
+     "id": "capacidad",
+     "extra": 0.5,
+     "dice": "En el código, el reparto mira peso y volumen. Cada entrega va al primer camión al que todavía le entra, y se descuenta de lo que le queda.",
+     "texto": "En el código, el reparto mira peso y volumen"
+    },
+    {
+     "id": "sin",
+     "extra": 0.5,
+     "dice": "Si no entra en ninguno, esa noche se queda sin camión.",
+     "texto": "Si no entra en ninguno, esa noche se queda sin camión"
+    }
+   ],
+   "tramo": "t06-martin",
+   "capitulo": "logistica",
+   "entrada": "fundido"
+  },
+  {
+   "id": "shedlock",
+   "tramo": "t06-martin",
+   "capitulo": "logistica",
+   "entrada": "fundido",
+   "tipo": "pagina",
+   "pagina": "paginas/problema-shedlock.html",
+   "beats": [
+    {
+     "id": "problema",
+     "texto": "Las réplicas trajeron un problema con esa planificación de las dos de…",
+     "dice": "Las réplicas trajeron un problema con esa planificación de las dos de la mañana, porque con dos copias corría dos veces.",
+     "extra": 1
+    },
+    {
+     "id": "mitigacion",
+     "texto": "Para eso usamos ShedLock, un lock compartido en MongoDB, y la primera…",
+     "dice": "Para eso usamos ShedLock, un lock compartido en MongoDB, y la primera réplica que lo agarra hace la tarea mientras la otra la saltea.",
+     "extra": 1.5
+    },
+    {
+     "id": "costo",
+     "texto": "Aceptamos tener que elegir cuánto dura el lock",
+     "dice": "Aceptamos tener que elegir cuánto dura el lock: si es muy largo y se cae la réplica que lo tiene, la tarea se atrasa.",
+     "extra": 1
     }
    ]
+  },
+  {
+   "id": "codigo-shedlock",
+   "tramo": "t06-martin",
+   "capitulo": "logistica",
+   "entrada": "fundido",
+   "tipo": "pagina",
+   "pagina": "paginas/codigo-shedlock.html",
+   "beats": [
+    {
+     "id": "anotacion",
+     "texto": "En el código es una anotación arriba de cada tarea, con un…",
+     "dice": "En el código es una anotación arriba de cada tarea, con un nombre único por tarea y el tiempo máximo que puede durar el lock.",
+     "extra": 1.5
+    }
+   ]
+  },
+  {
+   "id": "broker",
+   "tramo": "t06-martin",
+   "capitulo": "logistica",
+   "entrada": "fundido",
+   "tipo": "pagina",
+   "pagina": "paginas/problema-broker.html",
+   "beats": [
+    {
+     "id": "problema",
+     "texto": "Otra decisión fue poder sumar servicios externos de logística, que reciben los…",
+     "dice": "Otra decisión fue poder sumar servicios externos de logística, que reciben los pedidos de formas distintas.",
+     "extra": 1
+    },
+    {
+     "id": "mitigacion",
+     "texto": "Para eso armamos un selector dentro de Donaciones",
+     "dice": "Para eso armamos un selector dentro de Donaciones. Elige el servicio externo y le manda el pedido por RabbitMQ o por HTTP, según cuál sea.",
+     "extra": 1.5
+    },
+    {
+     "id": "acuse",
+     "texto": "Por RabbitMQ, el envío espera el acuse, y si el mensaje no…",
+     "dice": "Por RabbitMQ, el envío espera el acuse, y si el mensaje no llega a ninguna cola, vuelve y se prueba con el siguiente.",
+     "extra": 1
+    },
+    {
+     "id": "incierto",
+     "texto": "Si la respuesta no llega a tiempo, no sabemos si llegó, entonces…",
+     "dice": "Si la respuesta no llega a tiempo, no sabemos si llegó, entonces reintenta con el mismo, y el que recibe descarta el repetido."
+    },
+    {
+     "id": "costo",
+     "texto": "Con esto cuidamos la interoperabilidad",
+     "dice": "Con esto cuidamos la interoperabilidad. Aceptamos que un pedido que sigue dudoso después de varios intentos quede como fallido, para que alguien lo revise a mano.",
+     "extra": 1.5
+    }
+   ]
+  },
+  {
+   "id": "minio",
+   "tipo": "pagina",
+   "pagina": "paginas/minio.html",
+   "beats": [
+    {
+     "id": "bases",
+     "extra": 0.5,
+     "dice": "Las fotos, como las de recepción, no van a las bases sino a MinIO, un almacenamiento de archivos compatible con S3, en un bucket privado.",
+     "texto": "Las fotos, como las de recepción, no van a las bases sino…"
+    },
+    {
+     "id": "enlace",
+     "extra": 0.5,
+     "dice": "Para subir la foto de un bien, Donaciones le da al navegador un enlace firmado. El navegador la sube directo, sin que el servicio maneje la imagen.",
+     "texto": "Para subir la foto de un bien, Donaciones le da al navegador…"
+    },
+    {
+     "id": "clave",
+     "extra": 0.5,
+     "dice": "En la base queda solo la clave del archivo, y lo mismo pasa con los archivos CSV de donantes.",
+     "texto": "En la base queda solo la clave del archivo, y lo mismo…"
+    }
+   ],
+   "tramo": "t06-martin",
+   "capitulo": "logistica",
+   "entrada": "fundido"
   },
   {
    "id": "camion",
-   "tramo": "t07-martin",
-   "capitulo": "demo",
+   "tramo": "t07-aylen",
+   "capitulo": "logistica",
    "entrada": "fundido",
    "tipo": "app",
    "rol": "admin",
@@ -1067,36 +1161,32 @@
     {
      "id": "camiones",
      "texto": "Los camiones, con su capacidad y su volumen",
-     "dice": "Logística necesita camiones. La administración los carga con su capacidad y su volumen, y ve cuáles están en ruta y cuáles disponibles.",
-     "extra": 4,
-     "dur": 10.5
+     "dice": "Ahora vamos al sitio. Entramos como administración a Camiones, donde se cargan con su capacidad y su volumen, y se ve cuáles están en ruta y cuáles disponibles.",
+     "extra": 2
     },
     {
      "id": "agregar",
      "texto": "1500 kilos y 12 metros cúbicos",
-     "dice": "Agregamos uno nuevo: la patente, mil quinientos kilos de capacidad, doce metros cúbicos de volumen y su altura. Con esos datos, Logística sabe cuánto le entra.",
-     "extra": 8,
-     "dur": 13.5
+     "dice": "Agregamos uno nuevo con su patente, mil quinientos kilos de capacidad, doce metros cúbicos de volumen y su altura. Eso es lo que usa Logística para saber cuánto le entra.",
+     "extra": 4
     },
     {
      "id": "listo",
      "texto": "«Agregaste el camión»",
-     "dice": "Queda disponible: entra en las próximas rutas.",
-     "extra": 4,
-     "dur": 7
+     "dice": "Guardamos, y queda disponible para las próximas rutas.",
+     "extra": 2
     },
     {
      "id": "noche",
      "texto": "A las dos de la mañana, Logística arma las rutas",
-     "dice": "Todas las noches, a las dos, Logística arma las rutas con los camiones disponibles y las entregas pendientes, según su capacidad.",
-     "dur": 9
+     "dice": "Esta noche a las dos ya entra en el armado de rutas, junto con las entregas pendientes."
     }
    ]
   },
   {
    "id": "seguimiento",
-   "tramo": "t07-martin",
-   "capitulo": "demo",
+   "tramo": "t07-aylen",
+   "capitulo": "logistica",
    "entrada": "fundido",
    "tipo": "app",
    "rol": "lucia",
@@ -1104,23 +1194,21 @@
     {
      "id": "detalle",
      "texto": "Lucía sigue otra donación suya, ya en camino",
-     "dice": "Para no esperar a la noche, seguimos otra donación de Lucía que ya está en camino: un shampoo familiar para el mismo comedor. Lucía entra a sus donaciones, abre el detalle y va al seguimiento.",
-     "extra": 6,
-     "dur": 18
+     "dice": "Para no esperar a la noche, seguimos otra donación de Lucía que ya está en camino, un shampoo familiar para el mismo comedor. Entramos como Lucía, abrimos el detalle y vamos al seguimiento.",
+     "extra": 6
     },
     {
      "id": "mapa",
      "texto": "El estado de la entrega y el camión en el mapa",
-     "dice": "Ahí ve el recorrido paso a paso, registrada, asignada, preparada y en camino, y la posición del camión en el mapa.",
-     "extra": 3,
-     "dur": 11
+     "dice": "Ahí se ve el recorrido paso a paso, en depósito, asignada, lista para entregar y en camino, y la posición del camión en el mapa. La posición la actualiza una tarea que le pregunta a un simulador dónde está cada camión.",
+     "extra": 3
     }
    ]
   },
   {
    "id": "recepcion",
-   "tramo": "t07-martin",
-   "capitulo": "demo",
+   "tramo": "t07-aylen",
+   "capitulo": "logistica",
    "entrada": "fundido",
    "tipo": "app",
    "rol": "comedor",
@@ -1128,30 +1216,27 @@
     {
      "id": "llega",
      "texto": "El comedor confirma lo que recibió",
-     "dice": "Cuando el camión llega, el comedor entra a sus entregas y confirma la recepción. Ve qué llegó, de quién y para qué necesidad.",
-     "extra": 5,
-     "dur": 10
+     "dice": "Cuando el camión llega, entramos como el comedor a sus entregas para confirmar la recepción. Ahí se ve qué llegó, de quién y para qué necesidad.",
+     "extra": 5
     },
     {
      "id": "foto",
      "texto": "La foto de lo recibido y el número de remito",
-     "dice": "Sube una foto de lo que recibió y el número de remito. Los dos datos son obligatorios: la foto es la que después ve quien donó.",
-     "extra": 7,
-     "dur": 13.5
+     "dice": "Subimos una foto de lo que recibió y el número de remito. Los dos son obligatorios, porque la foto es la que después ve quien donó. La foto va a MinIO, y la entrega guarda solo su clave.",
+     "extra": 7
     },
     {
      "id": "confirmada",
      "texto": "«Recepción confirmada»",
-     "dice": "Y la entrega queda confirmada. Lucía recibe el aviso con la foto.",
-     "extra": 4,
-     "dur": 7
+     "dice": "Confirmamos, y la entrega queda confirmada. Si justo en ese momento el camión informa que llegó, gana la confirmación del comedor, y la llegada se saltea.",
+     "extra": 4
     }
    ]
   },
   {
    "id": "problema-entrega",
-   "tramo": "t07-martin",
-   "capitulo": "demo",
+   "tramo": "t07-aylen",
+   "capitulo": "logistica",
    "entrada": "fundido",
    "tipo": "app",
    "rol": "escuela",
@@ -1159,65 +1244,105 @@
     {
      "id": "problema",
      "texto": "Una escuela, cuando la entrega no pudo seguir",
-     "dice": "No todas las entregas salen bien. Otra organización de la demo, una escuela, tiene una entrega que no pudo seguir: unas sillas escolares, porque el camión no pudo llegar.",
-     "extra": 5,
-     "dur": 14.5
+     "dice": "No todas las entregas salen bien. Entramos como la Escuela número doce, que tiene una entrega de sillas escolares que no se pudo completar.",
+     "extra": 3
     },
     {
      "id": "sigue",
      "texto": "«Qué sigue»: sin fecha de nueva salida, y le avisan",
-     "dice": "Ve qué pasó y qué sigue: todavía no hay fecha de nueva salida, y por ahora no tiene que hacer nada. Cuando llegue, la confirma con la foto, como el comedor.",
-     "extra": 4,
-     "dur": 13.5
-    },
-    {
-     "id": "pase",
-     "texto": "Sigue lo que pasa después de la entrega",
-     "dice": "Lo que pasa después de que una entrega llega lo cuenta Anush.",
-     "extra": 1,
-     "dur": 6.5
+     "dice": "Ahí ve qué pasó y qué sigue: todavía no hay fecha de nueva salida, y por ahora no tiene que hacer nada. Cuando llegue, la confirma con foto, como el comedor.",
+     "extra": 2
     }
    ]
   },
   {
-   "id": "persona-anush",
-   "tramo": "t08-anush",
-   "capitulo": "demo",
+   "id": "codigo-puertos",
+   "tramo": "t07-aylen",
+   "capitulo": "logistica",
    "entrada": "fundido",
-   "tipo": "placa",
-   "placa": {
-    "tipo": "persona"
-   },
+   "tipo": "pagina",
+   "pagina": "paginas/codigo-puertos.html",
    "beats": [
     {
-     "id": "hola",
-     "dice": "Soy Anush. Me toca lo que pasa después de la entrega: los avisos, las misiones y el contacto.",
+     "id": "capas",
+     "texto": "Por dentro, cada servicio sigue la misma forma",
+     "dice": "Por dentro, cada servicio sigue la misma forma: controladores que solo reciben y responden, servicios con la lógica y puertos hacia afuera.",
+     "extra": 1
+    },
+    {
+     "id": "puerto",
+     "texto": "En el cliente liviano, por ejemplo, las pantallas piden los datos a…",
+     "dice": "En el cliente liviano, por ejemplo, las pantallas piden los datos a un puerto que tiene dos implementaciones.",
+     "extra": 1.5
+    },
+    {
+     "id": "elegir",
+     "texto": "Una devuelve datos de ejemplo y la otra llama a la API…",
+     "dice": "Una devuelve datos de ejemplo y la otra llama a la API real, y una propiedad elige cuál se carga. Así pudimos hacer las pantallas antes que las APIs.",
+     "extra": 1.5
+    }
+   ]
+  },
+  {
+   "id": "pruebas",
+   "tramo": "t07-aylen",
+   "capitulo": "logistica",
+   "entrada": "fundido",
+   "tipo": "pagina",
+   "pagina": "paginas/pruebas.html",
+   "beats": [
+    {
+     "id": "unitarias",
+     "texto": "Todo esto lo probamos en capas",
+     "dice": "Todo esto lo probamos en capas. Hay pruebas unitarias para la lógica, y con Testcontainers probamos contra un PostgreSQL y un RabbitMQ de verdad.",
+     "extra": 1.5
+    },
+    {
+     "id": "contrato",
+     "texto": "Las pruebas de contrato comparan la API de cada servicio con su…",
+     "dice": "Las pruebas de contrato comparan la API de cada servicio con su especificación, así que si alguien cambia un campo, la prueba falla.",
+     "extra": 1.5
+    },
+    {
+     "id": "e2e",
+     "texto": "Y una prueba de punta a punta levanta todo con Docker y…",
+     "dice": "Y una prueba de punta a punta levanta todo con Docker y recorre los flujos principales.",
+     "extra": 1.5
+    },
+    {
+     "id": "casos",
+     "texto": "Además documentamos veintiún casos de prueba, quince que se recorren sobre el…",
+     "dice": "Además documentamos veintiún casos de prueba, quince que se recorren sobre el sitio y seis que corren solos. Lo que se vio en esta demo sale de esos casos.",
+     "extra": 1.5
+    },
+    {
+     "id": "ci",
      "extra": 0.5,
-     "dur": 8.5
+     "dice": "Y las pruebas corren en cada pull request, junto con el análisis de SonarCloud.",
+     "texto": "Y las pruebas corren en cada pull request, junto con el análisis…"
     }
    ]
   },
   {
    "id": "entregas-publicas",
    "tramo": "t08-anush",
-   "capitulo": "demo",
-   "entrada": "fundido",
+   "capitulo": "notificaciones",
+   "entrada": "capitulo",
    "tipo": "app",
    "rol": "publico",
    "beats": [
     {
      "id": "ver",
      "texto": "Las entregas confirmadas, a la vista de todos",
-     "dice": "La entrega confirmada aparece en la página pública de entregas, junto con las demás. Es la prueba, a la vista de cualquiera, de que la ayuda llegó a destino.",
-     "extra": 5,
-     "dur": 14
+     "dice": "La entrega confirmada aparece en la página pública de entregas, junto con las demás. Es la prueba, a la vista de cualquiera, de que la ayuda llegó.",
+     "extra": 3
     }
    ]
   },
   {
    "id": "novedad",
    "tramo": "t08-anush",
-   "capitulo": "demo",
+   "capitulo": "notificaciones",
    "entrada": "fundido",
    "tipo": "app",
    "rol": "lucia",
@@ -1225,385 +1350,470 @@
     {
      "id": "campanita",
      "texto": "Lucía tiene una novedad en la campanita",
-     "dice": "Volvemos a Lucía. Tiene una novedad en la campanita: su entrega llegó.",
-     "extra": 4,
-     "dur": 8
+     "dice": "Volvemos a Lucía, que tiene una novedad en la campanita: su entrega llegó.",
+     "extra": 2
     },
     {
      "id": "una-vez",
      "texto": "Notificaciones guarda cada aviso una sola vez",
-     "dice": "Notificaciones recibió el aviso por RabbitMQ y lo guardó una sola vez, aunque le haya llegado repetido.",
-     "dur": 8.5
+     "dice": "Notificaciones recibió ese aviso por RabbitMQ y lo guardó una sola vez, aunque le haya llegado repetido."
     },
     {
      "id": "entregada",
      "texto": "Su donación figura como «Entrega confirmada»",
      "dice": "En sus donaciones, la de hoy ya figura como entrega confirmada, con la fecha en que el comedor la recibió.",
-     "extra": 6,
-     "dur": 11.5
+     "extra": 3
+    }
+   ]
+  },
+  {
+   "id": "notificaciones-medios",
+   "tipo": "pagina",
+   "pagina": "paginas/notificaciones-medios.html",
+   "beats": [
+    {
+     "id": "escucha",
+     "extra": 0.5,
+     "dice": "Por dentro, Notificaciones escucha los eventos de los otros servicios: donación asignada, en camino y recibida, misión cumplida, subió de categoría y donante inactivo.",
+     "texto": "Por dentro, Notificaciones escucha los eventos de los otros servicios"
     },
     {
+     "id": "medios",
+     "extra": 0.5,
+     "dice": "Cada persona tiene sus medios de contacto, con uno predeterminado. Medio de contacto es una clase abstracta: teléfono y correo mandan su mensaje cada uno a su manera.",
+     "texto": "Cada persona tiene sus medios de contacto, con uno predeterminado"
+    },
+    {
+     "id": "subclase",
+     "extra": 0.5,
+     "dice": "Con esto cuidamos la extensibilidad, porque sumar otro medio es sumar una subclase sin tocar la notificación.",
+     "texto": "Con esto cuidamos la extensibilidad, porque sumar otro medio es sumar una…"
+    }
+   ],
+   "tramo": "t08-anush",
+   "capitulo": "notificaciones",
+   "entrada": "fundido"
+  },
+  {
+   "id": "codigo-medio",
+   "tipo": "pagina",
+   "pagina": "paginas/codigo-medio.html",
+   "beats": [
+    {
+     "id": "despacho",
+     "extra": 0.5,
+     "dice": "En el código, cada medio le pide al emisor que le mande a él, por ejemplo el correo llama a enviarA consigo mismo.",
+     "texto": "En el código, cada medio le pide al emisor que le mande…"
+    },
+    {
+     "id": "emisor",
+     "extra": 0.5,
+     "dice": "Es un doble despacho: el emisor sabe mandar a un correo o a un teléfono, y la notificación nunca pregunta de qué tipo es.",
+     "texto": "Es un doble despacho"
+    }
+   ],
+   "tramo": "t08-anush",
+   "capitulo": "notificaciones",
+   "entrada": "fundido"
+  },
+  {
+   "id": "inbox",
+   "tramo": "t08-anush",
+   "capitulo": "notificaciones",
+   "entrada": "fundido",
+   "tipo": "pagina",
+   "pagina": "paginas/problema-inbox.html",
+   "beats": [
+    {
+     "id": "problema",
+     "texto": "Que un aviso llegue repetido fue justamente un problema, porque RabbitMQ garantiza…",
+     "dice": "Que un aviso llegue repetido fue justamente un problema, porque RabbitMQ garantiza que el mensaje llega al menos una vez, pero no exactamente una.",
+     "extra": 1.5
+    },
+    {
+     "id": "efecto",
+     "texto": "Si Notificaciones procesa dos veces el mismo aviso, el donante recibe dos…",
+     "dice": "Si Notificaciones procesa dos veces el mismo aviso, el donante recibe dos mails, y si lo hace Incentivos, cuenta dos veces la misma donación."
+    },
+    {
+     "id": "mitigacion",
+     "texto": "Para eso usamos el patrón inbox",
+     "dice": "Para eso usamos el patrón inbox. Cada mensaje trae un identificador, y el que lo recibe lo anota en una tabla de procesados, en la misma transacción en que lo procesa. Si ya estaba anotado, lo ignora.",
+     "extra": 1.5
+    },
+    {
+     "id": "costo",
+     "texto": "Con esto cuidamos la confiabilidad, y aceptamos una escritura más por mensaje…",
+     "dice": "Con esto cuidamos la confiabilidad, y aceptamos una escritura más por mensaje y una tabla que va creciendo.",
+     "extra": 1.5
+    }
+   ]
+  },
+  {
+   "id": "codigo-inbox",
+   "tramo": "t08-anush",
+   "capitulo": "notificaciones",
+   "entrada": "fundido",
+   "tipo": "pagina",
+   "pagina": "paginas/codigo-inbox.html",
+   "beats": [
+    {
+     "id": "insert",
+     "texto": "En el código es una sola consulta",
+     "dice": "En el código es una sola consulta: si la inserción no agrega ninguna fila, el aviso ya se había procesado y se descarta sin hacer nada.",
+     "extra": 1.5
+    }
+   ]
+  },
+  {
+   "id": "sesion",
+   "tramo": "t08-anush",
+   "capitulo": "notificaciones",
+   "entrada": "fundido",
+   "tipo": "pagina",
+   "pagina": "paginas/problema-sesion.html",
+   "beats": [
+    {
+     "id": "roles",
+     "texto": "La seguridad también la trabajamos acá",
+     "dice": "La seguridad también la trabajamos acá. Hay cuatro tipos de cuenta que entran al sistema, donante, organización, administración y los propios servicios, y cada una puede hacer cosas distintas."
+    },
+    {
+     "id": "keycloak",
+     "texto": "Para no programar el ingreso en cada servicio, la identidad la maneja…",
+     "dice": "Para no programar el ingreso en cada servicio, la identidad la maneja Keycloak, y el cliente liviano inicia la sesión con él.",
+     "extra": 1.5
+    },
+    {
+     "id": "token",
+     "texto": "Keycloak devuelve un token firmado con los roles, y cada pedido lleva…",
+     "dice": "Keycloak devuelve un token firmado con los roles, y cada pedido lleva ese token.",
+     "extra": 1
+    },
+    {
+     "id": "doble",
+     "texto": "El gateway lo valida primero y cada servicio lo vuelve a validar,…",
+     "dice": "El gateway lo valida primero y cada servicio lo vuelve a validar, así que si alguien saltea el gateway, el servicio igual lo rechaza.",
+     "extra": 1.5
+    },
+    {
+     "id": "costo",
+     "texto": "Con esto cuidamos la seguridad, y aceptamos un poco de trabajo de…",
+     "dice": "Con esto cuidamos la seguridad, y aceptamos un poco de trabajo de más en cada pedido, y que sin Keycloak nadie pueda iniciar sesión.",
+     "extra": 1
+    }
+   ]
+  },
+  {
+   "id": "codigo-humo",
+   "tramo": "t08-anush",
+   "capitulo": "notificaciones",
+   "entrada": "fundido",
+   "tipo": "pagina",
+   "pagina": "paginas/codigo-humo.html",
+   "beats": [
+    {
+     "id": "prueba",
+     "texto": "Lo probamos con un script sobre el despliegue publicado",
+     "dice": "Lo probamos con un script sobre el despliegue publicado. Sin token da cuatrocientos uno y con administración da doscientos. Con un token válido pero sin el rol, cuatrocientos tres.",
+     "extra": 2
+    }
+   ]
+  },
+  {
+   "id": "swarm",
+   "tramo": "t09-belen",
+   "capitulo": "despliegue",
+   "entrada": "capitulo",
+   "tipo": "pagina",
+   "pagina": "paginas/problema-swarm.html",
+   "beats": [
+    {
+     "id": "problema",
+     "texto": "Para la disponibilidad queríamos varias copias de cada servicio, así si una…",
+     "dice": "Para la disponibilidad queríamos varias copias de cada servicio, así si una se cae, otra sigue atendiendo."
+    },
+    {
+     "id": "kubernetes",
+     "texto": "Primero pensamos en Kubernetes, pero armarlo nos llevaba unos seis días que…",
+     "dice": "Primero pensamos en Kubernetes, pero armarlo nos llevaba unos seis días que el plan no tenía.",
+     "extra": 1
+    },
+    {
+     "id": "mitigacion",
+     "texto": "Entonces fuimos con Docker Swarm en una sola máquina",
+     "dice": "Entonces fuimos con Docker Swarm en una sola máquina. Usa los mismos archivos de Compose que ya teníamos y reemplaza solo lo que se cae.",
+     "extra": 1.5
+    },
+    {
+     "id": "replicas",
+     "texto": "Los servicios, el gateway y el cliente liviano corren con dos réplicas,…",
+     "dice": "Los servicios, el gateway y el cliente liviano corren con dos réplicas, y las bases, RabbitMQ y Keycloak, con una.",
+     "extra": 1
+    },
+    {
+     "id": "costo",
+     "texto": "Aceptamos que sea una sola máquina",
+     "dice": "Aceptamos que sea una sola máquina: si se cae la máquina, se cae todo.",
+     "extra": 1
+    }
+   ]
+  },
+  {
+   "id": "caos",
+   "tramo": "t09-belen",
+   "capitulo": "despliegue",
+   "entrada": "fundido",
+   "tipo": "pagina",
+   "pagina": "paginas/caos.html",
+   "beats": [
+    {
+     "id": "prueba",
+     "texto": "Para ver si aguantaba, matamos y congelamos réplicas de Incentivos a propósito,…",
+     "dice": "Para ver si aguantaba, matamos y congelamos réplicas de Incentivos a propósito, con un script de caos.",
+     "extra": 1
+    },
+    {
+     "id": "muerta",
+     "texto": "Una réplica muerta volvió en veintisiete segundos, sin ningún pedido fallido",
+     "dice": "Una réplica muerta volvió en veintisiete segundos, sin ningún pedido fallido.",
+     "extra": 1.5
+    },
+    {
+     "id": "congelada",
+     "texto": "La congelada fue el caso feo",
+     "dice": "La congelada fue el caso feo: Swarm tardó veintiocho segundos en sacarla, y en ese rato fallaron cinco de treinta y cinco pedidos. Esto muestra que Swarm se da cuenta enseguida cuando algo se muere, pero tarda más cuando se cuelga.",
+     "extra": 1.5
+    }
+   ]
+  },
+  {
+   "id": "azure",
+   "tramo": "t09-belen",
+   "capitulo": "despliegue",
+   "entrada": "fundido",
+   "tipo": "pagina",
+   "pagina": "paginas/problema-azure.html",
+   "beats": [
+    {
+     "id": "problema",
+     "texto": "Todo esto es pesado",
+     "dice": "Todo esto es pesado: con dos réplicas, los topes de memoria suman casi doce gigas.",
+     "extra": 1
+    },
+    {
+     "id": "mitigacion",
+     "texto": "Lo publicamos en una máquina virtual de Azure de dieciséis gigas, con…",
+     "dice": "Lo publicamos en una máquina virtual de Azure de dieciséis gigas, con el plan para estudiantes. Adelante, Caddy pone el https, y las bases guardan sus datos en volúmenes.",
+     "extra": 1.5
+    },
+    {
+     "id": "costo",
+     "texto": "Aceptamos que RabbitMQ no tenga volumen",
+     "dice": "Aceptamos que RabbitMQ no tenga volumen. El outbox cubre la caída de un servicio, pero no la de RabbitMQ: si se reinicia, se pierde lo que esperaba en una cola.",
+     "extra": 1
+    }
+   ]
+  },
+  {
+   "id": "misiones",
+   "tipo": "app",
+   "rol": "lucia",
+   "beats": [
+    {
      "id": "misiones",
-     "texto": "En «Misiones», cada entrega confirmada suma a su avance",
-     "dice": "Y en Misiones, Incentivos suma cada entrega confirmada a su avance. Cada misión muestra cuánto le falta para completarla.",
-     "extra": 5,
-     "dur": 11
+     "extra": 2,
+     "dice": "Volvemos a la cuenta de Lucía, ahora en Misiones. Incentivos suma cada entrega confirmada a su avance, y cada misión muestra cuánto le falta para completarla.",
+     "texto": "Volvemos a la cuenta de Lucía, ahora en Misiones"
     },
     {
      "id": "insignias",
-     "texto": "Las misiones dan insignias",
-     "dice": "Al completar una misión, gana una insignia. La idea es que quien dona una vez vuelva a donar.",
-     "extra": 1,
-     "dur": 8.5
-    }
-   ]
-  },
-  {
-   "id": "contacto",
-   "tramo": "t08-anush",
-   "capitulo": "demo",
-   "entrada": "fundido",
-   "tipo": "app",
-   "rol": "publico",
-   "beats": [
-    {
-     "id": "form",
-     "texto": "Cualquiera puede escribir sin cuenta",
-     "dice": "Los avisos también van para el otro lado. Cualquiera, sin cuenta, puede escribir por el formulario de contacto: elige sobre qué es, escribe el mensaje y deja un correo.",
-     "extra": 4,
-     "dur": 13
-    },
-    {
-     "id": "mensaje",
-     "texto": "Una consulta sobre una entrega",
-     "dice": "Por ejemplo, para preguntar si la entrega de ayer al comedor llegó completa. El correo es para poder responderle: no hace falta crear una cuenta.",
-     "extra": 10,
-     "dur": 16.5
-    },
-    {
-     "id": "enviado",
-     "texto": "«Recibimos tu mensaje», con su número",
-     "dice": "Al enviarlo, el sitio confirma que lo recibió y le da un número para seguirlo.",
-     "extra": 4,
-     "dur": 9
-    }
-   ]
-  },
-  {
-   "id": "novedades-admin",
-   "tramo": "t08-anush",
-   "capitulo": "demo",
-   "entrada": "fundido",
-   "tipo": "app",
-   "rol": "admin",
-   "beats": [
-    {
-     "id": "ver",
-     "texto": "La administración lo ve en sus «Novedades»",
-     "dice": "Y la administración lo ve en sus novedades, con el tema y el número del mensaje, junto con los demás avisos del sistema.",
-     "extra": 6,
-     "dur": 14
-    }
-   ]
-  },
-  {
-   "id": "parte-3",
-   "tramo": "t08-anush",
-   "capitulo": "codigo",
-   "entrada": "capitulo",
-   "tipo": "placa",
-   "placa": {
-    "tipo": "parte",
-    "numero": 3,
-    "titulo": "Código",
-    "sub": "Cómo está hecho por dentro y cómo lo probamos",
-    "partes": [
-     "Diseño",
-     "Demo",
-     "Código"
-    ],
-    "actual": 2
-   },
-   "beats": [
-    {
-     "id": "codigo",
-     "dice": "Con esto cerramos la demo. Aylén les muestra cómo está hecho por dentro.",
      "extra": 0.5,
-     "dur": 7
+     "dice": "Al completar una misión gana una insignia, con su imagen y su descripción, y la idea es que quien dona una vez vuelva a donar.",
+     "texto": "Al completar una misión gana una insignia, con su imagen y su…"
     }
-   ]
-  },
-  {
-   "id": "persona-aylen",
-   "tramo": "t09-aylen",
-   "capitulo": "codigo",
-   "entrada": "fundido",
-   "tipo": "placa",
-   "placa": {
-    "tipo": "persona"
-   },
-   "beats": [
-    {
-     "id": "hola",
-     "dice": "Soy Aylén. Les muestro el dominio, el código y cómo lo probamos.",
-     "extra": 0.5
-    }
-   ]
-  },
-  {
-   "id": "dominio-donacion",
-   "tramo": "t09-aylen",
-   "capitulo": "codigo",
-   "entrada": "fundido",
-   "tipo": "pagina",
-   "pagina": "paginas/dominio-donacion.html",
-   "beats": [
-    {
-     "id": "donacion",
-     "texto": "El dominio: una donación con sus ítems",
-     "dice": "Empiezo por el dominio. En Donaciones, una donación tiene sus ítems, y cada ítem es un bien con su cantidad, su estado y su vencimiento.",
-     "extra": 1.5
-    },
-    {
-     "id": "estado",
-     "texto": "Su estado avanza en orden y queda en un historial",
-     "dice": "Su estado avanza en un orden fijo: cargada, normalizada y segmentada. Cada cambio queda guardado en un historial.",
-     "extra": 1
-    },
-    {
-     "id": "eventos",
-     "texto": "Cada paso publica un evento",
-     "dice": "Y cada paso publica un evento, que es lo que escuchan los otros servicios.",
-     "extra": 1
-    }
-   ]
-  },
-  {
-   "id": "codigo-estado",
-   "tramo": "t09-aylen",
-   "capitulo": "codigo",
-   "entrada": "fundido",
-   "tipo": "pagina",
-   "pagina": "paginas/codigo-estado.html",
-   "beats": [
-    {
-     "id": "guarda",
-     "texto": "Cada paso controla desde qué estado se llega",
-     "dice": "En el código, cada paso controla desde qué estado se puede llegar. Si no corresponde, la operación se rechaza.",
-     "extra": 1.5
-    },
-    {
-     "id": "historial",
-     "texto": "Avanzar anota el cambio en el historial",
-     "dice": "Y avanzar de estado anota el cambio en el historial antes de actualizarlo.",
-     "extra": 1
-    }
-   ]
-  },
-  {
-   "id": "der-donaciones",
-   "tramo": "t09-aylen",
-   "capitulo": "codigo",
-   "entrada": "fundido",
-   "tipo": "pagina",
-   "pagina": "paginas/der-donaciones.html",
-   "beats": [
-    {
-     "id": "tablas",
-     "texto": "En la base: donación, ítems e historial",
-     "dice": "En la base de datos queda así: la donación, sus ítems y el historial de estados, cada uno en su tabla.",
-     "extra": 1.5
-    }
-   ]
+   ],
+   "tramo": "t10-miri",
+   "capitulo": "incentivos",
+   "entrada": "capitulo"
   },
   {
    "id": "dominio-misiones",
-   "tramo": "t09-aylen",
-   "capitulo": "codigo",
+   "tramo": "t10-miri",
+   "capitulo": "incentivos",
    "entrada": "fundido",
    "tipo": "pagina",
    "pagina": "paginas/dominio-misiones.html",
    "beats": [
     {
      "id": "mision",
-     "texto": "Incentivos: misiones con objetivo e insignia",
-     "dice": "Incentivos es lo que fideliza a quien dona. Cada misión tiene un objetivo, por ejemplo donar varios meses seguidos, y al cumplirla da una insignia.",
+     "texto": "Para modelarlo, cada misión tiene un objetivo, por ejemplo donar varios meses…",
+     "dice": "Para modelarlo, cada misión tiene un objetivo, por ejemplo donar varios meses seguidos, y al cumplirla da una insignia.",
      "extra": 1.5
     },
     {
      "id": "tipos",
-     "texto": "Cuatro tipos de misión, el mismo recorrido",
-     "dice": "Hay cuatro tipos de misión. Todas se evalúan igual; lo único que cambia es cómo calculan el progreso.",
+     "texto": "Hay cuatro tipos de misión, racha, completitud, donador hábil y donaciones exitosas…",
+     "dice": "Hay cuatro tipos de misión, racha, completitud, donador hábil y donaciones exitosas, y todas se evalúan igual. Lo único que cambia es cómo calculan el progreso.",
      "extra": 1
     }
    ]
   },
   {
    "id": "codigo-mision",
-   "tramo": "t09-aylen",
-   "capitulo": "codigo",
+   "tramo": "t10-miri",
+   "capitulo": "incentivos",
    "entrada": "fundido",
    "tipo": "pagina",
    "pagina": "paginas/codigo-mision.html",
    "beats": [
     {
      "id": "plantilla",
-     "texto": "Método plantilla: evaluar está escrito una vez",
-     "dice": "Es un método plantilla. Evaluar el progreso está escrito una sola vez en la clase madre: si se llega al objetivo, se completa la misión y se entrega la insignia.",
+     "texto": "Por eso es un método plantilla",
+     "dice": "Por eso es un método plantilla. Evaluar el progreso está escrito una sola vez en la clase madre, que completa la misión y entrega la insignia si se llega al objetivo.",
      "extra": 1.5
     },
     {
      "id": "abstracto",
-     "texto": "Cada tipo solo implementa el cálculo",
-     "dice": "Cada tipo de misión implementa solo este método. Sumar una misión nueva es sumar una clase.",
+     "texto": "Cada tipo implementa solo este método, así que sumar una misión nueva…",
+     "dice": "Cada tipo implementa solo este método, así que sumar una misión nueva es sumar una clase, y con eso cuidamos la extensibilidad.",
      "extra": 1
     }
    ]
   },
   {
    "id": "incentivos-reglas",
-   "tramo": "t09-aylen",
-   "capitulo": "codigo",
+   "tramo": "t10-miri",
+   "capitulo": "incentivos",
    "entrada": "fundido",
    "tipo": "pagina",
    "pagina": "paginas/incentivos-reglas.html",
    "beats": [
     {
      "id": "categorias",
-     "texto": "Tres categorías, con dos misiones e insignias cada una",
-     "dice": "Las misiones se agrupan en tres categorías: colaborador, sostenedor y transformador. Cada una tiene dos misiones, y cada misión da su insignia, como Racha Inicial por donar tres meses seguidos.",
+     "texto": "Las misiones se agrupan en tres categorías, colaborador, sostenedor y transformador…",
+     "dice": "Las misiones se agrupan en tres categorías, colaborador, sostenedor y transformador, con dos misiones cada una, como Racha Inicial, que pide donar tres meses seguidos.",
      "extra": 1
     },
     {
      "id": "ascenso",
-     "texto": "Con todas sus misiones completas, sube de categoría",
-     "dice": "Cuando completa todas las misiones de su categoría, el donante sube a la siguiente. Cada misión cumplida y cada ascenso le llegan como aviso, por Notificaciones.",
+     "texto": "Cuando completa todas las misiones de su categoría, el donante sube a…",
+     "dice": "Cuando completa todas las misiones de su categoría, el donante sube a la siguiente, y cada misión cumplida y cada ascenso le llegan como aviso.",
      "extra": 1
     },
     {
      "id": "tareas",
-     "texto": "Ranking, rachas e inactividad, en tareas programadas",
-     "dice": "Y hay tareas programadas: el último día del mes se arma el ranking de donantes, el primero se revisan las rachas, y todos los días a las ocho se avisa a quien dejó de donar.",
+     "texto": "Además hay tareas programadas",
+     "dice": "Además hay tareas programadas: el último día del mes se arma el ranking y el primero se revisan las rachas. Y todos los días a las ocho se avisa a quien dejó de donar.",
      "extra": 1
     }
    ]
   },
   {
-   "id": "codigo-puertos",
-   "tramo": "t09-aylen",
-   "capitulo": "codigo",
-   "entrada": "fundido",
+   "id": "codigo-ascenso",
    "tipo": "pagina",
-   "pagina": "paginas/codigo-puertos.html",
+   "pagina": "paginas/codigo-ascenso.html",
    "beats": [
     {
-     "id": "capas",
-     "texto": "Controladores, servicios y puertos hacia afuera",
-     "dice": "Cada servicio sigue la misma forma: controladores que solo reciben y responden, servicios con la lógica y puertos hacia afuera.",
-     "extra": 1
+     "id": "ascenso",
+     "extra": 0.5,
+     "dice": "En el código del ascenso, si todas las misiones de su categoría están completas y todavía no es transformador, sube a la siguiente.",
+     "texto": "En el código del ascenso, si todas las misiones de su categoría…"
     },
     {
-     "id": "puerto",
-     "texto": "Las pantallas piden datos a un «puerto»",
-     "dice": "Un ejemplo en el cliente liviano. Las pantallas piden los datos a un puerto, que tiene dos implementaciones.",
-     "extra": 1.5
-    },
-    {
-     "id": "elegir",
-     "texto": "Una de ejemplo y otra REST: una propiedad elige",
-     "dice": "Una devuelve datos de ejemplo y la otra llama a la API real. Una propiedad elige cuál se carga, así hicimos las pantallas antes que las APIs.",
-     "extra": 1.5
+     "id": "evento",
+     "extra": 0.5,
+     "dice": "Guarda el cambio en su historial y registra un evento, que después escucha Notificaciones.",
+     "texto": "Guarda el cambio en su historial y registra un evento, que después…"
     }
-   ]
+   ],
+   "tramo": "t10-miri",
+   "capitulo": "incentivos",
+   "entrada": "fundido"
   },
   {
-   "id": "traza",
-   "tramo": "t09-aylen",
-   "capitulo": "codigo",
-   "entrada": "fundido",
+   "id": "incentivos-ranking",
    "tipo": "pagina",
-   "pagina": "paginas/problema-traza.html",
+   "pagina": "paginas/incentivos-ranking.html",
    "beats": [
     {
-     "id": "problema",
-     "texto": "Seguir un pedido entre servicios era difícil",
-     "dice": "Con tantos servicios, seguir un pedido era difícil. Un error en Notificaciones podía venir de un clic en el cliente."
+     "id": "gestor",
+     "extra": 0.5,
+     "dice": "El ranking del mes lo calcula un gestor con todos los donantes del período, según las misiones que completaron.",
+     "texto": "El ranking del mes lo calcula un gestor con todos los donantes…"
     },
     {
-     "id": "mitigacion",
-     "texto": "Cada pedido lleva un «identificador de traza»",
-     "dice": "Por eso cada pedido lleva un identificador de traza. Lo crea el cliente liviano, lo propaga el gateway y viaja también en los mensajes.",
-     "extra": 1.5
-    },
-    {
-     "id": "grafana",
-     "texto": "En Grafana: los registros del gateway y de Donaciones",
-     "dice": "En Grafana se busca ese identificador y aparecen los registros del gateway y de Donaciones.",
-     "extra": 1
-    },
-    {
-     "id": "costo",
-     "texto": "A medias: en varios consumidores la traza se corta",
-     "dice": "Quedó a medias: en varios consumidores de mensajes, entre ellos Incentivos, la traza todavía se corta.",
-     "extra": 1
+     "id": "agregado",
+     "extra": 0.5,
+     "dice": "El resultado lo guardamos como un agregado propio, con sus entradas y su podio, que son los tres primeros del mes.",
+     "texto": "El resultado lo guardamos como un agregado propio, con sus entradas y…"
     }
-   ]
+   ],
+   "tramo": "t10-miri",
+   "capitulo": "incentivos",
+   "entrada": "fundido"
   },
   {
-   "id": "codigo-traza",
-   "tramo": "t09-aylen",
-   "capitulo": "codigo",
-   "entrada": "fundido",
+   "id": "codigo-tareas-incentivos",
    "tipo": "pagina",
-   "pagina": "paginas/codigo-traza.html",
+   "pagina": "paginas/codigo-tareas-incentivos.html",
    "beats": [
     {
-     "id": "gateway",
-     "texto": "El gateway copia la traza al pedido del servicio",
-     "dice": "Acá el gateway copia el identificador en el pedido que le manda al servicio.",
-     "extra": 1.5
+     "id": "candado",
+     "extra": 0.5,
+     "dice": "Las tareas de Incentivos usan ShedLock, igual que Logística, así que con dos réplicas corren una sola vez.",
+     "texto": "Las tareas de Incentivos usan ShedLock, igual que Logística, así que con…"
+    },
+    {
+     "id": "traza",
+     "extra": 0.5,
+     "dice": "Y cada corrida arranca su propia traza, para poder seguirla en Grafana.",
+     "texto": "Y cada corrida arranca su propia traza, para poder seguirla en Grafana"
     }
-   ]
+   ],
+   "tramo": "t10-miri",
+   "capitulo": "incentivos",
+   "entrada": "fundido"
   },
   {
-   "id": "pruebas",
-   "tramo": "t09-aylen",
-   "capitulo": "codigo",
-   "entrada": "fundido",
+   "id": "n8n",
    "tipo": "pagina",
-   "pagina": "paginas/pruebas.html",
+   "pagina": "paginas/n8n.html",
    "beats": [
     {
-     "id": "unitarias",
-     "texto": "Unitarias, y Testcontainers contra bases y colas reales",
-     "dice": "Las pruebas van en capas. Unitarias para la lógica, y con Testcontainers probamos contra un PostgreSQL y un RabbitMQ de verdad.",
-     "extra": 1.5
+     "id": "que",
+     "extra": 0.5,
+     "dice": "El ranking y las insignias también se publican afuera, con n8n, una herramienta para armar automatizaciones como flujos visuales.",
+     "texto": "El ranking y las insignias también se publican afuera, con n8n, una…"
     },
     {
-     "id": "contrato",
-     "texto": "Contrato: la API contra su especificación OpenAPI",
-     "dice": "Las pruebas de contrato comparan la API de cada servicio con su especificación. Si alguien cambia un campo, la prueba falla.",
-     "extra": 1.5
+     "id": "webhook",
+     "extra": 0.5,
+     "dice": "Cuando un donante gana una insignia, o sale el ranking del mes, Incentivos llama a n8n por un webhook.",
+     "texto": "Cuando un donante gana una insignia, o sale el ranking del mes,…"
     },
     {
-     "id": "e2e",
-     "texto": "Punta a punta: todo levantado con Docker",
-     "dice": "Y una prueba de punta a punta levanta todo con Docker y recorre los flujos principales.",
-     "extra": 1.5
+     "id": "flujo",
+     "extra": 0.5,
+     "dice": "El flujo arma el texto con hashtags, genera la imagen y la publica en una red social. Esa red es simulada: el pedido va a un servicio de prueba que devuelve lo que recibe.",
+     "texto": "El flujo arma el texto con hashtags, genera la imagen y la…"
     },
     {
-     "id": "casos",
-     "texto": "21 casos documentados: 15 sobre el sitio y 6 automáticos",
-     "dice": "Además documentamos veintiún casos de prueba: quince se recorren sobre el sitio y seis corren solos. Lo que vieron en la demo sale de esos casos. Cierra Tade.",
-     "extra": 1.5
+     "id": "codigo",
+     "extra": 0.5,
+     "dice": "Así, cambiar el texto de la publicación se hace en el flujo, sin tocar el código de Incentivos ni volver a desplegarlo.",
+     "texto": "Así, cambiar el texto de la publicación se hace en el flujo,…"
     }
-   ]
+   ],
+   "tramo": "t10-miri",
+   "capitulo": "incentivos",
+   "entrada": "fundido"
   },
   {
    "id": "cierre",
-   "tramo": "t10-tade",
+   "tramo": "t10-miri",
    "capitulo": "cierre",
-   "entrada": "a-negro",
+   "entrada": "capitulo",
    "tipo": "placa",
    "placa": {
     "tipo": "cierre",
@@ -1627,13 +1837,15 @@
    "beats": [
     {
      "id": "resumen",
-     "dice": "Eso es DonaTrack. Partimos de algo simple: que una donación llegue y que todos sepan dónde está.",
-     "extra": 0.5
+     "dice": "Eso es DonaTrack. Lo que más aprendimos como grupo es que cada decisión tiene un costo. Diseñar es elegir cuál aceptar, como en cada problema que contamos.",
+     "extra": 0.5,
+     "texto": "Eso es DonaTrack"
     },
     {
      "id": "gracias",
-     "dice": "En el camino tomamos decisiones con costos, y se los contamos tal cual. Gracias por escucharnos.",
-     "extra": 2
+     "dice": "Gracias por mirarlo.",
+     "extra": 2,
+     "texto": "Gracias por mirarlo"
     }
    ]
   }

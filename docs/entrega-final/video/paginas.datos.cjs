@@ -29,6 +29,128 @@ const SERVICIOS = ["Notificaciones", "Donaciones", "Logística", "Incentivos"];
 const paso = (beat, titulo, texto, clase = "") => `<div class="caja ${clase}" data-beat="${beat}"><b>${titulo}</b>${texto}</div>`;
 
 module.exports = { paginas: [
+  // --- Versión final, reparto B (2026-12-14): páginas nuevas. Sin recuadros: las láminas no marcan nada y la voz guía. ---
+  { id: "casos-de-uso", tipo: "lamina", titulo: "Casos de uso: visitante y donante", sinResalte: ["visitante", "donante"],
+    lamina: { svg: "casos-de-uso-1.svg", alt: "Casos de uso del visitante y del donante" } },
+  { id: "casos-de-uso-2", tipo: "lamina", titulo: "Casos de uso: organización y administración", sinResalte: ["organizacion", "admin"],
+    lamina: { svg: "casos-de-uso-2.svg", alt: "Casos de uso de la organización y de la administración" } },
+  { id: "donaciones-paquetes", tipo: "lamina", titulo: "Donaciones: paquetes del dominio", sinResalte: ["paquetes", "leer"],
+    lamina: { svg: "donaciones-paquetes.svg", alt: "Paquetes del dominio de Donaciones" } },
+  { id: "logistica-documentos", tipo: "lamina", titulo: "Logística: una entrega, un documento", sinResalte: ["decision", "documento", "lectura"],
+    lamina: { svg: "logistica-documentos.svg", alt: "Colecciones y subdocumentos de Logística en MongoDB" } },
+  { id: "notificaciones-medios", tipo: "lamina", titulo: "Dominio de Notificaciones", sinResalte: ["escucha", "medios", "subclase"],
+    lamina: { svg: "notificaciones-medios.svg", alt: "Personas y medios de contacto de Notificaciones" } },
+  { id: "incentivos-ranking", tipo: "lamina", titulo: "Incentivos: ranking mensual", sinResalte: ["gestor", "agregado"],
+    lamina: { svg: "incentivos-ranking.svg", alt: "Ranking mensual de Incentivos" } },
+
+  { id: "eventos", tipo: "html", titulo: "Eventos entre servicios",
+    css: `.caja code { font: 600 17px var(--mono, monospace); display: block; margin-top: 6px; }`,
+    html: `<div class="cuerpo centrar">
+  <h1 class="titulo">Lo que viaja por RabbitMQ son eventos</h1>
+  <div class="fila">
+    <div class="caja" data-beat="viaje"><b>Donaciones publica</b><code>donacion.asignada.v1</code><code>donacion.en-camino.v1</code><code>donacion.recibida.v1</code></div>
+    <div class="caja" data-beat="escuchan"><b>Notificaciones escucha</b>y le escribe al donante en cada paso</div>
+    <div class="caja" data-beat="escuchan"><b>Incentivos escucha</b>y cuenta las donaciones para sus misiones</div>
+  </div>
+  <div class="tarjeta mitigacion" data-beat="version"><b>La versión va en el nombre</b>Un evento se puede cambiar sin romper a quien ya lo escucha.</div>
+</div>` },
+
+  { id: "algoritmos", tipo: "html", titulo: "Asignación: método plantilla",
+    html: `<div class="cuerpo centrar">
+  <h1 class="titulo">La asignación es un método plantilla</h1>
+  <div class="caja" data-beat="plantilla"><b>La clase base, AlgoritmoAsignacion</b>Recorre las necesidades y arma las propuestas. Cada algoritmo decide el orden y qué donaciones le sirven.</div>
+  <div class="fila" data-beat="dos">
+    <div class="caja"><b>Prioridad a subatendidos</b>Primero las organizaciones que menos recibieron en el último trimestre</div>
+    <div class="caja"><b>Compatibilidad semántica</b>Misma subcategoría; primero las descripciones con más palabras en común</div>
+  </div>
+  <div class="caja" data-beat="planificador"><b>Un planificador los corre según un horario</b>Una persona aprueba o rechaza cada propuesta</div>
+</div>` },
+
+  { id: "necesidades", tipo: "html", titulo: "Dos tipos de necesidad",
+    html: `<div class="cuerpo centrar">
+  <h1 class="titulo">Una necesidad puede ser de dos tipos</h1>
+  <div class="fila" data-beat="tipos">
+    <div class="caja"><b>Extraordinaria</b>Tiene una fecha límite. Por ejemplo: 40 kg de no perecederos, una sola vez.</div>
+    <div class="caja"><b>Recurrente</b>Se repite cada cierto tiempo. Por ejemplo: cada quince días.</div>
+  </div>
+  <div class="tarjeta mitigacion" data-beat="usa"><b>Lo que mira la asignación</b>Las dos piden una subcategoría y una cantidad.</div>
+</div>` },
+
+  { id: "csv", tipo: "html", titulo: "Carga de donantes por CSV",
+    html: `<div class="cuerpo centrar">
+  <h1 class="titulo">Muchos donantes de una vez, con un archivo CSV</h1>
+  <div class="fila">
+    <div class="caja" data-beat="carga"><b>1. La administración sube el archivo</b>donantes.csv</div>
+    <div class="caja" data-beat="clave"><b>2. Se guarda con una clave propia</b>nunca con el nombre con que llegó</div>
+    <div class="caja" data-beat="clave"><b>3. Se lee fila por fila</b></div>
+  </div>
+  <div class="tarjeta mitigacion" data-beat="errores"><b>Una fila con error no frena la carga</b>Queda listada con su motivo, para corregirla.</div>
+</div>` },
+
+  { id: "sitio", tipo: "html", titulo: "El sitio: cliente liviano",
+    html: `<div class="cuerpo centrar">
+  <h1 class="titulo">El sitio: cliente liviano y sistema visual cerrado</h1>
+  <div class="fila" data-beat="cliente">
+    <div class="caja"><b>Thymeleaf</b>La página se arma en el servidor</div>
+    <div class="caja"><b>htmx</b>Cambia solo la parte que hace falta</div>
+  </div>
+  <div class="fila" data-beat="bocetos">
+    <div class="caja"><b>Bocetos</b>De cada pantalla, antes de programar</div>
+    <div class="caja"><b>Un solo archivo de estilos</b>Colores, letras y espacios</div>
+  </div>
+  <div class="tarjeta mitigacion" data-beat="iguales estilos"><b>Todas las pantallas se ven iguales</b>Una página de estilos muestra todos los componentes, y cada pantalla nueva se arma con esos.</div>
+</div>` },
+
+  { id: "entregas-rutas", tipo: "html", titulo: "Estados de una entrega y rutas",
+    html: `<div class="cuerpo centrar">
+  <h1 class="titulo">Una entrega, de pendiente a entregada</h1>
+  <div class="fila" data-beat="estados">
+    <div class="caja"><b>Pendiente</b></div><div class="caja"><b>En traslado</b></div><div class="caja"><b>En la puerta</b></div><div class="caja"><b>Entregada</b>o no recibida, si no había nadie</div>
+  </div>
+  <div class="caja" data-beat="rutas"><b>Cada noche a las dos se arman las rutas</b>Las entregas se reparten entre los camiones según la capacidad que les queda, y después se ordenan.</div>
+  <div class="caja" data-beat="posicion"><b>Mientras el camión viaja</b>Una tarea guarda su posición; al llegar, la entrega pasa sola a en la puerta y la organización confirma.</div>
+</div>` },
+
+  { id: "minio", tipo: "html", titulo: "Fotos y archivos en MinIO",
+    html: `<div class="cuerpo centrar">
+  <h1 class="titulo">Las fotos no van a las bases</h1>
+  <div class="fila">
+    <div class="caja" data-beat="enlace"><b>Navegador</b>pide un enlace firmado</div>
+    <div class="caja" data-beat="enlace"><b>Enlace firmado</b>la foto se sube directo</div>
+    <div class="caja" data-beat="bases"><b>MinIO</b>compatible con S3 · bucket privado</div>
+  </div>
+  <div class="tarjeta mitigacion" data-beat="clave"><b>La base guarda solo la clave del archivo</b>Lo mismo pasa con los archivos CSV de donantes.</div>
+</div>` },
+
+  { id: "n8n", tipo: "html", titulo: "n8n y la red social simulada",
+    html: `<div class="cuerpo centrar">
+  <h1 class="titulo">Publicar afuera, con n8n</h1>
+  <div class="fila">
+    <div class="caja" data-beat="que webhook"><b>Incentivos</b>insignia ganada o ranking del mes</div>
+    <div class="caja" data-beat="webhook"><b>Webhook</b>de n8n</div>
+    <div class="caja" data-beat="flujo"><b>Flujo de n8n</b>texto con hashtags, imagen, publicar</div>
+    <div class="caja" data-beat="flujo"><b>Red social simulada</b>un servicio de prueba que devuelve lo que recibe</div>
+  </div>
+  <div class="tarjeta mitigacion" data-beat="codigo"><b>Cambiar la publicación no toca el código</b>Se cambia en el flujo.</div>
+</div>` },
+
+  { id: "codigo-algoritmo", tipo: "codigo", nota: "Prioridad a subatendidos redefine solo el orden",
+    editores: [{ archivo: "donaciones-service/src/main/java/grupo5/donaciones/models/algoritmos/AlgoritmoPrioridadSubAtendidos.java", desde: 12, hasta: 25,
+      sinLineas: [13, 14, 15, 16, 17], marcas: { orden: [19, 24] } }] },
+  { id: "codigo-reparto", tipo: "codigo", nota: "Cada entrega va al primer camión al que le entra",
+    editores: [{ archivo: "logistica-service/src/main/java/grupo5/logistica/models/entities/planificacion/AsignadorDeEntregasPorDimension.java", desde: 30, hasta: 39,
+      marcas: { capacidad: [[31, 31], [35, 37]], sin: [32, 34] } }] },
+  { id: "codigo-medio", tipo: "codigo", nota: "Doble despacho: el medio le pide al emisor que le mande a él",
+    editores: [
+      { archivo: "notificaciones-service/src/main/java/grupo5/notificaciones/models/entities/personas/Correo.java", desde: 13, hasta: 16, marcas: { despacho: [14, 16] } },
+      { archivo: "notificaciones-service/src/main/java/grupo5/notificaciones/models/ports/NotificacionSender.java", desde: 6, hasta: 10, marcas: { emisor: [7, 9] } }] },
+  { id: "codigo-ascenso", tipo: "codigo", nota: "Con todas las misiones de su categoría, sube a la siguiente",
+    editores: [{ archivo: "incentivos-service/src/main/java/grupo5/incentivos/models/entities/donante/DonanteIncentivos.java", desde: 138, hasta: 150,
+      marcas: { ascenso: [139, 146], evento: [147, 148] } }] },
+  { id: "codigo-tareas-incentivos", tipo: "codigo", nota: "Un candado por tarea y una traza por corrida",
+    editores: [{ archivo: "incentivos-service/src/main/java/grupo5/incentivos/infrastructure/schedulers/InactividadJob.java", desde: 19, hasta: 29,
+      marcas: { candado: [20, 21], traza: [24, 27] } }] },
+
   { id: "problema", tipo: "html", titulo: "El problema", html: `<div class="cuerpo centrar">
   <h1 class="titulo">Una donación tiene que llegar</h1>
   <div class="caja" data-beat="donacion" style="flex:none"><b>Una donación cualquiera</b>Leche y cacao que alguien juntó en su edificio, para un comedor del barrio.</div>
@@ -130,17 +252,17 @@ module.exports = { paginas: [
   { id: "codigo-inbox", tipo: "codigo", nota: "Si la inserción no agrega filas, ya se había procesado",
     editores: [{ archivo: "notificaciones-service/src/main/java/grupo5/notificaciones/services/impl/NotificacionService.java", desde: 207, hasta: 216, marcas: { insert: [[209, 210], [213, 213]] } }] },
 
-  { id: "problema-broker", tipo: "problema", rotulo: "Integración · transportistas",
-    html: `<h1 class="titulo">Selector de transportista</h1>
-<div class="caja" style="flex:none"><b>Donaciones</b>elige el proveedor y le manda el pedido, por RabbitMQ o por HTTP</div>
+  { id: "problema-broker", tipo: "problema", rotulo: "Integración · servicios externos de logística",
+    html: `<h1 class="titulo">Selector de servicio externo</h1>
+<div class="caja" style="flex:none"><b>Donaciones</b>elige el servicio externo y le manda el pedido, por RabbitMQ o por HTTP</div>
 <div class="fila">
-  <div class="caja" data-beat="acuse"><b>Rechazado</b>no llegó a ninguna cola: se prueba con el siguiente proveedor</div>
+  <div class="caja" data-beat="acuse"><b>Rechazado</b>no llegó a ninguna cola: se prueba con el siguiente</div>
   <div class="caja" data-beat="incierto"><b>Incierto</b>no hubo respuesta a tiempo: reintenta con el mismo, que descarta el repetido</div>
 </div>`,
-    problema: "Transportistas que reciben los pedidos de formas distintas.",
-    mitigacion: "Un selector de transportista, dentro de Donaciones, elige el proveedor y el canal.",
+    problema: "Servicios externos de logística que reciben los pedidos de formas distintas.",
+    mitigacion: "Un selector, dentro de Donaciones, elige el servicio externo y el canal.",
     costo: "Lo que sigue dudoso tras varios intentos queda fallido y se revisa a mano.",
-    atributos: ["Extensibilidad", "Confiabilidad"] },
+    atributos: ["Interoperabilidad", "Confiabilidad"] },
 
   { id: "problema-sesion", tipo: "problema", rotulo: "Seguridad · sesión y roles",
     rotuloIzq: "Cuentas que entran al sistema",
@@ -224,7 +346,7 @@ module.exports = { paginas: [
     editores: [{ archivo: "donaciones-service/src/main/java/grupo5/donaciones/models/entities/donaciones/Donacion.java", desde: 114, hasta: 133,
       sinLineas: [121, 122, 123, 124, 125, 126, 127, 128, 129], marcas: { guarda: [115, 117], historial: [130, 133] } }] },
 
-  { id: "der-donaciones", tipo: "lamina", titulo: "Tablas de Donaciones",
+  { id: "der-donaciones", tipo: "lamina", titulo: "Tablas de Donaciones", sinResalte: ["partir", "version"],
     lamina: { svg: "donaciones-tablas.svg", alt: "DER del servicio de Donaciones", objetivos: { tablas: ["Donacion", "Item_donacion", "Cambio_estado_donacion"] } } },
 
   { id: "dominio-misiones", tipo: "lamina", titulo: "Dominio de Incentivos",
@@ -268,14 +390,13 @@ module.exports = { paginas: [
     problema: "Con tantos servicios, un error en Notificaciones podía venir de un clic en el cliente.",
     mitigacion: "Cada pedido lleva un identificador de traza: lo crea el cliente y lo propaga el gateway.",
     tarjetas: [["problema", "El problema", "Con tantos servicios, un error en Notificaciones podía venir de un clic en el cliente."],
-      ["mitigacion", "Cómo lo mitigamos", "Cada pedido lleva un identificador de traza: lo crea el cliente y lo propaga el gateway."],
-      ["costo", "Lo que falta", { texto: "En varios consumidores de mensajes la traza se corta.", beat: "costo" }]],
+      ["mitigacion", "Cómo lo mitigamos", "Cada pedido lleva un identificador de traza: lo crea el cliente y lo propaga el gateway."]],
     atributos: ["Observabilidad"] },
 
   { id: "codigo-traza", tipo: "codigo", nota: "El gateway le pasa la traza al servicio",
     editores: [{ archivo: "api-gateway/src/main/java/grupo5/gateway/RutasGateway.java", desde: 127, hasta: 133, marcas: { gateway: [129, 131] } }] },
 
-  { id: "pruebas", tipo: "html", titulo: "Pruebas",
+  { id: "pruebas", tipo: "html", sinResalte: ["ci"], titulo: "Pruebas",
     css: `.capa { border-radius: var(--radio); padding: 14px 20px; font-size: 22px; background: var(--crema-claro); border: 2px solid var(--linea); }
 .capa b { font: 800 24px/1.2 var(--titulos); margin-right: 10px; }`,
     html: `<div class="cuerpo centrar">

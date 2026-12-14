@@ -217,6 +217,9 @@ const app = {
       await cam.clic(porEnlace && (await porEnlace.count()) ? porEnlace : fila.locator("a").first(), { pantalla: true });
       const t = listo(p, "Entrega confirmada"); await t.waitFor(); await cam.enfocar([t]); await cam.foco([t]);
     } },
+  } },
+  // Versión final, reparto B: Misiones es una escena aparte (la cuenta Miri), con su propio ingreso como Lucía.
+  misiones: { ir: "/donante-inicio", beats: {
     misiones: { accion: async (cam, p) => { await cam.clic(menu(p, "Misiones"), { pantalla: true }); const t = enMain(p, "Sostenedor"); if (await t.count()) { await cam.enfocar([t]); await cam.foco([t]); } } },
   } },
   contacto: { ir: "/publico-contacto", beats: {
