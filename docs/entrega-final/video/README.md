@@ -19,7 +19,9 @@ el [estilo del guion](estilo-guion.md).
 | t07 | Aylén | Logística en el sitio, puertos y pruebas |
 | t08 | Anush | Notificaciones, inbox y seguridad |
 | t09 | Belén | Swarm, prueba de caos y Azure |
-| t10 | Miri | Incentivos, n8n y cierre | La pantalla tiene los tiempos fijos y cada persona lee su parte encima, desde un apuntador en el
+| t10 | Miri | Incentivos, n8n y cierre |
+
+La pantalla tiene los tiempos fijos y cada persona lee su parte encima, desde un apuntador en el
 navegador que graba su voz y su cámara. El apuntador está publicado en un repositorio aparte, fuera de
 DonaTrack.
 
@@ -77,7 +79,7 @@ Después de las revisiones, el grupo pidió menos movimiento y un reparto más p
 Tres revisiones ciegas el mismo 2026-12-14, cada una con tres revisores (un profesor, alguien de afuera y
 un editor de video) que vieron solo los cuadros y el texto. Por lo que encontraron se hizo esto:
 
-- las tarjetas aparecen de a una;
+- las tarjetas aparecían de a una (la versión final lo quitó);
 - los recortes de las láminas muestran las cajas enteras;
 - las láminas `despliegue` y `componentes-entrada` muestran Caddy, la máquina virtual de Azure y las dos
   réplicas;

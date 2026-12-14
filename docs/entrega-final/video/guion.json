@@ -842,7 +842,7 @@
     {
      "id": "publico",
      "texto": "La portada pública, sin iniciar sesión",
-     "dice": "Esta es la portada pública. Sin iniciar sesión se entiende cómo funciona: llevás tu donación al depósito, el equipo la registra y ves a qué organización va.",
+     "dice": "Esta es la portada pública. Sin iniciar sesión se entiende cómo funciona: la donación se lleva al depósito, el equipo la registra y después se ve a qué organización va.",
      "extra": 2
     }
    ]
