@@ -255,8 +255,8 @@ class Camara {
     if (alto > H - 16) throw new Error(`foco: lo resaltado mide ${Math.round(alto)} px de alto y la pantalla ${H} (${this.esc.id}/${this.beatId}): resaltar algo más chico`);
     let items = cajas.map((r) => ({ x: r.x - 6, y: r.y - 6, w: r.width + 12, h: r.height + 12 }));
     if (union) items = juntarVecinos(items);
-    // En las pantallas del sitio no se dibujan recuadros: quedan solo para los diagramas (pedido del grupo, 2026-12-14).
-    if (this.esc?.tipo === "app") opts = { ...opts, sinAnillo: true };
+    // Sin recuadros en ningún lado (pedido del grupo, 2026-12-14).
+    opts = { ...opts, sinAnillo: true }; // versión final: ningún recuadro en todo el video
     const estilo = opts.sinAnillo ? "" : "ok";
     const rot = rotulos.map((r) => (typeof r === "string" ? { texto: r } : r));
     items = items.map((it, k) => ({ ...it, estilo, dim: atenuar && items.length === 1, rotulo: rot[k]?.texto, num: rot[k]?.num, abajo: !!rot[k]?.abajo }));
@@ -356,8 +356,8 @@ class Camara {
   // enfocar(objetivos): decide si hace falta zoom, cuánto y cómo llegar. sMax por encima de 1,8 (hasta 2,0) sólo con `motivo`.
   async enfocar(locs, { sMax = ZOOM.S_MAX, ancla, motivo } = {}) {
     if (sMax > ZOOM.S_MAX && !motivo) throw new Error(`enfocar: sMax ${sMax} pide un motivo (${this.esc.id}/${this.beatId})`);
-    // En las pantallas del sitio no hay zoom (pedido del grupo, 2026-12-14): solo se desplaza hasta lo que se nombra.
-    if (this.esc?.tipo === "app") { await this.traer(locs); this.escalaBeat = 1; return false; }
+    // Sin zoom en ningún lado (pedido del grupo, 2026-12-14): solo se desplaza hasta lo que se nombra.
+    { await this.traer(locs); this.escalaBeat = 1; return false; } // versión final: ningún zoom en todo el video
     if (this.z.s === 1 && this.t - this.tPlano < PLANO) await this.hold(PLANO - (this.t - this.tPlano));
     await this.traer(locs);
     const cajas = await this.cajasSinZoom(locs);

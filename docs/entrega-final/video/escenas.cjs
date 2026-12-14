@@ -14,28 +14,12 @@ const guion = JSON.parse(fs.readFileSync(path.join(__dirname, "guion.json"), "ut
 // Recuadro verde solo para los componentes de las láminas (.objetivo); las líneas de código se marcan con resaltador (.marcado) y
 // el resto (tarjetas, cajas, notas) queda sin marca: la banda dice de qué se habla. Se sigue registrando lo resaltado, sin
 // anillo, para que la verificación de encuadre lo mire igual.
-// Las piezas de texto (tarjetas, cajas, capas) aparecen de a una cuando su beat llega: al entrar a la página se ocultan las de los
-// beats que todavía no pasaron (auditoría ciega del 2026-12-14: cuadros de 45 a 59 s con todo a la vista y sin saber de qué se habla).
-const REVELA = ".tarjeta, .caja, .capa, .fila, .pila, section, .editor";
-const resaltar = (id, beatsDeLaPagina) => ({
+// Versión final (pedido del grupo, 2026-12-14): la página se ve entera desde el principio, sin zoom ni recuadros; la voz guía.
+// En el código, las líneas que se nombran se marcan y la marca sigue a la voz. Lo resaltado se registra igual (sin dibujarlo)
+// para que la verificación de encuadre lo mire.
+const resaltar = (id) => ({
   resalte: async (cam, p) => {
-    await p.evaluate(([actual, todos, sel]) => {
-      document.querySelectorAll(".marcado").forEach((x) => x.classList.remove("marcado"));
-      if (!document.body.dataset.revelando) {
-        document.body.dataset.revelando = "1";
-        const st = document.createElement("style");
-        st.textContent = ".por-venir { opacity: 0; } .revela { transition: opacity .45s ease; }";
-        document.head.appendChild(st);
-        const desde = todos.indexOf(actual);
-        for (const el of document.querySelectorAll(sel)) {
-          const bs = (el.dataset.beat || "").split(" ").filter(Boolean);
-          if (!bs.length) continue;
-          const primero = Math.min(...bs.map((b) => (todos.includes(b) ? todos.indexOf(b) : -1)).filter((i) => i >= 0));
-          if (Number.isFinite(primero) && primero > desde) el.classList.add("revela", "por-venir");
-        }
-      }
-      document.querySelectorAll(`.por-venir[data-beat~="${actual}"]`).forEach((x) => x.classList.remove("por-venir"));
-    }, [id, beatsDeLaPagina, REVELA]);
+    await p.evaluate(() => document.querySelectorAll(".marcado").forEach((x) => x.classList.remove("marcado")));
     const el = p.locator(`[data-beat~="${id}"]`);
     const n = await el.count();
     if (!n) {
@@ -43,13 +27,8 @@ const resaltar = (id, beatsDeLaPagina) => ({
       throw new Error(`la página no tiene data-beat="${id}"`);
     }
     const todos = [...Array(n).keys()].map((i) => el.nth(i));
-    const sinZoom = (await todos[0].getAttribute("data-zoom")) === "no" || (await p.locator('body[data-zoom="no"]').count());
-    // En las láminas a lo ancho el acercamiento es leve: con 1,8× el borde partía cajas vecinas («iente Liviano», «or Web»).
-    if (!sinZoom) await cam.enfocar(todos, { sMax: 1.4 });
-    else await cam.zoomFuera();
-    const clase = await todos[0].evaluate((x) => (x.classList.contains("objetivo") ? "anillo" : x.matches(".codigo > div") ? "linea" : "nada"));
-    if (clase === "linea") await el.evaluateAll((xs) => xs.forEach((x) => x.classList.add("marcado")));
-    await cam.foco(todos, { union: true, sinAnillo: clase !== "anillo" });
+    if (await todos[0].evaluate((x) => x.matches(".codigo > div"))) await el.evaluateAll((xs) => xs.forEach((x) => x.classList.add("marcado")));
+    await cam.foco(todos, { union: true, sinAnillo: true });
   },
 });
 
@@ -268,7 +247,7 @@ const app = {
 
 const escenas = {};
 for (const e of guion.escenas) {
-  if (e.tipo === "pagina") escenas[e.id] = { beats: Object.fromEntries(e.beats.map((b) => [b.id, resaltar(b.id, e.beats.map((x) => x.id))])) };
+  if (e.tipo === "pagina") escenas[e.id] = { beats: Object.fromEntries(e.beats.map((b) => [b.id, resaltar(b.id)])) };
   else if (e.tipo === "app") escenas[e.id] = app[e.id];
 }
 module.exports = { escenas };
