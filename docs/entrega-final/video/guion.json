@@ -2,7 +2,7 @@
  "titulo": "DonaTrack · entrega final · Grupo 5",
  "archivo": "donatrack-entrega-final",
  "voz": {
-  "palabras_por_seg": 2.3,
+  "palabras_por_seg": 2.8,
   "respiro": 0.8
  },
  "roles": {
@@ -807,8 +807,9 @@
    "beats": [
     {
      "id": "hola",
-     "dice": "Soy Sofi. Arranco con la organización que pide y la donante que se suma.",
-     "extra": 0.5
+     "dice": "Soy Sofi. Arranco la demo con una organización que pide ayuda y una donante que se suma.",
+     "extra": 0.5,
+     "dur": 7.5
     }
    ]
   },
@@ -823,8 +824,9 @@
     {
      "id": "publico",
      "texto": "La portada pública, sin iniciar sesión",
-     "dice": "Esta es la portada pública. Cualquiera, sin iniciar sesión, ve qué organizaciones hay y qué necesitan.",
-     "extra": 3
+     "dice": "Esta es la portada pública. Sin iniciar sesión, cualquiera entiende cómo funciona: llevás tu donación al depósito, el equipo la registra y ves a qué organización va.",
+     "extra": 3,
+     "dur": 11
     }
    ]
   },
@@ -839,26 +841,30 @@
     {
      "id": "entrar",
      "texto": "El Comedor Los Pibes publica una necesidad",
-     "dice": "Entramos como el Comedor Los Pibes, de Barracas. En Necesidades, publica una nueva.",
-     "extra": 4
+     "dice": "Ahora entramos como el Comedor Los Pibes, de Barracas. Desde su inicio va a Necesidades y elige publicar una nueva.",
+     "extra": 4,
+     "dur": 10.5
     },
     {
      "id": "que",
      "texto": "Cuarenta unidades de no perecederos, una sola vez",
-     "dice": "Pide cuarenta unidades de no perecederos, una sola vez, para dentro de tres semanas.",
-     "extra": 6
+     "dice": "Primero dice qué hace falta: no perecederos, cuarenta kilos. Después, cuándo: una sola vez, con fecha límite dentro de tres semanas. Si fuera algo fijo, podría elegir cada semana.",
+     "extra": 6,
+     "dur": 13
     },
     {
      "id": "motivo",
      "texto": "El motivo: la merienda de los chicos",
-     "dice": "Y cuenta para qué: leche y cacao para la merienda de los chicos.",
-     "extra": 6
+     "dice": "Y cuenta para qué la necesita: leche y cacao para la merienda de los chicos. Al costado ve cómo la van a leer los donantes.",
+     "extra": 6,
+     "dur": 12.5
     },
     {
      "id": "publicar",
      "texto": "«Publicamos tu necesidad»",
-     "dice": "Al publicarla, la necesidad queda a la vista de todos.",
-     "extra": 4
+     "dice": "Al publicarla, el sitio confirma que ya la ven los donantes y el catálogo público, sin sus datos de contacto.",
+     "extra": 4,
+     "dur": 9.5
     }
    ]
   },
@@ -873,8 +879,9 @@
     {
      "id": "ver",
      "texto": "La necesidad ya se ve en la página pública",
-     "dice": "Desde la página pública de organizaciones, cualquiera ya ve el pedido del comedor.",
-     "extra": 5
+     "dice": "Lo comprobamos desde la página pública de organizaciones: abrimos el Comedor Los Pibes y el pedido de leche y cacao ya aparece entre sus necesidades.",
+     "extra": 5,
+     "dur": 11.5
     }
    ]
   },
@@ -889,26 +896,30 @@
     {
      "id": "quiero",
      "texto": "Una persona nueva se suma desde Quiero donar",
-     "dice": "Del otro lado están quienes donan. Una persona nueva, Valeria, se suma desde Quiero donar.",
-     "extra": 4
+     "dice": "Del otro lado están quienes donan. Una persona nueva, Valeria, entra a la portada y se suma desde el botón Quiero donar.",
+     "extra": 4,
+     "dur": 11.5
     },
     {
      "id": "registro",
      "texto": "El registro lo hace Keycloak",
-     "dice": "El registro lo hace Keycloak: correo, nombre, apellido y una clave.",
-     "extra": 8
+     "dice": "El registro lo hace Keycloak, no nuestra aplicación: Valeria pone su correo, una clave, su nombre y su apellido. Así la clave nunca pasa por nuestros servicios.",
+     "extra": 8,
+     "dur": 14
     },
     {
      "id": "perfil",
      "texto": "Elige Persona donante y completa su perfil",
-     "dice": "Después elige qué es, en este caso persona donante, y completa su perfil con sus datos de contacto.",
-     "extra": 12
+     "dice": "Después elige cómo va a participar: como persona donante, como empresa u ONG que dona, o como organización que recibe. Valeria elige persona donante y completa su perfil: nombre, apellido y la aceptación de los términos y la política de privacidad.",
+     "extra": 12,
+     "dur": 21
     },
     {
      "id": "listo",
      "texto": "Toda cuenta nueva nace como donante",
-     "dice": "Y listo, ya es donante: toda cuenta nueva nace con ese rol. Cómo llega una donación a quien la necesita lo cuenta Belén.",
-     "extra": 3
+     "dice": "Y listo, ya es donante: toda cuenta nueva nace con ese rol. Su inicio todavía está vacío, porque no donó nada. Cómo llega una donación a quien la necesita lo cuenta Belén.",
+     "extra": 3,
+     "dur": 14
     }
    ]
   },
@@ -924,8 +935,9 @@
    "beats": [
     {
      "id": "hola",
-     "dice": "Soy Belén. Me toca la asignación: cómo una donación encuentra a quién la necesita.",
-     "extra": 0.5
+     "dice": "Soy Belén, y me toca la asignación: cómo cada donación encuentra a quien la necesita.",
+     "extra": 0.5,
+     "dur": 7.5
     }
    ]
   },
@@ -940,26 +952,30 @@
     {
      "id": "donaciones",
      "texto": "La administración registra lo que se recibe",
-     "dice": "Las donaciones las registra la administración cuando las recibe. Entramos en Donaciones.",
-     "extra": 4
+     "dice": "Las donaciones las registra la administración cuando llegan al depósito. Entramos como administración, en Donaciones, donde está la lista de todo lo recibido.",
+     "extra": 4,
+     "dur": 10.5
     },
     {
      "id": "quien",
      "texto": "Primero, quién dona: «Lucía Fernández»",
-     "dice": "Primero, quién dona. Usamos a Lucía Fernández, que ya tenía cuenta, y la buscamos por apellido.",
-     "extra": 7
+     "dice": "Primero, quién dona. Usamos a Lucía Fernández, que ya tenía cuenta, y la buscamos por apellido. Así la donación queda a su nombre y ella la puede seguir.",
+     "extra": 7,
+     "dur": 15
     },
     {
      "id": "que",
      "texto": "Qué se dona, cuánto y cuándo vence",
-     "dice": "Después, qué dona: doce cajas de leche larga vida, con su fecha de vencimiento.",
-     "extra": 12
+     "dice": "Después, qué dona: doce cajas de leche larga vida. Como es un alimento, lleva su fecha de vencimiento, y el depósito donde queda guardada. Con eso, la asignación sabe qué se puede mandar y hasta cuándo.",
+     "extra": 12,
+     "dur": 19
     },
     {
      "id": "listo",
      "texto": "«Registraste la donación»",
-     "dice": "La donación queda registrada y disponible para asignar.",
-     "extra": 4
+     "dice": "La donación queda registrada en el Depósito Central, disponible para asignar.",
+     "extra": 4,
+     "dur": 8.5
     }
    ]
   },
@@ -974,44 +990,51 @@
     {
      "id": "inicio",
      "texto": "La administración ve lo que espera una decisión",
-     "dice": "Volvemos al inicio de la administración, donde se ve lo que está esperando una decisión.",
-     "extra": 3
+     "dice": "Volvemos al inicio de la administración, donde se ve todo lo que está esperando la decisión de una persona.",
+     "extra": 3,
+     "dur": 10.5
     },
     {
      "id": "que-hace",
      "texto": "Cruza donaciones disponibles con necesidades publicadas",
-     "dice": "La asignación cruza las donaciones disponibles con las necesidades publicadas, y propone a quién va cada una.",
-     "extra": 1
+     "dice": "La asignación cruza las donaciones disponibles con las necesidades publicadas, y propone a qué organización va cada una.",
+     "extra": 1,
+     "dur": 9.5
     },
     {
      "id": "correr",
      "texto": "«Correr la asignación»",
-     "dice": "Corremos la asignación.",
-     "extra": 5
+     "dice": "Corremos la asignación, que revisa todas las donaciones disponibles de una vez.",
+     "extra": 5,
+     "dur": 7.5
     },
     {
      "id": "propuestas",
      "texto": "No decide sola: deja «propuestas» para revisar",
-     "dice": "El sistema no decide solo. Deja propuestas, y una persona las revisa antes de aprobarlas.",
-     "extra": 4
+     "dice": "El sistema no decide solo. Deja propuestas, y una persona las revisa antes de aprobarlas. Cada propuesta dice qué donaciones van a qué organización.",
+     "extra": 4,
+     "dur": 11.5
     },
     {
      "id": "aprobar",
      "texto": "«Aprobaste la propuesta»",
-     "dice": "Aprobamos la propuesta.",
-     "extra": 6
+     "dice": "Aprobamos una propuesta. Las que pedían la misma donación pasan a Conflictos, para resolverlas a mano.",
+     "extra": 6,
+     "dur": 8.5
     },
     {
      "id": "despues",
      "texto": "El pedido de entrega queda en la bandeja de salida",
-     "dice": "Al aprobarla, Donaciones guarda la asignación y deja el pedido de entrega en la bandeja de salida que contó Nico. Unos segundos después, Logística lo recibe.",
-     "extra": 1
+     "dice": "Al aprobarla, Donaciones guarda la asignación y deja el pedido de entrega en la bandeja de salida que contó Nico. Logística lo recibe enseguida, y la donación sale cuando se arme la ruta.",
+     "extra": 1,
+     "dur": 13.5
     },
     {
      "id": "pase",
      "texto": "Sigue Logística",
-     "dice": "De ahí en adelante sigue Martín, con el camión.",
-     "extra": 1
+     "dice": "De ahí en adelante sigue Martín, con el camión y la ruta.",
+     "extra": 1,
+     "dur": 6
     }
    ]
   },
@@ -1027,8 +1050,9 @@
    "beats": [
     {
      "id": "hola",
-     "dice": "Soy Martín. Les muestro la parte de Logística: el camión, la ruta y la recepción.",
-     "extra": 0.5
+     "dice": "Soy Martín. Les muestro la parte de Logística: el camión, la ruta, el seguimiento y la recepción.",
+     "extra": 0.5,
+     "dur": 8
     }
    ]
   },
@@ -1043,25 +1067,29 @@
     {
      "id": "camiones",
      "texto": "Los camiones, con su capacidad y su volumen",
-     "dice": "Logística necesita camiones. La administración los carga con su capacidad y su volumen.",
-     "extra": 4
+     "dice": "Logística necesita camiones. La administración los carga con su capacidad y su volumen, y ve cuáles están en ruta y cuáles disponibles.",
+     "extra": 4,
+     "dur": 10.5
     },
     {
      "id": "agregar",
      "texto": "1500 kilos y 12 metros cúbicos",
-     "dice": "Agregamos uno: patente, mil quinientos kilos y doce metros cúbicos.",
-     "extra": 8
+     "dice": "Agregamos uno nuevo: la patente, mil quinientos kilos de capacidad, doce metros cúbicos de volumen y su altura. Con esos datos, Logística sabe cuánto le entra.",
+     "extra": 8,
+     "dur": 13.5
     },
     {
      "id": "listo",
      "texto": "«Agregaste el camión»",
-     "dice": "Queda disponible para planificar.",
-     "extra": 4
+     "dice": "Queda disponible: entra en las próximas rutas.",
+     "extra": 4,
+     "dur": 7
     },
     {
      "id": "noche",
      "texto": "A las dos de la mañana, Logística arma las rutas",
-     "dice": "Todas las noches, a las dos, Logística arma las rutas con los camiones disponibles y las entregas pendientes."
+     "dice": "Todas las noches, a las dos, Logística arma las rutas con los camiones disponibles y las entregas pendientes, según su capacidad.",
+     "dur": 9
     }
    ]
   },
@@ -1076,14 +1104,16 @@
     {
      "id": "detalle",
      "texto": "Lucía sigue otra donación suya, ya en camino",
-     "dice": "Para no esperar a la noche, seguimos otra donación de Lucía que ya está en camino. Entra al detalle y ve dónde está el camión.",
-     "extra": 6
+     "dice": "Para no esperar a la noche, seguimos otra donación de Lucía que ya está en camino: un shampoo familiar para el mismo comedor. Lucía entra a sus donaciones, abre el detalle y va al seguimiento.",
+     "extra": 6,
+     "dur": 18
     },
     {
      "id": "mapa",
      "texto": "El estado de la entrega y el camión en el mapa",
-     "dice": "Ahí se ve el estado de la entrega y la posición del camión en el mapa.",
-     "extra": 3
+     "dice": "Ahí ve el recorrido paso a paso, registrada, asignada, preparada y en camino, y la posición del camión en el mapa.",
+     "extra": 3,
+     "dur": 11
     }
    ]
   },
@@ -1098,20 +1128,23 @@
     {
      "id": "llega",
      "texto": "El comedor confirma lo que recibió",
-     "dice": "Cuando el camión llega, el comedor confirma la recepción.",
-     "extra": 5
+     "dice": "Cuando el camión llega, el comedor entra a sus entregas y confirma la recepción. Ve qué llegó, de quién y para qué necesidad.",
+     "extra": 5,
+     "dur": 10
     },
     {
      "id": "foto",
      "texto": "La foto de lo recibido y el número de remito",
-     "dice": "Sube una foto de lo que recibió y el número de remito.",
-     "extra": 7
+     "dice": "Sube una foto de lo que recibió y el número de remito. Los dos datos son obligatorios: la foto es la que después ve quien donó.",
+     "extra": 7,
+     "dur": 13.5
     },
     {
      "id": "confirmada",
      "texto": "«Recepción confirmada»",
-     "dice": "Y la entrega queda confirmada.",
-     "extra": 4
+     "dice": "Y la entrega queda confirmada. Lucía recibe el aviso con la foto.",
+     "extra": 4,
+     "dur": 7
     }
    ]
   },
@@ -1126,20 +1159,23 @@
     {
      "id": "problema",
      "texto": "Una escuela, cuando la entrega no pudo seguir",
-     "dice": "No todas las entregas salen bien. Otra organización de la demo, una escuela, tiene una entrega que no pudo seguir.",
-     "extra": 5
+     "dice": "No todas las entregas salen bien. Otra organización de la demo, una escuela, tiene una entrega que no pudo seguir: unas sillas escolares, porque el camión no pudo llegar.",
+     "extra": 5,
+     "dur": 14.5
     },
     {
      "id": "sigue",
      "texto": "«Qué sigue»: sin fecha de nueva salida, y le avisan",
-     "dice": "Ve qué pasó y qué sigue: todavía no hay fecha de nueva salida, y le avisan cuando la haya.",
-     "extra": 4
+     "dice": "Ve qué pasó y qué sigue: todavía no hay fecha de nueva salida, y por ahora no tiene que hacer nada. Cuando llegue, la confirma con la foto, como el comedor.",
+     "extra": 4,
+     "dur": 13.5
     },
     {
      "id": "pase",
      "texto": "Sigue lo que pasa después de la entrega",
-     "dice": "Lo que pasa después de una entrega lo cuenta Anush.",
-     "extra": 1
+     "dice": "Lo que pasa después de que una entrega llega lo cuenta Anush.",
+     "extra": 1,
+     "dur": 6.5
     }
    ]
   },
@@ -1155,8 +1191,9 @@
    "beats": [
     {
      "id": "hola",
-     "dice": "Soy Anush. Me toca lo que pasa después de la entrega: los avisos y las misiones.",
-     "extra": 0.5
+     "dice": "Soy Anush. Me toca lo que pasa después de la entrega: los avisos, las misiones y el contacto.",
+     "extra": 0.5,
+     "dur": 8.5
     }
    ]
   },
@@ -1171,8 +1208,9 @@
     {
      "id": "ver",
      "texto": "Las entregas confirmadas, a la vista de todos",
-     "dice": "La entrega confirmada aparece en la página pública de entregas. Es la prueba de que la ayuda llegó.",
-     "extra": 5
+     "dice": "La entrega confirmada aparece en la página pública de entregas, junto con las demás. Es la prueba, a la vista de cualquiera, de que la ayuda llegó a destino.",
+     "extra": 5,
+     "dur": 14
     }
    ]
   },
@@ -1187,31 +1225,36 @@
     {
      "id": "campanita",
      "texto": "Lucía tiene una novedad en la campanita",
-     "dice": "Lucía tiene una novedad en la campanita.",
-     "extra": 4
+     "dice": "Volvemos a Lucía. Tiene una novedad en la campanita: su entrega llegó.",
+     "extra": 4,
+     "dur": 8
     },
     {
      "id": "una-vez",
      "texto": "Notificaciones guarda cada aviso una sola vez",
-     "dice": "Notificaciones recibió el aviso por RabbitMQ y lo guardó una sola vez, aunque le haya llegado repetido."
+     "dice": "Notificaciones recibió el aviso por RabbitMQ y lo guardó una sola vez, aunque le haya llegado repetido.",
+     "dur": 8.5
     },
     {
      "id": "entregada",
      "texto": "Su donación figura como «Entrega confirmada»",
-     "dice": "En sus donaciones, la de hoy ya figura como entregada.",
-     "extra": 6
+     "dice": "En sus donaciones, la de hoy ya figura como entrega confirmada, con la fecha en que el comedor la recibió.",
+     "extra": 6,
+     "dur": 11.5
     },
     {
      "id": "misiones",
      "texto": "En «Misiones», cada entrega confirmada suma a su avance",
-     "dice": "Y en Misiones, Incentivos suma cada entrega confirmada a su avance.",
-     "extra": 5
+     "dice": "Y en Misiones, Incentivos suma cada entrega confirmada a su avance. Cada misión muestra cuánto le falta para completarla.",
+     "extra": 5,
+     "dur": 11
     },
     {
      "id": "insignias",
      "texto": "Las misiones dan insignias",
-     "dice": "Las misiones dan insignias. La idea es que quien dona una vez vuelva a donar.",
-     "extra": 1
+     "dice": "Al completar una misión, gana una insignia. La idea es que quien dona una vez vuelva a donar.",
+     "extra": 1,
+     "dur": 8.5
     }
    ]
   },
@@ -1226,20 +1269,23 @@
     {
      "id": "form",
      "texto": "Cualquiera puede escribir sin cuenta",
-     "dice": "Los avisos también van para el otro lado. Cualquiera, sin cuenta, puede escribir por el formulario de contacto.",
-     "extra": 4
+     "dice": "Los avisos también van para el otro lado. Cualquiera, sin cuenta, puede escribir por el formulario de contacto: elige sobre qué es, escribe el mensaje y deja un correo.",
+     "extra": 4,
+     "dur": 13
     },
     {
      "id": "mensaje",
      "texto": "Una consulta sobre una entrega",
-     "dice": "Por ejemplo, para preguntar si la entrega de ayer al comedor llegó completa.",
-     "extra": 10
+     "dice": "Por ejemplo, para preguntar si la entrega de ayer al comedor llegó completa. El correo es para poder responderle: no hace falta crear una cuenta.",
+     "extra": 10,
+     "dur": 16.5
     },
     {
      "id": "enviado",
      "texto": "«Recibimos tu mensaje», con su número",
-     "dice": "El mensaje queda registrado con un número para seguirlo.",
-     "extra": 4
+     "dice": "Al enviarlo, el sitio confirma que lo recibió y le da un número para seguirlo.",
+     "extra": 4,
+     "dur": 9
     }
    ]
   },
@@ -1254,8 +1300,9 @@
     {
      "id": "ver",
      "texto": "La administración lo ve en sus «Novedades»",
-     "dice": "Y la administración lo ve en sus novedades, con el tema y el número del mensaje.",
-     "extra": 6
+     "dice": "Y la administración lo ve en sus novedades, con el tema y el número del mensaje, junto con los demás avisos del sistema.",
+     "extra": 6,
+     "dur": 14
     }
    ]
   },
@@ -1281,7 +1328,8 @@
     {
      "id": "codigo",
      "dice": "Con esto cerramos la demo. Aylén les muestra cómo está hecho por dentro.",
-     "extra": 0.5
+     "extra": 0.5,
+     "dur": 7
     }
    ]
   },
@@ -1408,6 +1456,34 @@
      "id": "abstracto",
      "texto": "Cada tipo solo implementa el cálculo",
      "dice": "Cada tipo de misión implementa solo este método. Sumar una misión nueva es sumar una clase.",
+     "extra": 1
+    }
+   ]
+  },
+  {
+   "id": "incentivos-reglas",
+   "tramo": "t09-aylen",
+   "capitulo": "codigo",
+   "entrada": "fundido",
+   "tipo": "pagina",
+   "pagina": "paginas/incentivos-reglas.html",
+   "beats": [
+    {
+     "id": "categorias",
+     "texto": "Tres categorías, con dos misiones e insignias cada una",
+     "dice": "Las misiones se agrupan en tres categorías: colaborador, sostenedor y transformador. Cada una tiene dos misiones, y cada misión da su insignia, como Racha Inicial por donar tres meses seguidos.",
+     "extra": 1
+    },
+    {
+     "id": "ascenso",
+     "texto": "Con todas sus misiones completas, sube de categoría",
+     "dice": "Cuando completa todas las misiones de su categoría, el donante sube a la siguiente. Cada misión cumplida y cada ascenso le llegan como aviso, por Notificaciones.",
+     "extra": 1
+    },
+    {
+     "id": "tareas",
+     "texto": "Ranking, rachas e inactividad, en tareas programadas",
+     "dice": "Y hay tareas programadas: el último día del mes se arma el ranking de donantes, el primero se revisan las rachas, y todos los días a las ocho se avisa a quien dejó de donar.",
      "extra": 1
     }
    ]

@@ -235,6 +235,24 @@ module.exports = { paginas: [
     editores: [{ archivo: "incentivos-service/src/main/java/grupo5/incentivos/models/entities/misiones/Mision.java", desde: 77, hasta: 98,
       sinLineas: [81, 83, 88, 89, 90, 91, 92, 93, 94, 95, 96], marcas: { plantilla: [77, 87], abstracto: [97, 98] } }] },
 
+  { id: "incentivos-reglas", tipo: "html", titulo: "Incentivos: categorías y tareas",
+    css: `.caja ul { margin: 8px 0 0; padding-left: 18px; font-size: 18px; line-height: 1.35; }
+.caja small { display: block; margin-top: 6px; font-size: 16px; color: var(--entregada); font-weight: 600; }`,
+    html: `<div class="cuerpo centrar">
+  <h1 class="titulo">Incentivos: tres categorías, dos misiones cada una</h1>
+  <div class="fila" data-beat="categorias">
+    <div class="caja"><b>Colaborador</b><ul><li>Racha Inicial: 3 meses seguidos</li><li>Explorador: 3 categorías</li></ul></div>
+    <div class="caja"><b>Sostenedor</b><ul><li>Gran Aporte: 50 bienes en una donación</li><li>Constancia: 6 meses seguidos</li></ul></div>
+    <div class="caja"><b>Transformador</b><ul><li>Impacto Real: 10 donaciones confirmadas</li><li>Diversidad Solidaria: 8 categorías</li></ul></div>
+  </div>
+  <div class="tarjeta mitigacion" data-zoom="no" data-beat="ascenso"><b>Cómo se sube</b>Con todas las misiones de su categoría completas, pasa a la siguiente. Cada misión cumplida y cada ascenso le llegan como aviso.</div>
+  <div class="fila" data-beat="tareas">
+    <div class="caja"><b>Ranking del mes</b>el último día, a las 23:59</div>
+    <div class="caja"><b>Rachas</b>el primero de cada mes</div>
+    <div class="caja"><b>Inactividad</b>todos los días a las 8, avisa a quien dejó de donar</div>
+  </div>
+</div>` },
+
   { id: "codigo-puertos", tipo: "codigo", ancho: 1076,
     antes: `<div class="atributos" data-beat="capas"><span class="chip">Controladores: reciben y responden</span><span class="chip">Servicios: la lógica</span><span class="chip">Puertos: hacia afuera</span></div>`,
     editores: [

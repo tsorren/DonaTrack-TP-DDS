@@ -234,9 +234,8 @@ class Camara {
   async escribir(loc, texto, { rapido = false } = {}) {
     await this.clic(loc, { rapido });
     // Se escribe sobre el campo vacío: si traía un valor (un «10» por defecto), tipear lo sumaría al final («1040»).
-    await loc.fill("");
-    if (rapido) { await loc.pressSequentially(texto); await settle(this.app, 600); await this.push(CUADRO); return; }
-    for (let i = 0; i < texto.length; i++) { await loc.pressSequentially(texto[i]); if (i % 2 === 1 || i === texto.length - 1) await this.push(CUADRO); }
+    // El grupo pidió sacar el texto que «se escribe» solo (2026-12-14): el campo se llena de una vez. `rapido` queda por compatibilidad.
+    await loc.fill(texto);
     await settle(this.app, 600);
     await this.push(CUADRO);
   }
@@ -256,12 +255,14 @@ class Camara {
     if (alto > H - 16) throw new Error(`foco: lo resaltado mide ${Math.round(alto)} px de alto y la pantalla ${H} (${this.esc.id}/${this.beatId}): resaltar algo más chico`);
     let items = cajas.map((r) => ({ x: r.x - 6, y: r.y - 6, w: r.width + 12, h: r.height + 12 }));
     if (union) items = juntarVecinos(items);
-    const estilo = sinAnillo ? "" : "ok";
+    // En las pantallas del sitio no se dibujan recuadros: quedan solo para los diagramas (pedido del grupo, 2026-12-14).
+    if (this.esc?.tipo === "app") opts = { ...opts, sinAnillo: true };
+    const estilo = opts.sinAnillo ? "" : "ok";
     const rot = rotulos.map((r) => (typeof r === "string" ? { texto: r } : r));
     items = items.map((it, k) => ({ ...it, estilo, dim: atenuar && items.length === 1, rotulo: rot[k]?.texto, num: rot[k]?.num, abajo: !!rot[k]?.abajo }));
     this.resaltadas.push(...cajas.map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height })));
     // Dos recuadros a la vista que se pisan son una falla del beat: se muestran de a uno o en uno solo (reglas.md, Cámara).
-    this.anillos = [...(agregar ? this.anillos || [] : []), ...(sinAnillo ? [] : items)];
+    this.anillos = [...(agregar ? this.anillos || [] : []), ...(opts.sinAnillo ? [] : items)];
     if (sePisan(this.anillos).length) this.pisados = true;
     // Lo resaltado no puede quedar tapado (un encabezado o una barra fija encima): se mira qué elemento hay en cinco puntos de
     // cada objetivo (el centro y cerca de cada borde); si en alguno no es el objetivo, uno de sus hijos o uno de sus padres, el beat
@@ -355,6 +356,8 @@ class Camara {
   // enfocar(objetivos): decide si hace falta zoom, cuánto y cómo llegar. sMax por encima de 1,8 (hasta 2,0) sólo con `motivo`.
   async enfocar(locs, { sMax = ZOOM.S_MAX, ancla, motivo } = {}) {
     if (sMax > ZOOM.S_MAX && !motivo) throw new Error(`enfocar: sMax ${sMax} pide un motivo (${this.esc.id}/${this.beatId})`);
+    // En las pantallas del sitio no hay zoom (pedido del grupo, 2026-12-14): solo se desplaza hasta lo que se nombra.
+    if (this.esc?.tipo === "app") { await this.traer(locs); this.escalaBeat = 1; return false; }
     if (this.z.s === 1 && this.t - this.tPlano < PLANO) await this.hold(PLANO - (this.t - this.tPlano));
     await this.traer(locs);
     const cajas = await this.cajasSinZoom(locs);
