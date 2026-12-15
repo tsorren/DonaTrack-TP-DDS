@@ -112,11 +112,13 @@ function montar(guion, crono, { salida, camaras }) {
   let v = null, a = null, largo = 0;
   tramos.forEach(({ ct, mp4 }, i) => {
     ins.push("-i", mp4);
+    // Cada tramo con la misma base de tiempo: xfade no une uno ya fundido (1/25) con uno crudo (1/12800).
+    f.push(`[${i}:v]settb=AVTB,fps=${FPS}[n${i}]`);
     const primera = guion.escenas.find((e) => e.id === ct.escenas[0].id);
     const tr = i ? ENTRADAS[primera.entrada] : null;
-    if (i === 0) { v = "0:v"; a = "0:a"; largo = ct.largo; return; }
+    if (i === 0) { v = "n0"; a = "0:a"; largo = ct.largo; return; }
     const seg = tr ? tr.seg : 0.04;
-    f.push(`[${v}][${i}:v]xfade=transition=${tr ? tr.tipo : "fade"}:duration=${seg}:offset=${(largo - seg).toFixed(3)},settb=AVTB,fps=${FPS}[v${i}]`);
+    f.push(`[${v}][n${i}]xfade=transition=${tr ? tr.tipo : "fade"}:duration=${seg}:offset=${(largo - seg).toFixed(3)},settb=AVTB,fps=${FPS}[v${i}]`);
     f.push(`[${a}][${i}:a]acrossfade=d=${seg}[a${i}]`);
     v = `v${i}`; a = `a${i}`; largo += ct.largo - seg;
   });
