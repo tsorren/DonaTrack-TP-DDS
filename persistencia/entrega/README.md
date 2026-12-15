@@ -6,8 +6,8 @@ son dos archivos: uno de PostgreSQL y uno de MongoDB.
 | Archivo | Qué tiene | Estado |
 |---|---|---|
 | `estructura.sql` | Las bases `donaciones`, `incentivos` y `notificaciones`, sin datos: 53 tablas, sus índices y restricciones | Hecho el 2026-12-12, aplicando las migraciones de cada servicio sobre un PostgreSQL 16 vacío |
-| `donatrack.sql` | Las mismas tres bases, con estructura y datos | Falta: se vuelca del servidor de la demo con los datos cargados |
-| `logistica.archive.gz` | La base `logistica` de MongoDB, con datos | Falta, igual que el anterior |
+| `donatrack.sql` | Las mismas tres bases, con estructura y datos | Hecho el 2026-12-15: volcado del sitio de Azure con `volcar.sh` y limpiado (ver [Qué se limpió](#qué-se-limpió)) |
+| `logistica.archive.gz` | La base `logistica` de MongoDB, con datos | Hecho el 2026-12-15, en el mismo volcado. No necesitó limpieza |
 
 ## Cómo se carga
 
@@ -39,6 +39,24 @@ La carga a mano no se probó. Dos cosas pueden fallar fuera de ese contenedor:
   cada una y sigue.
 - Las bases se crean con `LOCALE = 'en_US.utf8'`. [INFERRED] Un PostgreSQL instalado en Windows nombra sus
   locales de otra forma y el `CREATE DATABASE` puede fallar.
+
+[VERIFIED] 2026-12-15: `donatrack.sql` y `logistica.archive.gz` cargan sin errores con `probar-carga.sh` (salida 0).
+Quedan, entre otras, 93 personas, 379 ítems de donación y 1479 notificaciones en PostgreSQL, y 215 entregas y
+175 rutas en MongoDB.
+
+## Qué se limpió
+
+El volcado del 2026-12-15 se revisó antes de subirlo, porque el repositorio es público. Se cambiaron 69 líneas de
+`donatrack.sql`, todas con reemplazos de texto que no tocan identificadores ni relaciones:
+
+- **Una cuenta real.** Una integrante del grupo se registró en el sitio con su correo personal. Su correo pasó a
+  `ines.romero@demo.donatrack.test` (2 líneas) y su nombre a «Inés Romero» (3 líneas).
+- **Claves en los avisos de bienvenida.** Los 64 avisos `DONANTE_REGISTRADO` de `notificaciones.notificacion`
+  guardan «Usuario: … / Password: …» en texto plano. La clave quedó como `********`.
+
+Lo demás ya era sintético: correos `@demo.donatrack.test` y sus subdominios, `admin@donatrack.com` (constante de
+`AdminConstantes.java`), IP del rango de documentación 192.0.2.0/24 y mensajes de contacto inventados. El archivo
+de MongoDB no tiene correos ni IP.
 
 ## Qué no trae
 

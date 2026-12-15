@@ -257,7 +257,7 @@
       <span class="numero">2</span>
       <h2>Código y base de datos</h2>
       <p class="donde">GitHub, rama <code>ENTREGA_7</code> · página 2</p>
-      <p>Los servicios, el sitio, la estructura de la base, el despliegue y las pruebas automatizadas.</p>
+      <p>Los servicios, el sitio, la base con datos de prueba, el despliegue y las pruebas automatizadas.</p>
       <a class="url" href="https://github.com/tsorren/DonaTrack-TP-DDS/tree/ENTREGA_7">github.com/tsorren/DonaTrack-TP-DDS/<wbr>tree/ENTREGA_7</a>
     </article>
     <article class="tarjeta">
@@ -345,17 +345,21 @@ docker compose up -d --build</pre>
     <div>
       <h3>La base de datos</h3>
       <p>Cada servicio tiene su propia base. Donaciones, Incentivos y Notificaciones usan PostgreSQL 16;
-        Logística usa MongoDB 7.</p>
-      <p><a href="https://github.com/tsorren/DonaTrack-TP-DDS/blob/ENTREGA_7/persistencia/entrega/estructura.sql"><code>persistencia/entrega/estructura.sql</code></a>
-        crea las tres bases de PostgreSQL con sus 53 tablas, índices y restricciones. Sale de aplicar las
-        migraciones de cada servicio: 27 de Donaciones, 5 de Incentivos y 6 de Notificaciones. La base de
-        Logística no tiene script: el servicio crea sus colecciones e índices al usarlas.</p>
-      <p>Los datos de prueba los carga <code>demo/seeder/</code> sobre el sistema levantado: seis meses de
-        historia y una jornada en curso, todos sintéticos (cuentas <code>@demo.donatrack.test</code>).</p>
-<pre>DEMO_PASSWORD='&lt;10 o más, sin @&gt;' \
-  docker compose -f docker-compose.yml \
-  -f docker-compose.seed.yml run --rm seeder</pre>
-      <p class="suave">Cómo probar la carga: <a href="https://github.com/tsorren/DonaTrack-TP-DDS/blob/ENTREGA_7/persistencia/entrega/README.md"><code>persistencia/entrega/README.md</code></a>.</p>
+        Logística usa MongoDB 7. En <a href="https://github.com/tsorren/DonaTrack-TP-DDS/tree/ENTREGA_7/persistencia/entrega"><code>persistencia/entrega/</code></a>
+        están la estructura y los datos de prueba, volcados del sitio de Azure el 15 de diciembre:</p>
+      <table class="compacta">
+        <tbody>
+          <tr><td><code>donatrack.sql</code></td><td>Las tres bases de PostgreSQL, con sus 53 tablas y los datos</td></tr>
+          <tr><td><code>logistica.archive.gz</code></td><td>La base de Logística, en MongoDB</td></tr>
+          <tr><td><code>estructura.sql</code></td><td>Solo las tablas, sin datos</td></tr>
+        </tbody>
+      </table>
+<pre>psql -U postgres -f donatrack.sql
+mongorestore --gzip \
+  --archive=logistica.archive.gz</pre>
+      <p class="suave">Los datos son sintéticos: seis meses de historia y una jornada en curso, cargados con
+        <code>demo/seeder/</code>. No traen contraseñas. Cómo probar la carga:
+        <a href="https://github.com/tsorren/DonaTrack-TP-DDS/blob/ENTREGA_7/persistencia/entrega/README.md"><code>persistencia/entrega/README.md</code></a>.</p>
     </div>
   </div>
 
