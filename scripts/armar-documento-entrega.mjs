@@ -7,7 +7,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -24,9 +24,14 @@ const escapar = (texto) =>
 
 if (!process.argv[2]) fallar('Uso: node scripts/armar-documento-entrega.mjs <salida.pdf>');
 const salida = resolve(process.argv[2]);
-const dentro = relative(raiz, salida);
-if (!dentro.startsWith('..') && !isAbsolute(dentro)) {
-  fallar('El PDF lleva las claves de las cuentas: guardalo fuera del repositorio.');
+// En una worktree, el repositorio principal la contiene: se revisan los dos.
+const comun = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: raiz })
+  .toString().trim();
+for (const repo of [raiz, dirname(comun)]) {
+  const dentro = relative(repo, salida);
+  if (dentro !== '..' && !dentro.startsWith(`..${sep}`) && !isAbsolute(dentro)) {
+    fallar('El PDF lleva las claves de las cuentas: guardalo fuera del repositorio.');
+  }
 }
 if (!existsSync(chrome)) fallar(`No encuentro Chrome en ${chrome}; indicá otro con la variable CHROME.`);
 

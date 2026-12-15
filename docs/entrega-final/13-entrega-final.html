@@ -322,7 +322,7 @@
       <tr><td><code>logistica-service/</code></td><td>Camiones, rutas y entregas con foto de recepción</td><td>MongoDB, RabbitMQ, MinIO</td></tr>
       <tr><td><code>incentivos-service/</code></td><td>Misiones, niveles, insignias y ranking mensual</td><td>PostgreSQL, RabbitMQ, OpenFeign</td></tr>
       <tr><td><code>notificaciones-service/</code></td><td>Avisos por correo, SMS y WhatsApp, y mensajes de contacto</td><td>PostgreSQL, RabbitMQ</td></tr>
-      <tr><td><code>auth-service/</code></td><td>Ingreso y cuentas: el realm <code>donatrack</code> y su tema visual</td><td>Keycloak (configuración, sin Java)</td></tr>
+      <tr><td><code>auth-service/</code></td><td>Ingreso y cuentas: el realm <code>donatrack</code> y su tema visual</td><td>Keycloak, con una extensión en Java</td></tr>
       <tr><td><code>common-lib/</code></td><td>Lo compartido: trazabilidad con <code>traceId</code> y manejo de errores</td><td>Java</td></tr>
       <tr><td><code>integration-tests/</code></td><td>Pruebas de integración, de contratos OpenAPI y de punta a punta</td><td>JUnit, REST Assured</td></tr>
       <tr><td><code>persistencia/</code></td><td>Esquemas y roles de PostgreSQL, y la base de esta entrega</td><td>SQL</td></tr>
@@ -352,7 +352,7 @@ docker compose up -d --build</pre>
         Logística no tiene script: el servicio crea sus colecciones e índices al usarlas.</p>
       <p>Los datos de prueba los carga <code>demo/seeder/</code> sobre el sistema levantado: seis meses de
         historia y una jornada en curso, todos sintéticos (cuentas <code>@demo.donatrack.test</code>).</p>
-<pre>DEMO_PASSWORD='&lt;clave de 10 o más&gt;' \
+<pre>DEMO_PASSWORD='&lt;10 o más, sin @&gt;' \
   docker compose -f docker-compose.yml \
   -f docker-compose.seed.yml run --rm seeder</pre>
       <p class="suave">Cómo probar la carga: <a href="https://github.com/tsorren/DonaTrack-TP-DDS/blob/ENTREGA_7/persistencia/entrega/README.md"><code>persistencia/entrega/README.md</code></a>.</p>
