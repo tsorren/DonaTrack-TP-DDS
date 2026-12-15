@@ -30,6 +30,7 @@ abre con el enlace.
 | [11-indice-de-la-carpeta.md](11-indice-de-la-carpeta.md) | El índice que va dentro de la carpeta de Drive. La carpeta se arma con `node scripts/armar-carpeta-entrega.mjs <salida>`. |
 | [video/](video/README.md) | El video final (2026-12-14): guion por tramos con el reparto por área de trabajo, guía de estilo de los textos, escenas, páginas y cómo se graba y se monta con el motor de `scripts/video/`. Reemplaza a 06 y 12. |
 | [12-grabacion.md](12-grabacion.md) | Cómo graba la pantalla el Claude Code de Nico, solo y en local: los programas de `scripts/grabacion/`, el orden de las tomas, qué hacer si una falla y el prompt para pegar. |
+| [13-entrega-final.html](13-entrega-final.html) | El documento que se le manda al profesor: los cuatro enlaces de la consigna (Drive, código y base, sitio en Azure y video), las cuentas del sitio, un recorrido sugerido y cómo está desplegado, en cuatro hojas A4. El PDF se arma con `node scripts/armar-documento-entrega.mjs <salida.pdf>`, que completa las claves con variables de entorno: el PDF con claves no se sube. |
 
 ## Qué pide la consigna
 
