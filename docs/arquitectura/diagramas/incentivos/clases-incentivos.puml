@@ -1,8 +1,10 @@
 @startuml clases-incentivos
 ' Fuente: incentivos-service/src/main/java/grupo5/incentivos/models — rama ENTREGA_7 (a5d3c9e47)
-' Solo dominio: agregados, entidades, value objects, enums, puertos y patrones. Sin getters ni infraestructura.
+' Solo dominio: agregados, entidades, value objects, enums, servicios de dominio y patrones. Sin getters ni infraestructura.
 ' DonanteIncentivos extiende AgregadoConEventos<EventoDonanteIncentivos>, EventoDonanteIncentivos extiende
 ' EventoDeDominio y RankingMensual implementa AggregateRoot: los tres tipos base son de common-lib (no se dibujan).
+' Tampoco se dibujan los puertos de repositorio (models/repositories), el outbox (models/outbox) ni el puerto de
+' almacenamiento de imágenes (models/storage): son persistencia e infraestructura.
 !include ../common/tema-lucid.puml
 !include ../common/tema-clases.puml
 
@@ -215,6 +217,7 @@ package "RANKING" as P_RANKING {
   }
   RankingMensual *--> "*" EntradaRanking
   GestorDeRankings ..> RankingMensual : crea
+  GestorDeRankings ..> EntradaRanking : crea
 }
 
 ' =============================== INACTIVIDAD ===============================
@@ -239,61 +242,9 @@ package "INACTIVIDAD" as P_INACTIVIDAD {
     fecha: LocalDate
   }
   GestorDeInactivos ..> CriterioInactividad : usa
+  GestorDeInactivos ..> DonanteInactivo
   CriterioInactividad <|-- InactividadDonaciones
   CriterioInactividad ..> DonanteInactivo : crea
-}
-
-' ================================= OUTBOX =================================
-package "OUTBOX" as P_OUTBOX {
-  class EntradaOutbox <<Record>> {
-    id: UUID
-    routingKey: String
-    payload: String
-    fechaCreacion: LocalDateTime
-    proximoIntento: LocalDateTime
-    estado: EstadoOutbox
-    intentos: int
-    maxIntentos: int
-    --
-    + {static} nueva(String, String, LocalDateTime, int): EntradaOutbox
-    + publicada(): EntradaOutbox
-    + fallida(LocalDateTime): EntradaOutbox
-  }
-  enum EstadoOutbox <<Enum>> $ENUM {
-    PENDIENTE
-    PUBLICADO
-    FALLIDO
-  }
-  EntradaOutbox -right-> EstadoOutbox
-}
-
-' ================================= PUERTOS =================================
-package "PUERTOS" as P_PUERTOS {
-  interface IDonanteIncentivosRepository $ABSTRACTA {
-    + findByIdPersona(UUID): Optional<DonanteIncentivos>
-    + eliminarPorId(UUID): boolean
-  }
-  interface IRankingRepository $ABSTRACTA {
-    + findByPeriodo(YearMonth): Optional<RankingMensual>
-    + buscarHistorial(int, int): List<RankingMensual>
-  }
-  interface IEventosProcesados $ABSTRACTA {
-    + yaProcesado(UUID): boolean
-    + guardarSiNoProcesado(UUID, DonanteIncentivos): boolean
-  }
-  interface IOutboxIncentivos $ABSTRACTA {
-    + registrarAvisos(List<EventoDonanteIncentivos>): void
-    + registrarInactividad(UUID, int): void
-    + reclamarPendientes(LocalDateTime, Duration, int): List<EntradaOutbox>
-    + actualizar(EntradaOutbox): void
-  }
-  interface IImagenesInsignias $ABSTRACTA {
-    + urlPublica(String): String
-    + referencia(String): String
-  }
-  IDonanteIncentivosRepository -[hidden]-> IEventosProcesados
-  IRankingRepository -[hidden]-> IOutboxIncentivos
-  IEventosProcesados -[hidden]-> IImagenesInsignias
 }
 
 ' ========================= Relaciones entre paquetes =========================
@@ -309,16 +260,11 @@ Mision ..> DonanteIncentivos
 Mision ..> EventoDonacion
 ' Referencia por id (UUID), no al objeto
 EntradaRanking ..> DonanteIncentivos
-IDonanteIncentivosRepository ..> DonanteIncentivos
-IRankingRepository ..> RankingMensual
-IOutboxIncentivos ..> EntradaOutbox
 
 ' --- Grilla de paquetes (enlaces ocultos, solo ordenan la lámina) ---
 AscensoDonante -[hidden]-> Metricas
 MisionRacha -[hidden]-> GestorDeRankings
 MisionDonacionesExitosas -[hidden]-> GestorDeInactivos
-Insignia -[hidden]-> EntradaOutbox
-Metricas -[hidden]-> IDonanteIncentivosRepository
 
 legend top right
 |<#FCD5F3>      | Clase concreta |
@@ -327,8 +273,8 @@ legend top right
 |<#FFF2B3>      | Servicio de dominio |
 |<#D6EBFF>      | Enum |
 <<AggregateRoot>>: raíz de agregado (extiende AgregadoConEventos o implementa AggregateRoot, de common-lib).
-No se dibujan las bases de common-lib (AgregadoConEventos, AggregateRoot, EventoDeDominio, CrudRepository).
+No se dibujan las bases de common-lib (AgregadoConEventos, AggregateRoot, EventoDeDominio, CrudRepository)
+ni los puertos de repositorio, el outbox o el almacenamiento de imágenes.
 EntradaRanking -> DonanteIncentivos (punteada): referencia por id (UUID), no al objeto.
-PUERTOS: interfaces de dominio; sus implementaciones son de infraestructura y no se dibujan.
 endlegend
 @enduml

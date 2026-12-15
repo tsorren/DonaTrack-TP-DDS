@@ -140,12 +140,24 @@ package "EVENTOS_NOTIFICABLES" as P_EVENTOS {
     # {abstract} armarMensajeDonante(): String
     # {abstract} armarMensajeBeneficiario(): String
   }
-  class DonacionAsignada
+  class DonacionAsignada {
+    # armarMensajeDonante(): String
+    # armarMensajeBeneficiario(): String
+    + tipoEvento(): TipoEvento
+  }
   class DonacionEnCamino {
     - enlaceSeguimiento: String {final}
+    --
+    # armarMensajeDonante(): String
+    # armarMensajeBeneficiario(): String
+    + tipoEvento(): TipoEvento
   }
   class DonacionRecibida {
     - patenteCamion: String {final}
+    --
+    # armarMensajeDonante(): String
+    # armarMensajeBeneficiario(): String
+    + tipoEvento(): TipoEvento
   }
   class EntregaFallida {
     - administracion: Persona {final}
@@ -153,30 +165,51 @@ package "EVENTOS_NOTIFICABLES" as P_EVENTOS {
     - replanificable: boolean {final}
     --
     # crearNotificaciones(): List<Notificacion>
+    # armarMensajeDonante(): String
+    # armarMensajeBeneficiario(): String
+    + tipoEvento(): TipoEvento
   }
   class DonacionVencida {
     - administracion: Persona {final}
     - detalleDonacion: String {final}
     - motivo: String {final}
+    --
+    # crearNotificaciones(): List<Notificacion>
+    + tipoEvento(): TipoEvento
   }
   class DonanteRegistrado {
     - credencialesDeAcceso: String {final}
+    --
+    # crearNotificaciones(): List<Notificacion>
+    + tipoEvento(): TipoEvento
   }
   class DonanteInactivo {
     - diasInactividad: Integer {final}
+    --
+    # crearNotificaciones(): List<Notificacion>
+    + tipoEvento(): TipoEvento
   }
   class MisionCumplida {
     - nombreMision: String {final}
     - recompensa: String {final}
+    --
+    # crearNotificaciones(): List<Notificacion>
+    + tipoEvento(): TipoEvento
   }
   class SubioCategoria {
     - categoriaVieja: String {final}
     - categoriaNueva: String {final}
+    --
+    # crearNotificaciones(): List<Notificacion>
+    + tipoEvento(): TipoEvento
   }
   class ImportacionTerminada {
     - cortada: boolean {final}
     - cifras: Cifras {final}
     - subidoEn: LocalDateTime {final}
+    --
+    # crearNotificaciones(): List<Notificacion>
+    + tipoEvento(): TipoEvento
   }
   class Cifras <<Record>> {
     procesadas: int
@@ -264,6 +297,9 @@ NotificacionSender .[norank].> Telefono
 Notificacion .[norank].> Persona
 Notificacion .[norank].> NotificacionSender
 EventoNotificable -[norank]-> Persona
+EventoDeDonacion -[norank]-> Persona
+EntregaFallida -[norank]-> Persona
+DonacionVencida -[norank]-> Persona
 EventoNotificable .[norank].> Notificacion
 MensajeContacto .[norank].> NotificacionSender
 MensajeContacto .[norank].> Correo

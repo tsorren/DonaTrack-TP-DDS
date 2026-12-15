@@ -1,0 +1,145 @@
+@startuml clases-cliente-liviano-capas
+' Fuente: cliente-liviano/src/main/java/grupo5/cliente (rama ENTREGA_7)
+' Vista por capas: la estructura del módulo con un solo recorrido de ejemplo (Inicio del donante).
+' Cada pantalla repite el mismo esquema: Controller -> Puerto <|.. Adaptador (REST o maqueta) -> API.
+' La vista completa con las clases principales de cada paquete está en clases-cliente-liviano.puml.
+!include ../common/tema-lucid.puml
+!include ../common/tema-clases.puml
+
+$titulo("Cliente Liviano - Clases (vista por capas)")
+
+' ============================ WEB (Controller) ============================
+package "WEB · Controller (59 clases)" as P_WEB {
+  class DonanteInicioController <<Controller>> {
+    - inicios: DonanteInicioPuerto {final}
+    - cuentas: CuentaActual {final}
+    - pantallas: Pantallas {final}
+    --
+    ~ inicio(Model, HttpServletRequest): String
+  }
+  class Pantallas {
+    + mostrar(String, Model): String
+    + mostrarReal(String, Model): String
+    + conMarcoDeLaCuenta(HttpServletRequest, Model): void
+  }
+}
+
+' ============================ VISTAS (Model) ============================
+package "VISTAS · Model (52 clases)" as P_VISTAS {
+  class DonanteInicioVista <<Record>> {
+    donaciones: List<DonanteDonacionVista>
+    avisos: List<Aviso>
+    sinLeer: long
+    entregadasDelMes: int
+    mes: String
+    ...
+    --
+    + nombreDelMes(): String
+    + mesConMayuscula(): String
+  }
+}
+
+' ================================ PUERTOS ================================
+package "PUERTOS (42 interfaces)" as P_PUERTOS {
+  interface DonanteInicioPuerto $ABSTRACTA {
+    + inicio(UUID): DonanteInicioVista
+    + tablero(UUID, int, int, int): DonanteTableroVista
+    + anio(UUID): DonanteAnioVista
+  }
+  interface CuentaActual $ABSTRACTA {
+    + donante(HttpServletRequest): Optional<UUID>
+    + entidad(HttpServletRequest): Optional<UUID>
+  }
+}
+
+' ======================= REST (adaptadores reales) =======================
+package "REST · adaptadores y clientes HTTP (48 clases)" as P_REST {
+  class DonanteInicioRest {
+    - api: DonacionesApi {final}
+    - logistica: LogisticaApi {final}
+    - notificaciones: NotificacionesApi {final}
+    --
+    + inicio(UUID): DonanteInicioVista
+    + tablero(UUID, int, int, int): DonanteTableroVista
+    + anio(UUID): DonanteAnioVista
+  }
+  interface DonacionesApi <<Client>> $ABSTRACTA
+  interface LogisticaApi <<Client>> $ABSTRACTA
+  interface NotificacionesApi <<Client>> $ABSTRACTA
+  class ClientesHttp <<Config>> {
+    ~ donacionesApi(...): DonacionesApi
+    ~ logisticaApi(...): LogisticaApi
+    ~ notificacionesApi(...): NotificacionesApi
+  }
+}
+
+' ===================== MAQUETA (adaptadores de ejemplo) =====================
+package "MAQUETA · datos de ejemplo (41 clases)" as P_MAQUETA {
+  class DonanteInicioMaqueta {
+    + inicio(UUID): DonanteInicioVista
+    + tablero(UUID, int, int, int): DonanteTableroVista
+    + anio(UUID): DonanteAnioVista
+  }
+}
+
+' ======================== SEGURIDAD Y SESIÓN ========================
+package "SEGURIDAD Y SESIÓN" as P_SEG {
+  class SeguridadConfig <<Config>> {
+    ~ cadena(HttpSecurity): SecurityFilterChain
+  }
+  class CuentaDelToken {
+    + donante(HttpServletRequest): Optional<UUID>
+    + entidad(HttpServletRequest): Optional<UUID>
+  }
+  class SesionesJdbcConfig <<Config>> {
+    + sesionesDataSource(...): HikariDataSource
+  }
+}
+
+' ============================== Relaciones ==============================
+DonanteInicioController --> "1" DonanteInicioPuerto : inicios
+DonanteInicioController --> "1" CuentaActual : cuentas
+DonanteInicioController --> "1" Pantallas : pantallas
+DonanteInicioController ..> DonanteInicioVista
+DonanteInicioPuerto ..> DonanteInicioVista
+
+DonanteInicioPuerto <|.. DonanteInicioRest
+DonanteInicioPuerto <|.. DonanteInicioMaqueta
+DonanteInicioRest --> "1" DonacionesApi : api
+DonanteInicioRest --> "1" LogisticaApi : logistica
+DonanteInicioRest --> "1" NotificacionesApi : notificaciones
+DonanteInicioRest ..> DonanteInicioVista : arma
+DonanteInicioMaqueta ..> DonanteInicioVista : arma
+ClientesHttp ..> DonacionesApi : crea
+ClientesHttp ..> LogisticaApi : crea
+ClientesHttp ..> NotificacionesApi : crea
+
+CuentaActual <|.. CuentaDelToken
+
+note right of DonanteInicioController
+  <b>MVC</b>: el Controller pide los datos al puerto,
+  los deja en el Model como un record de VISTAS
+  y devuelve el nombre de la plantilla Thymeleaf
+  (la Vista, en templates/donante-inicio.html).
+end note
+
+note bottom of DonanteInicioMaqueta
+  Puertos y adaptadores: cada puerto tiene un
+  adaptador REST y uno de maqueta. Queda uno solo
+  activo según la propiedad cliente.datos.<puerto>.
+end note
+
+note bottom of DonacionesApi
+  Interfaces HTTP declarativas: llaman a las APIs
+  de los servicios a través del API Gateway, con el
+  token del usuario y el X-Trace-Id.
+end note
+
+legend top right
+|<#FCD5F3>      | Clase concreta (controller, adaptador, config) |
+|<#C9F2C7>      | Puerto / cliente HTTP declarativo (interfaz) |
+Vista por capas con un recorrido de ejemplo (Inicio del donante): las demás pantallas siguen el mismo esquema.
+Entre paréntesis, la cantidad de clases de cada paquete Java (el módulo tiene ~250).
+<<Controller>> @Controller · <<Config>> @Configuration · <<Record>> record · <<Client>> interfaz HTTP declarativa
+endlegend
+@enduml
