@@ -91,16 +91,16 @@ function montarTramo(guion, ct, { salida, camaras }) {
     f.push(`[${actual}][kg]overlay=${CAM.grande.x}:${CAM.grande.y}:shortest=0:enable='lt(t,${fin})'[o0]`);
     f.push(`[o0][borde]overlay=${CAM.chica.x - 3}:${CAM.chica.y - 3}:shortest=1:enable='gte(t,${fin})'[o1]`);
     f.push(`[o1][kc]overlay=${CAM.chica.x}:${CAM.chica.y}:shortest=0:enable='gte(t,${fin})',trim=0:${largo},format=yuv420p[v]`);
-    f.push(`[${n}:a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,apad,atrim=0:${largo}[a]`);
+    f.push(`[${n}:a]aformat=channel_layouts=mono,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,apad,atrim=0:${largo}[a]`);
     audio = "[a]";
   } else {
     f.push(`[${actual}]trim=0:${largo},format=yuv420p[v]`);
-    f.push(`anullsrc=r=48000:cl=stereo,atrim=0:${largo}[a]`);
+    f.push(`anullsrc=r=48000:cl=mono,atrim=0:${largo}[a]`);
     audio = "[a]";
   }
   const out = path.join(dir, `${ct.id}.mp4`);
   ffmpeg([...ins, "-filter_complex", f.join(";"), "-map", "[v]", "-map", audio, "-c:v", "libx264", "-preset", "medium", "-crf", "16",
-    "-pix_fmt", "yuv420p", "-r", String(FPS), "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", out]);
+    "-pix_fmt", "yuv420p", "-r", String(FPS), "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "1", out]);
   console.log(`TRAMO ${ct.id} ${webm ? "con cámara " + path.basename(webm) : "sin cámara (mudo)"} ${duracion(out).toFixed(2)} s (guion ${largo} s)`);
   return out;
 }
@@ -133,7 +133,7 @@ function montar(guion, crono, { salida, camaras }) {
   const master = path.join(salida, `${guion.archivo}.mp4`);
   const mapas = f.length ? ["-filter_complex", f.join(";"), "-map", `[${v}]`, "-map", `[${a}]`] : ["-map", "0:v", "-map", "0:a"];
   ffmpeg([...ins, "-i", fMeta, ...mapas, "-map_metadata", String(tramos.length), "-map_chapters", String(tramos.length),
-    "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-g", "100", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", master]);
+    "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-g", "100", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ac", "1", "-movflags", "+faststart", master]);
   ffmpeg(["-i", master, "-vf", "scale=1280:720:flags=lanczos", "-c:v", "libx264", "-preset", "slow", "-crf", "23", "-c:a", "copy", "-movflags", "+faststart", path.join(salida, `${guion.archivo}-720p.mp4`)]);
   ffmpeg(["-i", master, "-vf", "fps=1/6,scale=480:-1,tile=6x10:padding=4", "-frames:v", "1", path.join(salida, "hoja-de-contacto.png")]);
   // Los capítulos para la descripción de YouTube.
