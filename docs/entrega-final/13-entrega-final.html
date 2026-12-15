@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>DonaTrack · Entrega final · Grupo 5</title>
+<!--
+  Documento de la entrega final: los cuatro enlaces de la consigna, en cuatro hojas A4.
+  Se convierte a PDF con: node scripts/armar-documento-entrega.mjs <salida.pdf>
+  Las claves de las cuentas no están acá: van como marcadores ({{...}}) y el script las completa
+  con variables de entorno. El PDF con claves no se sube al repositorio.
+
+  Dirección de arte: la del sitio (piel Huerta de tokens.css), llevada a papel.
+  - Colores: papel #fbf2d3 (fondo), tinta #2a2a22 (texto y franja), tinta suave #5d5c4c (texto
+    secundario), acento #2a7035 (enlaces), hoja #8fcb4a (filetes sobre tinta), fruto #ef7a16
+    (números sobre tinta). Todos salen de tokens.css (--p-*).
+  - Letras: Archivo ancha y gruesa para títulos y números; DM Sans para el texto; monoespaciada
+    del sistema para comandos y rutas.
+  - Grilla: una franja oscura arriba en la portada; cuatro tarjetas numeradas; en cada hoja, el
+    número grande de la sección a la izquierda del título y tablas con filetes, sin cajas grises.
+  - Qué cambié por sonar a default: sin sombras ni degradés ni íconos decorativos; las tablas
+    no llevan fondo en la cabecera, solo un filete grueso; el número de sección hace de marca.
+-->
+<link rel="stylesheet" href="../../cliente-liviano/src/main/resources/static/css/tokens.css">
+<style>
+  /* Medidas de papel: el sitio mide en rem para pantalla; el documento, en puntos. */
+  :root {
+    --d-margen: 16mm;
+    --d-texto: 9.5pt;
+    --d-chico: 8.25pt;
+    --d-h1: 40pt;
+    --d-h2: 19pt;
+    --d-h3: 10.5pt;
+    --d-numero: 30pt;
+    --d-fila: 4.5pt;
+    --d-fila-chica: 3pt;
+    --d-hueco: 7pt;
+    --d-filete: 0.6pt;
+    --d-filete-grueso: 1.6pt;
+    --d-radio: 3pt;
+    --d-mono: Consolas, "Cascadia Mono", "Liberation Mono", monospace;
+  }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  body {
+    margin: 0;
+    background: var(--p-papel);
+    color: var(--p-tinta);
+    font: 400 var(--d-texto)/1.45 var(--p-letra-texto);
+  }
+  .hoja {
+    width: 210mm;
+    height: 297mm;
+    padding: var(--d-margen) var(--d-margen) 0;
+    position: relative;
+    overflow: hidden;
+    break-after: page;
+    display: flex;
+    flex-direction: column;
+  }
+  .hoja:last-child { break-after: auto; }
+  .pie {
+    margin-top: auto;
+    padding: var(--d-hueco) 0 10mm;
+    border-top: var(--d-filete) solid var(--p-filete);
+    display: flex;
+    justify-content: space-between;
+    color: var(--p-tinta-suave);
+    font-size: var(--d-chico);
+  }
+
+  /* Títulos */
+  h1, h2, h3 { font-family: var(--p-letra-titulo); font-stretch: 120%; margin: 0; line-height: 1.1; }
+  h1 { font-size: var(--d-h1); font-weight: 850; letter-spacing: -0.01em; }
+  h2 { font-size: var(--d-h2); font-weight: 800; }
+  h3 { font-size: var(--d-h3); font-weight: 750; margin: calc(var(--d-hueco) * 2) 0 var(--d-hueco); }
+  p { margin: 0 0 var(--d-hueco); }
+  a { color: var(--p-acento); text-decoration: none; }
+  .url { font-family: var(--d-mono); font-size: var(--d-chico); overflow-wrap: anywhere; }
+  .suave { color: var(--p-tinta-suave); }
+  code { font-family: var(--d-mono); font-size: 0.9em; }
+
+  .seccion {
+    display: grid;
+    grid-template-columns: 17mm 1fr;
+    align-items: baseline;
+    border-bottom: var(--d-filete-grueso) solid var(--p-tinta);
+    padding-bottom: var(--d-hueco);
+    margin-bottom: calc(var(--d-hueco) * 1.5);
+  }
+  .seccion .numero {
+    font-family: var(--p-letra-titulo);
+    font-stretch: 125%;
+    font-weight: 900;
+    font-size: var(--d-numero);
+    line-height: 1;
+    color: var(--p-acento);
+  }
+  .seccion.separada { margin-top: calc(var(--d-hueco) * 4); }
+  .seccion p { grid-column: 2; margin: 3pt 0 0; color: var(--p-tinta-suave); }
+
+  /* Franja de la portada */
+  .franja {
+    margin: calc(var(--d-margen) * -1) calc(var(--d-margen) * -1) 0;
+    padding: 9mm var(--d-margen) 11mm;
+    background: var(--p-tinta);
+    color: var(--p-papel);
+    border-bottom: 2.5pt solid var(--p-hoja);
+  }
+  .franja-arriba {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--d-chico);
+    margin-bottom: 14mm;
+  }
+  .marca { display: flex; align-items: center; gap: 6pt; font-family: var(--p-letra-titulo); font-stretch: 120%; font-weight: 800; font-size: 12pt; }
+  .marca img { width: 12pt; height: 16pt; }
+  .marca em { font-style: normal; color: var(--p-hoja); }
+  .antetitulo { font-size: var(--d-chico); letter-spacing: 0.08em; text-transform: uppercase; color: var(--p-hoja); margin-bottom: 4pt; }
+  .franja h1 { color: var(--p-papel); }
+  .bajada { font-size: 11.5pt; line-height: 1.4; max-width: 150mm; margin: 6pt 0 0; }
+
+  /* Tarjetas de los cuatro enlaces */
+  .enlaces {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5mm;
+    margin: 9mm 0 0;
+  }
+  .tarjeta {
+    background: var(--p-claro);
+    border: var(--d-filete) solid var(--p-filete);
+    border-radius: var(--d-radio);
+    padding: 4.5mm 5mm;
+    display: grid;
+    grid-template-columns: 10mm 1fr;
+    column-gap: 3mm;
+    align-content: start;
+  }
+  .tarjeta .numero {
+    grid-row: span 4;
+    width: 9mm;
+    height: 9mm;
+    border-radius: var(--d-radio);
+    background: var(--p-tinta);
+    color: var(--p-fruto);
+    font-family: var(--p-letra-titulo);
+    font-stretch: 125%;
+    font-weight: 900;
+    font-size: 15pt;
+    display: grid;
+    place-items: center;
+  }
+  .tarjeta h2 { font-size: 12.5pt; }
+  .tarjeta .donde { font-size: var(--d-chico); color: var(--p-tinta-suave); margin: 2pt 0 4pt; }
+  .tarjeta p { font-size: var(--d-chico); margin: 0 0 4pt; }
+  .tarjeta .url { margin: 2pt 0 0; font-weight: 600; }
+
+  /* Tablas */
+  table { width: 100%; border-collapse: collapse; margin: 0 0 var(--d-hueco); }
+  th {
+    text-align: left;
+    font-size: var(--d-chico);
+    font-weight: 700;
+    color: var(--p-tinta-suave);
+    border-bottom: var(--d-filete-grueso) solid var(--p-tinta);
+    padding: 0 6pt var(--d-fila) 0;
+  }
+  td {
+    vertical-align: top;
+    padding: var(--d-fila) 6pt var(--d-fila) 0;
+    border-bottom: var(--d-filete) solid var(--p-filete);
+  }
+  td:first-child { white-space: nowrap; }
+  .compacta td, .compacta th { font-size: var(--d-chico); padding-top: var(--d-fila-chica); padding-bottom: var(--d-fila-chica); }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .integrantes { margin-top: 9mm; }
+  .integrantes h3 { margin-top: 0; }
+
+  /* Comandos */
+  pre {
+    margin: 0 0 var(--d-hueco);
+    padding: 3mm 4mm;
+    background: var(--p-tinta);
+    color: var(--p-papel);
+    border-radius: var(--d-radio);
+    font: var(--d-chico)/1.5 var(--d-mono);
+    white-space: pre-wrap;
+  }
+
+  .dos { display: grid; grid-template-columns: 92mm 1fr; gap: 6mm; }
+  .datos-enlace { display: grid; grid-template-columns: 34mm 1fr; row-gap: 3pt; margin: 0 0 var(--d-hueco); }
+  .datos-enlace dt { color: var(--p-tinta-suave); }
+  .datos-enlace dd { margin: 0; }
+
+  .sitio-url {
+    font-family: var(--p-letra-titulo);
+    font-stretch: 105%;
+    font-weight: 700;
+    font-size: 12.5pt;
+    margin: 0 0 var(--d-hueco);
+  }
+  .claves { font-family: var(--d-mono); font-size: var(--d-chico); }
+
+  ol.recorrido { list-style: none; counter-reset: paso; padding: 0; margin: 0 0 var(--d-hueco); }
+  ol.recorrido li {
+    counter-increment: paso;
+    display: grid;
+    grid-template-columns: 7mm 34mm 1fr;
+    column-gap: 3mm;
+    padding: var(--d-fila) 0;
+    border-bottom: var(--d-filete) solid var(--p-filete);
+  }
+  ol.recorrido li::before {
+    content: counter(paso);
+    font-family: var(--p-letra-titulo);
+    font-stretch: 125%;
+    font-weight: 900;
+    color: var(--p-acento);
+  }
+  ol.recorrido .quien { font-weight: 700; }
+
+  .aviso {
+    border-left: 2.5pt solid var(--p-acento);
+    padding: 1mm 0 1mm 4mm;
+    margin: 0 0 var(--d-hueco);
+  }
+</style>
+</head>
+<body>
+
+<!-- Hoja 1: portada y los cuatro enlaces -->
+<section class="hoja">
+  <header class="franja">
+    <div class="franja-arriba">
+      <span class="marca"><img src="../../cliente-liviano/src/main/resources/static/img/logo.svg" alt=""><span>Dona<em>Track</em></span></span>
+      <span>Diseño de Sistemas 2026 · UTN-FRBA · Grupo 5</span>
+    </div>
+    <p class="antetitulo">Entrega final del trabajo práctico integrador</p>
+    <h1>DonaTrack</h1>
+    <p class="bajada">Plataforma de logística, trazabilidad y fidelización de donaciones. Seguimos cada donación
+      desde que llega al depósito hasta que la organización confirma que la recibió.</p>
+  </header>
+
+  <div class="enlaces">
+    <article class="tarjeta">
+      <span class="numero">1</span>
+      <h2>Documentación</h2>
+      <p class="donde">Carpeta de Google Drive · página 4</p>
+      <p>Casos de uso, diagramas de clases y de datos, componentes y despliegue, API, decisiones de diseño,
+        bocetos y casos de prueba.</p>
+      <a class="url" href="https://drive.google.com/drive/folders/19mgRc1_u9YCcndtU6q8zi7QrPi8JLuF0">drive.google.com/drive/folders/<wbr>19mgRc1_u9YCcndtU6q8zi7QrPi8JLuF0</a>
+    </article>
+    <article class="tarjeta">
+      <span class="numero">2</span>
+      <h2>Código y base de datos</h2>
+      <p class="donde">GitHub, rama <code>ENTREGA_7</code> · página 2</p>
+      <p>Los servicios, el sitio, la estructura de la base, el despliegue y las pruebas automatizadas.</p>
+      <a class="url" href="https://github.com/tsorren/DonaTrack-TP-DDS/tree/ENTREGA_7">github.com/tsorren/DonaTrack-TP-DDS/<wbr>tree/ENTREGA_7</a>
+    </article>
+    <article class="tarjeta">
+      <span class="numero">3</span>
+      <h2>Sitio desplegado</h2>
+      <p class="donde">Azure · página 3</p>
+      <p>Funciona con datos de prueba. Las cuentas para ingresar y un recorrido sugerido están en la página 3.</p>
+      <a class="url" href="https://donatrack-grupo5.northcentralus.cloudapp.azure.com/">donatrack-grupo5.<wbr>northcentralus.cloudapp.azure.com</a>
+    </article>
+    <article class="tarjeta">
+      <span class="numero">4</span>
+      <h2>Video</h2>
+      <p class="donde">YouTube · 31:49 · página 4</p>
+      <p>Seguimos el camino de una donación: el diseño, la demo sobre el sitio de Azure y el código. Hablamos
+        los nueve.</p>
+      <a class="url" href="https://www.youtube.com/watch?v=DBoPJlJHL2M">youtube.com/watch?v=DBoPJlJHL2M</a>
+    </article>
+  </div>
+
+  <div class="integrantes">
+    <h3>Integrantes</h3>
+    <table>
+      <thead><tr><th>Nombre</th><th>Legajo</th><th>Usuario de GitHub</th></tr></thead>
+      <tbody>
+        <tr><td>Sofia Maria Deane</td><td class="num">210.350-3</td><td>sofiadeane</td></tr>
+        <tr><td>Nicolás Delorte</td><td class="num">172.817-9</td><td>ndelorte</td></tr>
+        <tr><td>Lara Anush Eriakian</td><td class="num">213.678-8</td><td>Anushig04</td></tr>
+        <tr><td>Milton Christopher B. Estigarribia</td><td class="num">208.731-5</td><td>BerEsti</td></tr>
+        <tr><td>Camila Belén Lencina</td><td class="num">215.042-6</td><td>belennn24</td></tr>
+        <tr><td>Miranda Rossi</td><td class="num">208.818-6</td><td>MiriMiranda</td></tr>
+        <tr><td>Tadeo Sorrentino</td><td class="num">214.153-0</td><td>tsorren</td></tr>
+        <tr><td>Camila Aylen Suarez</td><td class="num">214.170-0</td><td>suarezcamila</td></tr>
+        <tr><td>Martín Ilán Zajdenberg</td><td class="num">209.501-4</td><td>martinzaj</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer class="pie"><span>DonaTrack · Entrega final · Grupo 5</span><span>1 / 4</span></footer>
+</section>
+
+<!-- Hoja 2: código y base de datos -->
+<section class="hoja">
+  <div class="seccion">
+    <span class="numero">2</span>
+    <h2>Código y base de datos</h2>
+    <p>Todo el proyecto está en un solo repositorio público. La rama de la entrega es <code>ENTREGA_7</code>.</p>
+  </div>
+
+  <dl class="datos-enlace">
+    <dt>Repositorio</dt><dd><a class="url" href="https://github.com/tsorren/DonaTrack-TP-DDS">github.com/tsorren/DonaTrack-TP-DDS</a></dd>
+    <dt>Rama de la entrega</dt><dd><a class="url" href="https://github.com/tsorren/DonaTrack-TP-DDS/tree/ENTREGA_7">github.com/tsorren/DonaTrack-TP-DDS/tree/ENTREGA_7</a></dd>
+    <dt>Descarga en .zip</dt><dd><a class="url" href="https://github.com/tsorren/DonaTrack-TP-DDS/archive/refs/heads/ENTREGA_7.zip">github.com/tsorren/DonaTrack-TP-DDS/archive/refs/heads/ENTREGA_7.zip</a></dd>
+  </dl>
+
+  <h3>Cómo está organizado</h3>
+  <table class="compacta">
+    <thead><tr><th>Carpeta</th><th>Qué hace</th><th>Con qué</th></tr></thead>
+    <tbody>
+      <tr><td><code>cliente-liviano/</code></td><td>El sitio: lo público, quien dona, las organizaciones y administración</td><td>Spring MVC, Thymeleaf, HTMX</td></tr>
+      <tr><td><code>api-gateway/</code></td><td>La entrada del sitio a los servicios: valida el token, enruta y limita pedidos</td><td>Spring Cloud Gateway, Redis</td></tr>
+      <tr><td><code>donaciones-service/</code></td><td>Catálogo, inventario, necesidades, asignación y consulta GraphQL</td><td>PostgreSQL, RabbitMQ, MinIO</td></tr>
+      <tr><td><code>logistica-service/</code></td><td>Camiones, rutas y entregas con foto de recepción</td><td>MongoDB, RabbitMQ, MinIO</td></tr>
+      <tr><td><code>incentivos-service/</code></td><td>Misiones, niveles, insignias y ranking mensual</td><td>PostgreSQL, RabbitMQ, OpenFeign</td></tr>
+      <tr><td><code>notificaciones-service/</code></td><td>Avisos por correo, SMS y WhatsApp, y mensajes de contacto</td><td>PostgreSQL, RabbitMQ</td></tr>
+      <tr><td><code>auth-service/</code></td><td>Ingreso y cuentas: el realm <code>donatrack</code> y su tema visual</td><td>Keycloak (configuración, sin Java)</td></tr>
+      <tr><td><code>common-lib/</code></td><td>Lo compartido: trazabilidad con <code>traceId</code> y manejo de errores</td><td>Java</td></tr>
+      <tr><td><code>integration-tests/</code></td><td>Pruebas de integración, de contratos OpenAPI y de punta a punta</td><td>JUnit, REST Assured</td></tr>
+      <tr><td><code>persistencia/</code></td><td>Esquemas y roles de PostgreSQL, y la base de esta entrega</td><td>SQL</td></tr>
+      <tr><td><code>demo/seeder/</code></td><td>Carga los datos de prueba sintéticos</td><td>Python</td></tr>
+    </tbody>
+  </table>
+
+  <div class="dos">
+    <div>
+      <h3>Cómo se levanta</h3>
+      <p>Con Docker y Docker Compose v2:</p>
+<pre>git clone -b ENTREGA_7 \
+  https://github.com/tsorren/DonaTrack-TP-DDS.git
+cd DonaTrack-TP-DDS
+cp .env.example .env
+docker compose up -d --build</pre>
+      <p>Para compilar sin Docker hace falta Java 21 y Maven 3.8 o superior:</p>
+<pre>mvn clean package -DskipTests</pre>
+    </div>
+    <div>
+      <h3>La base de datos</h3>
+      <p>Cada servicio tiene su propia base. Donaciones, Incentivos y Notificaciones usan PostgreSQL 16;
+        Logística usa MongoDB 7.</p>
+      <p><a href="https://github.com/tsorren/DonaTrack-TP-DDS/blob/ENTREGA_7/persistencia/entrega/estructura.sql"><code>persistencia/entrega/estructura.sql</code></a>
+        crea las tres bases de PostgreSQL con sus 53 tablas, índices y restricciones. Sale de aplicar las
+        migraciones de cada servicio: 27 de Donaciones, 5 de Incentivos y 6 de Notificaciones. La base de
+        Logística no tiene script: el servicio crea sus colecciones e índices al usarlas.</p>
+      <p>Los datos de prueba los carga <code>demo/seeder/</code> sobre el sistema levantado: seis meses de
+        historia y una jornada en curso, todos sintéticos (cuentas <code>@demo.donatrack.test</code>).</p>
+<pre>DEMO_PASSWORD='&lt;clave de 10 o más&gt;' \
+  docker compose -f docker-compose.yml \
+  -f docker-compose.seed.yml run --rm seeder</pre>
+      <p class="suave">Cómo probar la carga: <a href="https://github.com/tsorren/DonaTrack-TP-DDS/blob/ENTREGA_7/persistencia/entrega/README.md"><code>persistencia/entrega/README.md</code></a>.</p>
+    </div>
+  </div>
+
+  <footer class="pie"><span>DonaTrack · Entrega final · Grupo 5</span><span>2 / 4</span></footer>
+</section>
+
+<!-- Hoja 3: sitio desplegado -->
+<section class="hoja">
+  <div class="seccion">
+    <span class="numero">3</span>
+    <h2>Sitio desplegado</h2>
+    <p>Corre en Azure con datos de prueba. Lo público se ve sin cuenta; lo demás pide ingresar.</p>
+  </div>
+
+  <p class="sitio-url"><a href="https://donatrack-grupo5.northcentralus.cloudapp.azure.com/">https://donatrack-grupo5.northcentralus.cloudapp.azure.com</a></p>
+
+  <h3>Cuentas para ingresar</h3>
+  <table>
+    <thead><tr><th>Rol</th><th>Usuario</th><th>Clave</th></tr></thead>
+    <tbody>
+      <tr><td>Administración</td><td class="claves">{{AUTH_ADMIN_EMAIL}}</td><td class="claves">{{AUTH_ADMIN_PASSWORD}}</td></tr>
+      <tr><td>Donante: Lucía Fernández</td><td class="claves">lucia.fernandez@demo.donatrack.test</td><td class="claves">{{DEMO_PASSWORD}}</td></tr>
+      <tr><td>Organización: Comedor Los Pibes</td><td class="claves">comedor.lospibes@demo.donatrack.test</td><td class="claves">{{DEMO_PASSWORD}}</td></tr>
+      <tr><td>Organización: Escuela N.º 12</td><td class="claves">escuela12@demo.donatrack.test</td><td class="claves">{{DEMO_PASSWORD}}</td></tr>
+    </tbody>
+  </table>
+  <p class="suave">Las personas y organizaciones son inventadas. También se puede crear una cuenta nueva
+    desde «Crear cuenta», con cualquier correo.</p>
+
+  <h3>Un recorrido de diez minutos</h3>
+  <ol class="recorrido">
+    <li><span class="quien">Sin cuenta</span><span>Portada, Entregas y el mapa: las cifras y las entregas confirmadas, sin pedir ingreso.</span></li>
+    <li><span class="quien">Sin cuenta</span><span>Organizaciones: cada organización con lo que necesita.</span></li>
+    <li><span class="quien">Lucía</span><span>Donaciones y Misiones: seis meses de historial, su categoría, las insignias y las misiones en curso.</span></li>
+    <li><span class="quien">Lucía</span><span>Escribir <code>/admin-inicio</code> en la barra: el sitio responde «Esta página no es para tu cuenta».</span></li>
+    <li><span class="quien">Administración</span><span>Donaciones › Registrar donación, y Camiones › Agregar camión: un alta en Donaciones y otra en Logística.</span></li>
+    <li><span class="quien">Comedor</span><span>Necesidades › Publicar otra necesidad. Después, sin cuenta, aparece en Organizaciones.</span></li>
+  </ol>
+
+  <h3>Cómo está desplegado</h3>
+  <table class="compacta">
+    <tbody>
+      <tr><td>Máquina</td><td>Una máquina virtual de Azure en North Central US: B4as_v2, con 4 vCPU, 16 GB de memoria y Ubuntu Server 24.04.</td></tr>
+      <tr><td>Orquestación</td><td>Docker Swarm, con dos réplicas de cada uno de los seis módulos propios.</td></tr>
+      <tr><td>HTTPS</td><td>Caddy delante del sistema, con certificado automático: el puerto 443 lleva al sitio y el 8443 al ingreso (Keycloak).</td></tr>
+      <tr><td>Datos</td><td>PostgreSQL, MongoDB y MinIO guardan en volúmenes: reiniciar un servicio no borra nada.</td></tr>
+      <tr><td>Pasos</td><td><a href="https://github.com/tsorren/DonaTrack-TP-DDS/blob/ENTREGA_7/docs/entrega-final/05-despliegue-azure.md"><code>docs/entrega-final/05-despliegue-azure.md</code></a>, con lo que corrimos y lo que verificamos.</td></tr>
+    </tbody>
+  </table>
+
+  <footer class="pie"><span>DonaTrack · Entrega final · Grupo 5</span><span>3 / 4</span></footer>
+</section>
+
+<!-- Hoja 4: documentación y video -->
+<section class="hoja">
+  <div class="seccion">
+    <span class="numero">1</span>
+    <h2>Documentación</h2>
+    <p>Una carpeta de Google Drive con una subcarpeta por cada punto de la consigna.</p>
+  </div>
+  <p class="sitio-url"><a href="https://drive.google.com/drive/folders/19mgRc1_u9YCcndtU6q8zi7QrPi8JLuF0">https://drive.google.com/drive/folders/19mgRc1_u9YCcndtU6q8zi7QrPi8JLuF0</a></p>
+
+  <table class="compacta">
+    <thead><tr><th>Subcarpeta</th><th>Qué hay adentro</th></tr></thead>
+    <tbody>
+      <tr><td><code>00-LEEME.pdf</code></td><td>El índice de la carpeta y cómo leer los diagramas</td></tr>
+      <tr><td><code>1-casos-de-uso</code></td><td>Los actores, la tabla de casos y los dos diagramas</td></tr>
+      <tr><td><code>2-modelo-de-objetos</code></td><td>Un diagrama de clases por módulo: los cuatro servicios, el gateway, el sitio, Keycloak y la biblioteca común</td></tr>
+      <tr><td><code>3-modelo-de-datos</code></td><td>Un diagrama por base: Donaciones, Incentivos, Notificaciones y el sitio en PostgreSQL; Logística en MongoDB</td></tr>
+      <tr><td><code>4-componentes-y-despliegue</code></td><td>El diagrama de componentes y el de despliegue</td></tr>
+      <tr><td><code>5-api</code></td><td>La guía, el catálogo de las 134 operaciones, el de mensajes, los cuatro contratos OpenAPI y el esquema GraphQL</td></tr>
+      <tr><td><code>6-decisiones-de-diseno</code></td><td>Las doce decisiones principales y las justificaciones de la entrega 1</td></tr>
+      <tr><td><code>7-bocetos</code></td><td>Capturas del sitio, los bocetos de la entrega 1, la guía de estilo y el documento de tono</td></tr>
+      <tr><td><code>8-casos-de-prueba</code></td><td>Los casos que se muestran en el video, con sus pasos, y la planilla de ejecución</td></tr>
+    </tbody>
+  </table>
+  <p class="suave">Las fuentes de cada diagrama, en PlantUML y en SVG, están en
+    <a href="https://github.com/tsorren/DonaTrack-TP-DDS/tree/ENTREGA_7/docs/arquitectura/diagramas"><code>docs/arquitectura/diagramas/</code></a>.
+    Los diagramas de secuencia no van en la carpeta porque el profesor los dejó como optativos; el repositorio
+    tiene cuatro, en <code>diagramas/secuencias/</code>.</p>
+
+
+  <div class="seccion separada">
+    <span class="numero">4</span>
+    <h2>Video</h2>
+    <p>31 minutos 49 segundos, en YouTube.</p>
+  </div>
+  <p class="sitio-url"><a href="https://www.youtube.com/watch?v=DBoPJlJHL2M">https://www.youtube.com/watch?v=DBoPJlJHL2M</a></p>
+  <p>Seguimos el camino de una donación. Cada integrante cuenta la parte del sistema en la que trabajó:
+    los requerimientos y la arquitectura, el diseño y el código de cada servicio, la demo sobre el sitio de
+    Azure, el despliegue y las pruebas.</p>
+
+  <footer class="pie"><span>DonaTrack · Entrega final · Grupo 5</span><span>4 / 4</span></footer>
+</section>
+
+</body>
+</html>
