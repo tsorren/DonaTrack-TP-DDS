@@ -45,8 +45,10 @@ public record DonanteEntidadesVista(
 
   /**
    * Una necesidad: {@code categoria}, el valor de su categoría (null si no se sabe: va en "Otros
-   * pedidos"); {@code cat}, el ícono de esa categoría ("cat-alimentos"); {@code recibido}, null
-   * mientras la API no lo da (HB-18): sin él, el renglón va sin barra.
+   * pedidos"); {@code cat}, el ícono de esa categoría ("cat-alimentos"); {@code recibido}, lo ya
+   * cubierto de {@code total} (con datos reales, lo que llegó o va en camino, del avance de HG-04),
+   * null si no se sabe: sin él, el renglón va sin barra. El primero de {@code pide} es "lo que más
+   * falta" de la tarjeta: el orden es el que da el puerto.
    */
   public record Pedido(
       String que,

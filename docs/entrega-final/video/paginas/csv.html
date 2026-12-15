@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Carga de donantes por CSV</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+.dos { position: absolute; display: flex; align-items: center; gap: 36px; width: 1086px; }
+.lado { width: 350px; flex: none; display: flex; flex-direction: column; gap: 14px; }
+.izq { width: 700px; flex: none; display: flex; flex-direction: column; gap: 14px; }
+.izq .lamina { width: 100%; }
+/* El borde del recorte se funde: un rótulo partido por el corte («or — Docker Swarm») no se lee como texto roto. */
+.izq .lamina::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 22px 16px var(--crema-claro); border-radius: inherit; }
+.atributos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.cuerpo { position: absolute; width: 1076px; display: flex; flex-direction: column; gap: 22px; }
+.ancho { width: 1302px; }
+.fila { display: flex; gap: 16px; align-items: stretch; }
+.caja { flex: 1; border-radius: var(--radio); background: var(--crema-claro); border: 2px solid var(--linea); padding: 16px 18px; font-size: 22px; line-height: 1.3; }
+.caja b { display: block; font: 800 26px/1.15 var(--titulos); margin-bottom: 6px; }
+.grande { font: 800 46px/1 var(--titulos); color: var(--verde); }
+.editores { position: absolute; width: 1302px; display: flex; flex-direction: column; gap: 14px; }
+.editores > .nota { align-self: flex-start; margin-top: 4px; }
+.captura { display: block; width: 100%; border-radius: var(--radio); border: 2px solid var(--linea); }
+.terminal .codigo { font-size: 18px; }
+.terminal .codigo > div > i { color: var(--hoja); }
+</style>
+</head>
+<body data-zoom="no">
+<!-- Generada por paginas.cjs desde paginas.datos.cjs: no se edita a mano. -->
+<div class="cuerpo centrar">
+  <h1 class="titulo">Muchos donantes de una vez, con un archivo CSV</h1>
+  <div class="fila">
+    <div class="caja" data-beat="carga"><b>1. La administración sube el archivo</b>donantes.csv</div>
+    <div class="caja" data-beat="clave"><b>2. Se guarda con una clave propia</b>nunca con el nombre con que llegó</div>
+    <div class="caja" data-beat="clave"><b>3. Se lee fila por fila</b></div>
+  </div>
+  <div class="tarjeta mitigacion" data-beat="errores"><b>Una fila con error no frena la carga</b>Queda listada con su motivo, para corregirla.</div>
+</div>
+<script>
+for (const el of document.querySelectorAll(".centrar")) {
+  const r = el.getBoundingClientRect(), w = r.width, h = r.height;
+  const left = w > 1086 ? (1366 - w) / 2 : 583 - w / 2;
+  let top = (672 - h) / 2;
+  const anchos = [...el.querySelectorAll(":scope > *, .lado > *")].map((c) => c.getBoundingClientRect()).filter((c) => c.right - r.left + left > 1140);
+  const fondo = Math.max(0, ...anchos.map((c) => c.bottom - r.top));
+  if (anchos.length && top + fondo > 535) top = Math.max(12, 535 - fondo);
+  el.style.left = left + "px"; el.style.top = top + "px";
+}
+</script>
+</body>
+</html>

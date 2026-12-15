@@ -1,26 +1,61 @@
-/* La portada con la composición de la variante K (2026-11-08): las piezas son del componente huerta
-   (componentes/huerta.css); acá, solo dónde va cada una. El papel de arriba (la portada y cómo
-   funciona) y el de abajo (las cifras, las entregas del mes, quién participa, las preguntas y el
-   cierre) van centrados; la tierra con las raíces, a todo el ancho entre los dos. */
+/* La portada (publico-portada.html): la composición de la variante K con los datos de verdad
+   (usuario, 2026-12-11). Las piezas son del componente huerta (componentes/huerta.css) y del
+   catálogo; esta hoja solo dice dónde va cada una. El papel de arriba (el encabezado) y el de abajo
+   (las cifras, las entregas del mes y el cierre) van centrados; la tierra con las raíces, a todo el
+   ancho entre los dos. */
 @import url("app.css");
 
-main > .centro {
-  --espacio-entre: 4.5rem;
-  padding-block: 2rem 1rem;
+/* Abajo del encabezado queda el aire donde asoma el brote de "Bajo tierra". */
+#portada-arriba {
+  padding-block: var(--espacio-4) var(--espacio-6);
 }
 
-/* El árbol de cómo funciona queda apoyado sobre la tierra. */
-main > .centro:first-child {
-  padding-bottom: 0;
+#portada {
+  padding-block: var(--espacio-6) var(--espacio-5);
 }
 
-main > .centro:last-child {
-  padding-top: 4rem;
+/* Las tres partes de abajo, con el mismo aire entre sí. */
+#portada > * + * {
+  margin-block-start: var(--espacio-6);
 }
 
 @media (min-width: 53.75em) {
-  main > .centro {
-    --espacio-entre: 6rem;
-    padding-top: 3.5rem;
+  #portada-arriba {
+    padding-top: var(--espacio-5);
   }
+}
+
+/* Las entregas confirmadas del mes (pulido del 2026-12-12, opción A de las tarjetas): en el celular
+   pasan de costado, una tras otra, y la lista se desplaza a lo ancho sin alargar la portada; cada
+   etiqueta asoma la siguiente y se detiene al borde. Todas miden lo mismo: la fila es una sola. Desde
+   la tableta vuelve la grilla de siempre (composicion.css, .grilla), con tantas columnas como entren. */
+[data-parte="de-costado"] {
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: 78%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  padding-block-end: var(--espacio-1);
+}
+
+[data-parte="de-costado"] > * {
+  scroll-snap-align: start;
+}
+
+@media (min-width: 37.5em) {
+  [data-parte="de-costado"] {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fit, minmax(min(var(--medida-grilla, 16rem), 100%), 1fr));
+    grid-auto-columns: auto;
+    overflow-x: visible;
+    scroll-snap-type: none;
+    padding-block-end: 0;
+  }
+}
+
+/* La nota al pie de las entregas del mes ocupa todo el ancho de la columna, como el título y la
+   lista que acompaña (pulido del 2026-12-12): sin el tope de renglón del texto corrido. */
+#portada p[data-tono="suave"] {
+  max-width: none;
 }

@@ -23,14 +23,18 @@ import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.http.server.PathContainer;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.support.RestClientAdapter;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 import org.springframework.web.util.pattern.PathPattern;
 import org.springframework.web.util.pattern.PathPatternParser;
 
 /**
  * Un {@link RestClient} por API, con su URL base ({@code cliente.api.<api>.url}). Cada llamada
- * lleva el {@code X-Trace-Id} del pedido del navegador (ADR-E6-02: lo genera el cliente). Las de
- * las cuatro APIs llevan además el token de quien tiene la sesión (fuera de la maqueta); sin
+ * lleva el {@code X-Trace-Id} del pedido del navegador (ADR-E6-02: lo genera el cliente) y la IP
+ * del navegador en {@code X-Forwarded-For}, para que el rate limiting del gateway (E7, ADR
+ * 20261115) cuente a cada visitante por separado y no a todos como la IP del cliente liviano. Las
+ * de las cuatro APIs llevan además el token de quien tiene la sesión (fuera de la maqueta); sin
  * ingreso, como en la portada, el mapa público o el contacto, el interceptor no pone cabecera y la
  * llamada va sin token, y la API decide si ese endpoint es público.
  *
@@ -44,6 +48,8 @@ class ClientesHttp {
 
   /** Nombre del bean con el interceptor del token del usuario (ver {@code IntegracionConfig}). */
   private static final String TOKEN_DEL_USUARIO = "tokenDelUsuario";
+
+  static final String X_FORWARDED_FOR = "X-Forwarded-For";
 
   private final Supplier<RestClient.Builder> constructores;
 
@@ -80,6 +86,15 @@ class ClientesHttp {
     return cliente(constructores.get(), url, DonacionesApi.class, interceptores(tokenDelUsuario));
   }
 
+  /** El GraphQL de solo lectura de Donaciones: misma URL, mismo token y mismas cabeceras. */
+  @Bean
+  DonacionesGraphQlApi donacionesGraphQlApi(
+      @Value("${cliente.api.donaciones.url}") String url,
+      @Qualifier(TOKEN_DEL_USUARIO) ObjectProvider<ClientHttpRequestInterceptor> tokenDelUsuario) {
+    return cliente(
+        constructores.get(), url, DonacionesGraphQlApi.class, interceptores(tokenDelUsuario));
+  }
+
   @Bean
   LogisticaApi logisticaApi(
       @Value("${cliente.api.logistica.url}") String url,
@@ -110,19 +125,43 @@ class ClientesHttp {
     RestClient restClient =
         builder
             .baseUrl(url)
-            .requestInterceptor(
-                (pedido, cuerpo, ejecucion) -> {
-                  String traceId = MDC.get(TraceIdFiltro.CLAVE);
-                  if (traceId != null) {
-                    pedido.getHeaders().set(TraceIdFiltro.CABECERA, traceId);
-                  }
-                  return ejecucion.execute(pedido, cuerpo);
-                })
+            .requestInterceptor(trazaEIp())
             .requestInterceptors(lista -> lista.addAll(List.of(interceptores)))
             .build();
     return HttpServiceProxyFactory.builderFor(RestClientAdapter.create(restClient))
         .build()
         .createClient(api);
+  }
+
+  /**
+   * Lo que lleva toda llamada a una API: el {@code X-Trace-Id} del pedido y la IP del navegador en
+   * {@code X-Forwarded-For}, para que el límite de pedidos del gateway cuente a cada visitante y no
+   * al cliente liviano.
+   */
+  static ClientHttpRequestInterceptor trazaEIp() {
+    return (pedido, cuerpo, ejecucion) -> {
+      String traceId = MDC.get(TraceIdFiltro.CLAVE);
+      if (traceId != null) {
+        pedido.getHeaders().set(TraceIdFiltro.CABECERA, traceId);
+      }
+      // El contacto ya la pone por su cuenta (HB-21): no se pisa.
+      String ip = ipDelNavegador();
+      if (ip != null && pedido.getHeaders().getFirst(X_FORWARDED_FOR) == null) {
+        pedido.getHeaders().set(X_FORWARDED_FOR, ip);
+      }
+      return ejecucion.execute(pedido, cuerpo);
+    };
+  }
+
+  /**
+   * La IP de quien le habla al cliente liviano, o null si la llamada no sale de un pedido del
+   * navegador. Es {@code getRemoteAddr()}: en el despliegue público, que pone un proxy delante, el
+   * servidor ya la resuelve desde las cabeceras del proxy (forward-headers-strategy).
+   */
+  static String ipDelNavegador() {
+    return RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes pedido
+        ? pedido.getRequest().getRemoteAddr()
+        : null;
   }
 
   /**

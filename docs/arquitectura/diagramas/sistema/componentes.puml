@@ -1,0 +1,125 @@
+@startuml componentes-plantuml
+' Versión PlantUML (fuente mantenible) del diagrama de componentes.
+' La lámina pulida con el ruteo de Lucid se genera con componentes.py -> svg/componentes.svg
+' Fuente: rama ENTREGA_7 (a5d3c9e47). Conexiones de docker-compose.preprod.yml (variables de conexión
+' y exportación OTLP), docker-compose.demo.yml (proveedor externo) y del código de cada servicio.
+!include ../common/tema-lucid.puml
+left to right direction
+skinparam nodesep 30
+skinparam ranksep 110
+skinparam component {
+  FontSize 14
+}
+
+$titulo("Diagrama de Componentes")
+
+component "Navegador Web" as nav $NAVEGADOR
+component "Servicio de Vistas\n(Cliente Liviano)" as cli $INTERNO
+component "Servicio de Autenticación\n(Keycloak + SPI)" as kc $INTERNO
+component "API Gateway" as gw $INTERNO
+component "Rate limiting\n(Redis)" as redis #FFC9A8
+
+component "Servicio de\nNotificaciones" as noti $INTERNO {
+  component "ADAPTERS simulados\nSMS · WhatsApp · Correo\n(sin llamadas de red)" as adapters #FFFFFF
+}
+component "Servicio de\nDonaciones" as dona $INTERNO {
+  component "BROKER\nintegración\nlogística" as broker #FFFFFF
+}
+component "Servicio de\nLogística" as logi $INTERNO {
+  component "PLANIFICADOR de rutas\n(simulado)" as planificador #FFFFFF
+}
+component "Servicio de\nIncentivos" as ince $INTERNO
+
+component "Proveedor de\nLogística Externo" as prov $EXTERNO
+component "N8N\n(automatización)" as n8n #D7DBFF
+component "Red Social\n(simulada: httpbin.org)" as red $EXTERNO
+
+component "Base de Datos\n(PostgreSQL)" as pg $POSTGRES
+component "Base de Datos\n(MongoDB)" as mongo #F08BE0
+component "Message Broker\n(RabbitMQ)" as mq $RABBIT
+component "Almacenamiento de\nArchivos (MinIO)" as minio $MINIO
+component "Observabilidad\n(Grafana otel-lgtm)" as obs #E3E5E8
+
+interface "HTTPS vía túnel" as i_cli
+interface "HTTP" as i_gw
+interface "OIDC / JWKS" as i_kc
+interface "HTTP/REST" as i_noti
+interface "HTTP/REST · GraphQL" as i_dona
+interface "HTTP/REST" as i_logi
+interface "HTTP/REST" as i_ince
+interface "TCP/IP (JDBC)" as i_pg
+interface "TCP/IP" as i_mongo
+interface "AMQP" as i_mq
+interface "HTTP (S3)" as i_minio
+interface "OTLP/HTTP :4318" as i_obs
+
+i_cli - cli
+i_gw - gw
+i_kc - kc
+i_noti - noti
+i_dona - dona
+i_logi - logi
+i_ince - ince
+i_pg - pg
+i_mongo - mongo
+i_mq - mq
+i_minio - minio
+i_obs - obs
+
+nav --( i_cli
+nav --( i_kc
+cli --( i_gw
+cli --( i_kc
+gw --( i_kc
+gw --> redis : RESP
+
+gw -[$L_HTTP]-( i_noti
+gw -[$L_HTTP]-( i_dona
+gw -[$L_HTTP]-( i_logi
+gw -[$L_HTTP]-( i_ince
+
+' Validación del JWT contra el JWKS (con donatrack.seguridad.habilitada=true, por defecto en Swarm)
+noti ..( i_kc
+dona ..( i_kc
+logi ..( i_kc
+ince ..( i_kc
+
+noti -[$L_SQL]-( i_pg
+dona -[$L_SQL]-( i_pg
+ince -[$L_SQL]-( i_pg
+kc -[$L_SQL]-( i_pg
+cli -[$L_SQL]-( i_pg
+logi -[$L_SQL]-( i_mongo
+
+noti -[$L_AMQP]-( i_mq
+dona -[$L_AMQP]-( i_mq
+logi -[$L_AMQP]-( i_mq
+ince -[$L_AMQP]-( i_mq
+kc -[$L_AMQP]-( i_mq
+
+dona -[$L_S3]-( i_minio
+logi -[$L_S3]-( i_minio
+ince -[$L_S3]-( i_minio
+
+dona ..> prov : HTTP · POST /api/entregas · opcional (solo demo)
+planificador --> i_logi : HTTP · callback a sí misma\nPOST /api/logistica/callback/rutas
+ince --> n8n : HTTP (webhooks)
+n8n --> red : HTTPS (httpbin.org)
+
+noti ..( i_obs
+dona ..( i_obs
+logi ..( i_obs
+ince ..( i_obs
+gw ..( i_obs
+cli ..( i_obs
+
+legend top right
+|<#B5F3EC>      | EXTERNO |
+|<#FCD5F3>      | INTERNO |
+|<#DC8BFA>      | INFRAESTRUCTURA |
+|<#D7DBFF>      | AUTOMATIZACIÓN (propia del stack) |
+Línea punteada a Keycloak: validación del JWT (JWKS) de cada servicio.
+Línea punteada a Observabilidad: OTLP (métricas, trazas, logs; el cliente liviano solo métricas).
+El proveedor de logística externo solo se levanta en docker-compose.demo.yml.
+endlegend
+@enduml

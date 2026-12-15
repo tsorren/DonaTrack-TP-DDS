@@ -1,0 +1,188 @@
+@startuml clases-gateway
+' Fuente: api-gateway/src/main/java/grupo5/gateway (rama ENTREGA_7, a5d3c9e47)
+' Gateway Spring Cloud Gateway Server MVC: rutas, esperas, rate limiting (Bucket4j + Redis) y seguridad.
+!include ../common/tema-lucid.puml
+!include ../common/tema-clases.puml
+!$EXTERNO_CL = "#E3E5E8"
+
+$titulo("API Gateway - Clases")
+
+' ================================== RUTAS ==================================
+package "RUTAS" as P_RUTAS {
+  class ApiGatewayApplication {
+    + {static} main(String[]): void
+  }
+  class RutasGateway <<Config>> {
+    ~ rutaDonaciones(GatewayProperties, LimiteDeSolicitudes): RouterFunction<ServerResponse>
+    ~ rutaNotificaciones(GatewayProperties, LimiteDeSolicitudes): RouterFunction<ServerResponse>
+    ~ rutaIncentivos(GatewayProperties, LimiteDeSolicitudes): RouterFunction<ServerResponse>
+    ~ rutaLogistica(GatewayProperties, LimiteDeSolicitudes): RouterFunction<ServerResponse>
+    - {static} ruta(LimiteDeSolicitudes, String, String, String...): RouterFunction<ServerResponse>
+    ~ {static} propagarTraceId(ServerRequest): ServerRequest
+  }
+  class GatewayProperties <<Record>> {
+    servicios: Servicios
+    rutasPublicas: List<String>
+  }
+  class "GatewayProperties.Servicios" as Servicios <<Record>> {
+    donaciones: String
+    notificaciones: String
+    incentivos: String
+    logistica: String
+  }
+  RutasGateway ..> GatewayProperties
+  GatewayProperties *--> Servicios
+}
+
+' ================================= ESPERAS =================================
+package "ESPERAS" as P_ESPERAS {
+  class EsperasGateway <<Config>> {
+    - {static} RUTAS_DE_SUBIDA: List<PathPattern>
+    --
+    ~ {static} esSubida(URI, HttpMethod): boolean
+    ~ fabricaConLimites(Limites): ClientHttpRequestFactory
+  }
+  class "EsperasGateway.Limites" as Limites <<Record>> {
+    conexion: Duration = 3s
+    lectura: Duration = 10s
+    subida: Duration = 100s
+  }
+  class "EsperasGateway.ServicioSinRespuesta" as ServicioSinRespuesta <<RestControllerAdvice>> {
+    ~ sinRespuesta(ResourceAccessException): ResponseEntity<Void>
+  }
+  EsperasGateway ..> Limites
+  EsperasGateway +-- ServicioSinRespuesta
+}
+
+' ============================ LIMITE_DE_SOLICITUDES ============================
+package "LIMITE_DE_SOLICITUDES" as P_LIMITE {
+  class LimiteDeSolicitudes <<RouteFilter>> {
+    ~ {static} RESTANTES: String = "X-RateLimit-Remaining"
+    ~ {static} RECHAZADOS: String
+    ~ {static} FALLAS_DE_REDIS: String
+    ~ {static} X_FORWARDED_FOR: String
+    - config: Config {final}
+    - almacen: Almacen {final}
+    - proxiesConfiables: Pattern {final}
+    - proximoAviso: AtomicLong {final}
+    - registro: MeterRegistry {final}
+    --
+    + para(String): HandlerFilterFunction<ServerResponse, ServerResponse>
+    + filter(ServerRequest, HandlerFunction<ServerResponse>): ServerResponse
+    - cupo(boolean, boolean): long
+    - configuracion(long): BucketConfiguration
+    ~ {static} tipoDeFalla(Throwable): String
+    ~ {static} segundosHastaLaProximaFicha(long): long
+    ~ {static} sujetoAutenticado(): String
+  }
+  class "LimiteDeSolicitudes.Config" as LimiteConfig <<Record>> {
+    habilitado: boolean = true
+    ventana: Duration = 1m
+    lecturasPorUsuario: long = 300
+    escriturasPorUsuario: long = 60
+    lecturasPorIp: long = 120
+    escriturasPorIp: long = 30
+    proxiesConfiables: String
+  }
+  interface "LimiteDeSolicitudes.Almacen" as Almacen $ABSTRACTA {
+    + cubeta(String, Supplier<BucketConfiguration>): Bucket
+  }
+  class CubetasEnRedis {
+    ~ {static} PREFIJO: String = "rate-limit:"
+    - {static} GRACIA: Duration
+    - config: Config {final}
+    - cliente: RedisClient {final}
+    - conectando: ReentrantLock {final}
+    - proximoIntento: AtomicLong {final}
+    - cubetas: AtomicReference<ProxyManager<String>> {final}
+    --
+    + cubeta(String, Supplier<BucketConfiguration>): Bucket
+    + destroy(): void
+    - proxies(): ProxyManager<String>
+    - conectar(): ProxyManager<String>
+  }
+  class "CubetasEnRedis.Config" as RedisConfig <<Record>> {
+    host: String = localhost
+    puerto: int = 6379
+    timeout: Duration = 100ms
+    reintento: Duration = 5s
+  }
+  LimiteDeSolicitudes --> "1" LimiteConfig : config
+  LimiteDeSolicitudes --> "1" Almacen : almacen
+  Almacen <|.. CubetasEnRedis
+  CubetasEnRedis --> "1" RedisConfig : config
+}
+
+' ================================= ACCESO =================================
+package "ACCESO" as P_ACC {
+  class ReglasDeAccesoGateway {
+    - {static} METODOS: Set<String>
+    - rutas: List<String> {final}
+    --
+    + rutasPublicas(): List<String>
+    ~ {static} ruta(String): String
+  }
+}
+
+' ======================= grupo5.gateway.seguridad =======================
+package "grupo5.gateway.seguridad" as P_SEG {
+  class EncabezadosDeSeguridad <<Filter>> {
+    - {static} SIEMPRE: Map<String, String>
+    - {static} CACHE_CONTROL: String = "Cache-Control"
+    - {static} NO_STORE: String = "no-store"
+    --
+    # doFilterInternal(HttpServletRequest, HttpServletResponse, FilterChain): void
+  }
+  class "EncabezadosDeSeguridad.SinPisarLosFijos" as SinPisarLosFijos {
+    - fijos: Map<String, String> {final}
+    --
+    + setHeader(String, String): void
+    + addHeader(String, String): void
+  }
+  EncabezadosDeSeguridad +-- SinPisarLosFijos
+}
+
+' ============================== Tipos externos ==============================
+package "COMMON_LIB :: grupo5.common.seguridad (externo)" as P_CL #E3E5E8 {
+  interface ReglasDeAcceso $EXTERNO_CL {
+    + rutasPublicas(): List<String>
+  }
+}
+package "SPRING / JAKARTA (externo)" as P_FW #E3E5E8 {
+  interface "HandlerFilterFunction<ServerResponse, ServerResponse>" as HandlerFilterFunction $EXTERNO_CL
+  interface DisposableBean $EXTERNO_CL
+  abstract class OncePerRequestFilter $EXTERNO_CL
+  class HttpServletResponseWrapper $EXTERNO_CL
+}
+
+' ========================= Relaciones entre paquetes =========================
+RutasGateway ..> LimiteDeSolicitudes
+ReglasDeAccesoGateway ..> GatewayProperties
+ReglasDeAcceso <|.. ReglasDeAccesoGateway
+HandlerFilterFunction <|.. LimiteDeSolicitudes
+DisposableBean <|.. CubetasEnRedis
+OncePerRequestFilter <|-- EncabezadosDeSeguridad
+HttpServletResponseWrapper <|-- SinPisarLosFijos
+
+note bottom of SinPisarLosFijos
+  <<Decorator>> de la respuesta HTTP: extiende
+  HttpServletResponseWrapper y deja pasar todo
+  salvo los encabezados fijos de seguridad.
+end note
+
+' --- Grilla de paquetes (enlaces ocultos, solo ordenan la lámina) ---
+Servicios -[hidden]-> EsperasGateway
+RutasGateway -[hidden]-> LimiteDeSolicitudes
+ServicioSinRespuesta -[hidden]-> ReglasDeAccesoGateway
+ReglasDeAccesoGateway -[hidden]-> EncabezadosDeSeguridad
+
+legend top right
+|<#FCD5F3>      | Clase concreta |
+|<#C9F2C7>      | Interfaz propia (puerto) |
+|<#E3E5E8>      | Tipo externo (common-lib, Spring, Jakarta) |
+RUTAS, ESPERAS, LIMITE_DE_SOLICITUDES y ACCESO son agrupaciones lógicas:
+todas esas clases están en el paquete Java grupo5.gateway.
+<<Config>> @Configuration · <<Record>> record · <<RestControllerAdvice>> manejador de errores
+<<RouteFilter>> filtro de ruta del gateway · <<Filter>> filtro servlet
+endlegend
+@enduml

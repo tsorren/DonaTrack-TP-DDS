@@ -1,0 +1,1 @@
+{"query": "query NecesidadesDeUnaCategoria($categoria: ID) { necesidades(filtro: { categoriaId: $categoria, tipo: EXTRAORDINARIA }, pagina: 0, tamanio: 10) { total elementos { id descripcion cantidadNecesitada fechaFin entidad { razonSocial rubro } } } }", "variables": {}}

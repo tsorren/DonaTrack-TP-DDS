@@ -53,6 +53,24 @@ public class Pantallas {
   private static final String NO_EXISTE = "No existe esa pantalla";
   private static final String PERFIL = "perfil";
   private static final String CUENTA = "cuenta";
+
+  /**
+   * En el modelo: adónde lleva "Cómo funciona" en el menú de la cuenta, o nada si el área no lo
+   * tiene.
+   */
+  private static final String COMO_FUNCIONA = "comoFunciona";
+
+  /** El texto de "Cómo funciona", que marca la entrada del menú de la cuenta. */
+  private static final String COMO_FUNCIONA_TEXTO = "Cómo funciona";
+
+  /**
+   * "Cómo funciona" en el menú de la cuenta (correcciones de la tanda 2, decidido el 2026-12-13):
+   * reemplaza a "Ayuda" de la barra de la organización, y lleva a lo que explica su área; la
+   * administración no lo tiene.
+   */
+  private static final Map<Area, String> COMO_FUNCIONA_DEL_AREA =
+      Map.of(Area.ENTIDAD, "publico-para-entidades", Area.DONANTE, "publico-nosotros");
+
   private static final String DONACIONES = "Donaciones";
 
   /**
@@ -64,12 +82,18 @@ public class Pantallas {
 
   /**
    * Pantallas que son parte de una sección aunque su nombre no empiece con el de ella: la pestaña
-   * Importaciones es de Donantes (R11-20) y la pestaña Actividad, de Administradores (R11-26).
+   * Importaciones es de Donantes (R11-20), la pestaña Actividad, de Administradores (R11-26),
+   * Asignar y sus respuestas, de Pendientes (DA-25), la entrega con problema, de Entregas de la
+   * organización (ORG-08), y el seguimiento de quien dona, que se abre desde el detalle de una
+   * donación, de Donaciones (DA-03a).
    */
   private static final Map<String, String> EN_LA_SECCION =
       Map.of(
           "admin-importaciones", "admin-donantes",
-          "admin-actividad", "admin-administradores");
+          "admin-actividad", "admin-administradores",
+          "admin-asignaciones", "admin-inicio",
+          "entidad-entrega-problema", "entidad-seguimiento",
+          "donante-seguimiento", "donante-donaciones");
 
   private static final String SIN_DIBUJAR = "sin-dibujar";
   private static final String INICIO = "Inicio";
@@ -77,7 +101,9 @@ public class Pantallas {
   private static final String ICONO_INICIO = "inicio";
   private static final String ICONO_DONACIONES = "donaciones";
   private static final String ICONO_ENTIDADES = "entidades";
-  private static final String ICONO_SEGUIMIENTO = "seguimiento";
+  private static final String ICONO_AYUDA = "ayuda";
+  /* Cómo donar es la página pública Para donantes con otro nombre (DA-05). */
+  private static final String COMO_DONAR = "Cómo donar";
   private static final String ICONO_ESTRELLA = "estrella";
 
   /** Una sección del menú: su nombre, el corto de la barra del celular, su ícono y su pantalla. */
@@ -88,34 +114,36 @@ public class Pantallas {
     }
   }
 
-  /** Las secciones de cada área, en el orden del menú. Notificaciones va aparte, en la cabecera. */
+  /**
+   * Las secciones de cada área, en el orden del menú. Notificaciones va aparte, en la cabecera. La
+   * del admin es la del galpón (DA-04, DA-17 y DA-25): Pendientes reemplaza a Inicio y a Asignar, y
+   * sus íconos son el símbolo {@code i-<icono>} de {@code iconos :: comunes} (layout-privado).
+   */
   private static final Map<Area, List<Seccion>> MENUS =
       Map.of(
           Area.DONANTE,
           List.of(
               new Seccion(INICIO, ICONO_INICIO, "donante-inicio"),
-              new Seccion("Mis donaciones", DONACIONES, ICONO_DONACIONES, "donante-donaciones"),
+              new Seccion(DONACIONES, ICONO_DONACIONES, "donante-donaciones"),
               new Seccion("Organizaciones", ICONO_ENTIDADES, "donante-entidades"),
-              new Seccion("Seguimiento", ICONO_SEGUIMIENTO, "donante-seguimiento")),
+              new Seccion(COMO_DONAR, ICONO_AYUDA, "publico-para-donantes")),
           Area.ENTIDAD,
           List.of(
               new Seccion(INICIO, ICONO_INICIO, "entidad-inicio"),
               new Seccion("Necesidades", "necesidades", "entidad-necesidades"),
-              new Seccion(DONACIONES, ICONO_DONACIONES, "entidad-recibidas"),
-              new Seccion("Seguir entregas", "Entregas", ICONO_SEGUIMIENTO, "entidad-seguimiento")),
+              new Seccion("Entregas", "entregas", "entidad-seguimiento")),
           Area.ADMIN,
           List.of(
-              new Seccion(INICIO, ICONO_INICIO, "admin-inicio"),
-              new Seccion("Donantes", "donantes", "admin-donantes"),
-              new Seccion("Organizaciones", ICONO_ENTIDADES, "admin-entidades"),
-              new Seccion(DONACIONES, ICONO_DONACIONES, "admin-donaciones"),
-              new Seccion("Asignar donaciones", "Asignar", "asignar", "admin-asignaciones"),
-              new Seccion("Camiones", "camiones", "admin-camiones"),
-              new Seccion("Ranking", ICONO_ESTRELLA, "admin-ranking")));
+              new Seccion("Pendientes", "bandeja", "admin-inicio"),
+              new Seccion(DONACIONES, "caja", "admin-donaciones"),
+              new Seccion("Donantes", "cuenta", "admin-donantes"),
+              new Seccion("Organizaciones", "gente", "admin-entidades"),
+              new Seccion("Camiones", "camion", "admin-camiones"),
+              new Seccion("Ranking", "podio", "admin-ranking")));
 
   /**
-   * El menú de la persona que dona: el del donante con Misiones antes de Seguimiento (RF-07; la
-   * empresa no la ve).
+   * El menú de la persona que dona: el del donante con Misiones antes de Cómo donar (RF-07 y
+   * DA-03b; la empresa no la ve).
    */
   private static final List<Seccion> MENU_PERSONA =
       List.of(
@@ -136,10 +164,17 @@ public class Pantallas {
 
   /**
    * Las pantallas que no son de ningún área y, con la sesión iniciada, se ven con el marco privado
-   * del rol (docs/interfaz/flujos/raices-paginas-de-error.md, R11-05): Contacto.
+   * del rol (docs/interfaz/flujos/raices-paginas-de-error.md, R11-05): Contacto y las informativas
+   * (Cómo funciona, Cómo donar y el Cómo funciona de las organizaciones).
    */
   private static final Set<String> CON_MARCO_DE_LA_CUENTA =
-      Set.of("publico-contacto", "publico-contacto-enviado", "publico-contacto-error");
+      Set.of(
+          "publico-contacto",
+          "publico-contacto-enviado",
+          "publico-contacto-error",
+          "publico-nosotros",
+          "publico-para-donantes",
+          "publico-para-entidades");
 
   /** El prefijo de las pantallas públicas, las que no son de ningún área. */
   private static final String PUBLICO = "publico";
@@ -155,6 +190,9 @@ public class Pantallas {
 
   /** Adonde lleva "Ver mi solicitud". */
   private static final String SOLICITUD = "/publico-registro-entidad-enviada";
+
+  /** En el modelo, el layout que usa la página cuando no es el público. */
+  private static final String MARCO = "marco";
 
   /** El layout de las páginas con sesión; sin ella, y por defecto, el público. */
   static final String MARCO_PRIVADO = "layout-privado";
@@ -266,7 +304,7 @@ public class Pantallas {
     String prefijo = pantalla.substring(0, pantalla.indexOf('-'));
     Optional<Area> area = Area.deRuta(prefijo);
     List<Seccion> menu = conMisiones ? MENU_PERSONA : area.map(MENUS::get).orElse(List.of());
-    String deLaSeccion = EN_LA_SECCION.getOrDefault(pantalla, pantalla);
+    String deLaSeccion = deLaSeccion(pantalla);
     Seccion actual =
         menu.stream()
             .filter(
@@ -291,14 +329,31 @@ public class Pantallas {
     model.addAttribute(CUENTA, cuentas.de(prefijo).orElse(null));
     model.addAttribute("sinLeer", area.isPresent() ? sinLeer(prefijo) : 0L);
     model.addAttribute(PERFIL, area.map(Pantallas::miPerfil).orElse(null));
+    model.addAttribute(COMO_FUNCIONA, area.map(Pantallas::comoFunciona).orElse(null));
     if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes pedido) {
       if (CON_MARCO_DE_LA_CUENTA.contains(pantalla)) {
-        conMarcoDeLaCuenta(pedido.getRequest(), model);
+        conMarcoDeLaCuenta(pedido.getRequest(), model, pantalla);
+        if (!model.containsAttribute(MARCO)) {
+          // Sin el marco (la solicitud pendiente): el encabezado público, con su cuenta.
+          conLaCuentaEnLoPublico(pedido.getRequest(), model);
+        }
       } else if (PUBLICO.equals(prefijo)) {
         conLaCuentaEnLoPublico(pedido.getRequest(), model);
       }
     }
     return dibujada ? pantalla : SIN_DIBUJAR;
+  }
+
+  /**
+   * La pantalla de la sección a la que pertenece: la de {@link #EN_LA_SECCION}, también para sus
+   * pantallas de nivel 3 (como el menú, por el prefijo con guion), o ella misma.
+   */
+  private static String deLaSeccion(String pantalla) {
+    return EN_LA_SECCION.entrySet().stream()
+        .filter(e -> pantalla.equals(e.getKey()) || pantalla.startsWith(e.getKey() + "-"))
+        .map(Map.Entry::getValue)
+        .findFirst()
+        .orElse(pantalla);
   }
 
   private static List<OpcionNavegacion> opciones(List<Seccion> menu, Seccion actual) {
@@ -322,15 +377,33 @@ public class Pantallas {
   }
 
   /**
-   * Las páginas que no son de ningún área (las de error y Contacto) con la sesión iniciada: el
-   * marco privado del área de la cuenta, con su menú sin ninguna sección marcada, su cuenta, la
-   * campanita sin número y {@code inicio}, la dirección de "Volver a mi inicio". Solo usa lo que ya
-   * está en la sesión (el área del token, y el tipo de la cuenta si ya se guardó): no pide nada a
-   * ningún servicio, porque una falla de uno rompería también la página de error. Sin sesión, con
-   * la cuenta sin perfil o pendiente, o si el marco no se puede armar, el modelo queda como estaba
-   * y la página usa el marco público.
+   * Adónde lleva "Cómo funciona" en el menú de la cuenta del área, o {@code null} si no lo tiene.
+   */
+  private static String comoFunciona(Area area) {
+    String pantalla = COMO_FUNCIONA_DEL_AREA.get(area);
+    return pantalla == null ? null : "/" + pantalla;
+  }
+
+  /**
+   * Las páginas que no son de ningún área (las de error, Contacto y las informativas: Cómo
+   * funciona, Cómo donar y la de organizaciones) con la sesión iniciada: el marco privado del área
+   * de la cuenta, con su menú sin ninguna sección marcada, su cuenta, la campanita sin número y
+   * {@code inicio}, la dirección de "Volver a mi inicio". Solo usa lo que ya está en la sesión (el
+   * área del token, y el tipo de la cuenta si ya se guardó): no pide nada a ningún servicio, porque
+   * una falla de uno rompería también la página de error. Sin sesión, con la cuenta sin perfil o
+   * pendiente, o si el marco no se puede armar, el modelo queda como estaba y la página usa el
+   * marco público.
    */
   public void conMarcoDeLaCuenta(HttpServletRequest pedido, Model model) {
+    conMarcoDeLaCuenta(pedido, model, null);
+  }
+
+  /**
+   * Lo mismo, marcando en el menú la sección de {@code pantalla} si es una de las del área: Cómo
+   * donar es una página informativa que también está en el menú del área; "Cómo funciona" del área
+   * se marca en el menú de la cuenta.
+   */
+  private void conMarcoDeLaCuenta(HttpServletRequest pedido, Model model, String pantalla) {
     AreaDeLaSesion sesion = sesiones == null ? null : sesiones.getIfAvailable();
     if (sesion == null) {
       return;
@@ -346,13 +419,20 @@ public class Pantallas {
       }
       List<Seccion> menu =
           area == Area.DONANTE && esPersona(pedido) ? MENU_PERSONA : MENUS.get(area);
-      model.addAttribute("navegacion", opciones(menu, null));
-      model.addAttribute("seccion", null);
+      Seccion actual =
+          menu.stream().filter(s -> s.pantalla().equals(pantalla)).findFirst().orElse(null);
+      model.addAttribute("navegacion", opciones(menu, actual));
+      boolean enComoFunciona =
+          pantalla != null && pantalla.equals(COMO_FUNCIONA_DEL_AREA.get(area));
+      model.addAttribute(
+          "seccion",
+          actual != null ? actual.texto() : (enComoFunciona ? COMO_FUNCIONA_TEXTO : null));
       model.addAttribute(CUENTA, cuenta);
       model.addAttribute("sinLeer", 0L);
       model.addAttribute(PERFIL, miPerfil(area));
+      model.addAttribute(COMO_FUNCIONA, comoFunciona(area));
       model.addAttribute(ICONO_INICIO, area.inicio());
-      model.addAttribute("marco", MARCO_PRIVADO);
+      model.addAttribute(MARCO, MARCO_PRIVADO);
     } catch (RuntimeException noSePudoArmar) {
       // Una página de error nunca falla por su marco: "marco" es lo último que se pone, y sin él la
       // plantilla usa el público.
@@ -384,6 +464,7 @@ public class Pantallas {
       if (activa.isPresent()) {
         model.addAttribute(CUENTA, cuenta);
         model.addAttribute(PERFIL, miPerfil(area));
+        model.addAttribute(COMO_FUNCIONA, comoFunciona(area));
         model.addAttribute(SALIDA_DE_LA_CUENTA, new SalidaDeLaCuenta(area.inicio(), false));
       } else {
         model.addAttribute(

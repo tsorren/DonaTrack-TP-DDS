@@ -9,6 +9,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * Lo común de los adaptadores REST que leen donaciones (Mis donaciones, Donaciones recibidas y las
@@ -40,6 +41,9 @@ final class Comun {
 
   /** El ícono de respaldo: para una categoría que el sprite todavía no dibuja. */
   static final String ICONO_GENERICO = "cat-generico";
+
+  private static final Pattern ESPACIOS_REPETIDOS = Pattern.compile(" {2,}");
+  private static final Pattern ESPACIO_ANTES_DE_SIGNO = Pattern.compile(" ([,.;:])(?=\\s|$)");
 
   /**
    * Qué ícono del sprite va con cada pista del nombre de una categoría. El orden importa y está
@@ -114,6 +118,20 @@ final class Comun {
         .map(Map.Entry::getValue)
         .findFirst()
         .orElse(ICONO_GENERICO);
+  }
+
+  /**
+   * Un texto que llega de una API, listo para mostrar: sin espacios en las puntas, sin espacio
+   * antes de un signo de puntuación y sin espacios repetidos. Donaciones manda la descripción de
+   * cada bien con un espacio al final, y los avisos de Notificaciones la traen así en medio de la
+   * frase.
+   */
+  static String prolijo(String texto) {
+    if (texto == null) {
+      return null;
+    }
+    String sinRepetidos = ESPACIOS_REPETIDOS.matcher(texto.strip()).replaceAll(" ");
+    return ESPACIO_ANTES_DE_SIGNO.matcher(sinRepetidos).replaceAll("$1");
   }
 
   private Comun() {}

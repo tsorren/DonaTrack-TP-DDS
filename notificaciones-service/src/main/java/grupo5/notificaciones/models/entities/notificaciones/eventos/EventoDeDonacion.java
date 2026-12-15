@@ -23,7 +23,8 @@ public abstract class EventoDeDonacion extends EventoNotificable {
       throw new ValidationException(ErrorCatalog.ARGUMENTO_NULO);
     }
     this.entidadBeneficiaria = entidadBeneficiaria;
-    this.detalleDonacion = detalleDonacion;
+    // Donaciones manda la descripción con un espacio al final: sin él, el aviso no queda «leche .»
+    this.detalleDonacion = detalleDonacion.strip();
   }
 
   @Override

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<title>Casos de uso de DonaTrack para el visitante, el usuario con cuenta y el donante</title>
+<rect width="1920" height="1080" fill="#FFFFFF"/>
+<text x="40" y="76" font-size="34" fill="#000000" font-weight="700" text-anchor="start">Casos de uso - Visitante y donante</text>
+<rect x="330" y="130" width="1170" height="910" rx="8" fill="#F2F4F5" stroke="#AEB0B3" stroke-width="2"/>
+<text x="350" y="162" font-size="22" fill="#000000" font-weight="700" text-anchor="start">DonaTrack</text>
+
+<line x1="196" y1="534" x2="400" y2="250" stroke="#000000" stroke-width="2"/>
+<line x1="196" y1="534" x2="400" y2="400" stroke="#000000" stroke-width="2"/>
+<line x1="196" y1="534" x2="400" y2="550" stroke="#000000" stroke-width="2"/>
+<line x1="196" y1="534" x2="400" y2="700" stroke="#000000" stroke-width="2"/>
+<line x1="196" y1="534" x2="400" y2="850" stroke="#000000" stroke-width="2"/>
+<line x1="1614" y1="524" x2="1370" y2="330" stroke="#000000" stroke-width="2"/>
+<line x1="1614" y1="524" x2="1370" y2="445" stroke="#000000" stroke-width="2"/>
+<line x1="1614" y1="524" x2="1370" y2="560" stroke="#000000" stroke-width="2"/>
+<line x1="1614" y1="814" x2="1370" y2="690" stroke="#000000" stroke-width="2"/>
+<line x1="1614" y1="814" x2="1370" y2="785" stroke="#000000" stroke-width="2"/>
+<line x1="1614" y1="814" x2="1370" y2="880" stroke="#000000" stroke-width="2"/>
+<line x1="1614" y1="814" x2="1370" y2="975" stroke="#000000" stroke-width="2"/>
+<line x1="1200" y1="249" x2="1200" y2="296" stroke="#000000" stroke-width="2" stroke-dasharray="9 6"/><path d="M1193 282 L1200 296 L1207 282" fill="none" stroke="#000000" stroke-width="2"/><text x="1214" y="277.5" font-size="15" fill="#000000" text-anchor="start">«extend»</text>
+<path d="M1640 772 L1640 644" fill="none" stroke="#000000" stroke-width="2"/><path d="M1640 624 L1651 644 L1629 644 Z" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<ellipse cx="570" cy="250" rx="170" ry="34" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="570" y="245" font-size="17" fill="#000000" text-anchor="middle" data-max="262">Ver las entregas realizadas</text><text x="570" y="266" font-size="17" fill="#000000" text-anchor="middle" data-max="262">y su mapa</text>
+<ellipse cx="570" cy="400" rx="170" ry="34" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="570" y="395" font-size="17" fill="#000000" text-anchor="middle" data-max="262">Ver organizaciones</text><text x="570" y="416" font-size="17" fill="#000000" text-anchor="middle" data-max="262">y sus necesidades</text>
+<ellipse cx="570" cy="550" rx="170" ry="34" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="570" y="556" font-size="17" fill="#000000" text-anchor="middle" data-max="296">Registrarse como donante</text>
+<ellipse cx="570" cy="700" rx="170" ry="34" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="570" y="695" font-size="17" fill="#000000" text-anchor="middle" data-max="262">Pedir el alta</text><text x="570" y="716" font-size="17" fill="#000000" text-anchor="middle" data-max="262">de una organización</text>
+<ellipse cx="570" cy="850" rx="170" ry="34" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="570" y="856" font-size="17" fill="#000000" text-anchor="middle" data-max="296">Enviar un mensaje de contacto</text>
+<ellipse cx="1200" cy="215" rx="170" ry="34" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="1200" y="221" font-size="17" fill="#000000" text-anchor="middle" data-max="296">Recuperar la contraseña</text>
+<ellipse cx="1200" cy="330" rx="170" ry="34" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="1200" y="336" font-size="17" fill="#000000" text-anchor="middle" data-max="296">Iniciar sesión</text>
+<ellipse cx="1200" cy="445" rx="170" ry="34" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="1200" y="451" font-size="17" fill="#000000" text-anchor="middle" data-max="296">Leer sus notificaciones</text>
+<ellipse cx="1200" cy="560" rx="170" ry="34" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="1200" y="566" font-size="17" fill="#000000" text-anchor="middle" data-max="296">Editar su perfil</text>
+<ellipse cx="1200" cy="690" rx="170" ry="34" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="1200" y="696" font-size="17" fill="#000000" text-anchor="middle" data-max="296">Consultar sus donaciones</text>
+<ellipse cx="1200" cy="785" rx="170" ry="34" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="1200" y="791" font-size="17" fill="#000000" text-anchor="middle" data-max="296">Recorrer las organizaciones</text>
+<ellipse cx="1200" cy="880" rx="170" ry="34" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="1200" y="886" font-size="17" fill="#000000" text-anchor="middle" data-max="296">Ver sus misiones e insignias</text>
+<ellipse cx="1200" cy="975" rx="170" ry="34" fill="#FFF0FC" stroke="#F58BE0" stroke-width="2"/><text x="1200" y="981" font-size="17" fill="#000000" text-anchor="middle" data-max="296">Seguir sus entregas</text>
+<circle cx="170" cy="512" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="2"/><path d="M170 523 L170 550 M153 534 L187 534 M170 550 L156 572 M170 550 L184 572" stroke="#000000" stroke-width="2" fill="none"/><text x="170" y="596" font-size="18" fill="#000000" font-weight="700" text-anchor="middle" data-max="170">Visitante</text>
+<circle cx="1640" cy="502" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="2"/><path d="M1640 513 L1640 540 M1623 524 L1657 524 M1640 540 L1626 562 M1640 540 L1654 562" stroke="#000000" stroke-width="2" fill="none"/><text x="1640" y="586" font-size="18" fill="#000000" font-weight="700" text-anchor="middle" data-max="170">Usuario</text><text x="1640" y="608" font-size="18" fill="#000000" font-weight="500" text-anchor="middle" data-max="170">con cuenta</text>
+<circle cx="1640" cy="792" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="2"/><path d="M1640 803 L1640 830 M1623 814 L1657 814 M1640 830 L1626 852 M1640 830 L1654 852" stroke="#000000" stroke-width="2" fill="none"/><text x="1640" y="876" font-size="18" fill="#000000" font-weight="700" text-anchor="middle" data-max="170">Donante</text>
+</svg>

@@ -14,6 +14,8 @@
      depósito y cada destino llevan su marcador (data-tipo="deposito" o "destino", con el ícono de
      <template data-mapa-icono="deposito|destino"> del contenedor) y cada entrega, su recorrido: del
      depósito a donde va el camión, lleno; de ahí al destino, punteado (lo que falta).
+   - Márgenes del encuadre (opcional): data-mapa-margenes="arriba derecha abajo izquierda" en px;
+     sin él, 64 px de cada lado.
    - Puntos con su fila aparte (publico-mapa, R11-19): el punto puede ser un elemento oculto
      ([data-mapa-punto]) con data-ficha, el id de su fila en la lista paginada. Pasar, enfocar o abrir
      la fila destaca su marcador; tocar el marcador abre su fila si está en la página que se ve, y el
@@ -87,13 +89,13 @@
      escritos acá. Papel de fondo, parques en verde claro, agua en verde agua, edificios en el tono de
      "pendiente", calles en papel claro con borde de filete y textos en tinta con halo de papel. */
   function pintar(mapa) {
-    const papel = color("papel");
+    const papel = color("fondo-pagina");
     const claro = color("campo");
     const tinta = color("tinta");
-    const suave = color("tinta-suave");
+    const suave = color("texto-suave");
     const reglas = [
       [/^background$/, "background-color", papel],
-      [/^(park|landcover_wood|landuse_residential)$/, "fill-color", color("acento-claro")],
+      [/^(park|landcover_wood|landuse_residential)$/, "fill-color", color("salvia")],
       [/^water$/, "fill-color", color("agua")],
       [/^waterway$/, "line-color", color("agua")],
       [/^building$/, "fill-color", color("pendiente-fondo")],
@@ -135,6 +137,15 @@
     globoDeposito: contenedor.querySelector("template[data-mapa-globo-deposito]"),
   };
 
+  // data-mapa-margenes="arriba derecha abajo izquierda" (px, como en CSS): el encuadre deja esos
+  // márgenes para que ningún marcador caiga bajo los botones o la atribución. Sin él, 64 px.
+  function margenes() {
+    const m = (contenedor.dataset.mapaMargenes || "").trim().split(/\s+/).map(Number);
+    return m.length === 4 && m.every(Number.isFinite)
+      ? { top: m[0], right: m[1], bottom: m[2], left: m[3] }
+      : 64;
+  }
+
   function armar(maplibregl) {
     const deposito = lngLatDe(contenedor, "deposito");
     const puntos = fichas.map(function (ficha) {
@@ -163,7 +174,7 @@
       container: contenedor,
       style: ESTILO,
       bounds: limites,
-      fitBoundsOptions: { padding: 64, maxZoom: 14 },
+      fitBoundsOptions: { padding: margenes(), maxZoom: 14 },
       attributionControl: false,
       cooperativeGestures: true,
       locale: {
@@ -273,7 +284,7 @@
         source: "recorridos",
         filter: ["==", ["get", "falta"], true],
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": color("tinta-suave"), "line-width": 3, "line-dasharray": [1, 2] },
+        paint: { "line-color": color("texto-suave"), "line-width": 3, "line-dasharray": [1, 2] },
       });
       mapa.addLayer({
         id: "recorridos-hecho",
@@ -296,7 +307,8 @@
       contenedor.querySelectorAll(".mapa-marcador").forEach(function (boton) {
         boton.toggleAttribute(
           "data-activo",
-          Boolean(elegido) && (boton === elegido.boton || (elegido.destino && boton === elegido.destino.boton)),
+          // Siempre un booleano: con undefined, toggleAttribute alterna en lugar de forzar.
+          Boolean(elegido && (boton === elegido.boton || (elegido.destino && boton === elegido.destino.boton))),
         );
       });
       if (mapa.getLayer("recorridos-hecho")) {
@@ -353,7 +365,9 @@
 
     function abrirFila(id, llevar) {
       const fila = document.getElementById(id);
-      const plegable = fila ? fila.querySelector("details") : null;
+      // La tarjeta de la organización (componentes/organizacion) se despliega con su details propio;
+      // el primero de la fila podría ser otro (un "Leer más.").
+      const plegable = fila ? fila.querySelector(".organizacion-mas") || fila.querySelector("details") : null;
       if (!plegable) {
         return false;
       }
@@ -425,7 +439,9 @@
       const id = new URL(enlace.href, location.href).hash.slice(1);
       if (a.abrirFila(id, true)) {
         evento.preventDefault();
-        const resumen = document.querySelector("#" + CSS.escape(id) + " summary");
+        const fila = "#" + CSS.escape(id);
+        const resumen =
+          document.querySelector(fila + " .organizacion-mas > summary") || document.querySelector(fila + " summary");
         if (resumen) {
           resumen.focus({ preventScroll: true });
         }

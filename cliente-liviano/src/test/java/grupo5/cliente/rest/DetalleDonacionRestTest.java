@@ -41,18 +41,18 @@ class DetalleDonacionRestTest {
       """
       [
         {"id": "%1$s", "descripcion": "Fideos secos", "estadoActual": "Entregada",
-         "fechaRegistro": "2026-10-01T10:00:00", "cantidad": 8, "entidadBeneficiariaId": "%3$s",
+         "fechaRegistro": "2026-10-01T13:00:00", "cantidad": 8, "entidadBeneficiariaId": "%3$s",
          "quienDono": {"tipo": "JURIDICA", "nombreVisible": "Distribuidora Ejemplo SA"},
          "historial": [
-           {"estadoNuevo": "AsignacionRealizada", "timestamp": "2026-10-02T12:00:00"},
-           {"estadoNuevo": "Entregada", "timestamp": "2026-10-05T17:20:00"},
-           {"estadoNuevo": "ListaParaEntregar", "timestamp": "2026-10-03T09:00:00"},
-           {"estadoNuevo": "EnTraslado", "timestamp": "2026-10-05T10:00:00"}]},
+           {"estadoNuevo": "AsignacionRealizada", "timestamp": "2026-10-02T15:00:00"},
+           {"estadoNuevo": "Entregada", "timestamp": "2026-10-05T20:20:00"},
+           {"estadoNuevo": "ListaParaEntregar", "timestamp": "2026-10-03T12:00:00"},
+           {"estadoNuevo": "EnTraslado", "timestamp": "2026-10-05T13:00:00"}]},
         {"id": "%2$s", "descripcion": "Útiles escolares", "estadoActual": "EntregaFallida",
-         "fechaRegistro": "2026-10-08T10:00:00", "cantidad": 2, "entidadBeneficiariaId": "%3$s",
+         "fechaRegistro": "2026-10-08T13:00:00", "cantidad": 2, "entidadBeneficiariaId": "%3$s",
          "historial": [
-           {"estadoNuevo": "EnTraslado", "timestamp": "2026-10-11T09:00:00"},
-           {"estadoNuevo": "EntregaFallida", "timestamp": "2026-10-11T16:10:00",
+           {"estadoNuevo": "EnTraslado", "timestamp": "2026-10-11T12:00:00"},
+           {"estadoNuevo": "EntregaFallida", "timestamp": "2026-10-11T19:10:00",
             "justificacion": "el camino estaba cortado"}]}
       ]
       """

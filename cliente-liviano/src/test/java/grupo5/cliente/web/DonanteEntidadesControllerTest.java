@@ -162,9 +162,9 @@ class DonanteEntidadesControllerTest {
 
   /**
    * B2, B3 y R11-27: las categorías del filtro son las de la vista (Higiene también); la lista no
-   * se agrupa por categoría: una tarjeta por organización, con sus categorías en el pie. Con una
-   * categoría elegida, sus pedidos van primero y una organización sin nada pendiente de ella lo
-   * dice en su tarjeta.
+   * se agrupa por categoría: un renglón por organización (una tarjeta del catálogo), con sus
+   * categorías. Con una categoría elegida, sus pedidos van primero y una organización sin nada
+   * pendiente de ella lo dice en su renglón.
    */
   @Test
   void unaTarjetaPorOrganizacionYLaCategoriaComoFiltro() throws Exception {
@@ -186,12 +186,20 @@ class DonanteEntidadesControllerTest {
         mvc.perform(get("/donante-entidades"))
             .andExpect(content().string(containsString("Todas las categorías")))
             .andExpect(content().string(not(containsString("data-v=\"grupo\""))))
-            .andExpect(content().string(containsString("Higiene · Ropa")))
+            .andExpect(
+                content()
+                    .string(containsString("<span class=\"solo-lectores\">Categorías: </span>")))
+            .andExpect(content().string(containsString("#cat-higiene")))
             .andReturn()
             .getResponse()
             .getContentAsString();
     assertThat(veces(todas, "data-v=\"organizacion\"")).isEqualTo(2);
-    assertThat(veces(todas, "<span data-v=\"nombre\">Hogar Ejemplo</span>")).isEqualTo(1);
+    assertThat(veces(todas, "<h2 data-v=\"nombre\">Hogar Ejemplo</h2>")).isEqualTo(1);
+    // A02: una tarjeta del catálogo por organización, con sus necesidades en el bloque necesidad
+    assertThat(veces(todas, "<li class=\"tarjeta\" data-v=\"organizacion\"")).isEqualTo(2);
+    assertThat(veces(todas, "<li class=\"necesidad\">")).isEqualTo(3);
+    // Las categorías de cada una en chips del catálogo: Higiene y Ropa en Hogar, Ropa en Club
+    assertThat(veces(todas, "<span class=\"chip\">")).isEqualTo(3);
     assertThat(todas.indexOf("Frazadas")).isLessThan(todas.indexOf("Jabón"));
 
     String higiene =
@@ -211,6 +219,30 @@ class DonanteEntidadesControllerTest {
     verify(entidades).entidades(DONANTE, new Consulta("", HIGIENE, false, 1));
   }
 
+  /**
+   * Con una categoría elegida que la organización ya no pide, a la vista va el primero de los otros
+   * pedidos y el resto queda plegado: ninguno se pierde ni se repite.
+   */
+  @Test
+  void conLaCategoriaCubiertaVaALaVistaElPrimeroDeLosOtros() throws Exception {
+    when(cuentas.donante(any())).thenReturn(Optional.of(DONANTE));
+    when(entidades.entidades(eq(DONANTE), any()))
+        .thenReturn(vista(List.of(new Entidad("Hogar Ejemplo", false, pedidos(3))), 1, 1, 1));
+
+    String pagina =
+        mvc.perform(get("/donante-entidades?categoria=" + HIGIENE))
+            .andExpect(
+                content().string(containsString("Lo que pedía de Higiene ya está cubierto.")))
+            .andExpect(content().string(containsString("Ver 2 necesidades más")))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    int plegable = pagina.indexOf("<details class=\"plegable\" data-v=\"mas\"");
+    assertThat(pagina.indexOf("Pedido 1")).isBetween(0, plegable);
+    assertThat(pagina.indexOf("Pedido 2")).isGreaterThan(plegable);
+    assertThat(veces(pagina, "<li class=\"necesidad\">")).isEqualTo(3);
+  }
+
   /** I6: un pedido sin categoría conocida no se pierde: va con el ícono de respaldo y "Otras". */
   @Test
   void losPedidosSinCategoriaVanConOtras() throws Exception {
@@ -227,7 +259,8 @@ class DonanteEntidadesControllerTest {
     mvc.perform(get("/donante-entidades"))
         .andExpect(content().string(containsString("Pañales")))
         .andExpect(content().string(containsString("#cat-generico")))
-        .andExpect(content().string(containsString("Ropa · Otras")))
+        .andExpect(
+            content().string(containsString("<use href=\"#cat-generico\"/></svg>Otras</span>")))
         .andExpect(content().string(not(containsString("Otros pedidos"))));
   }
 
@@ -261,7 +294,7 @@ class DonanteEntidadesControllerTest {
                 content()
                     .string(
                         containsString(
-                            "<span data-v=\"nombre\">Comedor Ejemplo Este</span><span data-v=\"ya-donaste\">Ya le donaste</span>")))
+                            "<h2 data-v=\"nombre\">Comedor Ejemplo Este</h2><span class=\"estado\" data-estado=\"confirmada\">")))
             .andExpect(content().string(containsString("Hoy no pide nada.")))
             .andReturn()
             .getResponse()
@@ -282,47 +315,52 @@ class DonanteEntidadesControllerTest {
             .andReturn()
             .getResponse()
             .getContentAsString();
-    assertThat(veces(pagina, "<span data-v=\"nombre\">Comedor Ejemplo Este</span>")).isEqualTo(1);
+    assertThat(veces(pagina, "<h2 data-v=\"nombre\">Comedor Ejemplo Este</h2>")).isEqualTo(1);
   }
 
-  /** R11-27: hasta 3 pedidos a la vista; el resto, en un plegable que dice cuántos faltan. */
+  /**
+   * R11-27, en renglones desde el 2026-12-11: el primer pedido a la vista; el resto, en el plegable
+   * del catálogo que dice cuántos faltan, con un solo rótulo y la flecha de .plegable-ver (sin "Ver
+   * menos"). Con un solo pedido, sin plegable.
+   */
   @Test
-  void conMasDeTresPedidosElRestoVaPlegado() throws Exception {
+  void conMasDeUnPedidoElRestoVaPlegado() throws Exception {
     when(cuentas.donante(any())).thenReturn(Optional.of(DONANTE));
     when(entidades.entidades(eq(DONANTE), any()))
         .thenReturn(
             vista(
                 List.of(
                     new Entidad("Hogar Ejemplo", false, pedidos(5)),
-                    new Entidad("Club Ejemplo", false, pedidos(4)),
-                    new Entidad("Merendero Ejemplo", false, pedidos(3))),
+                    new Entidad("Club Ejemplo", false, pedidos(2)),
+                    new Entidad("Merendero Ejemplo", false, pedidos(1))),
                 3,
                 1,
                 1));
 
     String pagina =
         mvc.perform(get("/donante-entidades"))
-            .andExpect(content().string(containsString("Ver 2 necesidades más")))
+            .andExpect(content().string(containsString("Ver 4 necesidades más")))
             .andExpect(content().string(containsString("Ver 1 necesidad más")))
             .andExpect(
                 content()
                     .string(
                         containsString("<span class=\"solo-lectores\"> de Hogar Ejemplo</span>")))
-            .andExpect(content().string(containsString("Ver menos")))
+            .andExpect(content().string(not(containsString("Ver menos"))))
             .andReturn()
             .getResponse()
             .getContentAsString();
-    assertThat(veces(pagina, "<details data-v=\"mas\"")).isEqualTo(2);
-    // El cuarto pedido de Hogar va dentro de su plegable; el tercero, a la vista.
-    int hogar = pagina.indexOf("<span data-v=\"nombre\">Hogar Ejemplo</span>");
-    int plegable = pagina.indexOf("<details data-v=\"mas\"", hogar);
-    assertThat(pagina.indexOf("Pedido 4", hogar)).isGreaterThan(plegable);
-    assertThat(pagina.indexOf("Pedido 3", hogar)).isLessThan(plegable);
+    assertThat(veces(pagina, "<details class=\"plegable\" data-v=\"mas\"")).isEqualTo(2);
+    assertThat(veces(pagina, "<span class=\"plegable-ver\">Ver ")).isEqualTo(2);
+    // El segundo pedido de Hogar va dentro de su plegable; el primero, a la vista.
+    int hogar = pagina.indexOf("<h2 data-v=\"nombre\">Hogar Ejemplo</h2>");
+    int plegable = pagina.indexOf("<details class=\"plegable\" data-v=\"mas\"", hogar);
+    assertThat(pagina.indexOf("Pedido 2", hogar)).isGreaterThan(plegable);
+    assertThat(pagina.indexOf("Pedido 1", hogar)).isBetween(hogar, plegable);
   }
 
   /**
-   * R11-28: "Cómo llega tu donación" es una franja de ayuda arriba de la búsqueda, no una tarjeta
-   * más; "Ver Mis donaciones" es un enlace, no un botón.
+   * R11-28: "Cómo llega tu donación" es el aviso de información del catálogo arriba de la búsqueda,
+   * no una tarjeta más; "Ver tus donaciones" es un enlace, no un botón.
    */
   @Test
   void comoLlegaEsUnaFranjaDeAyudaArribaDeLaLista() throws Exception {
@@ -336,18 +374,21 @@ class DonanteEntidadesControllerTest {
             .andExpect(
                 content()
                     .string(
-                        containsString("<aside data-v=\"ayuda\" aria-labelledby=\"como-titulo\">")))
+                        containsString(
+                            "<aside class=\"aviso\" data-tipo=\"info\" aria-labelledby=\"como-titulo\">")))
             .andExpect(
                 content()
                     .string(
-                        containsString("<a href=\"/donante-donaciones\">Ver Mis donaciones</a>")))
+                        containsString("<a href=\"/donante-donaciones\">Ver tus donaciones</a>")))
             .andExpect(content().string(not(containsString("como-donar"))))
             .andExpect(content().string(not(containsString("por categoría"))))
             .andReturn()
             .getResponse()
             .getContentAsString();
-    assertThat(pagina.indexOf("data-v=\"ayuda\"")).isLessThan(pagina.indexOf("role=\"search\""));
-    assertThat(pagina.indexOf("data-v=\"ayuda\""))
+    assertThat(pagina.indexOf("aria-labelledby=\"como-titulo\""))
+        .isPositive()
+        .isLessThan(pagina.indexOf("role=\"search\""));
+    assertThat(pagina.indexOf("aria-labelledby=\"como-titulo\""))
         .isLessThan(pagina.indexOf("data-v=\"organizacion\""));
   }
 
@@ -358,7 +399,91 @@ class DonanteEntidadesControllerTest {
 
     mvc.perform(get("/donante-entidades?escenario=error"))
         .andExpect(content().string(containsString("No pudimos cargar las organizaciones.")))
-        .andExpect(content().string(containsString("data-v=\"ayuda\"")));
+        .andExpect(content().string(containsString("aria-labelledby=\"como-titulo\"")));
+  }
+
+  /**
+   * A02 y HG-04: con lo recibido, la necesidad lleva la barra del catálogo y la cuenta va en
+   * palabras, sin porcentaje; el título es el de la sección, como en la guía.
+   */
+  @Test
+  void conLoRecibidoLaBarraDiceLaCuentaEnPalabras() throws Exception {
+    when(cuentas.donante(any())).thenReturn(Optional.of(DONANTE));
+    Pedido lentejas =
+        new Pedido(
+            "Lentejas secas",
+            "alimentos",
+            "cat-alimentos",
+            "Faltan 30 de 40 kg este mes",
+            "Se repite cada mes",
+            10,
+            40);
+    when(entidades.entidades(eq(DONANTE), any()))
+        .thenReturn(
+            vista(List.of(new Entidad("Hogar Ejemplo", false, List.of(lentejas))), 1, 1, 1));
+
+    mvc.perform(get("/donante-entidades"))
+        .andExpect(content().string(containsString("<h1>Organizaciones</h1>")))
+        .andExpect(
+            content()
+                .string(
+                    containsString(
+                        "<progress class=\"progreso\" max=\"40\" value=\"10\""
+                            + " aria-label=\"Lentejas secas para Hogar Ejemplo: faltan 30 de 40 kg"
+                            + " este mes\"></progress>")))
+        .andExpect(
+            content().string(containsString("Faltan 30 de 40 kg este mes · Se repite cada mes")))
+        .andExpect(content().string(not(containsString("25 %"))));
+  }
+
+  /**
+   * Prueba 8 de las ABC, opción A: al medio de la ficha, "Lo que más falta" es la primera necesidad
+   * en el bloque necesidad destacado, con su barra; el resto queda en el plegable del pie, junto a
+   * los chips; sin pedidos, ni chips ni plegable.
+   */
+  @Test
+  void laNecesidadPrincipalVaDestacadaYElRestoEnElPie() throws Exception {
+    when(cuentas.donante(any())).thenReturn(Optional.of(DONANTE));
+    Pedido lentejas =
+        new Pedido(
+            "Lentejas secas",
+            "alimentos",
+            "cat-alimentos",
+            "Faltan 30 de 40 kg este mes",
+            "Se repite cada mes",
+            10,
+            40);
+    when(entidades.entidades(eq(DONANTE), any()))
+        .thenReturn(
+            vista(
+                List.of(
+                    new Entidad("Hogar Ejemplo", true, List.of(lentejas, frazadas())),
+                    new Entidad("Comedor Ejemplo Este", false, List.of())),
+                2,
+                1,
+                1));
+
+    String pagina =
+        mvc.perform(get("/donante-entidades"))
+            .andExpect(
+                content()
+                    .string(
+                        containsString(
+                            "<ul class=\"necesidades\" data-forma=\"destacada\" role=\"list\""
+                                + " aria-label=\"Lo que más le falta a Hogar Ejemplo\">")))
+            .andExpect(
+                content()
+                    .string(
+                        containsString("<span class=\"necesidad-rotulo\">Lo que más falta</span>")))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    assertThat(veces(pagina, "data-forma=\"destacada\"")).isEqualTo(1);
+    assertThat(veces(pagina, "data-v=\"pie\"")).isEqualTo(1);
+    int destacada = pagina.indexOf("data-forma=\"destacada\"");
+    int pie = pagina.indexOf("data-v=\"pie\"");
+    assertThat(pagina.indexOf("Lentejas secas", destacada)).isBetween(destacada, pie);
+    assertThat(pagina.indexOf("Frazadas", destacada)).isGreaterThan(pie);
   }
 
   private static List<Pedido> pedidos(int cuantos) {
@@ -378,7 +503,7 @@ class DonanteEntidadesControllerTest {
     return cuenta;
   }
 
-  /** R11-18: el nombre va en su propia línea y la marca debajo, en otro elemento. */
+  /** R11-18: el nombre va en su propio elemento y "Ya le donaste", en la chapa verde. */
   @Test
   void elNombreYLaMarcaVanSeparados() throws Exception {
     when(cuentas.donante(any())).thenReturn(Optional.of(DONANTE));
@@ -391,7 +516,7 @@ class DonanteEntidadesControllerTest {
             content()
                 .string(
                     containsString(
-                        "<span data-v=\"nombre\">Hogar Ejemplo</span><span data-v=\"ya-donaste\">Ya le donaste</span>")));
+                        "<h2 data-v=\"nombre\">Hogar Ejemplo</h2><span class=\"estado\" data-estado=\"confirmada\">")));
   }
 
   @Test

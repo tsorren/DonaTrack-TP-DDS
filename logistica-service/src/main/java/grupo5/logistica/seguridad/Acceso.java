@@ -27,6 +27,13 @@ public final class Acceso {
   /** Una entrega propia de la entidad: consultarla y ver su historial o su foto. */
   public static final String VER_SU_ENTREGA = ENTIDAD + CON_VER_ENTREGAS + SU_ENTREGA;
 
+  /**
+   * La foto de una entrega confirmada la ve cualquiera, sin token: la muestran la portada y el
+   * historial (RF-01, RF-02). Antes de confirmar, solo la entidad dueña.
+   */
+  public static final String VER_LA_FOTO_PUBLICADA_O_DE_SU_ENTREGA =
+      "@duenioDe.fotoPublicada(#id, #fotoId) or " + VER_SU_ENTREGA;
+
   /** Confirmar o rechazar la recepción y adjuntar o subir las fotos de una entrega propia. */
   public static final String CONFIRMAR_SU_ENTREGA =
       ENTIDAD + "hasAuthority('CONFIRMAR_RECEPCION') and " + SU_ENTREGA;

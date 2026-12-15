@@ -47,7 +47,7 @@ figure.mapa-dibujo {
   position: relative;
   min-width: 0;
   aspect-ratio: 1;
-  background: var(--color-papel);
+  background: var(--color-fondo-pagina);
 }
 
 .mapa-real[data-listo="no"] {
@@ -57,7 +57,7 @@ figure.mapa-dibujo {
 .mapa-real-aviso {
   margin: 0;
   padding: 1.25rem;
-  color: var(--color-tinta-suave);
+  color: var(--color-texto-suave);
 }
 
 /* El marcador: el sello numerado de las estaciones, del tamaño de un toque. */
@@ -77,6 +77,16 @@ figure.mapa-dibujo {
   cursor: pointer;
 }
 
+/* El mismo marcador, chico y quieto, fuera del mapa (prueba 6 de las ABC, 2026-12-13): el número de
+   una organización en su tarjeta (componentes/organizacion), al lado del nombre. No es un botón. */
+.mapa-marcador[data-tamano="chico"] {
+  flex: none;
+  width: var(--espacio-5);
+  height: var(--espacio-5);
+  font-size: var(--tamano-grande);
+  cursor: auto;
+}
+
 /* Seguimiento (desde el 2026-11-10): el depósito, un sello de tinta con el ícono en papel; el destino
    de una entrega, una casa sobre el campo, en un cuadrado redondeado. Los números van encima. */
 .mapa-marcador[data-tipo] svg {
@@ -91,7 +101,7 @@ figure.mapa-dibujo {
 
 .mapa-marcador[data-tipo="deposito"] {
   background: var(--color-tinta);
-  color: var(--color-papel);
+  color: var(--color-fondo-pagina);
 }
 
 .mapa-marcador[data-tipo="destino"] {
@@ -111,8 +121,8 @@ figure.mapa-dibujo {
 .mapa-real[data-destacado] .mapa-marcador[data-activo] {
   z-index: 1;
   opacity: 1;
-  background: var(--color-acento);
-  color: var(--color-papel);
+  background: var(--color-accion-primaria);
+  color: var(--color-fondo-pagina);
 }
 
 /* El globo de MapLibre, con el papel y las esquinas de las tarjetas. */
@@ -121,7 +131,7 @@ figure.mapa-dibujo {
   border-radius: var(--radio-lamina);
   background: var(--color-superficie);
   box-shadow: var(--sombra-papel);
-  color: var(--color-tinta-suave);
+  color: var(--color-texto-suave);
   font: 0.9375rem/1.4 var(--fuente-texto);
 }
 
@@ -184,7 +194,7 @@ figure.mapa-dibujo {
 /* La ficha a la que se llegó con #entidad-<clave>: el fondo verde claro, sin el recuadro verde (regla
    general de la ronda del 2026-11-09, tarde). */
 .estacion-ficha:target {
-  background: var(--color-acento-claro);
+  background: var(--color-salvia);
 }
 
 .estacion-cabeza {
@@ -221,7 +231,7 @@ figure.mapa-dibujo {
   gap: 0.75rem;
   margin: 0;
   padding: 0.75rem 0 0;
-  border-top: 1px solid var(--color-tinta-suave);
+  border-top: 1px solid var(--color-texto-suave);
   list-style: none;
 }
 
@@ -232,19 +242,22 @@ figure.mapa-dibujo {
   gap: 0.25rem 0.75rem;
 }
 
-.estacion-entregas p {
+/* Solo lo de la fila (con >): la ventana de la foto va dentro del li y su botón Cerrar no tiene que
+   pasar a la segunda columna (rompía la ventana en dos columnas, tanda 1, 2026-12-13). */
+.estacion-entregas > li > p {
   margin: 0;
   color: var(--color-tinta);
 }
 
-.estacion-entregas .boton {
+.estacion-entregas > li > .boton {
   grid-column: 2;
 }
 
-/* --- El mapa con la lista plegada (R11-19, publico-mapa) --------------------------------------------
+/* --- El mapa con la lista de organizaciones (R11-19, publico-mapa) --------------------------------
    `<div class="pila" data-parte="mapa">` junta el mapa, la lista oculta de sus puntos y los botones
-   de salida (`[data-parte="salidas"]`), debajo del mapa. La lista va plegada: cada `.estacion-ficha` lleva un
-   `.plegable` (número, nombre y cantidad; abierto, el barrio y sus entregas), de a una página. */
+   de salida (`[data-parte="salidas"]`), debajo del mapa. Cada `.estacion-ficha` de la lista lleva
+   la tarjeta desplegable de su organización (componentes/organizacion, prueba 6 de las ABC,
+   2026-12-13: reemplaza la fila plegable de antes), de a una página. */
 .mapa-cuerpo > [data-parte="mapa"] {
   min-width: 0;
 }
@@ -255,27 +268,18 @@ figure.mapa-dibujo {
   justify-content: center;
 }
 
-.estaciones:has(> .estacion-ficha > .plegable) {
-  gap: var(--espacio-2);
+.estaciones:has(> .estacion-ficha > .organizacion) {
+  gap: var(--espacio-3);
 }
 
-.estacion-ficha:has(> .plegable) {
+.estacion-ficha:has(> .organizacion) {
   padding: 0;
   background: none;
   box-shadow: none;
 }
 
-.estacion-ficha:target > .plegable {
-  background: var(--color-acento-claro);
-}
-
-.estacion-ficha > .plegable > summary {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-}
-
-.estacion-ficha > .plegable .plegable-titulo > b {
-  overflow-wrap: anywhere;
-  font-size: var(--tamano-grande);
+.estacion-ficha:target > .organizacion {
+  background: var(--color-salvia);
 }
 
 /* Mientras llega otra página de la lista (HTMX), la que está queda a la vista, atenuada. */
@@ -327,7 +331,7 @@ figure.mapa-dibujo {
   }
 }
 
-/* Con "reducir movimiento", el aviso de «Usá Ctrl y la rueda» de MapLibre aparece sin fundido (la
+/* Con "reducir movimiento", el aviso de "Usá Ctrl y la rueda" de MapLibre aparece sin fundido (la
    biblioteca le pone su propia transición de opacidad, y su hoja va sin capa: solo el !important de una
    capa le gana). */
 @media (prefers-reduced-motion: reduce) {
@@ -382,6 +386,6 @@ figure.mapa-dibujo {
 .mapa-real [class~="maplibregl-ctrl-attrib"] {
   border-radius: var(--radio-boton) 0 0;
   background: var(--color-campo);
-  color: var(--color-tinta-suave);
+  color: var(--color-texto-suave);
   font-size: 0.75rem;
 }

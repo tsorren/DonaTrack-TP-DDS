@@ -33,7 +33,7 @@ Que el cliente liviano tenga **una sola URL base** para los cuatro servicios (RI
 - Validación del JWT y aplicación de la allowlist: etapa 2 (F5, E2-01).
 - Gateway en el preprod y el cliente apuntando al gateway en el compose: E2-12 y F6. El CI ya lo construye y publica su imagen solo, porque arma la lista de servicios desde `*/pom.xml` con `Dockerfile`. `scripts/resolver-imagenes-ghcr.sh` lo saltea, como a `auth-service`, porque no está en `docker-compose.preprod.yml`.
 - Contadores (`GET /api/donaciones/contadores`, HB-02) y destacadas (`GET /api/donaciones/destacadas`, HB-01) de la landing: ya están en `rutas-publicas`.
-- Alias sin `/api` de Notificaciones y `/donaciones-independientes`: el ADR los deja afuera.
+- Alias sin `/api` de Notificaciones y `/donaciones-independientes`: el ADR los deja afuera. **Actualización (2026-11-26):** `/donaciones-independientes` se enruta desde el [ADR del 2026-11-26](../../adr/20261126-api-gateway-enruta-donaciones-independientes-sin-prefijo-api.md) (`accepted`): no es un alias, es la única ruta del recurso. Los alias de Notificaciones siguen afuera.
 
 ## 3. Decisiones Acordadas y Trade-offs
 
@@ -48,7 +48,7 @@ Pesos: reuso de `common-lib` 30 · encaje con el stack 25 · costo 20 · base pa
 | G3. Proxy propio con `RestClient` | 4 | 4 | 2 | 3 | 5 | 3,6 |
 | G2. SCG Server WebFlux | 1 | 2 | 3 | 5 | 4 | 2,5 |
 
-- G1 reusa sin cambios `TraceResponseHeaderFilter`, la adopción del `X-Trace-Id` en Brave (`XTraceIdPropagationFactory`), `logback-spring.xml` y el error unificado. Todo eso es servlet.
+- G1 reusa sin cambios `TraceResponseHeaderFilter`, la adopción del `X-Trace-Id` en Brave (`XTraceIdPropagationFactory`; desde E7, tarea O2, 2026-11-19, la hace `XTraceIdPropagator` sobre OpenTelemetry), `logback-spring.xml` y el error unificado. Todo eso es servlet.
 - G2 se descarta: `common-lib` trae `starter-web`, que fuerza el modo servlet, y su filtro y el MDC no corren en Reactor.
 - G3 se descarta: reinventa el reenvío de headers, el multipart y el streaming.
 
@@ -107,7 +107,7 @@ Escenario: traceId generado
 
 | Gate | Comando | Qué cubre |
 |---|---|---|
-| 1–2 | `mvn clean test -pl api-gateway -am` | `RutasGatewayTest`: 18 rutas a su servicio, 5 rutas fuera de la tabla (`404`), trace propagado y generado, cada ruta pública con ruta expuesta |
+| 1–2 | `mvn clean test -pl api-gateway -am` | `RutasGatewayTest`: 31 rutas a su servicio, 4 rutas fuera de la tabla (`404`) (conteo del 2026-11-26), trace propagado y generado, cada ruta pública con ruta expuesta |
 | 2 | `mvn test` (reactor) | Que el módulo nuevo no rompa los demás |
 | 4 | `docker compose up api-gateway` y `curl :8086/api/entregas/mapa` | `[DEFERRED_NO_DOCKER]` si no hay Docker |
 
@@ -116,7 +116,7 @@ Escenario: traceId generado
 ### Recorrido de un pedido
 
 
-1. `TraceResponseHeaderFilter` (de `common-lib`) toma el `traceId`: el que adoptó Brave del `X-Trace-Id`, o uno nuevo. Lo deja en el MDC y en la respuesta.
+1. `TraceResponseHeaderFilter` (de `common-lib`) toma el `traceId`: el que adoptó Brave del `X-Trace-Id` (desde E7, tarea O2, OpenTelemetry con `XTraceIdPropagator`), o uno nuevo. Lo deja en el MDC y en la respuesta.
 2. La ruta lo copia al pedido saliente (`propagarTraceId`) y lo manda a la URL del servicio (`donatrack.gateway.servicios.*`).
 3. A la respuesta se le saca el `X-Trace-Id` del servicio para que no quede duplicado, y se escribe el log `[GATEWAY]` con el método, la ruta, el servicio y el estado.
 

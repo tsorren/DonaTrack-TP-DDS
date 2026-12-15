@@ -1,0 +1,117 @@
+@startuml sec-consulta-graphql
+' Fuente: código de la rama ENTREGA_7 (a5d3c9e47).
+' Pantalla pública /publico-entidades con cliente.datos.publico-entidades=graphql.
+' cliente-liviano (PublicoEntidadesController, PublicoEntidadesGraphQl,
+' DonacionesGraphQlApi, ClientesHttp, ArmadoDeEntidadesPublicas, ErroresHttp), api-gateway
+' (RutasGateway, LimiteDeSolicitudes, application.yml), donaciones-service (paquete
+' grupo5.donaciones.graphql, donaciones.graphqls, EntidadBeneficiariaService, NecesidadesService).
+!include ../common/tema-lucid.puml
+hide footbox
+autonumber
+$titulo("Secuencia - Consulta GraphQL de entidades y necesidades")
+
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 250
+
+actor "Navegador\n(visitante)" as nav #FFF4A3
+box "cliente-liviano" #F1F2F4
+  participant "PublicoEntidades\nController" as ctl #FCD5F3
+  participant "PublicoEntidades\nGraphQl\n(adaptador del puerto)" as adp #FCD5F3
+end box
+participant "api-gateway\n:8086" as gw #FCD5F3
+database "Redis\n(cubetas)" as redis #FFC9A8
+box "donaciones-service" #F1F2F4
+  participant "Spring for GraphQL\n/api/donaciones/graphql" as gql #FCD5F3
+  participant "Resolvers\ngrupo5.donaciones\n.graphql" as res #FCD5F3
+  participant "Servicios de\naplicación" as svc #FCD5F3
+end box
+database "PostgreSQL\nDonaciones" as pg #DC8BFA
+
+nav -> ctl : GET /publico-entidades
+ctl -> adp : PublicoEntidadesPuerto\n.entidades()
+
+== Un POST trae las dos raíces ==
+
+loop mientras falte alguna raíz (50 por página, hasta 20 pedidos)
+  adp -> gw : POST /api/donaciones/graphql\n{ query EntidadesYNecesidades, variables }\nX-Trace-Id, X-Forwarded-For\n(DonacionesGraphQlApi)
+  gw -> gw : ruta pública (rutas-publicas):\npasa sin token
+  gw -> redis : LimiteDeSolicitudes: 1 ficha de\nrate-limit:ip:<ip>|escritura\n(es un POST)
+  redis --> gw : fichas restantes
+  note right of redis
+    Cada página de 50 consume 1 de las 30 fichas
+    de escritura por minuto de la IP: una vista con
+    más de 50 entidades o necesidades consume varias.
+  end note
+
+  break sin fichas
+    gw --> adp : 429 ERR-CSR-429\n+ Retry-After
+    adp --> ctl : RestClientResponseException (429)
+    ctl --> nav : página error/429\n(ErroresHttp)
+  end
+
+  gw -> gql : POST /api/donaciones/graphql\nruta "donaciones" (/api/donaciones/**)
+  gql -> gql : LimiteDeTiempo (5000 ms);\nparseo y validación contra\ndonaciones.graphqls
+  gql -> gql : LimitesDeConsulta:\nprofundidad <= 6, complejidad <= 100,\nraíces <= 5
+
+  alt fuera de los límites, o no válida contra el esquema
+    gql -> gql : arma errors sin leer la base:\nlímites → ERR-CSR-003; sintaxis o esquema →\nerror de validación de GraphQL (sin codigo)
+  else consulta válida
+    opt la consulta incluye la raíz entidades (@include: todavía falta)
+      gql -> res : Query.entidades(pagina, tamanio)\nEntidadesResolver\n@PreAuthorize("permitAll()")
+      res -> res : TopeDePagina.validar\n(tamanio de 1 a 50)
+      res -> svc : IEntidadBeneficiariaService\n.buscarPublicas(...)
+      svc -> pg : IEntidadesBeneficiariasRepository\n.buscar(criterio): página + total
+      pg --> svc : entidades activas
+      svc --> res : Pagina<EntidadPublicaDTO>
+      res --> gql : PaginaGraphQl { elementos, total }
+    end
+    opt la consulta incluye la raíz necesidades (@include: todavía falta)
+      gql -> res : Query.necesidades(pagina, tamanio)\nNecesidadesResolver\n@PreAuthorize("permitAll()")
+      res -> res : TopeDePagina.validar\n(tamanio de 1 a 50)
+      res -> svc : INecesidadesService\n.buscarPublicas(...)
+      svc -> pg : INecesidadesRepository\n.buscarVigentes(criterio)
+      pg --> svc : necesidades vigentes
+      svc --> res : Pagina<NecesidadPublicaDTO>
+      res --> gql : PaginaGraphQl<NecesidadGraphQl>
+    end
+    note over gql, svc
+      Si un resolver lanza una excepción, TraduccionDeErrores (manejador de errores
+      de GraphQL, no un resolver) deja el campo en null y agrega
+      errors[].extensions { codigo, traceId }.
+      Esta consulta no pide Necesidad.entidad; otra que lo pida la carga por lotes
+      (@BatchMapping RelacionesDeNecesidad.entidad: una lectura por página).
+    end note
+  end
+
+  gql --> gw : 200 { data, errors? }
+  gw --> adp : 200 + X-RateLimit-Remaining
+
+  break la respuesta trae errors o le falta una raíz pedida
+    adp --> ctl : RestClientException
+    ctl --> nav : página de falla 502 (error/5xx)\nvía ErroresHttp
+  end
+end
+
+== Armado y render (datos completos) ==
+
+adp -> gw : GET /api/subcategorias (REST)
+gw --> adp : 200, o 401 sin sesión\n(con la seguridad encendida)
+note right of adp
+  Cualquier falla de este pedido (401, 429, ...)
+  se ignora: la pantalla sigue sin categorías
+  ni unidades (ArmadoDeEntidadesPublicas).
+end note
+adp --> ctl : PublicoEntidadesVista\n(ArmadoDeEntidadesPublicas)
+ctl --> nav : 200 HTML (publico-entidades,\nfiltros aplicados en la plantilla)
+
+legend bottom left
+  <b>Notación</b>
+  Flecha llena: llamada sincrónica (o paso interno si vuelve al mismo participante).
+  Flecha punteada: respuesta. loop / opt / alt: repetición, paso opcional y alternativa.
+  break: camino de error que termina todo el pedido de la pantalla, no solo el loop.
+  No se dibujan activaciones ni todas las respuestas: solo las que cambian el flujo.
+  GraphQL responde 200 también con errores: el adaptador los convierte en falla de la pantalla.
+  El POST cuenta como escritura: 30 por minuto por IP, o 60 por minuto por cuenta.
+  La cubeta de la cuenta requiere la seguridad encendida, una sesión abierta y que la réplica tenga el access token.
+end legend
+@enduml

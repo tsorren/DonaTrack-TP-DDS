@@ -11,7 +11,7 @@
   width: 100%;
   padding: 0.25rem;
   border-radius: var(--radio-lamina);
-  background: var(--color-acento-claro);
+  background: var(--color-salvia);
 }
 
 .segmentos a {
@@ -67,7 +67,7 @@
   white-space: nowrap;
 }
 
-/* La cuenta de una vista, en una pastilla al lado del nombre: «Disponibles <b>4</b>». */
+/* La cuenta de una vista, en una pastilla al lado del nombre: "Disponibles <b>4</b>". */
 .segmentos a b {
   margin-inline-start: 0.375rem;
   padding: 0 0.4375rem;

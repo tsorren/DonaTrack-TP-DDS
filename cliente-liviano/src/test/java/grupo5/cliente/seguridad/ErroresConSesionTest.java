@@ -2,6 +2,7 @@ package grupo5.cliente.seguridad;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -139,10 +140,34 @@ class ErroresConSesionTest {
             get("/publico-contacto-enviado")
                 .with(como("DONANTE"))
                 .flashAttr("numeroDelMensaje", 7L))
+        .andExpect(content().string(containsString("class=\"raices-privado\"")))
         .andExpect(content().string(containsString("href=\"/donante-inicio\"")))
-        .andExpect(content().string(containsString("Volver a mi inicio")));
+        .andExpect(
+            content().string(containsString("Recibimos tu mensaje. Su número es <b>7</b>.")));
     mvc.perform(get("/publico-contacto"))
         .andExpect(content().string(containsString("class=\"raices-publico\"")));
+  }
+
+  /**
+   * "Cómo funciona" en el menú de la cuenta (tanda 2, 2026-12-13): reemplaza a "Ayuda" de la barra.
+   * La organización va a su página; quien dona, a la general; la administración no lo tiene.
+   */
+  @Test
+  void elMenuDeLaCuentaLlevaACómoFuncionaSegunElArea() throws Exception {
+    mvc.perform(get("/publico-contacto").with(como("ENTIDAD")))
+        .andExpect(content().string(matchesPattern(enElMenuDeLaCuenta("/publico-para-entidades"))))
+        .andExpect(content().string(not(containsString("<span>Ayuda</span>"))));
+    mvc.perform(get("/publico-contacto").with(como("DONANTE")))
+        .andExpect(content().string(matchesPattern(enElMenuDeLaCuenta("/publico-nosotros"))));
+    mvc.perform(get("/publico-contacto").with(como("ADMIN")))
+        .andExpect(content().string(not(matchesPattern(enElMenuDeLaCuenta("[^\"]+")))));
+  }
+
+  /** "Cómo funciona", con su dirección, dentro del menú de la cuenta (el pie también lo nombra). */
+  private static String enElMenuDeLaCuenta(String direccion) {
+    return "(?s).*class=\"navegacion-cuenta-menu\">(?:(?!</div>).)*href=\""
+        + direccion
+        + "\"[^>]*>Cómo funciona</a>.*";
   }
 
   @Test

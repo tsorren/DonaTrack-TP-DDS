@@ -1,11 +1,15 @@
 <!DOCTYPE html>
-<!--/* Raíces, Necesidades de la entidad (RF-10), según su ficha de flujo
-       (docs/interfaz/flujos/raices-necesidades.md). Arriba, el registro de cifras y "Publicar otra
-       necesidad", que abre una ventana en 3 pasos (r11-p2-ventanas.md); la lista de las necesidades vigentes, en un cantero plegable por categoría
-       (con su resumen: cuántas, cuántas cubiertas y cuántas entregas esperan), cada uno plegado con su resumen y,
-       abierto, su detalle: por qué hace falta, las entregas para esa necesidad, quién donó, la historia
-       de los períodos en barras (si se repite) y las acciones (cambiar y dar de baja, con su confirmación en un
-       diálogo del navegador, sin JavaScript); al pie, las cumplidas y terminadas. Los datos de
+<!--/* Necesidades de la entidad (RF-10), con el arquetipo A02 de la guía (docs/interfaz/guia/partes/
+       50-pantallas.html, #necesidades; ola ORG, ORG-04 y ORG-05). Arriba, el título y cuántas hay
+       vigentes; después, los contadores de lo que se mueve (por confirmar, en camino y con un
+       problema); al final, "Lo que pediste", con "Publicar otra necesidad" (su página, con vista
+       previa) y las vigentes agrupadas por cuándo vencen, con Cumplidas y terminadas plegadas al pie
+       (prueba ABC de Necesidades, 2026-12-13). Cada necesidad vigente es una fila plegada con su
+       nombre, los signos de lo que espera, y la barra de lo que llegó y lo que viene; abierta, su
+       detalle en dos columnas: por qué hace falta, las entregas para esa necesidad, quién donó, la
+       historia de los períodos en barras (si se repite) y las acciones (cambiar y dar de baja, con su confirmación en
+       un diálogo del navegador, sin JavaScript). Lo que llegó es la cuenta de hoy (HG-04); una entrega
+       con un problema dice "Todavía sin fecha de nueva salida" (HG-01). Los datos de
        partida son los del primer prototipo de Necesidades, con las
        decisiones del 2026-11-02 (usuario): la cantidad en la unidad de la subcategoría del catálogo,
        se repite cada semana, quincena o mes, el cambio de cantidad vale para el período en curso, la
@@ -13,20 +17,18 @@
        lo haya ocultado.
        ?necesidad=<clave> abre esa necesidad (de partida, lentejas); una clave que no está, o
        ?escenario=no-existe, muestra "No encontramos esa necesidad". ?escenario=vacio, lento, error,
-       error-publicar, error-cambiar, error-baja, sin-conexion, conflicto, cambiar-datos,
-       ya-no-vigente y entidad-inactiva. Cada acción es un formulario real (POST) que lleva a
-       entidad-necesidades-publicada, -cambiada o -baja; el error de datos al publicar es
-       entidad-necesidades-publicar-error.
-       El envoltorio .necesidades se llama igual que la lista del bloque necesidad: la hoja de la
-       pantalla lo deja en display: block para que la lista vigente ocupe todo el ancho (2026-11-10).
-       "Con un problema" del registro de cifras abre esa necesidad en la misma pantalla con hx-boost.
+       error-cambiar, error-baja, conflicto, cambiar-datos,
+       ya-no-vigente y entidad-inactiva. Cada acción es un formulario real (POST). En la maqueta
+       lleva a entidad-necesidades-publicada, -cambiada o -baja, que muestran Necesidades con el aviso
+       breve de cómo salió (DA-06); fuera de la maqueta, EntidadEnviosController vuelve a
+       entidad-necesidades con el aviso del servidor. El error de datos al publicar es
+       entidad-necesidades-publicar-error, un estado de la página de publicar (deriva de A12).
        En pantalla se dice "necesidades", nunca "pedidos" (las clases pedido-* quedan como están).
        Fragmentos:
        - hoja(accion): la pantalla entera; accion es '' (la lista), 'publicada', 'publicar-error',
          'cambiada' o 'baja'.
-       - publicar(conError): el botón y la ventana para publicar, arriba de la lista (o el
-         formulario abierto en la página, sin vigentes o con un error).
-       - formularioPublicar(conError, escrito, enVentana): el formulario, en tres grupos.
+       - formularioPublicar(conError, escrito): el formulario, en tres grupos, con la vista previa.
+       - publicar(accion): la página de publicar (entidad-necesidades-publicar y -publicar-error).
        - periodo(p, max): un período de la historia, con su barra. */-->
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout-privado :: pagina(~{::title}, 'entidad-necesidades', ~{::contenido})}">
@@ -54,24 +56,27 @@
              pedida=${param.necesidad != null ? param.necesidad[0] : (mostrarNueva ? 'fideos' : (escenario == 'error-baja' ? 'aceite' : 'lentejas'))},
              noExiste=${escenario == 'no-existe' or (param.necesidad != null and #lists.isEmpty(vigentes.?[clave == #root.pedida]))},
              cambiando=${escenario == 'conflicto' or escenario == 'cambiar-datos' or escenario == 'error-cambiar'},
-             sinVigentes=${escenario == 'vacio' or (escenario != 'error' and escenario != 'lento' and #lists.isEmpty(vigentes))}">
-  <svg th:replace="~{iconos :: categorias}"></svg>
-  <div class="necesidades">
-    <header>
-      <p class="rotulo" th:text="${seccion}">Necesidades</p>
-      <h1>Lo que <em>hace falta</em></h1>
-      <p class="necesidades-bajada">Tus necesidades vigentes. Las ven los donantes y el catálogo público,
-        sin tus datos de contacto.</p>
+             sinVigentes=${escenario == 'vacio' or (escenario != 'error' and escenario != 'lento' and #lists.isEmpty(vigentes))},
+             textoAviso=${ {'publicada': 'Publicamos tu necesidad. Ya la ven los donantes y el catálogo público.', 'cambiada': 'Guardamos los cambios de Lentejas secas.', 'baja': 'Diste de baja Aceite de girasol. Ya no la ven los donantes. La entrega que no pudo llegar vuelve al depósito para otra organización.'}.get(accion) },
+             terminadas=${#lists.size(lista.terminadas) + (sinAceite ? 1 : 0)}">
+  <div class="pila" data-espacio="4">
+    <header class="pila" data-espacio="1">
+      <h1>Necesidades</h1>
+      <p th:if="${escenario != 'error' and !#lists.isEmpty(vigentes)}" data-tono="suave"
+         th:text="|${#lists.size(vigentes) == 1 ? '1 vigente' : #lists.size(vigentes) + ' vigentes'} al ${lista.al}. Las ven los donantes y el catálogo público, sin tus datos de contacto.|">5
+        vigentes al 15 de octubre de 2026. Las ven los donantes y el catálogo público, sin tus datos de
+        contacto.</p>
     </header>
 
-    <!--/* Los avisos de cada acción, con el foco (decisión de la ficha: el éxito toma el foco). */-->
-    <p th:if="${accion == 'publicada'}" class="aviso-breve" hx-swap-oob="beforeend:#avisos" data-estado="hecho" role="status" tabindex="-1"
-       autofocus>Publicamos tu necesidad. Ya la ven los donantes y el catálogo público.</p>
-    <p th:if="${accion == 'cambiada'}" class="aviso-breve" hx-swap-oob="beforeend:#avisos" data-estado="hecho" role="status" tabindex="-1"
-       autofocus>Guardamos los cambios de Lentejas secas.</p>
-    <p th:if="${accion == 'baja'}" class="aviso-breve" hx-swap-oob="beforeend:#avisos" data-estado="hecho" role="status" tabindex="-1"
-       autofocus>Diste de baja Aceite de girasol. Ya no la ven los donantes. La entrega que no
-      pudo llegar vuelve al depósito para otra organización.</p>
+    <!--/* El aviso breve de cómo salió la acción (DA-06), con el foco (decisión de la ficha: el éxito
+           toma el foco). Con HTMX va a la región de avisos del layout; sin JavaScript queda acá.
+           hx-swap-oob="beforeend" suma a la región los hijos del elemento que lo lleva: por eso va
+           en una caja sin clase, y a la región llega el aviso entero, con su papel. */-->
+    <div th:if="${textoAviso != null}" hx-swap-oob="beforeend:#avisos"><div class="aviso-breve"
+         data-estado="hecho" role="status" tabindex="-1" autofocus><svg
+        th:replace="~{componentes/sello :: signo('confirmada')}"></svg><p th:text="${textoAviso}">Publicamos
+        tu necesidad. Ya la ven los donantes y el catálogo público.</p><button type="button"
+        class="aviso-cerrar" data-cerrar aria-label="Cerrar el aviso">×</button></div></div>
     <section th:if="${noExiste}" class="banner" role="alert" aria-labelledby="noexiste-titulo">
       <h2 id="noexiste-titulo">No encontramos esa necesidad.</h2>
       <p>Puede que el enlace esté incompleto o que ya no esté vigente. Fijate en la lista o en
@@ -92,9 +97,11 @@
       <p class="aviso-codigo">Código: <code>a1b2c3d4e5f6</code></p>
     </section>
     <p th:if="${escenario == 'lento'}" class="cargando" role="status">Cargando tus necesidades…</p>
+    <div th:if="${escenario == 'lento'}" class="esqueleto" aria-hidden="true"><i></i><i></i><i></i></div>
 
-    <section th:if="${escenario == 'error'}" class="banner" data-estado="error" role="alert"
-             aria-labelledby="error-titulo">
+    <!--/* No se pudo cargar (6.C): el banner centrado, con el texto en el color del problema. */-->
+    <section th:if="${escenario == 'error'}" class="banner" data-estado="error" data-forma="centrado"
+             role="alert" aria-labelledby="error-titulo">
       <h2 id="error-titulo">No pudimos cargar tus necesidades.</h2>
       <p>Es un problema nuestro: no cambió nada en tus necesidades. Probá de nuevo en unos minutos; si
         sigue, <a href="/publico-contacto?codigo=a1b2c3d4e5f6"
@@ -105,166 +112,166 @@
          th:href="@{/entidad-necesidades}">Volver a cargar</a>
     </section>
 
-    <!--/* El registro de cifras, con fecha, como el de Seguir entregas; se cuentan las entregas de los
-           necesidades vigentes. */-->
-    <section th:if="${escenario != 'error' and !#lists.isEmpty(vigentes)}" class="cifras"
-             aria-labelledby="cifras-titulo">
-      <h2 id="cifras-titulo" class="cifras-titulo" th:text="|Al ${lista.al}|">Al 15 de octubre de 2026</h2>
-      <dl>
-        <div class="cifra">
-          <dt>Necesidades vigentes</dt>
-          <dd th:text="${#lists.size(vigentes)}">5</dd>
-        </div>
-        <div class="cifra">
-          <dt><a href="/entidad-seguimiento-confirmar?entrega=lentejas"
-                 th:href="${lista.aConfirmar != null} ? @{/entidad-seguimiento-confirmar(entrega=${lista.aConfirmar})} : @{/entidad-seguimiento}">Entregas
-            esperan tu confirmación</a></dt>
-          <dd th:text="${#aggregates.sum(vigentes.![puerta])}">2</dd>
-        </div>
-        <div class="cifra">
-          <dt>En camino o por salir</dt>
-          <dd th:text="${#aggregates.sum(vigentes.![camino])}">2</dd>
-        </div>
-        <div class="cifra">
-          <dt th:if="${#aggregates.sum(vigentes.![problema]) > 0}"><a href="/entidad-necesidades?necesidad=aceite#aceite"
-                 th:href="@{/entidad-necesidades(necesidad=${lista.conProblema})} + '#' + ${lista.conProblema}" hx-boost="true"
-                 hx-swap="outerHTML show:#aceite:top" th:attr="hx-swap=|outerHTML show:#${lista.conProblema}:top|">Con un
-            problema</a></dt>
-          <dt th:unless="${#aggregates.sum(vigentes.![problema]) > 0}">Con un problema</dt>
-          <dd th:text="${#aggregates.sum(vigentes.![problema])}">1</dd>
-        </div>
-      </dl>
-    </section>
-
-    <!--/* Sin necesidades vigentes: el aviso y, debajo, el formulario de publicar abierto. */-->
-    <section th:if="${sinVigentes}" class="vacio" aria-labelledby="vacio-titulo">
-      <h2 id="vacio-titulo">No tenés necesidades vigentes.</h2>
-      <p>Publicá lo que le hace falta a tu organización: lo ven los donantes y el catálogo público.</p>
-    </section>
+    <!--/* Lo que se mueve (prueba ABC de Necesidades, 2.1 B, 2026-12-13): tres cuadros con su cifra,
+           por confirmar, en camino y con un problema, con las necesidades que tocan; cada uno lleva a
+           esas entregas en Entregas. Un cuadro en cero no se muestra; sin ninguno, nada ocupa su
+           lugar. Las cifras son las de Donaciones (puerta, camino y problema de cada necesidad). */-->
+    <th:block th:unless="${escenario == 'error' or escenario == 'lento' or #lists.isEmpty(vigentes)}"
+              th:with="porConfirmar=${vigentes.?[puerta > 0]},
+                       enCamino=${vigentes.?[camino > 0]},
+                       conProblema=${vigentes.?[problema > 0]},
+                       cuadros=${ {
+                         {cifra: #aggregates.sum(vigentes.![puerta]), rotulo: 'Por confirmar', detalle: #strings.listJoin(porConfirmar.![nombre], ', '), ruta: '/entidad-seguimiento?estado=en-tu-puerta', tono: 'atencion'},
+                         {cifra: #aggregates.sum(vigentes.![camino]), rotulo: 'En camino', detalle: #strings.listJoin(enCamino.![nombre], ', '), ruta: '/entidad-seguimiento?estado=en-camino&estado=por-salir', tono: null},
+                         {cifra: #aggregates.sum(vigentes.![problema]), rotulo: 'Con un problema', detalle: #strings.listJoin(conProblema.![nombre], ', '), ruta: '/entidad-seguimiento?estado=con-problema', tono: 'error'} } }">
+      <ul th:replace="~{componentes/contadores :: contadores('Tus entregas en curso', ${cuadros.?[cifra > 0]})}"></ul>
+    </th:block>
 
     <!--/* Publicar: si la entidad no está activa (se sabe al cargar), el aviso va en lugar del
-           formulario. */-->
+           botón. */-->
     <section th:if="${escenario == 'entidad-inactiva'}" class="banner" aria-labelledby="inactiva-titulo">
       <h2 id="inactiva-titulo">Tu organización no está activa, así que no puede publicar necesidades.</h2>
       <p><a href="/publico-contacto"
          th:href="@{/publico-contacto(volver='/entidad-necesidades')}">Escribinos</a>
         para revisarlo.</p>
     </section>
-    <th:block th:unless="${escenario == 'entidad-inactiva'}">
-      <th:block th:replace="~{:: publicar(${accion == 'publicar-error'})}"></th:block>
-    </th:block>
 
-    <section th:if="${escenario != 'error' and !#lists.isEmpty(vigentes)}" class="pedidos"
+    <section th:unless="${escenario == 'error'}" class="pila" data-espacio="3"
              aria-labelledby="pedidos-titulo" th:aria-busy="${escenario == 'lento'} ? 'true' : null">
-      <h2 id="pedidos-titulo">Tus necesidades vigentes</h2>
-      <!--/* Un cantero por categoría (prueba necesidades-b, elegida en la ronda del 2026-11-09, tarde):
-             el pictograma grande, cuántas necesidades tiene, cuántas están cubiertas y cuántas entregas
-             esperan; adentro, las tarjetas compactas. La categoría también se pliega ("que se pueda
-             plegar la categoría también"): es un details abierto de partida, y plegado deja a la vista
-             ese resumen. */-->
-      <div class="pila" data-espacio="4"
-           th:with="rubros=${lista.rubros}">
-        <th:block th:each="r : ${rubros}" th:with="deEste=${vigentes.?[rubro == #root.r.nombre]}">
-          <details th:unless="${#lists.isEmpty(deEste)}" data-cantero open th:id="|cantero-${r.clave}|">
-            <summary th:with="cuantas=${#lists.size(deEste)},
-                              cubiertas=${#lists.size(deEste.?[valor != null and valor >= max])},
-                              puerta=${#aggregates.sum(deEste.![puerta])}">
-              <svg th:if="${r.icono != null}" class="categoria-icono" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-                <use href="#cat-alimentos" th:href="|#${r.icono}|"/>
-              </svg>
-              <span>
-                <h3 th:text="${r.nombre}">Alimentos</h3>
-                <span th:text="|${cuantas == 1 ? '1 necesidad' : cuantas + ' necesidades'} · ${cubiertas == 0 ? (cuantas == 1 ? 'todavía no está cubierta' : 'ninguna cubierta todavía') : (cubiertas == cuantas ? (cuantas == 1 ? 'cubierta' : 'todas cubiertas') : cubiertas + ' de ' + cuantas + ' cubiertas')}${puerta > 0 ? (puerta == 1 ? ' · 1 entrega espera tu confirmación' : ' · ' + puerta + ' entregas esperan tu confirmación') : ''}|">5
-                  necesidades · ninguna cubierta todavía · 1 entrega espera tu confirmación</span>
-              </span>
-              <span data-cantero-ver aria-hidden="true"><span>Plegar</span><span>Mostrar</span></span>
-            </summary>
-            <ul class="pedidos-lista" role="list">
-              <li th:each="n : ${deEste}" th:id="${n.clave}">
-                <details th:replace="~{entidad-necesidades :: pedido(${n})}"></details>
-              </li>
-            </ul>
-          </details>
-        </th:block>
+      <!--/* Publicar (prueba ABC de Necesidades, 5.B, 2026-12-13): un enlace a su página,
+             entidad-necesidades-publicar, con el formulario y la vista previa. Si la entidad no está
+             activa, en su lugar va el aviso de arriba. */-->
+      <div class="racimo" data-alinea="entre">
+        <h2 id="pedidos-titulo">Lo que pediste</h2>
+        <a th:unless="${sinVigentes or escenario == 'entidad-inactiva'}" class="boton" data-tono="secundario"
+           href="/entidad-necesidades-publicar" th:href="@{/entidad-necesidades-publicar}">Publicar otra
+          necesidad</a>
       </div>
-    </section>
 
-    <!--/* Las cumplidas y terminadas, aparte y plegadas (usuario, 2026-11-01): cómo terminó cada una,
-           con fecha y cifra. */-->
-    <details th:unless="${escenario == 'error'}" id="terminadas" class="terminadas"
-             th:open="${escenario == 'ya-no-vigente'}">
-      <summary th:text="|Cumplidas y terminadas (${#lists.size(lista.terminadas) + (sinAceite ? 1 : 0)})|">Cumplidas y terminadas (3)</summary>
-      <ul role="list">
-        <li th:if="${sinAceite}"><b>Aceite de girasol · 20 litros</b> <span
-            th:text="${accion == 'baja'} ? 'La diste de baja hoy, sin nada recibido.' : 'Se dio de baja hoy, sin nada recibido.'">La
-          diste de baja hoy, sin nada recibido.</span></li>
-        <li th:each="t : ${lista.terminadas}"><b th:text="${t.titulo}">Útiles escolares · 30 unidades</b> <th:block
-            th:text="${t.texto}">Cumplida el 28 de septiembre: llegaron las 30.</th:block></li>
-      </ul>
-    </details>
+      <!--/* Las vigentes, agrupadas por cuándo vencen (prueba ABC de Necesidades, 2.2 B, 2026-12-13):
+             esta semana, este mes, las que se repiten y más adelante; un grupo sin necesidades no se
+             muestra. El grupo lo pone el adaptador (cuando). Al final, Cumplidas y terminadas,
+             plegadas. */-->
+      <!--/* Sin vigentes (6.C): los primeros pasos, con el sello de cada uno; el que sigue, con su
+             botón. */-->
+      <section th:if="${sinVigentes}" class="vacio" aria-labelledby="vacio-titulo">
+        <h3 id="vacio-titulo">No tenés necesidades vigentes.</h3>
+        <p>Así empieza a llegar lo que le hace falta a tu organización:</p>
+        <ol class="pila" data-espacio="1">
+          <li><p class="estado" data-estado="confirmada"><th:block
+              th:replace="~{componentes/sello :: sello('confirmada')}"></th:block>Tu organización está activa.</p></li>
+          <li><p class="estado" data-estado="pendiente"><th:block
+              th:replace="~{componentes/sello :: sello('pendiente')}"></th:block>Publicás qué hace falta, cuánto y
+            hasta cuándo.</p></li>
+          <li><p class="estado" data-estado="pendiente"><th:block
+              th:replace="~{componentes/sello :: sello('pendiente')}"></th:block>La ven los donantes y el catálogo
+            público, y donan.</p></li>
+          <li><p class="estado" data-estado="pendiente"><th:block
+              th:replace="~{componentes/sello :: sello('pendiente')}"></th:block>Confirmás lo que llega a tu
+            puerta.</p></li>
+        </ol>
+        <a th:unless="${escenario == 'entidad-inactiva'}" class="boton" data-tono="principal"
+           href="/entidad-necesidades-publicar" th:href="@{/entidad-necesidades-publicar}">Publicar una necesidad</a>
+      </section>
+      <!--/* Cargando (pulido del 2026-12-12): los renglones del esqueleto en lugar de la lista. */-->
+      <div th:if="${escenario == 'lento'}" class="esqueleto" aria-hidden="true"><i></i><i></i><i></i></div>
+      <th:block th:unless="${escenario == 'lento' or #lists.isEmpty(vigentes)}"
+                th:each="grupo : ${lista.grupos()}"
+                th:with="delGrupo=${vigentes.?[cuando == #root.grupo]}">
+        <section th:unless="${#lists.isEmpty(delGrupo)}" class="pila" data-espacio="1"
+                 th:aria-labelledby="|grupo-${grupo}|">
+          <h3 th:id="|grupo-${grupo}|"
+              th:text="${ {'semana': 'Esta semana', 'mes': 'Este mes', 'repite': 'Se repiten', 'despues': 'Más adelante'}.get(grupo) }">Esta
+            semana</h3>
+          <ul class="lista pedidos-lista" role="list">
+            <li th:each="n : ${delGrupo}" th:id="${n.clave}">
+              <details th:replace="~{entidad-necesidades :: pedido(${n})}"></details>
+            </li>
+          </ul>
+        </section>
+      </th:block>
+
+      <!--/* Las cumplidas y terminadas (usuario, 2026-11-01): cómo terminó cada una, con fecha y
+             cifra; plegadas al final (2.2 B). */-->
+      <details class="plegable" id="terminadas" th:open="${escenario == 'ya-no-vigente'}">
+        <summary>
+          <h3 th:text="|Cumplidas y terminadas (${terminadas})|">Cumplidas y terminadas (3)</h3>
+          <span class="plegable-ver" aria-hidden="true">Ver</span>
+        </summary>
+        <div class="plegable-cuerpo">
+          <ul th:unless="${terminadas == 0}" class="lista" data-forma="filas" role="list">
+            <li th:if="${sinAceite}"><div><span class="pila" data-espacio="0"><b>Aceite de girasol · 20 litros</b>
+              <span data-tono="suave"
+                    th:text="${accion == 'baja'} ? 'La diste de baja hoy, sin nada recibido.' : 'Se dio de baja hoy, sin nada recibido.'">La
+                diste de baja hoy, sin nada recibido.</span></span></div></li>
+            <li th:each="t : ${lista.terminadas}"><div><span class="pila" data-espacio="0"><b
+                th:text="${t.titulo}">Útiles escolares · 30 unidades</b>
+              <span data-tono="suave" th:text="${t.texto}">Cumplida el 28 de septiembre: llegaron las
+                30.</span></span></div></li>
+          </ul>
+          <p th:if="${terminadas == 0}">Todavía no hay necesidades cumplidas ni terminadas.</p>
+        </div>
+      </details>
+    </section>
   </div>
 </th:block>
 
-<!--/* Un pedido: su resumen y, abierto, su detalle, dentro del cantero de su categoría. */-->
-<details th:fragment="pedido(n)" class="tarjeta pedido" th:open="${n.clave == pedida}"
-         th:attr="data-categoria=${n.categoria}"
+<!--/* Una necesidad vigente: la tarjeta de A02 plegada y, abierta, su detalle. */-->
+<details th:fragment="pedido(n)" class="plegable pedido" th:open="${n.clave == pedida}"
          th:classappend="${mostrarNueva and n.clave == 'fideos'} ? 'pedido--nuevo'">
-  <!--/* El resumen dice todo lo necesario para recorrer la lista sin abrir nada, en tres grupos
-         (ronda del 2026-11-09): qué hace falta (con la categoría y si se repite), cuánto llegó (la
-         cifra y la barra) y hasta cuándo con el estado de sus entregas; al pie, "Ver el detalle".
-         Cuánto pide va una sola vez, en la cifra («10 de 40 kg»). */-->
-  <summary class="pedido-resumen"
+  <!--/* Plegada, una fila de la lista desplegable (prueba ABC de Necesidades, 2.3 A con la lista en
+         lugar de la planilla, 2026-12-13): solo las dos primeras columnas, el nombre y lo que llegó.
+         Junto al nombre, el signo solo de "Espera tu confirmación" si hay entregas en la puerta y el
+         de un problema si alguna tiene uno. La barra (roja solo si hay un problema, verde si no; decidido
+         2026-12-13): lo que llegó (la cuenta de hoy, HG-04), sobre otra más tenue con lo que viene en camino; la cuenta, también en palabras. Al pie,
+         "Ver el detalle". */-->
+  <summary
            th:with="otra=${escenario == 'conflicto' and n.clave == pedida},
-                    meta=${otra ? 45 : n.max}">
-    <span class="pedido-que">
-      <svg th:if="${n.categoria != null}" class="categoria-icono" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-        <use href="#cat-alimentos" th:href="|#${n.categoria}|"/>
-      </svg>
-      <span>
-        <b th:text="${n.nombre}">Lentejas secas</b>
-        <span class="pedido-repite" th:text="|${n.rubro} · ${n.repite}|">Alimentos · Cada mes</span>
-      </span>
-      <span th:if="${mostrarNueva and n.clave == 'fideos'}" class="pedido-marca">Nueva</span>
-      <span th:if="${n['cambiada']}" class="pedido-marca" th:text="${n.cambiada}">Cambiada hoy</span>
+                    meta=${otra ? 45 : n.max},
+                    llego=${n.valor ?: 0}">
+    <span class="racimo" data-espacio="1">
+      <h4 th:text="${n.nombre}">Lentejas secas</h4>
+      <th:block th:if="${n.puerta > 0}"><span
+          th:replace="~{componentes/sello :: solo('puerta-pide', ${n.puerta == 1 ? '1 entrega espera tu confirmación' : n.puerta + ' entregas esperan tu confirmación'})}"></span></th:block>
+      <th:block th:if="${n.problema > 0}"><span
+          th:replace="~{componentes/sello :: solo('problema', ${n.problema == 1 ? '1 entrega con un problema' : n.problema + ' entregas con un problema'})}"></span></th:block>
     </span>
-    <span class="pedido-va">
-      <span class="pedido-falta"><b th:if="${n.valor != null}" th:text="${n.valor}">10</b>
-        <span th:text="${n.valor != null} ? |de ${meta} ${n.unidad} ${n.unidad == 'unidades' ? 'recibidas' : 'recibidos'}| : |Pide ${meta} ${n.unidad}|">de
-          40 kg recibidos</span></span>
-      <progress th:if="${n.valor != null}" class="progreso" th:value="${n.valor}" th:max="${meta}" value="10" max="40"
-                aria-hidden="true"></progress>
+    <span class="pila" data-espacio="0">
+      <span th:replace="~{componentes/progreso :: apilada(${llego}, ${n.enCamino}, ${meta}, ${n.problema > 0 ? 'rojo' : null},
+            |Llegaron ${llego} de ${meta} ${n.unidad}${n.enCamino > 0 ? '; ' + n.enCamino + ' en camino' : ''}|)}"></span>
+      <span class="texto-chico"><b th:if="${n.valor != null}" th:text="${llego}">10</b>
+        <th:block th:text="${n.valor != null} ? |de ${meta} ${n.unidad}| : |Pide ${meta} ${n.unidad}|">de 40 kg</th:block><th:block th:if="${n.enCamino > 0}"
+          th:text="| · ${n.enCamino} en camino|"> · 20 en camino</th:block></span>
     </span>
-    <span class="pedido-cuanto">
-      <span class="pedido-porque"><span th:text="${n.plazo}">Octubre, hasta el 31</span>
-        <small th:if="${n.faltan != null}" th:text="|(${n.faltan})|">(faltan 16 días)</small></span>
-      <span th:if="${n.problema > 0}" class="estado" data-estado="problema"
-            th:text="${n.problema == 1} ? '1 entrega con un problema' : |${n.problema} entregas con un problema|">1
-        entrega con un problema</span>
-      <span th:if="${n.puerta > 0}" class="estado" data-estado="puerta"
-            th:text="${n.puerta == 1} ? '1 entrega espera tu confirmación' : |${n.puerta} entregas esperan tu confirmación|">1
-        entrega espera tu confirmación</span>
-      <span th:if="${n.camino > 0}" class="estado" data-estado="camino"
-            th:text="${n.camino == 1} ? '1 entrega en camino o por salir' : |${n.camino} entregas en camino o por salir|">1
-        entrega en camino o por salir</span>
-      <span th:if="${n.problema + n.puerta + n.camino == 0}" class="estado" data-estado="pendiente">Sin
-        entregas en curso</span>
-    </span>
-    <span class="pedidos-ver" aria-hidden="true"><span>Ver el detalle</span><span>Cerrar</span></span>
+    <span class="plegable-ver" aria-hidden="true">Ver el detalle</span>
   </summary>
 
-  <div class="pedido-detalle">
+  <div class="plegable-cuerpo pedido-detalle">
+    <hr>
+    <!--/* Lo que la fila plegada no dice: si es nueva o cambió, si se repite y hasta cuándo; las entregas,
+           en su parte. */-->
+    <p class="racimo" data-espacio="1">
+      <strong th:if="${mostrarNueva and n.clave == 'fideos'}" class="texto-chico" data-tono="acento">Nueva</strong>
+      <strong th:if="${n['cambiada']}" class="texto-chico" data-tono="acento" th:text="${n.cambiada}">Cambiada hoy</strong>
+      <span data-tono="suave"><th:block
+          th:text="${n.plazo != null} ? |${n.repite} · ${n.plazo}| : ${n.repite}">Cada mes · Octubre, hasta
+          el 31</th:block><th:block th:if="${n.faltan != null}" th:text="| (${n.faltan})|"> (faltan 16
+          días)</th:block></span>
+    </p>
     <!--/* El cartel del cambio de cantidad, para quienes administran la necesidad, hasta que
            termina el período en curso (review de Sofía, 2026-11-02). */-->
-    <p th:if="${n['cambio']}" class="cambio" th:text="${n.cambio}">Hoy pasó de 40 a 45 kg por
-      mes. Vale desde octubre: lo que ya llegó cuenta.</p>
+    <div th:if="${n['cambio']}" class="aviso" data-tipo="info"><svg
+        th:replace="~{componentes/sello :: signo('info')}"></svg>
+      <p th:text="${n.cambio}">Hoy pasó de 40 a 45 kg por mes. Vale desde octubre: lo que ya llegó
+        cuenta.</p></div>
     <div class="pedido-partes">
       <section class="parte" th:aria-labelledby="|${n.clave}-porque|">
-        <h3 th:id="|${n.clave}-porque|">Por qué hace falta</h3>
+        <h5 class="texto-chico" data-tono="acento" th:id="|${n.clave}-porque|">Por qué hace falta</h5>
         <p th:text="${n.motivo}">Para el almuerzo de lunes a viernes.</p>
       </section>
 
       <section class="parte" th:aria-labelledby="|${n.clave}-entregas|">
-        <h3 th:id="|${n.clave}-entregas|">Entregas para esta necesidad</h3>
+        <h5 class="texto-chico" data-tono="acento" th:id="|${n.clave}-entregas|">Entregas para esta necesidad</h5>
         <p th:if="${#lists.isEmpty(n.entregas)}">No hay entregas pendientes para esta
           necesidad.</p>
         <ul th:unless="${#lists.isEmpty(n.entregas)}" class="entregas" role="list">
@@ -283,21 +290,21 @@
         <p th:if="${n.hayMasEntregas()}">
           <th:block th:text="|Mostramos ${#lists.size(n.entregas)} de ${n.puerta + n.camino + n.problema} entregas en curso.|">Mostramos
             3 de 5 entregas en curso.</th:block>
-          <a class="enlace"
-             href="/entidad-recibidas?estado=en-tu-puerta&amp;estado=con-problema&amp;estado=en-camino&amp;estado=por-salir"
-             th:href="@{/entidad-recibidas(estado=${ {'en-tu-puerta', 'con-problema', 'en-camino', 'por-salir'} })}">Ver
+          <a
+             href="/entidad-seguimiento?estado=en-tu-puerta&amp;estado=con-problema&amp;estado=en-camino&amp;estado=por-salir"
+             th:href="@{/entidad-seguimiento(estado=${ {'en-tu-puerta', 'con-problema', 'en-camino', 'por-salir'} })}">Ver
             todas</a>
         </p>
-        <a class="enlace" href="/entidad-seguimiento"
-           th:href="@{/entidad-seguimiento}">Ver en Seguir entregas</a>
+        <a href="/entidad-seguimiento"
+           th:href="@{/entidad-seguimiento}">Ver en Entregas</a>
       </section>
 
       <section class="parte" th:aria-labelledby="|${n.clave}-donaron|">
-        <h3 th:id="|${n.clave}-donaron|">Quién donó</h3>
+        <h5 class="texto-chico" data-tono="acento" th:id="|${n.clave}-donaron|">Quién donó</h5>
         <p th:if="${#lists.isEmpty(n.donaron)}">Todavía no llegó nada.</p>
         <ul th:unless="${#lists.isEmpty(n.donaron)}" class="donaron" role="list">
           <!--/* Con el nombre oculto, la categoría del ranking; si no llega
-                 (?escenario=sin-categoria), «Un donante» o «Una empresa donante». */-->
+                 (?escenario=sin-categoria), "Un donante" o "Una empresa donante". */-->
           <li th:each="d : ${n.donaron}"
               th:with="cat=${escenario == 'sin-categoria' ? null : d['categoriaDonante']},
                        empresa=${d['tipo'] == 'empresa'}"
@@ -308,8 +315,8 @@
         <p th:if="${n.hayMasRecibidas()}">
           <th:block th:text="|Mostramos las ${#lists.size(n.donaron)} más recientes de ${n.recibidas} recibidas.|">Mostramos
             las 3 más recientes de 8 recibidas.</th:block>
-          <a class="enlace" href="/entidad-recibidas?estado=recibidas"
-             th:href="@{/entidad-recibidas(estado='recibidas')}">Ver todas</a>
+          <a href="/entidad-seguimiento?estado=recibidas"
+             th:href="@{/entidad-seguimiento(estado='recibidas')}">Ver todas</a>
         </p>
       </section>
     </div>
@@ -319,7 +326,7 @@
            decorativa. */-->
     <section th:unless="${#lists.isEmpty(n.periodos)}" class="parte parte--periodos"
              th:aria-labelledby="|${n.clave}-periodos|">
-      <h3 th:id="|${n.clave}-periodos|" th:text="${n.repite}">Cada mes</h3>
+      <h5 class="texto-chico" data-tono="acento" th:id="|${n.clave}-periodos|" th:text="${n.repite}">Cada mes</h5>
       <!--/* A la vista, los cuatro últimos; los anteriores, plegados (review de Sofía,
              2026-11-02: con más barras, los nombres no entran en el gráfico). El 4 se
              repite en el orden del gráfico de entidad-necesidades.css (nth-child 1 a 4). */-->
@@ -329,7 +336,7 @@
         </th:block>
       </ol>
       <details th:if="${#lists.size(n.periodos) > 4}" class="periodos-anteriores">
-        <summary class="enlace">Ver los anteriores</summary>
+        <summary class="boton" data-tono="secundario" data-tamano="chico">Ver los anteriores</summary>
         <ol class="periodos periodos--lista" role="list"
             th:aria-label="|Períodos anteriores de ${n.nombre}|">
           <th:block th:each="p, vuelta : ${n.periodos}" th:if="${vuelta.index >= 4}">
@@ -337,13 +344,14 @@
           </th:block>
         </ol>
       </details>
-      <p class="periodos-desde" th:text="${n.desde}">Desde julio de 2026</p>
+      <p class="periodos-desde texto-chico" data-tono="suave" th:text="${n.desde}">Desde julio de 2026</p>
     </section>
 
+    <hr>
     <div class="pedido-acciones">
       <section th:if="${escenario == 'error-cambiar' and n.clave == pedida}"
                class="banner" data-estado="error" role="alert" aria-labelledby="errorcambio-titulo">
-        <h3 id="errorcambio-titulo">No pudimos guardar los cambios.</h3>
+        <h5 id="errorcambio-titulo">No pudimos guardar los cambios.</h5>
         <p>Es un problema nuestro: la necesidad sigue como estaba. Probá de nuevo en unos
           minutos; si sigue, <a href="/publico-contacto?codigo=a1b2c3d4e5f6"
  th:href="@{/publico-contacto(codigo='a1b2c3d4e5f6',volver='/entidad-necesidades')}">escribinos
@@ -354,14 +362,14 @@ con este código</a>.</p>
       </section>
       <section th:if="${escenario == 'conflicto' and n.clave == pedida}" class="banner"
                role="alert" aria-labelledby="conflicto-titulo">
-        <h3 id="conflicto-titulo">Otra persona de tu organización cambió esta necesidad mientras la
-          editabas.</h3>
+        <h5 id="conflicto-titulo">Otra persona de tu organización cambió esta necesidad mientras la
+          editabas.</h5>
         <p>Ahora pide 45 kg por mes. Revisalo y, si hace falta, guardá tus cambios de nuevo.</p>
       </section>
       <section th:if="${escenario == 'cambiar-datos' and n.clave == pedida}"
                class="banner resumen" data-estado="error" role="alert" tabindex="-1" autofocus
                aria-labelledby="cambiardatos-titulo">
-        <h3 id="cambiardatos-titulo">Revisá una cosa antes de guardar</h3>
+        <h5 id="cambiardatos-titulo">Revisá una cosa antes de guardar</h5>
         <ul>
           <li><a th:href="|#${n.clave}-cuanto|" href="#lentejas-cuanto">Falta cuánto</a></li>
         </ul>
@@ -454,43 +462,15 @@ con este código</a>.</p>
   </div>
 </details>
 
-<!--/* Publicar (R11-31, ficha r11-p2-ventanas), con los datos que pide el contrato. Dos formas:
-       - En la página, abierto (con el error de datos, con el error al enviar o sin necesidades
-         vigentes): el formulario con sus tres grupos a la vista y un solo "Publicar necesidad".
-       - Si no, el botón "Publicar otra necesidad" y la ventana #publicar-ventana, que bloquea el
-         fondo (data-bloquea) y, con JavaScript, va en 3 pasos (data-forma="pasos", componente
-         pasos de static/js/interfaz.js). Sin JavaScript, la ventana de siempre con los tres grupos.
-       Con conError, el error de datos de entidad-necesidades-publicar-error (cuánto y la fecha). */-->
-<th:block th:fragment="publicar(conError)"
-          th:with="escrito=${escenario == 'error-publicar' or escenario == 'sin-conexion'}">
-  <details th:if="${conError or escrito or sinVigentes}" id="publicar" class="publicar" open>
-    <summary class="boton" data-tono="secundario"
-             th:text="${sinVigentes} ? 'Publicar una necesidad' : 'Publicar otra necesidad'">Publicar
-      otra necesidad</summary>
-    <form th:replace="~{:: formularioPublicar(${conError}, ${escrito}, false)}"></form>
-  </details>
-  <div th:unless="${conError or escrito or sinVigentes}" class="publicar">
-    <button type="button" class="boton" data-tono="secundario" popovertarget="publicar-ventana">Publicar
-      otra necesidad</button>
-    <dialog class="dialogo" id="publicar-ventana" popover data-bloquea data-forma="pasos"
-            aria-labelledby="publicar-ventana-titulo">
-      <h2 class="dialogo-titulo" id="publicar-ventana-titulo">Publicar otra necesidad</h2>
-      <form th:replace="~{:: formularioPublicar(false, false, true)}"></form>
-    </dialog>
-  </div>
-</th:block>
-
-<!--/* El formulario de publicar. enVentana: dentro de #publicar-ventana, con el indicador, el
-       resumen, el aviso de corte y los botones de los pasos (ocultos hasta que el JavaScript toma el
-       mando). Cada campo trae oculto su texto de error (el mismo del servidor), que el componente
-       pasos muestra al revisar. */-->
-<form th:fragment="formularioPublicar(conError, escrito, enVentana)" action="/entidad-necesidades-publicada"
+<!--/* El formulario de publicar, en una sola página con su vista previa (5.B; antes, la ventana en
+       tres pasos de R11-31). Cada campo trae oculto su texto de error (el mismo del servidor), que el
+       componente pasos muestra al revisar; también completa la vista previa. */-->
+<form th:fragment="formularioPublicar(conError, escrito)" action="/entidad-necesidades-publicada"
       th:action="@{/entidad-necesidades-publicada}" method="post"
-      th:class="${enVentana} ? 'pila' : 'formulario'" th:attr="data-espacio=${enVentana} ? '3' : null"
+      class="formulario"
       hx-boost="true" hx-indicator="#enviando-entidad-necesidades" hx-select-oob="#avisos"
       hx-disinherit="hx-indicator hx-select-oob"
-      x-data="pasos" x-on:ventana-abierta="alAbrir" x-on:invalid.capture="invalido" x-on:input="limpiar"
-      x-on:change="limpiar" x-on:keydown.enter="enter">
+      x-data="pasos" x-on:invalid.capture="invalido" x-on:input="limpiar" x-on:change="limpiar">
     <section th:if="${conError}" class="banner resumen" data-estado="error" role="alert" tabindex="-1"
              autofocus aria-labelledby="resumen-titulo">
       <h2 id="resumen-titulo">Revisá dos cosas antes de publicar</h2>
@@ -517,28 +497,14 @@ con este código</a>.</p>
     </section>
 
     <p class="obligatorios">Todos los datos son obligatorios; la fecha, solo si es una sola vez.</p>
-    <!--/* El indicador: tres marcas, la actual con aria-current="step"; el estado de cada una, en
-           texto para el lector (lo escribe el componente pasos). Oculto sin JavaScript. */-->
-    <ol th:if="${enVentana}" class="dialogo-indicador" aria-label="Pasos" hidden>
-      <li data-paso="1" data-nombre="Qué y cuánto"><span class="dialogo-marca" aria-hidden="true"></span><span
-          class="dialogo-indicador-nombre" aria-hidden="true">Qué y cuánto</span><span class="solo-lectores">Qué y
-          cuánto: Paso actual</span></li>
-      <li data-paso="2" data-nombre="Cuándo"><span class="dialogo-marca" aria-hidden="true"></span><span
-          class="dialogo-indicador-nombre" aria-hidden="true">Cuándo</span><span class="solo-lectores">Cuándo:
-          Falta</span></li>
-      <li data-paso="3" data-nombre="Por qué"><span class="dialogo-marca" aria-hidden="true"></span><span
-          class="dialogo-indicador-nombre" aria-hidden="true">Por qué</span><span class="solo-lectores">Por qué:
-          Falta</span></li>
-    </ol>
-
     <fieldset class="dialogo-paso" data-paso="1">
-      <legend class="dialogo-paso-titulo" tabindex="-1"><span class="dialogo-con-pasos">Paso 1 de 3: </span>Qué y cuánto</legend>
+      <legend class="dialogo-paso-titulo">Qué y cuánto</legend>
       <div class="campo">
         <label for="que">Qué hace falta</label>
         <small id="que-ayuda">Si no está en la lista, elegí la más parecida y contalo en por qué hace
           falta.</small>
         <p id="que-error" class="campo-error" hidden>Elegí qué hace falta.</p>
-        <select id="que" name="que" required aria-describedby="que-ayuda" th:autofocus="${enVentana}">
+        <select id="que" name="que" required aria-describedby="que-ayuda">
           <option value="">Elegí una</option>
           <optgroup th:each="g : ${lista.catalogo}" th:label="${g.nombre}" label="Alimentos">
             <option th:each="o : ${g.opciones}" th:attr="value=${o.id}"
@@ -554,12 +520,12 @@ con este código</a>.</p>
           ejemplo: 30.</p>
         <input id="cuanto" name="cuanto" type="number" min="1" inputmode="numeric" required
                th:value="${escrito} ? '30' : null"
-               th:attr="aria-describedby=${conError} ? 'cuanto-error cuanto-ayuda' : 'cuanto-ayuda',aria-invalid=${conError} ? 'true' : null" placeholder="Por ejemplo: 10">
+               th:attr="aria-describedby=${conError} ? 'cuanto-error cuanto-ayuda' : 'cuanto-ayuda',aria-invalid=${conError} ? 'true' : null" placeholder="10">
       </div>
     </fieldset>
 
     <fieldset class="dialogo-paso" data-paso="2">
-      <legend class="dialogo-paso-titulo" tabindex="-1"><span class="dialogo-con-pasos">Paso 2 de 3: </span>Cuándo</legend>
+      <legend class="dialogo-paso-titulo">Cuándo</legend>
       <fieldset class="campo opciones" aria-describedby="repite-ayuda">
         <legend>¿Se repite?</legend>
         <small id="repite-ayuda">Si se repite, el primer período empieza hoy y se renueva solo cada
@@ -584,8 +550,7 @@ con este código</a>.</p>
     </fieldset>
 
     <fieldset class="dialogo-paso" data-paso="3">
-      <legend class="dialogo-paso-titulo" tabindex="-1"><span class="dialogo-sin-pasos">Por qué hace
-          falta</span><span class="dialogo-con-pasos">Paso 3 de 3: Por qué y revisar</span></legend>
+      <legend class="dialogo-paso-titulo">Por qué</legend>
       <div class="campo">
         <label for="motivo">Por qué hace falta</label>
         <small id="motivo-ayuda">Lo ven los donantes. Por ejemplo: para el almuerzo de lunes a
@@ -594,53 +559,69 @@ con este código</a>.</p>
         <textarea id="motivo" name="motivo" rows="2" required aria-describedby="motivo-ayuda"
                   th:text="${conError or escrito} ? 'Para la cena de los viernes.' : null" placeholder="Contanos el motivo"></textarea>
       </div>
-      <!--/* El resumen repite lo elegido (x-text), con un "Cambiar" que lleva a su paso. */-->
-      <section th:if="${enVentana}" class="dialogo-resumen" aria-labelledby="publicar-resumen-titulo" hidden>
-        <h3 id="publicar-resumen-titulo">Vas a publicar</h3>
-        <dl>
-          <dt>Qué hace falta</dt>
-          <dd x-text="que"></dd>
-          <dd><button type="button" class="boton" data-tono="secundario" data-ir="1" x-on:click="cambiar"
-                      aria-label="Cambiar qué hace falta">Cambiar</button></dd>
-          <dt>Cuánto</dt>
-          <dd x-text="cuanto"></dd>
-          <dd><button type="button" class="boton" data-tono="secundario" data-ir="1" x-on:click="cambiar"
-                      aria-label="Cambiar cuánto">Cambiar</button></dd>
-          <dt>Cuándo</dt>
-          <dd x-text="cuando"></dd>
-          <dd><button type="button" class="boton" data-tono="secundario" data-ir="2" x-on:click="cambiar"
-                      aria-label="Cambiar cuándo">Cambiar</button></dd>
-        </dl>
-      </section>
     </fieldset>
 
-    <!--/* Sin conexión (con JavaScript): el aviso dentro de la ventana, porque con el fondo inerte la
-           región de avisos de la página no se lee. Lo muestra interfaz.js con htmx:sendError. */-->
-    <section th:if="${enVentana}" class="banner" data-estado="error" role="alert" data-corte hidden>
-      <h3>No sabemos si se publicó.</h3>
-      <p>Se cortó la conexión mientras se enviaba. Revisá la señal y mirá la lista antes de
-        publicarla de nuevo.</p>
-    </section>
-    <div th:if="${enVentana}" class="dialogo-botones">
-      <button type="button" class="boton" data-tono="secundario" data-boton="atras" x-on:click="atras"
-              hidden>Atrás</button>
-      <button type="button" class="boton" data-tono="secundario" popovertarget="publicar-ventana"
-              popovertargetaction="hide">Cancelar</button>
-      <button type="button" class="boton" data-tono="principal" data-boton="siguiente" x-on:click="siguiente"
-              hidden>Siguiente</button>
-      <button class="boton" data-tono="principal" type="submit">Publicar necesidad</button>
-    </div>
-    <button th:unless="${enVentana}" class="boton" data-tono="principal" type="submit">Publicar necesidad</button>
+    <button class="boton" data-tono="principal" type="submit">Publicar necesidad</button>
     <p th:replace="~{envio :: indicador('enviando-entidad-necesidades', 'Guardando…')}"></p>
+
+    <!--/* La vista previa (5.B): la tarjeta de la necesidad como la ven los donantes (la del catálogo
+           público, necesidad), con lo escrito; el componente pasos la completa mientras se escribe
+           (x-text). Sin JavaScript va al final y dice lo que había al volver con un error. */-->
+    <aside class="pila" data-espacio="2" aria-labelledby="vista-previa-titulo">
+      <h2 id="vista-previa-titulo" class="texto-chico" data-tono="acento">Así la ven los donantes</h2>
+      <ul class="necesidades" role="list">
+        <li class="necesidad">
+          <span class="necesidad-icono"><svg viewBox="-14 -14 128 128" aria-hidden="true"
+               focusable="false"><use width="100" height="100" href="#cat-generico"/></svg></span>
+          <p class="necesidad-texto"><b x-text="nombre"
+              th:text="${conError or escrito} ? 'Fideos secos' : 'Qué hace falta'">Qué hace falta</b>
+            <span x-text="detalle"
+                  th:text="${escrito} ? 'Faltan 30 kg · Una sola vez, hasta el 30 de octubre' : 'Cuánto · Hasta cuándo'">Cuánto
+              · Hasta cuándo</span></p>
+          <progress class="progreso" max="1" value="0" aria-hidden="true"></progress>
+        </li>
+      </ul>
+      <p class="texto-chico" data-tono="suave">Sin tus datos de contacto. Por qué hace falta se ve al
+        abrirla.</p>
+    </aside>
 </form>
+
+<!--/* La página de publicar (prueba ABC de Necesidades, 5.B, 2026-12-13): las migas a Necesidades, el
+       título, el formulario en una sola página con la vista previa al lado (debajo en el celular y sin
+       JavaScript) y la salida sin publicar como enlace. accion es 'publicar' o 'publicar-error' (el
+       error de datos que devolvería el servidor: cuánto y la fecha). ?escenario=error-publicar,
+       sin-conexion y entidad-inactiva. */-->
+<th:block th:fragment="publicar(accion)"
+    th:with="escenario=${param.escenario != null ? param.escenario[0] : ''},
+             lista=${necesidadesEntidad},
+             conError=${accion == 'publicar-error'},
+             escrito=${escenario == 'error-publicar' or escenario == 'sin-conexion'}">
+  <svg th:replace="~{iconos :: categorias}"></svg>
+  <div class="pila" data-espacio="4">
+    <div class="pila" data-espacio="1">
+      <nav th:replace="~{componentes/migas :: migas(pasos=${ { {texto: 'Necesidades', ruta: '/entidad-necesidades'} } }, actual='Publicar una necesidad')}"></nav>
+      <h1>Publicar una necesidad</h1>
+      <p data-tono="suave">La ven los donantes y el catálogo público, sin tus datos de contacto.</p>
+    </div>
+    <section th:if="${escenario == 'entidad-inactiva'}" class="banner" aria-labelledby="inactiva-titulo">
+      <h2 id="inactiva-titulo">Tu organización no está activa, así que no puede publicar necesidades.</h2>
+      <p><a href="/publico-contacto"
+         th:href="@{/publico-contacto(volver='/entidad-necesidades')}">Escribinos</a>
+        para revisarlo.</p>
+    </section>
+    <th:block th:unless="${escenario == 'entidad-inactiva'}"><form
+        th:replace="~{entidad-necesidades :: formularioPublicar(${conError}, ${escrito})}"></form></th:block>
+    <p><a href="/entidad-necesidades" th:href="@{/entidad-necesidades}">Volver sin publicar</a></p>
+  </div>
+</th:block>
 
 <!--/* Un período: su nombre (y sus fechas), lo que llegó con el estado en palabras y la barra, que
        es decorativa. max es el objetivo de ese período. */-->
 <li th:fragment="periodo(p, max)" class="periodo" th:classappend="|periodo--${p.tono}|"
     th:aria-current="${p.tono == 'curso'} ? 'true' : null">
   <span class="periodo-nombre"><b th:text="${p.nombre}">Octubre</b>
-    <span th:if="${p['fechas']}" th:text="${p.fechas}">del 1 al 31</span></span>
-  <span class="periodo-cuanto" th:text="|${p.recibido} · ${p.estado}|">10 de 40 kg · En curso</span>
+    <span th:if="${p['fechas']}" class="texto-chico" data-tono="suave" th:text="${p.fechas}">del 1 al 31</span></span>
+  <span class="periodo-cuanto texto-chico" data-tono="suave" th:text="|${p.recibido} · ${p.estado}|">10 de 40 kg · En curso</span>
   <progress class="progreso" th:value="${p.valor}" th:max="${max}" value="10" max="40" aria-hidden="true"></progress>
 </li>
 

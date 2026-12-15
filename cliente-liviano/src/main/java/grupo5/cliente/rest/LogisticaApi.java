@@ -2,6 +2,7 @@ package grupo5.cliente.rest;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.MediaType;
@@ -86,6 +87,21 @@ interface LogisticaApi {
   @PostExchange("/api/camiones")
   Camion agregarCamion(@RequestBody CamionNuevo camion);
 
+  /** Las rutas, de todos los camiones (solo ADMIN). Tablero de camiones, tanda 2, 2026-12-13. */
+  @GetExchange("/api/rutas")
+  List<Ruta> rutas();
+
+  /**
+   * Una ruta con sus entregas en el orden de visita (solo ADMIN): destino, estado, peso y volumen
+   * de cada una. El viaje en curso del tablero de camiones (tanda 2, 2026-12-13).
+   */
+  @GetExchange("/api/rutas/{id}/entregas")
+  RutaConEntregas rutaConEntregas(@PathVariable UUID id);
+
+  /** Los choferes (solo ADMIN). */
+  @GetExchange("/api/choferes")
+  List<Chofer> choferes();
+
   /** {@code estado}: DISPONIBLE o DESHABILITADO, con su motivo. */
   @PatchExchange("/api/camiones/{id}/estado")
   Camion cambiarEstadoDeCamion(@PathVariable UUID id, @RequestBody CambioDeCamion cambio);
@@ -109,7 +125,11 @@ interface LogisticaApi {
       Instant horaArribo,
       Instant ultimaActualizacion,
       List<Parada> paradas,
-      Posicion posicionCamion) {}
+      Posicion posicionCamion,
+      PuntoDeDestino destino) {}
+
+  /** El punto de la sede a la que va la entrega; nulo si Logística no lo tiene. */
+  record PuntoDeDestino(Double latitud, Double longitud) {}
 
   record Parada(
       Integer ordenVisita, String estado, Boolean esEntregaConsultada, Instant horaArribo) {}
@@ -182,6 +202,27 @@ interface LogisticaApi {
       Float capacidadKG,
       String estado,
       UUID rutaId) {}
+
+  /** {@code estado}: PENDIENTE, EN_TRASLADO o COMPLETADA. */
+  record Ruta(
+      UUID id,
+      LocalDate fecha,
+      List<UUID> entregaIds,
+      UUID choferId,
+      UUID camionId,
+      String estado) {}
+
+  /** {@code horaInicioReal}: la salida, en la hora UTC con que la guarda Logística. */
+  record RutaConEntregas(
+      UUID id,
+      LocalDate fecha,
+      List<Entrega> entregas,
+      UUID choferId,
+      UUID camionId,
+      String estado,
+      LocalDateTime horaInicioReal) {}
+
+  record Chofer(UUID id, String nombre, String apellido, String telefonoContacto) {}
 
   record CamionNuevo(String patente, Float capacidadVolumen, Float altura, Float capacidadKG) {}
 

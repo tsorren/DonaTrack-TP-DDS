@@ -82,11 +82,11 @@ class EntidadNotificacionesRestTest {
             withSuccess(
                     """
                     [{"id": "%s", "mensaje": "Se te ha asignado una donación.", "estado": "ENVIADA",
-                      "fechaCreacion": "2026-11-08T09:15:30", "fechaLectura": null,
+                      "fechaCreacion": "2026-11-08T12:15:30", "fechaLectura": null,
                       "tipoEvento": "DONACION_ASIGNADA", "referenciaId": "%s"},
                      {"id": "%s", "mensaje": "Un aviso de antes.", "estado": "ENVIADA",
-                      "fechaCreacion": "2026-11-01T10:00:00", "fechaLectura": "2026-11-02T08:00:00"},
-                     {"id": null, "mensaje": "Sin id", "fechaCreacion": "2026-11-01T10:00:00"}]
+                      "fechaCreacion": "2026-11-01T13:00:00", "fechaLectura": "2026-11-02T11:00:00"},
+                     {"id": null, "mensaje": "Sin id", "fechaCreacion": "2026-11-01T13:00:00"}]
                     """
                         .formatted(UNA, DONACION, OTRA),
                     MediaType.APPLICATION_JSON)
@@ -111,14 +111,14 @@ class EntidadNotificacionesRestTest {
     assertFalse(asignada.leida());
     assertEquals("asignadas", asignada.tema());
     assertEquals("Nueva donación asignada", asignada.titulo());
-    assertEquals("Ver en Donaciones recibidas", asignada.vinculo());
-    assertEquals("/entidad-recibidas?estado=por-salir", asignada.destino());
+    assertEquals("Ver en Entregas", asignada.vinculo());
+    assertEquals("/entidad-seguimiento?estado=por-salir", asignada.destino());
     assertNull(asignada.boton());
     Novedad vieja = vista.pagina().filas().get(1);
     assertTrue(vieja.leida());
     assertEquals("otras", vieja.tema());
     assertEquals("Novedad", vieja.titulo());
-    assertEquals("/entidad-recibidas", vieja.destino());
+    assertEquals("/entidad-seguimiento", vieja.destino());
   }
 
   @Test
@@ -128,11 +128,11 @@ class EntidadNotificacionesRestTest {
         .andRespond(
             withSuccess(
                     """
-                    [{"id": "%1$s", "mensaje": "Llegó", "fechaCreacion": "2026-11-08T09:00:00",
+                    [{"id": "%1$s", "mensaje": "Llegó", "fechaCreacion": "2026-11-08T12:00:00",
                       "tipoEvento": "DONACION_RECIBIDA", "referenciaId": "%3$s"},
-                     {"id": "%2$s", "mensaje": "No pudo llegar", "fechaCreacion": "2026-11-08T08:00:00",
+                     {"id": "%2$s", "mensaje": "No pudo llegar", "fechaCreacion": "2026-11-08T11:00:00",
                       "tipoEvento": "ENTREGA_FALLIDA"},
-                     {"id": "%1$s", "mensaje": "Misión", "fechaCreacion": "2026-11-08T07:00:00",
+                     {"id": "%1$s", "mensaje": "Misión", "fechaCreacion": "2026-11-08T10:00:00",
                       "tipoEvento": "MISION_CUMPLIDA"}]
                     """
                         .formatted(UNA, OTRA, DONACION),
@@ -149,8 +149,8 @@ class EntidadNotificacionesRestTest {
     assertEquals(
         List.of("Entrega recibida", "La entrega tuvo un problema", "Novedad"),
         filas.stream().map(Novedad::titulo).toList());
-    assertEquals("/entidad-recibidas?estado=recibidas", filas.get(0).destino());
-    assertEquals("/entidad-recibidas", filas.get(1).destino());
+    assertEquals("/entidad-seguimiento?estado=recibidas", filas.get(0).destino());
+    assertEquals("/entidad-seguimiento", filas.get(1).destino());
   }
 
   @Test
@@ -186,7 +186,7 @@ class EntidadNotificacionesRestTest {
   private String enCamino() {
     return """
         [{"id": "%s", "mensaje": "Tu donación salió del depósito.", "estado": "ENVIADA",
-          "fechaCreacion": "2026-11-08T09:15:30", "fechaLectura": null,
+          "fechaCreacion": "2026-11-08T12:15:30", "fechaLectura": null,
           "tipoEvento": "DONACION_EN_CAMINO", "referenciaId": "%s"}]
         """
         .formatted(UNA, DONACION);
@@ -269,7 +269,7 @@ class EntidadNotificacionesRestTest {
     servidor.verify();
     for (Novedad n : List.of(entregada, sinLogistica)) {
       assertNull(n.boton());
-      assertEquals("/entidad-recibidas?estado=en-camino", n.destino());
+      assertEquals("/entidad-seguimiento?estado=en-camino", n.destino());
     }
   }
 
@@ -286,7 +286,7 @@ class EntidadNotificacionesRestTest {
 
     servidor.verify();
     assertNull(ajena.boton());
-    assertEquals("/entidad-recibidas?estado=en-camino", ajena.destino());
+    assertEquals("/entidad-seguimiento?estado=en-camino", ajena.destino());
   }
 
   @Test

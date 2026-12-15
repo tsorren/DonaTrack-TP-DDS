@@ -23,12 +23,20 @@ public class AdminCamionesController {
 
   private static final String PANTALLA = "admin-camiones";
 
-  /** Las pestañas de estado ('' es Todos). */
-  private static final List<String> ESTADOS = List.of("ruta", "disponible", "deshabilitado");
+  /**
+   * Los estados del filtro Estado ("Todos los estados" lo agrega el listado); la plantilla les pone
+   * su cuenta ({@link Listado#conEstados}).
+   */
+  private static final List<Listado.Opcion> ESTADOS =
+      List.of(
+          new Listado.Opcion("ruta", "En ruta"),
+          new Listado.Opcion("deposito", "En depósito"),
+          new Listado.Opcion("disponible", "Disponibles"),
+          new Listado.Opcion("deshabilitado", "Deshabilitados"));
 
   private static final List<Listado.Opcion> CAPACIDADES =
       List.of(
-          new Listado.Opcion("", "Todas las capacidades"),
+          new Listado.Opcion("", "Todas"),
           new Listado.Opcion("chico", "Hasta 1.500 kg"),
           new Listado.Opcion("mediano", "De 1.500 a 3.000 kg"),
           new Listado.Opcion("grande", "Más de 3.000 kg"));
@@ -67,20 +75,20 @@ public class AdminCamionesController {
   }
 
   /**
-   * La barra (R11-B04): la búsqueda por patente o nombre y la capacidad. La pestaña de estado y el
-   * camión elegido se conservan ocultos; "Sacar los filtros" lleva a {@code base} sin nada, como
-   * antes. La plantilla filtra sobre la flota.
+   * La barra (R11-B04): la búsqueda por patente o nombre, el estado (antes, pestañas; mismo
+   * parámetro) y la capacidad, los dos a la vista. El camión elegido se conserva oculto; "Sacar los
+   * filtros" lleva a {@code base} sin nada, como antes. La plantilla filtra sobre la flota.
    */
   private static Listado listado(String base, HttpServletRequest pedido) {
-    String estado = pedido.getParameter("estado");
     String buscar = pedido.getParameter("buscar");
     return Listado.en("camiones", base, "Filtrar los camiones")
-        .oculto("estado", estado != null && ESTADOS.contains(estado) ? estado : "")
         .oculto("camion", pedido.getParameter("camion"))
+        .aLaVista("estado", "capacidad")
         .buscar(
             "Buscar por patente o nombre",
             buscar == null ? "" : buscar.strip(),
             "Por ejemplo: AB 123 CD o Norte")
+        .estado(pedido.getParameter("estado"), ESTADOS)
         .otra(
             new Listado.Eleccion(
                 "capacidad", "Capacidad", pedido.getParameter("capacidad"), CAPACIDADES))

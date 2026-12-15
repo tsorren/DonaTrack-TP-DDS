@@ -27,14 +27,14 @@ class ListadoEnLaMaquetaTest {
 
   @Autowired private MockMvc mvc;
 
-  /** La opción {@code valor} del desplegable, elegida. */
+  /** La opción {@code valor} del menú o del panel (un radio), elegida. */
   private static Pattern elegida(String valor, String texto) {
     return Pattern.compile(
         "(?s).*value=\""
             + Pattern.quote(valor)
-            + "\"\\s+selected=\"selected\">"
+            + "\" checked=\"checked\"><span>"
             + texto
-            + "</option>.*");
+            + "</span>.*");
   }
 
   private String pagina(String direccion) throws Exception {
@@ -47,32 +47,32 @@ class ListadoEnLaMaquetaTest {
 
   @Test
   void recibidasFiltraPorFechaCategoriaDonanteYOrden() throws Exception {
-    mvc.perform(get("/entidad-recibidas?desde=2026-10-11&hasta=2026-10-13"))
+    mvc.perform(get("/entidad-seguimiento?desde=2026-10-11&hasta=2026-10-13"))
         .andExpect(content().string(containsString("Lentejas secas")))
         .andExpect(content().string(not(containsString("Aceite de girasol"))))
         .andExpect(content().string(not(containsString("Fideos secos"))))
         .andExpect(content().string(containsString("Sacar los filtros")));
 
-    mvc.perform(get("/entidad-recibidas?categoria=ropa"))
+    mvc.perform(get("/entidad-seguimiento?categoria=ropa"))
         .andExpect(content().string(containsString("Ropa de abrigo")))
         .andExpect(content().string(not(containsString("Lentejas secas"))))
         .andExpect(content().string(matchesPattern(elegida("ropa", "Ropa"))));
 
-    mvc.perform(get("/entidad-recibidas?quien=MARTINA"))
+    mvc.perform(get("/entidad-seguimiento?quien=MARTINA"))
         .andExpect(content().string(containsString("Martina Ruiz")))
         .andExpect(content().string(not(containsString("Lácteos Ejemplo SA"))));
 
-    String antiguas = pagina("/entidad-recibidas?estado=recibidas&orden=antiguas");
+    String antiguas = pagina("/entidad-seguimiento?estado=recibidas&orden=antiguas");
     assertThat(antiguas.indexOf("Arroz, 10 kg"))
         .isLessThan(antiguas.indexOf("Lentejas secas, 10 kg"));
-    String urgentes = pagina("/entidad-recibidas?estado=recibidas");
+    String urgentes = pagina("/entidad-seguimiento?estado=recibidas");
     assertThat(urgentes.indexOf("Lentejas secas, 10 kg"))
         .isLessThan(urgentes.indexOf("Arroz, 10 kg"));
   }
 
   @Test
   void recibidasJuntaLosEstadosQueLleganDesdeNecesidades() throws Exception {
-    mvc.perform(get("/entidad-recibidas?estado=en-tu-puerta&estado=con-problema"))
+    mvc.perform(get("/entidad-seguimiento?estado=en-tu-puerta&estado=con-problema"))
         .andExpect(
             content()
                 .string(
@@ -83,7 +83,7 @@ class ListadoEnLaMaquetaTest {
         .andExpect(content().string(containsString("Aceite de girasol")))
         .andExpect(content().string(not(containsString("Arroz, 10 kg"))));
 
-    mvc.perform(get("/entidad-recibidas?estado=en-tu-puerta,con-problema"))
+    mvc.perform(get("/entidad-seguimiento?estado=en-tu-puerta,con-problema"))
         .andExpect(content().string(containsString("Aceite de girasol")))
         .andExpect(content().string(not(containsString("Arroz, 10 kg"))));
   }
@@ -122,16 +122,18 @@ class ListadoEnLaMaquetaTest {
   @Test
   void organizacionesBuscaConElParametroDeSiempreYFiltraPorCategoriaYYaDone() throws Exception {
     mvc.perform(get("/donante-entidades?buscar=comedor"))
-        .andExpect(content().string(containsString("«comedor» en el nombre")))
+        .andExpect(content().string(containsString("&quot;comedor&quot; en el nombre")))
         .andExpect(content().string(containsString("name=\"buscar\"")))
         .andExpect(content().string(containsString("Sacar los filtros")));
 
     mvc.perform(get("/donante-entidades?nombre=comedor"))
-        .andExpect(content().string(containsString("«comedor» en el nombre")));
+        .andExpect(content().string(containsString("&quot;comedor&quot; en el nombre")));
 
     mvc.perform(get("/donante-entidades?ya=si"))
         .andExpect(content().string(containsString("con lo que elegiste")))
-        .andExpect(content().string(containsString("checked=\"checked\"")));
+        // "Ya doné" es una pastilla que se prende: un enlace a la lista sin el filtro
+        .andExpect(
+            content().string(containsString("href=\"/donante-entidades\" aria-current=\"true\"")));
 
     // El orden por nombre que trajo la condición (ii) de la línea base
     String alReves = pagina("/donante-entidades?orden=z-a");
@@ -159,10 +161,14 @@ class ListadoEnLaMaquetaTest {
     mvc.perform(get("/admin-donaciones?donante=ana&estado=deposito"))
         .andExpect(content().string(containsString("name=\"donante\" value=\"ana\"")))
         .andExpect(content().string(containsString("href=\"/admin-donaciones?donante=ana\"")))
-        .andExpect(content().string(matchesPattern(elegida("deposito", "En el depósito"))));
+        .andExpect(content().string(matchesPattern(elegida("deposito", "En depósito"))));
 
+    // "Vence pronto" es una pastilla de sí o no (pulido del 2026-12-12): prendida, lleva a la lista
+    // sin el filtro
     mvc.perform(get("/admin-donaciones?vence=pronto"))
-        .andExpect(content().string(matchesPattern(elegida("pronto", "En los próximos 7 días"))));
+        .andExpect(
+            content().string(containsString("href=\"/admin-donaciones\" aria-current=\"true\"")))
+        .andExpect(content().string(containsString(">Vence pronto</span>")));
   }
 
   /** Los filtros de Propuestas y de Destino pasaron de las pastillas a la misma barra. */
@@ -177,7 +183,7 @@ class ListadoEnLaMaquetaTest {
     String destino = pagina("/admin-asignaciones?pestana=destino");
     assertThat(destino)
         .contains("name=\"pestana\" value=\"destino\"")
-        .contains(">Todas las categorías</option>")
+        .contains(">Todas las categorías</span>")
         .doesNotContain("filtros-pildora");
   }
 
@@ -200,24 +206,53 @@ class ListadoEnLaMaquetaTest {
             content().string(containsString("href=\"/admin-asignaciones?vista=decididas\"")));
   }
 
-  /** Revisión de interfaz del kit: el pliegue y los textos dependen de lo que tiene cada barra. */
+  /**
+   * Rediseño del 2026-12-12 ("A, pero con los filtros más útiles y con el más filtros de B"): la
+   * búsqueda sola, la línea con las pastillas principales y "Más filtros" con el resto.
+   */
   @Test
-  void elBotonDePliegueSoloApareceConVariosCamposYDiceLoQueHay() throws Exception {
+  void laLineaLlevaLasPastillasPrincipalesYElPanelElResto() throws Exception {
     String registrar = pagina("/admin-donaciones-registrar?buscar=ana");
     assertThat(registrar)
-        .doesNotContain("listado-alternar")
-        .contains("data-pliegue=\"no\"")
+        .doesNotContain("listado-linea")
+        .doesNotContain("listado-panel")
+        .contains("data-fija=\"si\"")
         .contains(">Buscar</button>")
         .contains(">Borrar la búsqueda</a>");
 
-    assertThat(pagina("/publico-donaciones"))
-        .doesNotContain("listado-alternar")
-        .contains("data-pliegue=\"no\"");
+    // Donaciones del admin: Estado y Categoría a la vista, "Vence pronto" y en el panel la fecha,
+    // el donante y el orden
+    String donaciones = pagina("/admin-donaciones");
+    assertThat(donaciones)
+        .doesNotContain("data-fija=")
+        .contains("popovertarget=\"donaciones-menu-estado\"")
+        .contains("popovertarget=\"donaciones-menu-categoria\"")
+        .contains(">Vence pronto</span>")
+        .contains("popovertarget=\"donaciones-panel\"")
+        .contains(">Más filtros<")
+        .contains(">Ver resultados</button>")
+        .doesNotContain("donaciones-menu-orden");
+    assertThat(donaciones.substring(donaciones.indexOf("id=\"donaciones-panel\"")))
+        .contains("name=\"desde\"")
+        .contains("name=\"orden\"");
 
-    assertThat(pagina("/admin-donaciones")).contains(">Filtros y orden</");
-    assertThat(pagina("/publico-entidades"))
-        .contains("listado-alternar")
-        .doesNotContain(">Filtros y orden</");
+    // Con una fecha y un orden elegidos: "Más filtros (2)" y "Limpiar (2)", que deja la línea
+    String elegidas = pagina("/admin-donaciones?desde=2026-10-01&orden=antigua&estado=deposito");
+    assertThat(elegidas)
+        .contains("class=\"listado-contador\">2<")
+        .contains(">Limpiar (2)</a>")
+        .contains("href=\"/admin-donaciones?estado=deposito\"")
+        .contains(">Desde el 1 de octubre<");
+
+    // Organizaciones públicas: Categoría a la vista, "Ver emergencias" y en el panel Tipo de
+    // necesidad y Agrupar
+    String organizaciones = pagina("/publico-entidades");
+    assertThat(organizaciones)
+        .contains("popovertarget=\"entidades-menu-categoria\"")
+        .contains(">Ver emergencias</span>")
+        .contains("popovertarget=\"entidades-panel\"")
+        .doesNotContain("entidades-menu-pedido")
+        .doesNotContain("entidades-menu-agrupar");
   }
 
   @Test

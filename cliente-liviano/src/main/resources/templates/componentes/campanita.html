@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <!--/* La campanita de la cabecera privada (R11-29, R11-30; ficha docs/interfaz/flujos/r11-p2-campanita.md,
        spec R11-p2-campanita): la campana con el número de sin leer abre un desplegable liviano con
-       las 5 sin leer más nuevas (título y hace cuánto) y «Ver todas». Es un <details>, como el menú
+       las 5 sin leer más nuevas (título y hace cuánto) y "Ver todas". Es un <details>, como el menú
        de la cuenta: abre sin JavaScript y lo cierran static/js/paneles.js (tocar afuera, Esc, perder
-       el foco). Sin JavaScript se ve solo «Ver todas»; con JavaScript, la lista se pide cada vez que
+       el foco). Sin JavaScript se ve solo "Ver todas"; con JavaScript, la lista se pide cada vez que
        se abre (hx-get al evento campanita:abrir, que dispara paneles.js en el toggle) y llega a la
        región que se anuncia. Cada fila es un formulario post a -notificaciones-abrir (con CSRF), que
        marca el aviso como leído y lleva a su destino. Componente: static/css/componentes/campanita.css.
@@ -23,7 +23,7 @@
            th:aria-label="${sinLeer > 0} ? |Notificaciones, ${sinLeer} sin leer| : 'Notificaciones'"
            aria-label="Notificaciones, 4 sin leer">
     <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
-      <path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>
+      <path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/>
     </svg>
     <span class="armazon-avisos-texto">Notificaciones</span>
     <b th:if="${sinLeer > 0}" class="armazon-avisos-cuenta" th:text="${sinLeer}">4</b>
@@ -36,6 +36,7 @@
     <p class="campanita-cargando" role="status"
        th:text="${area == 'admin'} ? 'Buscando las notificaciones de la administración…' : (${organizacion} ? 'Buscando tus novedades…' : 'Buscando tus notificaciones…')">Buscando
       tus notificaciones…</p>
+    <div class="esqueleto campanita-esqueleto" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="campanita-estado" aria-live="polite"></div>
     <a class="campanita-todas" href="/donante-notificaciones" th:href="@{/{a}-notificaciones(a=${area})}"
        th:text="${organizacion} ? 'Ver todas las novedades' : 'Ver todas las notificaciones'">Ver todas las

@@ -1,0 +1,15 @@
+<section id="graphql-pantalla">
+<div class="banda"><p>5 · GraphQL</p><p>Sofi</p></div>
+<h2>La lista de entidades y necesidades pasó a leer por GraphQL</h2>
+<div class="dos-texto">
+<div class="lista">
+<p><b>Antes:</b> dos pedidos REST y el cruce de datos en memoria</p>
+<p><b>Ahora:</b> un solo pedido GraphQL con los campos que muestra la pantalla</p>
+<p>El armado de la vista es el mismo para los dos adaptadores</p>
+<p>Volver a REST es cambiar una línea de configuración</p>
+</div>
+<div class="captura"><p>[captura: pantalla /publico-entidades del cliente liviano]</p></div>
+</div>
+<div class="avance"><p>Contexto</p><p>Despliegue</p><p>Observabilidad</p><p>Tráfico y seguridad</p><p class="on">GraphQL</p></div>
+<aside>Sofi. Pantalla pública /publico-entidades. Pide las raíces entidades y necesidades de a 50, que es el tope; si una trae más, vuelve a pedir solo esa con @include. Las subcategorías siguen por REST porque el esquema no las tiene. Si la respuesta trae errores, la pantalla muestra la página de falla de siempre. Se eligió con una clave propia (cliente.datos.publico-entidades=graphql) para no tocar la portada ni el mapa. 14 tests del adaptador. ADR del adaptador en estado proposed.</aside>
+</section>

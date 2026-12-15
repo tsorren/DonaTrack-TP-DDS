@@ -1,0 +1,261 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2780 1900" width="2780" height="1900">
+<defs>
+  <linearGradient id="infra" x1="0" x2="1" y1="0" y2="0">
+    <stop offset="0" stop-color="#FFF4A3"/><stop offset="0.35" stop-color="#C3F5C5"/>
+    <stop offset="0.7" stop-color="#6DB1FF"/><stop offset="1" stop-color="#DC8BFA"/>
+  </linearGradient>
+  <style>
+    text { font-family: Inter, "Helvetica Neue", Arial, sans-serif; fill: #000; }
+    .titulo { font-size: 78px; font-weight: 800; }
+    .comp { font-size: 21px; font-weight: 700; }
+    .lbl { font-size: 17px; font-weight: 700; }
+    .mini { font-size: 11px; font-weight: 700; }
+    .nota { font-size: 17px; font-weight: 500; fill: #444; }
+    .nota2 { font-size: 17px; font-weight: 500; fill: #222; }
+  </style>
+</defs>
+<rect x="3" y="3" width="2774" height="1894" fill="#fff" stroke="#000" stroke-width="5"/>
+<text x="26" y="92" class="titulo">Diagrama de Componentes</text>
+<text x="60" y="1846" class="nota">Los envíos de SMS, WhatsApp y correo son adapters simulados dentro de Notificaciones (sin llamadas de red). El planificador de rutas es un simulador dentro de Logística.</text>
+<text x="60" y="1870" class="nota">Keycloak y el Cliente Liviano también persisten en PostgreSQL (bases propias) y Keycloak publica sus correos por AMQP; se omiten esas líneas para no cruzar la lámina.</text>
+<rect x="1400" y="300" width="680" height="1160" rx="6" fill="#FFF7FD" stroke="#111" stroke-width="2.4"/>
+<rect x="2024" y="316" width="34" height="42" rx="3" fill="#fff" stroke="#111" stroke-width="2"/>
+<rect x="2016" y="324" width="16" height="9" rx="3" fill="#fff" stroke="#111" stroke-width="1.8"/>
+<rect x="2016" y="340" width="16" height="9" rx="3" fill="#fff" stroke="#111" stroke-width="1.8"/>
+<text x="1424" y="340" class="comp" text-anchor="start">Servicios de negocio</text>
+<line x1="434" y1="960.0" x2="480" y2="960.0" stroke="#111111" stroke-width="3.2"/>
+<path d="M400,960.0 C417.0,960.0 417.0,960.0 434,960.0" fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="434" cy="960.0" r="11" fill="#fff" stroke="#111111" stroke-width="3"/>
+<path d="M434,943.0 A17,17 0 0 0 434,977.0" fill="none" stroke="#111111" stroke-width="3"/>
+<text x="440" y="884" class="lbl" text-anchor="middle">HTTPS vía túnel</text>
+<line x1="434" y1="620.0" x2="480" y2="620.0" stroke="#111111" stroke-width="3.2"/>
+<path d="M230.0,900 L230,638 Q230,620 248,620 L434,620.0" fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="434" cy="620.0" r="11" fill="#fff" stroke="#111111" stroke-width="3"/>
+<path d="M434,603.0 A17,17 0 0 0 434,637.0" fill="none" stroke="#111111" stroke-width="3"/>
+<text x="245" y="652" class="lbl" text-anchor="start">HTTPS vía túnel</text>
+<text x="245" y="674" class="lbl" text-anchor="start">(login OIDC)</text>
+<line x1="865" y1="960.0" x2="940" y2="960.0" stroke="#111111" stroke-width="3.2"/>
+<path d="M820,960.0 C842.5,960.0 842.5,960.0 865,960.0" fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="865" cy="960.0" r="11" fill="#fff" stroke="#111111" stroke-width="3"/>
+<path d="M865,943.0 A17,17 0 0 0 865,977.0" fill="none" stroke="#111111" stroke-width="3"/>
+<text x="880" y="1004" class="lbl" text-anchor="middle">HTTP</text>
+<line x1="650.0" y1="726" x2="650.0" y2="680" stroke="#111111" stroke-width="3.2"/>
+<path d="M650.0,900 L650.0,726" fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="650.0" cy="726" r="11" fill="#fff" stroke="#111111" stroke-width="3"/>
+<path d="M633.0,726 A17,17 0 0 0 667.0,726" fill="none" stroke="#111111" stroke-width="3"/>
+<text x="670" y="800" class="lbl" text-anchor="start">OIDC</text>
+<line x1="990.96" y1="1154" x2="990.96" y2="1200" stroke="#111111" stroke-width="3.2"/>
+<path d="M991.0,1020 L990.96,1154" fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="990.96" cy="1154" r="11" fill="#fff" stroke="#111111" stroke-width="3"/>
+<path d="M973.96,1154 A17,17 0 0 1 1007.96,1154" fill="none" stroke="#111111" stroke-width="3"/>
+<text x="1011" y="1110" class="lbl" text-anchor="start">RESP</text>
+<path d="M991.0,900 L991.0,638 Q991.0,620 973.0,620 L822,620" fill="none" stroke="#111111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+<path d="M838,611 L822,620 L838,629" fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="840" y="606" class="lbl" text-anchor="start">«use» JWKS</text>
+<rect x="1389.0" y="389.0" width="22" height="22" fill="#fff" stroke="#111" stroke-width="2.4"/>
+<path d="M1389.0,400 L718,400 Q700,400 700,418 L700,558" fill="none" stroke="#111111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+<path d="M691,542 L700,558 L709,542" fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1100" y="386" class="lbl" text-anchor="middle">«use» JWKS</text>
+<rect x="1389.0" y="949.0" width="22" height="22" fill="#fff" stroke="#111" stroke-width="2.4"/>
+<line x1="1343.0" y1="960" x2="1389.0" y2="960" stroke="#F58BE0" stroke-width="3.2"/>
+<path d="M1280,960.0 C1311.5,960.0 1311.5,960 1343.0,960" fill="none" stroke="#F58BE0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1343.0" cy="960" r="11" fill="#fff" stroke="#F58BE0" stroke-width="3"/>
+<path d="M1343.0,943 A17,17 0 0 0 1343.0,977" fill="none" stroke="#F58BE0" stroke-width="3"/>
+<text x="1300" y="940" class="lbl" text-anchor="start">HTTP/REST</text>
+<path d="M1411.0,960 C1480,960 1470,440.0 1540,440.0" fill="none" stroke="#111111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1524,431.0 L1540,440.0 L1524,449.0" fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1411.0,960 C1480,960 1470,720.0 1540,720.0" fill="none" stroke="#111111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1524,711.0 L1540,720.0 L1524,729.0" fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1411.0,960 C1480,960 1470,1000.0 1540,1000.0" fill="none" stroke="#111111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1524,991.0 L1540,1000.0 L1524,1009.0" fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1411.0,960 C1480,960 1470,1280.0 1540,1280.0" fill="none" stroke="#111111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1524,1271.0 L1540,1280.0 L1524,1289.0" fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1699.0" y="289.0" width="22" height="22" fill="#fff" stroke="#111" stroke-width="2.4"/>
+<path d="M1710.0,380 L1710,311.0" fill="none" stroke="#111111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1701,327.0 L1710,311.0 L1719,327.0" fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="1710.0" y1="226" x2="1710.0" y2="180" stroke="#111111" stroke-width="3.2"/>
+<path d="M1710,289.0 L1710.0,226" fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 7"/>
+<circle cx="1710.0" cy="226" r="11" fill="#fff" stroke="#111111" stroke-width="3"/>
+<path d="M1693.0,226 A17,17 0 0 0 1727.0,226" fill="none" stroke="#111111" stroke-width="3"/>
+<text x="1740" y="252" class="lbl" text-anchor="start">HTTP · POST /api/entregas · opcional (solo demo)</text>
+<path d="M1600,1060 C1600,1130 1710,1130 1710,1060" fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1701,1076 L1710,1060 L1719,1076" fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1730" y="1104" class="lbl" text-anchor="start">HTTP · callback a sí misma</text>
+<text x="1730" y="1126" class="lbl" text-anchor="start">POST /api/logistica/callback/rutas</text>
+<rect x="1699.0" y="1449.0" width="22" height="22" fill="#fff" stroke="#111" stroke-width="2.4"/>
+<path d="M1710.0,1340 L1710,1449.0" fill="none" stroke="#111111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1701,1433.0 L1710,1449.0 L1719,1433.0" fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="1710.0" y1="1554" x2="1710.0" y2="1600" stroke="#111111" stroke-width="3.2"/>
+<path d="M1710,1471.0 L1710.0,1554" fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1710.0" cy="1554" r="11" fill="#fff" stroke="#111111" stroke-width="3"/>
+<path d="M1693.0,1554 A17,17 0 0 1 1727.0,1554" fill="none" stroke="#111111" stroke-width="3"/>
+<text x="1730" y="1520" class="lbl" text-anchor="start">HTTP (webhooks)</text>
+<line x1="1930" y1="1660.0" x2="1980" y2="1660.0" stroke="#111111" stroke-width="3.2"/>
+<path d="M1880,1660.0 C1905.0,1660.0 1905.0,1660.0 1930,1660.0" fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1930" cy="1660.0" r="11" fill="#fff" stroke="#111111" stroke-width="3"/>
+<path d="M1930,1643.0 A17,17 0 0 0 1930,1677.0" fill="none" stroke="#111111" stroke-width="3"/>
+<text x="1930" y="1584" class="lbl" text-anchor="middle">HTTPS (httpbin.org)</text>
+<rect x="2069.0" y="429.0" width="22" height="22" fill="#fff" stroke="#111" stroke-width="2.4"/>
+<line x1="2310" y1="440.0" x2="2370" y2="440.0" stroke="#B63BE8" stroke-width="3.2"/>
+<path d="M2091.0,440 L2310,440.0" fill="none" stroke="#B63BE8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="2310" cy="440.0" r="11" fill="#fff" stroke="#B63BE8" stroke-width="3"/>
+<path d="M2310,423.0 A17,17 0 0 0 2310,457.0" fill="none" stroke="#B63BE8" stroke-width="3"/>
+<text x="2195" y="426" class="lbl" text-anchor="middle">TCP/IP (JDBC)</text>
+<rect x="2069.0" y="709.0" width="22" height="22" fill="#fff" stroke="#111" stroke-width="2.4"/>
+<line x1="2310" y1="720.0" x2="2370" y2="720.0" stroke="#6DB1FF" stroke-width="3.2"/>
+<path d="M2091.0,720 L2310,720.0" fill="none" stroke="#6DB1FF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="2310" cy="720.0" r="11" fill="#fff" stroke="#6DB1FF" stroke-width="3"/>
+<path d="M2310,703.0 A17,17 0 0 0 2310,737.0" fill="none" stroke="#6DB1FF" stroke-width="3"/>
+<text x="2195" y="706" class="lbl" text-anchor="middle">AMQP</text>
+<rect x="2069.0" y="989.0" width="22" height="22" fill="#fff" stroke="#111" stroke-width="2.4"/>
+<line x1="2310" y1="1000.0" x2="2370" y2="1000.0" stroke="#B63BE8" stroke-width="3.2"/>
+<path d="M2091.0,1000 L2310,1000.0" fill="none" stroke="#B63BE8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="2310" cy="1000.0" r="11" fill="#fff" stroke="#B63BE8" stroke-width="3"/>
+<path d="M2310,983.0 A17,17 0 0 0 2310,1017.0" fill="none" stroke="#B63BE8" stroke-width="3"/>
+<text x="2195" y="986" class="lbl" text-anchor="middle">TCP/IP</text>
+<rect x="2069.0" y="1269.0" width="22" height="22" fill="#fff" stroke="#111" stroke-width="2.4"/>
+<line x1="2310" y1="1280.0" x2="2370" y2="1280.0" stroke="#5CC466" stroke-width="3.2"/>
+<path d="M2091.0,1280 L2310,1280.0" fill="none" stroke="#5CC466" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="2310" cy="1280.0" r="11" fill="#fff" stroke="#5CC466" stroke-width="3"/>
+<path d="M2310,1263.0 A17,17 0 0 0 2310,1297.0" fill="none" stroke="#5CC466" stroke-width="3"/>
+<text x="2195" y="1266" class="lbl" text-anchor="middle">HTTP (S3)</text>
+<path d="M1880,1000.0 L2069.0,1000" fill="none" stroke="#111111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M2053.0,991 L2069.0,1000 L2053.0,1009" fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1439.0" y="1449.0" width="22" height="22" fill="#fff" stroke="#111" stroke-width="2.4"/>
+<line x1="1386" y1="1660.0" x2="1340" y2="1660.0" stroke="#8A8F98" stroke-width="3.2"/>
+<path d="M1450,1471.0 L1450,1642 Q1450,1660 1432,1660 L1386,1660.0" fill="none" stroke="#8A8F98" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1386" cy="1660.0" r="11" fill="#fff" stroke="#8A8F98" stroke-width="3"/>
+<path d="M1386,1643.0 A17,17 0 0 1 1386,1677.0" fill="none" stroke="#8A8F98" stroke-width="3"/>
+<line x1="1229.16" y1="1554" x2="1229.16" y2="1600" stroke="#8A8F98" stroke-width="3.2"/>
+<path d="M1229.0,1020 L1229.16,1554" fill="none" stroke="#8A8F98" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1229.16" cy="1554" r="11" fill="#fff" stroke="#8A8F98" stroke-width="3"/>
+<path d="M1212.16,1554 A17,17 0 0 1 1246.16,1554" fill="none" stroke="#8A8F98" stroke-width="3"/>
+<line x1="954" y1="1660.0" x2="1000" y2="1660.0" stroke="#8A8F98" stroke-width="3.2"/>
+<path d="M650.0,1020 L650,1642 Q650,1660 668,1660 L954,1660.0" fill="none" stroke="#8A8F98" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="954" cy="1660.0" r="11" fill="#fff" stroke="#8A8F98" stroke-width="3"/>
+<path d="M954,1643.0 A17,17 0 0 0 954,1677.0" fill="none" stroke="#8A8F98" stroke-width="3"/>
+<text x="1250" y="1500" class="lbl" text-anchor="start">OTLP/HTTP :4318</text>
+<text x="1250" y="1522" class="lbl" text-anchor="start">(métricas, trazas, logs;</text>
+<text x="1250" y="1544" class="lbl" text-anchor="start">cliente liviano: solo métricas)</text>
+<path d="M2360,1390 H2726 L2750,1414 V1618 H2360 Z" fill="#FFFDE7" stroke="#111" stroke-width="2"/>
+<path d="M2726,1390 V1414 H2750" fill="none" stroke="#111" stroke-width="2"/>
+<path d="M2360,1430 L2080,1420" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
+<text x="2378" y="1422" class="lbl" text-anchor="start">Puertos de Servicios de negocio:</text>
+<text x="2378" y="1449" class="nota2" text-anchor="start">REST: los cuatro; GraphQL: Donaciones</text>
+<text x="2378" y="1476" class="nota2" text-anchor="start">JDBC: Notificaciones, Donaciones</text>
+<text x="2378" y="1503" class="nota2" text-anchor="start">e Incentivos (una base cada uno)</text>
+<text x="2378" y="1530" class="nota2" text-anchor="start">Mongo: solo Logística</text>
+<text x="2378" y="1557" class="nota2" text-anchor="start">AMQP y OTLP: los cuatro</text>
+<text x="2378" y="1584" class="nota2" text-anchor="start">S3: todos salvo Notificaciones</text>
+<rect x="60" y="900" width="340" height="120" rx="4" fill="#FFF4A3" stroke="#111" stroke-width="2.4"/>
+<rect x="48" y="922" width="24" height="14" rx="4" fill="#FFF4A3" stroke="#111" stroke-width="2.2"/>
+<rect x="48" y="982" width="24" height="14" rx="4" fill="#FFF4A3" stroke="#111" stroke-width="2.2"/>
+<text x="236.0" y="967.0" class="comp" text-anchor="middle">Navegador Web</text>
+<rect x="480" y="900" width="340" height="120" rx="4" fill="#FCD5F3" stroke="#111" stroke-width="2.4"/>
+<rect x="468" y="922" width="24" height="14" rx="4" fill="#FCD5F3" stroke="#111" stroke-width="2.2"/>
+<rect x="468" y="982" width="24" height="14" rx="4" fill="#FCD5F3" stroke="#111" stroke-width="2.2"/>
+<text x="656.0" y="954.0" class="comp" text-anchor="middle">Servicio de Vistas</text>
+<text x="656.0" y="981.0" class="comp" text-anchor="middle">(Cliente Liviano)</text>
+<rect x="480" y="560" width="340" height="120" rx="4" fill="#FCD5F3" stroke="#111" stroke-width="2.4"/>
+<rect x="468" y="582" width="24" height="14" rx="4" fill="#FCD5F3" stroke="#111" stroke-width="2.2"/>
+<rect x="468" y="642" width="24" height="14" rx="4" fill="#FCD5F3" stroke="#111" stroke-width="2.2"/>
+<text x="656.0" y="614.0" class="comp" text-anchor="middle">Servicio de Autenticación</text>
+<text x="656.0" y="641.0" class="comp" text-anchor="middle">(Keycloak + SPI)</text>
+<rect x="940" y="900" width="340" height="120" rx="4" fill="#FCD5F3" stroke="#111" stroke-width="2.4"/>
+<rect x="928" y="922" width="24" height="14" rx="4" fill="#FCD5F3" stroke="#111" stroke-width="2.2"/>
+<rect x="928" y="982" width="24" height="14" rx="4" fill="#FCD5F3" stroke="#111" stroke-width="2.2"/>
+<text x="1116.0" y="967.0" class="comp" text-anchor="middle">API Gateway</text>
+<rect x="840" y="1200" width="340" height="120" rx="4" fill="#FFC9A8" stroke="#111" stroke-width="2.4"/>
+<rect x="828" y="1222" width="24" height="14" rx="4" fill="#FFC9A8" stroke="#111" stroke-width="2.2"/>
+<rect x="828" y="1282" width="24" height="14" rx="4" fill="#FFC9A8" stroke="#111" stroke-width="2.2"/>
+<text x="1016.0" y="1254.0" class="comp" text-anchor="middle">Rate limiting</text>
+<text x="1016.0" y="1281.0" class="comp" text-anchor="middle">(Redis)</text>
+<rect x="1540" y="60" width="340" height="120" rx="4" fill="#B5F3EC" stroke="#111" stroke-width="2.4"/>
+<rect x="1528" y="82" width="24" height="14" rx="4" fill="#B5F3EC" stroke="#111" stroke-width="2.2"/>
+<rect x="1528" y="142" width="24" height="14" rx="4" fill="#B5F3EC" stroke="#111" stroke-width="2.2"/>
+<text x="1716.0" y="114.0" class="comp" text-anchor="middle">Proveedor de</text>
+<text x="1716.0" y="141.0" class="comp" text-anchor="middle">Logística Externo</text>
+<rect x="1540" y="380" width="340" height="120" rx="4" fill="#FCD5F3" stroke="#111" stroke-width="2.4"/>
+<rect x="1528" y="402" width="24" height="14" rx="4" fill="#FCD5F3" stroke="#111" stroke-width="2.2"/>
+<rect x="1528" y="462" width="24" height="14" rx="4" fill="#FCD5F3" stroke="#111" stroke-width="2.2"/>
+<text x="1786.0" y="434.0" class="comp" text-anchor="middle">Servicio de</text>
+<text x="1786.0" y="461.0" class="comp" text-anchor="middle">Donaciones</text>
+<rect x="1564" y="410" width="126" height="60" rx="4" fill="#fff" stroke="#111" stroke-width="2"/>
+<rect x="1556" y="420" width="16" height="9" rx="3" fill="#fff" stroke="#111" stroke-width="1.8"/>
+<rect x="1556" y="446" width="16" height="9" rx="3" fill="#fff" stroke="#111" stroke-width="1.8"/>
+<text x="1631.0" y="432" class="mini" text-anchor="middle">BROKER</text>
+<text x="1631.0" y="446" class="mini" text-anchor="middle">integración</text>
+<text x="1631.0" y="460" class="mini" text-anchor="middle">logística</text>
+<rect x="1540" y="660" width="340" height="120" rx="4" fill="#FCD5F3" stroke="#111" stroke-width="2.4"/>
+<rect x="1528" y="682" width="24" height="14" rx="4" fill="#FCD5F3" stroke="#111" stroke-width="2.2"/>
+<rect x="1528" y="742" width="24" height="14" rx="4" fill="#FCD5F3" stroke="#111" stroke-width="2.2"/>
+<text x="1786.0" y="714.0" class="comp" text-anchor="middle">Servicio de</text>
+<text x="1786.0" y="741.0" class="comp" text-anchor="middle">Notificaciones</text>
+<rect x="1564" y="690" width="126" height="60" rx="4" fill="#fff" stroke="#111" stroke-width="2"/>
+<rect x="1556" y="700" width="16" height="9" rx="3" fill="#fff" stroke="#111" stroke-width="1.8"/>
+<rect x="1556" y="726" width="16" height="9" rx="3" fill="#fff" stroke="#111" stroke-width="1.8"/>
+<text x="1631.0" y="712" class="mini" text-anchor="middle">ADAPTERS</text>
+<text x="1631.0" y="726" class="mini" text-anchor="middle">simulados: SMS,</text>
+<text x="1631.0" y="740" class="mini" text-anchor="middle">WhatsApp, Correo</text>
+<rect x="1540" y="940" width="340" height="120" rx="4" fill="#FCD5F3" stroke="#111" stroke-width="2.4"/>
+<rect x="1528" y="962" width="24" height="14" rx="4" fill="#FCD5F3" stroke="#111" stroke-width="2.2"/>
+<rect x="1528" y="1022" width="24" height="14" rx="4" fill="#FCD5F3" stroke="#111" stroke-width="2.2"/>
+<text x="1786.0" y="994.0" class="comp" text-anchor="middle">Servicio de</text>
+<text x="1786.0" y="1021.0" class="comp" text-anchor="middle">Logística</text>
+<rect x="1564" y="970" width="126" height="60" rx="4" fill="#fff" stroke="#111" stroke-width="2"/>
+<rect x="1556" y="980" width="16" height="9" rx="3" fill="#fff" stroke="#111" stroke-width="1.8"/>
+<rect x="1556" y="1006" width="16" height="9" rx="3" fill="#fff" stroke="#111" stroke-width="1.8"/>
+<text x="1631.0" y="992" class="mini" text-anchor="middle">PLANIFICADOR</text>
+<text x="1631.0" y="1006" class="mini" text-anchor="middle">de rutas</text>
+<text x="1631.0" y="1020" class="mini" text-anchor="middle">(simulado)</text>
+<rect x="1540" y="1220" width="340" height="120" rx="4" fill="#FCD5F3" stroke="#111" stroke-width="2.4"/>
+<rect x="1528" y="1242" width="24" height="14" rx="4" fill="#FCD5F3" stroke="#111" stroke-width="2.2"/>
+<rect x="1528" y="1302" width="24" height="14" rx="4" fill="#FCD5F3" stroke="#111" stroke-width="2.2"/>
+<text x="1716.0" y="1274.0" class="comp" text-anchor="middle">Servicio de</text>
+<text x="1716.0" y="1301.0" class="comp" text-anchor="middle">Incentivos</text>
+<rect x="1000" y="1600" width="340" height="120" rx="4" fill="#E3E5E8" stroke="#111" stroke-width="2.4"/>
+<rect x="988" y="1622" width="24" height="14" rx="4" fill="#E3E5E8" stroke="#111" stroke-width="2.2"/>
+<rect x="988" y="1682" width="24" height="14" rx="4" fill="#E3E5E8" stroke="#111" stroke-width="2.2"/>
+<text x="1176.0" y="1654.0" class="comp" text-anchor="middle">Observabilidad</text>
+<text x="1176.0" y="1681.0" class="comp" text-anchor="middle">(Grafana otel-lgtm)</text>
+<rect x="1540" y="1600" width="340" height="120" rx="4" fill="#D7DBFF" stroke="#111" stroke-width="2.4"/>
+<rect x="1528" y="1622" width="24" height="14" rx="4" fill="#D7DBFF" stroke="#111" stroke-width="2.2"/>
+<rect x="1528" y="1682" width="24" height="14" rx="4" fill="#D7DBFF" stroke="#111" stroke-width="2.2"/>
+<text x="1716.0" y="1654.0" class="comp" text-anchor="middle">N8N</text>
+<text x="1716.0" y="1681.0" class="comp" text-anchor="middle">(automatización)</text>
+<rect x="1980" y="1600" width="340" height="120" rx="4" fill="#B5F3EC" stroke="#111" stroke-width="2.4"/>
+<rect x="1968" y="1622" width="24" height="14" rx="4" fill="#B5F3EC" stroke="#111" stroke-width="2.2"/>
+<rect x="1968" y="1682" width="24" height="14" rx="4" fill="#B5F3EC" stroke="#111" stroke-width="2.2"/>
+<text x="2156.0" y="1654.0" class="comp" text-anchor="middle">Red Social</text>
+<text x="2156.0" y="1681.0" class="comp" text-anchor="middle">(simulada: httpbin.org)</text>
+<rect x="2370" y="380" width="340" height="120" rx="4" fill="#DC8BFA" stroke="#111" stroke-width="2.4"/>
+<rect x="2358" y="402" width="24" height="14" rx="4" fill="#DC8BFA" stroke="#111" stroke-width="2.2"/>
+<rect x="2358" y="462" width="24" height="14" rx="4" fill="#DC8BFA" stroke="#111" stroke-width="2.2"/>
+<text x="2546.0" y="434.0" class="comp" text-anchor="middle">Base de Datos</text>
+<text x="2546.0" y="461.0" class="comp" text-anchor="middle">(PostgreSQL)</text>
+<rect x="2370" y="660" width="340" height="120" rx="4" fill="#6DB1FF" stroke="#111" stroke-width="2.4"/>
+<rect x="2358" y="682" width="24" height="14" rx="4" fill="#6DB1FF" stroke="#111" stroke-width="2.2"/>
+<rect x="2358" y="742" width="24" height="14" rx="4" fill="#6DB1FF" stroke="#111" stroke-width="2.2"/>
+<text x="2546.0" y="714.0" class="comp" text-anchor="middle">Message Broker</text>
+<text x="2546.0" y="741.0" class="comp" text-anchor="middle">(RabbitMQ)</text>
+<rect x="2370" y="940" width="340" height="120" rx="4" fill="#F08BE0" stroke="#111" stroke-width="2.4"/>
+<rect x="2358" y="962" width="24" height="14" rx="4" fill="#F08BE0" stroke="#111" stroke-width="2.2"/>
+<rect x="2358" y="1022" width="24" height="14" rx="4" fill="#F08BE0" stroke="#111" stroke-width="2.2"/>
+<text x="2546.0" y="994.0" class="comp" text-anchor="middle">Base de Datos</text>
+<text x="2546.0" y="1021.0" class="comp" text-anchor="middle">(MongoDB)</text>
+<rect x="2370" y="1220" width="340" height="120" rx="4" fill="#C3F5C5" stroke="#111" stroke-width="2.4"/>
+<rect x="2358" y="1242" width="24" height="14" rx="4" fill="#C3F5C5" stroke="#111" stroke-width="2.2"/>
+<rect x="2358" y="1302" width="24" height="14" rx="4" fill="#C3F5C5" stroke="#111" stroke-width="2.2"/>
+<text x="2546.0" y="1274.0" class="comp" text-anchor="middle">Almacenamiento de</text>
+<text x="2546.0" y="1301.0" class="comp" text-anchor="middle">Archivos (MinIO)</text>
+<rect x="60" y="190" width="330" height="66" rx="4" fill="#B5F3EC" stroke="#111" stroke-width="2"/>
+<text x="225" y="231" class="comp" text-anchor="middle">EXTERNO</text>
+<rect x="60" y="276" width="330" height="66" rx="4" fill="#FCD5F3" stroke="#111" stroke-width="2"/>
+<text x="225" y="317" class="comp" text-anchor="middle">INTERNO</text>
+<rect x="60" y="362" width="330" height="66" rx="4" fill="url(#infra)" stroke="#111" stroke-width="2"/>
+<text x="225" y="403" class="comp" text-anchor="middle">INFRAESTRUCTURA</text>
+<rect x="60" y="448" width="330" height="66" rx="4" fill="#D7DBFF" stroke="#111" stroke-width="2"/>
+<text x="225" y="489" class="comp" text-anchor="middle">AUTOMATIZACIÓN</text>
+<line x1="60" y1="556" x2="150" y2="556" stroke="#111" stroke-width="3.2" stroke-dasharray="9 7"/>
+<text x="164" y="562" class="lbl">opcional: solo en la demo</text>
+</svg>

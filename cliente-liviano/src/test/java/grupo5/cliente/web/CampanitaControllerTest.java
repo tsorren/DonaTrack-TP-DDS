@@ -94,7 +94,7 @@ class CampanitaControllerTest {
         .andExpect(content().string(containsString("No pudimos traer tus notificaciones.")));
   }
 
-  /** Sin HTMX (se abrió la dirección a mano), la bandeja en «Sin leer». */
+  /** Sin HTMX (se abrió la dirección a mano), la bandeja en "Sin leer". */
   @Test
   void sinHtmxVaALaBandejaSinLeer() throws Exception {
     mvc.perform(get("/donante-notificaciones-recientes"))

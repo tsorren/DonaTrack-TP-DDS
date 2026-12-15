@@ -1,0 +1,109 @@
+@startuml despliegue
+' Fuente: rama ENTREGA_7 (a5d3c9e47). docker-compose.preprod.yml + docker-stack.override.yml,
+' convertidos a stack por scripts/swarm/generar-stack.js (puertos publicados y red overlay).
+' ADR 20261118: despliegue en Docker Swarm de un nodo con réplicas.
+!include ../common/tema-lucid.puml
+left to right direction
+skinparam nodesep 22
+skinparam ranksep 70
+skinparam node {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontSize 16
+}
+skinparam component {
+  FontSize 13
+  BorderThickness 1.6
+}
+
+$titulo("Diagrama de Despliegue")
+
+node "Dispositivo del usuario" as N_USER {
+  component "Navegador Web" as nav $NAVEGADOR
+}
+
+node "Internet (simulado)" as N_EXT {
+  component "Red Social (simulada)\nhttpbin.org" as red $EXTERNO
+}
+
+node "Servidor — Docker Swarm (1 nodo manager) · red overlay donatrack_preprod-network" as N_SWARM {
+
+  node "Borde" as N_BORDE {
+    component "cliente-liviano\n:8090 (publicado) · réplicas N · 640M" as cli $INTERNO
+    component "api-gateway\n:8086 · réplicas N · 448M" as gw $INTERNO
+    component "keycloak (auth-service)\n:8080 (publicado en :8180) · 1024M" as kc $INTERNO
+    component "redis 7.4-alpine\nrate limiting" as redis #FFC9A8
+  }
+
+  node "Servicios de negocio" as N_SERV {
+    component "incentivos-service\n:8082 · réplicas N · 640M" as ince $INTERNO
+    component "donaciones-service\n:8080 · réplicas N · 640M" as dona $INTERNO
+    component "notificaciones-service\n:8081 · réplicas N · 640M" as noti $INTERNO
+    component "logistica-service\n:8083 · réplicas N · 640M" as logi $INTERNO
+  }
+
+  node "n8n 2.37.7\n:5678 · 640M" as n8n #D7DBFF
+  node "minio\n:9000 · consola :9001 · 256M" as minio $MINIO
+
+  node "postgres:16-alpine · :5432 · 384M" as N_PG {
+    artifact "incentivos" <<database>> as db_ince $POSTGRES
+    artifact "donaciones" <<database>> as db_dona $POSTGRES
+    artifact "notificaciones" <<database>> as db_noti $POSTGRES
+    artifact "keycloak" <<database>> as db_kc $POSTGRES
+    artifact "cliente" <<database>> as db_cli $POSTGRES
+  }
+
+  node "mongo 7.0 · :27017 · 512M" as N_MONGO {
+    artifact "logistica" <<database>> as db_logi #F08BE0
+  }
+
+  node "rabbitmq:3.13-alpine\n:5672 (AMQP) · :15692 (métricas) · 768M" as mq $RABBIT
+  node "grafana/otel-lgtm 0.8.2\n(colector OTel + Prometheus + Loki + Tempo + Grafana)\nOTLP :4318 · Grafana :3000 (publicado) · 1024M" as obs #E3E5E8
+}
+
+nav -- cli : <U+00AB>HTTPS<U+00BB> túnel :8090
+nav -- kc : <U+00AB>HTTPS<U+00BB> túnel :8180 (login OIDC)
+cli -- gw : <U+00AB>HTTP<U+00BB>
+cli -- kc : <U+00AB>HTTP<U+00BB> OIDC
+gw -- redis : <U+00AB>RESP<U+00BB>
+gw ..> kc : <U+00AB>use<U+00BB> JWKS
+N_SERV ..> kc : «use» JWKS
+
+gw -[$L_HTTP]- N_SERV : <U+00AB>HTTP<U+00BB> REST (GraphQL: donaciones)
+
+dona -[$L_SQL]- db_dona : <U+00AB>JDBC<U+00BB>
+ince -[$L_SQL]- db_ince : <U+00AB>JDBC<U+00BB>
+noti -[$L_SQL]- db_noti : <U+00AB>JDBC<U+00BB>
+logi -[$L_SQL]- db_logi : <U+00AB>TCP<U+00BB>
+cli -[$L_SQL]- db_cli : <U+00AB>JDBC<U+00BB> sesiones
+kc -[$L_SQL]- db_kc : <U+00AB>JDBC<U+00BB>
+
+N_SERV -[$L_AMQP]- mq : <U+00AB>AMQP<U+00BB>
+kc -[$L_AMQP]- mq : <U+00AB>AMQP<U+00BB> correos
+N_SERV -[$L_S3]- minio : <U+00AB>S3<U+00BB>
+note on link
+  S3: donaciones, logística e incentivos
+  (notificaciones-service no usa MinIO)
+end note
+
+ince -- n8n : <U+00AB>HTTP<U+00BB> webhooks
+n8n -- red : <U+00AB>HTTPS<U+00BB> httpbin.org
+
+N_SERV -[#8A8F98]- obs : <U+00AB>OTLP<U+00BB>
+gw -[#8A8F98]- obs : <U+00AB>OTLP<U+00BB>
+cli -[#8A8F98]- obs : <U+00AB>OTLP<U+00BB> métricas
+
+legend bottom left
+|<#B5F3EC>      | Externo |
+|<#FCD5F3>      | Interno |
+|<#DC8BFA>      | Base de datos |
+|<#6DB1FF>      | Message broker |
+|<#C3F5C5>      | Almacenamiento de archivos |
+|<#D7DBFF>      | Automatización (propia del stack) |
+N = DONATRACK_REPLICAS (1 por defecto, 2 en la defensa). Límites de memoria: docker-stack.override.yml.
+Puertos publicados fuera del nodo: solo 8090 (cliente liviano), 8180 (Keycloak) y 3000 (Grafana); el resto queda en la red overlay.
+JWKS (punteado): el gateway y los cuatro servicios validan el JWT con donatrack.seguridad.habilitada=true (por defecto en Swarm).
+No se despliegan: los envíos de SMS, WhatsApp y correo (adapters simulados dentro de notificaciones-service), el planificador de rutas
+(simulador dentro de logistica-service) ni el proveedor de logística externo (solo en docker-compose.demo.yml: 2.ª instancia de logistica-service en :8084).
+endlegend
+@enduml

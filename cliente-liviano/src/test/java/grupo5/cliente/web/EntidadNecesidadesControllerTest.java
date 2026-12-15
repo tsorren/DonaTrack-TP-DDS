@@ -1,6 +1,7 @@
 package grupo5.cliente.web;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -52,6 +53,11 @@ class EntidadNecesidadesControllerTest {
   /** La entidad recién aprobada: sin necesidades. */
   private static final UUID VACIA = UUID.fromString("6f1c2c1e-0000-4000-8000-0000000000f0");
 
+  /** Una entidad con una entrega que llegó a su puerta y falta confirmar. */
+  private static final UUID CON_PUERTA = UUID.fromString("6f1c2c1e-0000-4000-8000-0000000000f1");
+
+  private static final String ENTREGA = "entrega-en-la-puerta";
+
   @TestConfiguration
   static class DeDonaciones {
 
@@ -78,8 +84,10 @@ class EntidadNecesidadesControllerTest {
                           "Hasta el 20 de noviembre",
                           "faltan 12 días",
                           "Una sola vez",
+                          "despues",
                           null,
                           6,
+                          0,
                           null,
                           null,
                           "Para ir a la escuela.",
@@ -106,8 +114,10 @@ class EntidadNecesidadesControllerTest {
                           null,
                           null,
                           "Cada semana",
+                          "repite",
                           null,
                           10,
+                          0,
                           null,
                           null,
                           "Para la merienda.",
@@ -117,7 +127,10 @@ class EntidadNecesidadesControllerTest {
                           0,
                           List.of(
                               new Entrega(
-                                  "2 unidades", "en-tu-puerta", "Llegaron a tu puerta.", null)),
+                                  "2 unidades",
+                                  "en-tu-puerta",
+                                  "Llegaron a tu puerta.",
+                                  CON_PUERTA.equals(entidad) ? ENTREGA : null)),
                           List.of(),
                           null,
                           List.of())),
@@ -131,7 +144,7 @@ class EntidadNecesidadesControllerTest {
                               "6f1c2c1e-0000-4000-8000-0000000000c9",
                               "Bicicletas (unidades)",
                               false)))),
-              null,
+              CON_PUERTA.equals(entidad) ? ENTREGA : null,
               CLAVE);
         }
 
@@ -169,6 +182,41 @@ class EntidadNecesidadesControllerTest {
         .andExpect(content().string(containsString("Publicar una necesidad")));
   }
 
+  /**
+   * Prueba ABC de Necesidades, 2.1 B: lo que se mueve va en contadores, cada uno a esas entregas en
+   * Entregas; un contador en cero no se muestra.
+   */
+  @Test
+  void conUnaEntregaEnLaPuertaElContadorLlevaAConfirmarla() throws Exception {
+    mvc.perform(get(PANTALLA).param("entidad", CON_PUERTA.toString()))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("class=\"contadores\"")))
+        .andExpect(content().string(containsString("Por confirmar")))
+        .andExpect(
+            content().string(containsString("href=\"/entidad-seguimiento?estado=en-tu-puerta\"")))
+        .andExpect(content().string(not(containsString("null"))));
+  }
+
+  /**
+   * DA-06: después de publicar, cambiar o dar de baja, EntidadEnviosController vuelve a Necesidades
+   * con el aviso del servidor, y la pantalla lo muestra como aviso breve en la región de avisos.
+   */
+  @Test
+  void deVueltaDeUnEnvioMuestraElAvisoBreveEnLaRegionDeAvisos() throws Exception {
+    mvc.perform(
+            get(PANTALLA)
+                .param("entidad", "6f1c2c1e-0000-4000-8000-0000000000e1")
+                .flashAttr(Envios.AVISO, "Diste de baja tu necesidad. Ya no la ven los donantes."))
+        .andExpect(status().isOk())
+        .andExpect(
+            content()
+                .string(
+                    matchesPattern(
+                        "(?s).*<div id=\"avisos\" class=\"avisos\" aria-live=\"polite\"[^>]*><p"
+                            + " class=\"aviso-breve\" data-estado=\"hecho\">Diste de baja tu"
+                            + " necesidad\\. Ya no la ven los donantes\\..*")));
+  }
+
   @Test
   void sinEntidadMandaAIngresar() throws Exception {
     mvc.perform(get(PANTALLA)).andExpect(redirectedUrl("/publico-ingresar"));
@@ -181,16 +229,19 @@ class EntidadNecesidadesControllerTest {
                 .param("entidad", "6f1c2c1e-0000-4000-8000-0000000000e1")
                 .param("necesidad", CLAVE))
         .andExpect(status().isOk())
-        .andExpect(content().string(containsString("Al 8 de noviembre de 2026")))
-        .andExpect(content().string(containsString("id=\"cantero-Movilidad\"")))
+        // A02: el título, cuántas vigentes y "Lo que pediste", agrupado por cuándo vence (2.2 B)
+        .andExpect(content().string(containsString("<h1>Necesidades</h1>")))
+        .andExpect(content().string(containsString("2 vigentes al 8 de noviembre de 2026.")))
+        .andExpect(content().string(containsString("Lo que pediste")))
+        .andExpect(content().string(containsString("Más adelante")))
+        .andExpect(content().string(containsString("Se repiten")))
         .andExpect(content().string(containsString("Bicicletas")))
         .andExpect(content().string(containsString("Pide 6 unidades")))
-        .andExpect(
-            content()
-                .string(
-                    containsString(
-                        "href=\"/entidad-necesidades?necesidad=" + CLAVE + "#" + CLAVE + "\"")))
-        .andExpect(content().string(containsString("href=\"/entidad-seguimiento\">Entregas")))
+        // La pedida, abierta en su fila; plegada, el signo solo de su entrega con problema (2.3 A)
+        .andExpect(content().string(containsString("<li id=\"" + CLAVE + "\">")))
+        .andExpect(content().string(containsString("aria-label=\"1 entrega con un problema\"")))
+        .andExpect(content().string(containsString("class=\"sello-pedido\"")))
+        .andExpect(content().string(containsString("Con un problema")))
         .andExpect(
             content()
                 .string(
@@ -200,23 +251,28 @@ class EntidadNecesidadesControllerTest {
                             + "&amp;version=2\"")))
         .andExpect(
             content().string(containsString("action=\"/entidad-necesidades-baja?necesidad=" + ID)))
+        .andExpect(content().string(containsString("Cumplidas y terminadas (1)")))
+        // Regla 2: el resumen de las entregas en curso lleva "Ver todas", a Entregas en curso
+        .andExpect(content().string(containsString("Mostramos 1 de 5 entregas en curso.")))
+        .andExpect(
+            content()
+                .string(
+                    containsString(
+                        "href=\"/entidad-seguimiento?estado=en-tu-puerta&amp;estado=con-problema"
+                            + "&amp;estado=en-camino&amp;estado=por-salir\">Ver")))
+        .andExpect(content().string(not(containsString("null"))))
+        .andExpect(content().string(not(containsString("15 de octubre"))));
+    // 5.B: el formulario de publicar, en su página, con el catálogo y la fecha de hoy de Donaciones
+    mvc.perform(
+            get("/entidad-necesidades-publicar")
+                .param("entidad", "6f1c2c1e-0000-4000-8000-0000000000e1"))
+        .andExpect(status().isOk())
         .andExpect(
             content()
                 .string(
                     containsString(
                         "<option value=\"6f1c2c1e-0000-4000-8000-0000000000c9\">Bicicletas (unidades)</option>")))
         .andExpect(content().string(containsString("min=\"2026-11-08\"")))
-        .andExpect(content().string(containsString("Desde hoy, 8 de noviembre, en adelante.")))
-        .andExpect(content().string(containsString("Cumplidas y terminadas (1)")))
-        // Regla 2: el resumen de las entregas en curso lleva "Ver todas", a Recibidas en curso
-        .andExpect(content().string(containsString("Mostramos 1 de 5 entregas en curso.")))
-        .andExpect(
-            content()
-                .string(
-                    containsString(
-                        "href=\"/entidad-recibidas?estado=en-tu-puerta&amp;estado=con-problema"
-                            + "&amp;estado=en-camino&amp;estado=por-salir\">Ver")))
-        .andExpect(content().string(not(containsString("null"))))
-        .andExpect(content().string(not(containsString("15 de octubre"))));
+        .andExpect(content().string(containsString("Desde hoy, 8 de noviembre, en adelante.")));
   }
 }

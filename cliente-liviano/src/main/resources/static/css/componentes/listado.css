@@ -1,248 +1,542 @@
-/* Bloque listado (R11-B04, usuario 2026-11-11: rediseñar los filtros, no convencen las pastillas):
-   la barra de búsqueda y filtros de toda lista, un formulario get. Los campos se ven abiertos, cada
-   uno con su rótulo arriba, como cualquier campo del sitio (`.campo`): la búsqueda
-   (`.listado-buscar`), la fecha (`fieldset.listado-fecha`: desde y hasta), los desplegables, las
-   casillas de sí o no (`.listado-casilla`) y, al final, "Filtrar" y "Sacar los filtros"
-   (`.listado-acciones`, `.listado-sacar`). El fragmento está en templates/componentes/listado.html.
-   Se carga en la capa `bloques` desde app.css. Catálogo: docs/interfaz/componentes.md.
-   En el celular, la búsqueda arriba y los campos en dos columnas (la fecha a todo el ancho). Con
-   JavaScript y dos campos o más, se pliegan debajo de su botón (`.listado-alternar`,
-   `data-plegado`; sin pliegue, `data-pliegue="no"`). Desde 68,75 em, todo en una fila que baja de renglón, alineado abajo. */
+/* Bloque listado (R11-B04; rediseño aprobado por la diseñadora el 2026-12-12: "A, pero con los
+   filtros más útiles y con el más filtros de B"): la barra de búsqueda y filtros de toda lista, un
+   formulario get. El fragmento está en templates/componentes/listado.html. Se carga en la capa
+   `bloques` desde app.css. Catálogo: docs/interfaz/componentes.md.
+   - La búsqueda (`.listado-buscar`, un `.campo`): el campo y "Buscar" en fila
+     (`.listado-buscar-fila`).
+   - Al lado, una sola línea (`.listado-linea`) que no baja de renglón: lo que no entra pasa a "Más
+     filtros" (paneles.js); sin JavaScript, se desliza de costado. Lleva las pastillas (`.listado-pastilla`): con menú (`data-elegida="si"` con algo
+     elegido; el menú es `.listado-menu`, un popover anclado a su pastilla), de sí o no (un enlace,
+     `aria-current="true"` prendida; `data-tono="emergencia"` en los colores del problema) y "Más
+     filtros" con su cuenta (`.listado-contador`); al final, "Sacar los filtros" (`.listado-sacar`).
+   - El panel "Más filtros" (`dialog.listado-panel`, popover): en el celular, una hoja que sube
+     desde abajo, con su manija (`.listado-manija`), el título centrado y la X (`.listado-cerrar`);
+     desde 37,5 em, un cajón lateral de alto completo. Adentro, sobre un fondo suave, tarjetas
+     blancas (`.listado-tarjeta`) con secciones que se despliegan (`details.listado-seccion`: el
+     nombre a la izquierda, lo elegido a la derecha, `.listado-valor`, y "+" o "−"). Las opciones
+     son renglones de radio (`.listado-opciones`, `.listado-opcion`, con sus grupos
+     `.listado-grupo`); la fecha, Desde – Hasta lado a lado (`.listado-fecha`, `.listado-guion`). Al
+     pie, fijos, "Limpiar" y "Ver resultados" (`.listado-panel-pie`).
+   Solo la barra chica (`data-fija="si"`: la búsqueda sola o con un campo) queda fija mientras se
+   recorre su lista. */
 
 .listado {
   display: grid;
   gap: var(--espacio-2);
-  margin: 0;
+  min-width: 0;
+  /* Arriba y abajo, el espacio de la pila que la contiene (pulido del 2026-12-13). */
+  margin-inline: 0;
 }
 
-.listado-buscar input {
+/* --- La búsqueda ------------------------------------------------------------------------------ */
+.listado-buscar {
+  max-width: var(--medida-formulario);
+}
+
+.listado-buscar-fila {
+  display: flex;
+  gap: var(--espacio-1);
+}
+
+.listado-buscar-fila input {
+  flex: 1 1 auto;
   width: 100%;
 }
 
-.listado-campos {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--medida-toque-minimo) * 3)), 1fr));
-  align-items: end;
-  gap: var(--espacio-2);
+.listado-buscar-fila .boton {
+  flex: none;
 }
 
-.listado-campos > .campo {
-  min-width: 0;
-}
-
-.listado-campos select,
-.listado-campos input:not([type="checkbox"]) {
-  width: 100%;
-}
-
-/* La fecha: el rótulo como los demás y, debajo, desde y hasta (cada uno un `.campo`). En el
-   celular, a todo el ancho, cada día con su rótulo arriba. */
-.listado-fecha {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--espacio-2);
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-/* El mismo aire que deja `.campo` entre su rótulo y el control: la leyenda queda en la línea de
-   los demás rótulos. */
-.listado-fecha legend {
-  margin-bottom: calc(var(--espacio-1) * 0.75);
-  padding: 0;
-  font-weight: 700;
-}
-
-.listado-fecha label {
-  font-weight: 400;
-}
-
-/* Un filtro de sí o no: la casilla cubre toda la etiqueta (invisible) y se dibuja al lado del
-   texto, así el toque mide lo que la etiqueta. */
-.listado-casilla {
+/* --- La línea de pastillas -------------------------------------------------------------------- */
+/* Una sola línea: si no entra, se desliza de costado. El aire de arriba y de abajo deja ver el aro
+   de foco, que el desborde recortaría. */
+.listado-linea {
+  /* Relativa: lo oculto para lectores (.solo-lectores, en posición absoluta) de una pastilla que quedó
+     fuera de la vista queda adentro de la línea y no estira la página. */
   position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--espacio-1);
+  min-width: 0;
+  overflow-x: auto;
+  padding: var(--espacio-0);
+  margin: calc(var(--espacio-0) * -1);
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+
+.listado-linea > * {
+  flex: none;
+}
+
+/* Lo que pasó al panel (ajuste de la diseñadora del 2026-12-12; static/js/paneles.js) no se ve en
+   la línea. */
+.listado-pastilla[hidden] {
+  display: none;
+}
+
+/* La búsqueda y la línea comparten el renglón (ajuste del 2026-12-12; en el celular desde el
+   2026-12-13): la línea, a la derecha, toma lo que piden sus pastillas, y la búsqueda, a la izquierda,
+   lo que queda, sin bajar de la mitad del renglón en el celular ni de 15 rem desde 37,5 em. Lo que no
+   entra en la línea pasa de a uno al panel "Más filtros" (paneles.js; sin JavaScript, la línea se
+   desliza de costado). Lo demás del formulario (el indicador de carga) va debajo, de lado a lado. */
+.listado:has(> .listado-buscar):has(> .listado-linea) {
+  container-type: inline-size;
+  grid-template-columns: minmax(50%, 1fr) minmax(0, max-content);
+  align-items: end;
+}
+
+/* Si la barra tiene menos de 20 rem (una columna angosta; el celular más chico, 360 px, todavía
+   entra), la búsqueda va en su renglón y la línea debajo: así el campo no baja de 48 px. */
+@container (width < 20rem) {
+  .listado-buscar,
+  .listado-linea {
+    grid-column: 1 / -1;
+  }
+}
+
+.listado:has(> .listado-buscar):has(> .listado-linea) > .listado-buscar {
+  max-width: none;
+}
+
+.listado:has(> .listado-buscar):has(> .listado-linea) > :not(.listado-buscar, .listado-linea) {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 37.5em) {
+  .listado:has(> .listado-buscar):has(> .listado-linea) {
+    grid-template-columns: minmax(min(100%, var(--medida-cajon)), 1fr) minmax(0, max-content);
+  }
+}
+
+.listado-pastilla {
   display: inline-flex;
   align-items: center;
   gap: var(--espacio-1);
   min-height: var(--medida-toque-minimo);
-  padding-inline: var(--espacio-1);
-  border-radius: var(--radio-boton);
-  font-weight: 700;
+  padding: 0 var(--espacio-3);
+  border: var(--borde-control);
+  border-radius: var(--radio-pastilla);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font: 700 var(--tamano-denso) / 1.2 var(--fuente-texto);
+  white-space: nowrap;
+  text-decoration: none;
   cursor: pointer;
 }
 
-.listado-casilla input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
+.listado-pastilla:hover {
+  border-color: var(--color-tinta);
+  background: var(--color-salvia);
+  text-decoration: none;
 }
 
-.listado-casilla span::before {
-  content: "";
-  display: inline-block;
-  width: var(--espacio-4);
-  height: var(--espacio-4);
-  margin-right: var(--espacio-1);
-  vertical-align: middle;
-  border-radius: calc(var(--radio-boton) / 2);
-  background: var(--color-campo);
-  box-shadow: inset 0 0 0 1.5px var(--color-borde-control);
-}
-
-.listado-casilla:has(:checked) span::before {
-  background: var(--color-acento);
-  box-shadow: inset 0 0 0 2px var(--color-acento), inset 0 0 0 5px var(--color-campo);
-}
-
-.listado-casilla:hover span::before {
-  box-shadow: inset 0 0 0 2px var(--color-tinta);
-}
-
-.listado-casilla:has(:checked):hover span::before {
-  box-shadow: inset 0 0 0 2px var(--color-tinta), inset 0 0 0 5px var(--color-campo);
-}
-
-.listado-casilla:has(:focus-visible) {
-  outline: 3px solid var(--color-foco);
+.listado-pastilla:focus-visible {
+  outline: var(--borde-ancho-foco) solid var(--color-foco);
   outline-offset: 2px;
 }
 
-.listado-acciones {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--espacio-1) var(--espacio-3);
+/* Con algo elegido, prendida o con su menú abierto: el borde en tinta y el fondo de salvia. */
+.listado-pastilla:is([data-elegida="si"], [aria-current="true"]),
+.listado-pastilla:has(+ .listado-menu:popover-open) {
+  border-color: var(--color-tinta);
+  background: var(--color-salvia);
+}
+
+.listado-pastilla:has(+ .listado-menu:popover-open) .listado-flecha {
+  rotate: 180deg;
+}
+
+.listado-flecha {
+  inline-size: var(--espacio-3);
+  block-size: var(--espacio-3);
+  margin-inline-end: calc(var(--espacio-0) * -1);
+}
+
+/* Emergencia: el borde y la letra en el color del problema; prendida, llena. */
+.listado-pastilla[data-tono="emergencia"] {
+  border-color: var(--color-problema-texto);
+  color: var(--color-problema-texto);
+}
+
+.listado-pastilla[data-tono="emergencia"]:hover {
+  background: var(--color-problema-fondo);
+}
+
+.listado-pastilla[data-tono="emergencia"][aria-current="true"] {
+  border-color: var(--color-problema-texto);
+  background: var(--color-problema-texto);
+  color: var(--color-superficie);
+}
+
+.listado-contador {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: calc(var(--espacio-3) + var(--espacio-1));
+  block-size: calc(var(--espacio-3) + var(--espacio-1));
+  padding-inline: var(--espacio-0);
+  border-radius: var(--radio-pastilla);
+  background: var(--color-tinta);
+  color: var(--color-fondo-pagina);
+  font-size: var(--tamano-micro);
 }
 
 .listado-sacar {
   display: inline-flex;
   align-items: center;
   min-height: var(--medida-toque-minimo);
+  padding-inline: var(--espacio-1);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* --- El menú de una pastilla ------------------------------------------------------------------ */
+/* Un popover: queda en la capa de arriba (la línea que se desliza no lo recorta). Con anclaje,
+   debajo de su pastilla, y si no entra, del otro lado; sin anclaje, en el medio de la ventana. */
+.listado-menu {
+  inline-size: max-content;
+  min-inline-size: calc(var(--medida-toque-minimo) * 5);
+  max-inline-size: calc(100vw - var(--espacio-4));
+  max-block-size: 70dvh;
+  margin: auto;
+  padding: var(--espacio-2) var(--espacio-3);
+  overflow: auto;
+  border: var(--borde-tinta);
+  border-radius: var(--radio-lamina);
+  background: var(--color-superficie);
+  box-shadow: var(--sombra-papel);
+  color: var(--color-texto);
+}
+
+.listado-menu:popover-open {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+@supports (position-area: block-end) {
+  .listado-menu {
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+    margin: var(--espacio-1) 0;
+  }
+}
+
+.listado-menu-pie {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+}
+
+/* --- Las opciones: renglones de radio --------------------------------------------------------- */
+.listado-opciones {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.listado-opciones legend {
+  margin-bottom: var(--espacio-1);
+  padding: 0;
+  font-weight: 800;
+}
+
+.listado-opcion {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-height: var(--medida-toque-minimo);
+  padding-inline: var(--espacio-1);
+  border-radius: var(--radio-boton);
+  cursor: pointer;
+}
+
+.listado-opcion:hover {
+  background: var(--color-salvia);
+}
+
+.listado-opcion:has(:checked) {
   font-weight: 700;
 }
 
-.listado-alternar[hidden] {
+.listado-opcion input {
+  flex: none;
+  inline-size: calc(var(--espacio-3) + var(--espacio-0));
+  block-size: calc(var(--espacio-3) + var(--espacio-0));
+  margin: 0;
+  accent-color: var(--color-accion-primaria);
+}
+
+/* Una pastilla de sí o no que pasó al panel: un renglón que es un enlace, como las opciones. */
+.listado-tarjeta > a.listado-opcion {
+  padding-inline: var(--espacio-3);
+  border-radius: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.listado-tarjeta > * + a.listado-opcion {
+  border-top: var(--borde-fino);
+}
+
+.listado-tarjeta > a.listado-opcion[aria-current="true"] {
+  font-weight: 700;
+}
+
+.listado-grupo {
+  margin: var(--espacio-2) 0 0;
+  padding-inline: var(--espacio-1);
+  color: var(--color-texto-suave);
+  font-size: var(--tamano-chico);
+  font-weight: 700;
+}
+
+/* --- El panel "Más filtros" ------------------------------------------------------------------- */
+/* En el celular, una hoja que sube desde abajo: a todo el ancho, hasta el 85 % del alto. */
+.listado-panel {
+  position: fixed;
+  inset: auto 0 0;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: auto;
+  max-block-size: 85dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-top: var(--borde-tinta);
+  border-radius: var(--radio-lamina) var(--radio-lamina) 0 0;
+  background: var(--color-fondo-pagina);
+  box-shadow: var(--sombra-papel);
+  color: var(--color-texto);
+}
+
+.listado-panel:popover-open {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.listado-panel::backdrop {
+  background: var(--color-velo);
+}
+
+/* La cabeza: la manija arriba, el título al medio y la X a la derecha. */
+.listado-panel-cabeza {
+  display: grid;
+  grid-template-columns: var(--medida-toque-minimo) 1fr var(--medida-toque-minimo);
+  align-items: center;
+  padding: var(--espacio-1) var(--espacio-2);
+  border-bottom: var(--borde-fino);
+  background: var(--color-superficie);
+}
+
+.listado-manija {
+  grid-column: 1 / -1;
+  justify-self: center;
+  inline-size: calc(var(--espacio-6) * 0.6);
+  block-size: var(--espacio-0);
+  margin-bottom: var(--espacio-1);
+  border-radius: var(--radio-pastilla);
+  background: var(--color-filete);
+}
+
+.listado-panel-titulo {
+  grid-column: 2;
+  margin: 0;
+  color: var(--color-tinta);
+  font: 800 var(--tamano-titulo-3) / 1.2 var(--fuente-titulo);
+  text-align: center;
+}
+
+.listado-cerrar {
+  grid-column: 3;
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--medida-toque-minimo);
+  block-size: var(--medida-toque-minimo);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio-pastilla);
+  background: transparent;
+  color: var(--color-tinta);
+  cursor: pointer;
+}
+
+.listado-cerrar:hover {
+  background: var(--color-salvia);
+}
+
+.listado-cerrar:focus-visible {
+  outline: var(--borde-ancho-foco) solid var(--color-foco);
+  outline-offset: -2px;
+}
+
+/* El cuerpo, sobre el papel de la página, se desplaza entre la cabeza y el pie fijos. */
+.listado-panel-cuerpo {
+  display: grid;
+  align-content: start;
+  gap: var(--espacio-3);
+  overflow-y: auto;
+  padding: var(--espacio-3);
+  overscroll-behavior: contain;
+}
+
+/* overflow: clip y no hidden: recorta las esquinas sin volverla una caja que se puede achicar, así
+   con todas las secciones desplegadas el cuerpo se desplaza y la tarjeta no se corta. */
+.listado-tarjeta {
+  display: grid;
+  overflow: clip;
+  border-radius: var(--radio-lamina);
+  background: var(--color-superficie);
+}
+
+.listado-seccion + .listado-seccion {
+  border-top: var(--borde-fino);
+}
+
+/* El renglón de la sección: el nombre a la izquierda, lo elegido a la derecha y el "+" o el "−". */
+.listado-seccion > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-height: var(--medida-toque-minimo);
+  padding: var(--espacio-1) var(--espacio-3);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.listado-seccion > summary::-webkit-details-marker {
   display: none;
 }
 
-/* En el celular, con JavaScript: los campos se pliegan debajo de su botón. */
-@media (width < 68.75em) {
-  .listado-alternar {
-    justify-self: start;
+.listado-seccion > summary::after {
+  content: "+";
+  flex: none;
+  inline-size: var(--espacio-3);
+  color: var(--color-tinta);
+  font-size: var(--tamano-grande);
+  text-align: center;
+}
+
+.listado-seccion[open] > summary::after {
+  content: "−";
+}
+
+.listado-seccion > summary:hover {
+  background: var(--color-salvia);
+}
+
+.listado-seccion > summary:focus-visible {
+  outline: var(--borde-ancho-foco) solid var(--color-foco);
+  outline-offset: -3px;
+}
+
+.listado-valor {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-texto-suave);
+  font-weight: 400;
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.listado-seccion > :not(summary) {
+  margin: 0 var(--espacio-3) var(--espacio-3);
+}
+
+/* La fecha: Desde – Hasta, lado a lado, cada uno con su rótulo arriba. */
+.listado-fecha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: var(--espacio-1);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.listado-fecha label {
+  font-weight: 400;
+}
+
+.listado-fecha input {
+  width: 100%;
+  padding-inline: var(--espacio-1);
+}
+
+.listado-guion {
+  display: grid;
+  align-items: center;
+  min-height: var(--medida-toque-minimo);
+  color: var(--color-texto-suave);
+}
+
+.listado-seccion .campo input[type="search"] {
+  width: 100%;
+}
+
+/* El pie, fijo: "Limpiar" y el principal, lado a lado y redondeados. */
+.listado-panel-pie {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espacio-2);
+  padding: var(--espacio-2) var(--espacio-3) calc(var(--espacio-2) + env(safe-area-inset-bottom));
+  border-top: var(--borde-fino);
+  background: var(--color-superficie);
+}
+
+.listado-panel-pie .boton {
+  border-radius: var(--radio-pastilla);
+}
+
+.listado-panel-pie .boton[aria-disabled="true"] {
+  border-color: var(--color-filete);
+  background: var(--color-superficie);
+  color: var(--color-texto-suave);
+  cursor: default;
+}
+
+/* Desde 37,5 em, un cajón lateral de alto completo, a la derecha; sin manija. */
+@media (min-width: 37.5em) {
+  .listado-panel {
+    inset: 0 0 0 auto;
+    inline-size: min(calc(var(--medida-cajon) * 1.6), 100%);
+    block-size: 100dvh;
+    max-block-size: none;
+    border-top: 0;
+    border-left: var(--borde-tinta);
+    border-radius: var(--radio-lamina) 0 0 var(--radio-lamina);
   }
 
-  .listado[data-plegado="si"] .listado-campos {
+  .listado-manija {
     display: none;
   }
-}
 
-/* Desde 68,75 em, la búsqueda y los campos en una sola fila que baja de renglón, alineados abajo:
-   el botón que pliega no hace falta. */
-@media (min-width: 68.75em) {
-  .listado {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--espacio-2) var(--espacio-3);
-  }
-
-  .listado-campos {
-    display: contents;
-  }
-
-  .listado-buscar {
-    flex: 1 1 calc(var(--medida-toque-minimo) * 6);
-    max-width: calc(var(--medida-toque-minimo) * 9);
-  }
-
-  .listado-campos > .campo {
-    flex: 0 1 auto;
-  }
-
-  .listado-campos select {
-    width: auto;
-  }
-
-  /* Quién: entra el texto de ejemplo entero ("Por ejemplo: Almacén"). */
-  .listado-campos input[type="search"] {
-    width: calc(var(--medida-toque-minimo) * 5);
-  }
-
-  .listado-alternar {
-    display: none;
-  }
-
-  /* Desde y hasta en una fila, cada uno con su rótulo al lado: la fecha mide lo mismo que los
-     demás campos (el rótulo arriba y el control). En un contenedor más angosto que la ventana (la
-     muestra de /estilos) bajan a dos renglones: un fieldset no se achica por debajo de su
-     contenido si no se lo permite. */
-  .listado-fecha {
-    display: flex;
-    flex-wrap: wrap;
-    min-inline-size: 0;
-    gap: var(--espacio-2);
-  }
-
-  .listado-fecha .campo {
-    display: flex;
-    align-items: center;
-    gap: var(--espacio-1);
-  }
-
-  .listado-fecha input {
-    width: auto;
-  }
-}
-
-/* La barra queda fija mientras se recorre su listado (regla general 5, como la anterior), sobre
-   papel y con el filete abajo; el papel sube un poco para que entre la cabecera y la barra no se vea
-   la lista. Plegada (con JavaScript, por debajo de 68,75 em) cabe en un cuarto del alto: queda fija
-   si la ventana mide al menos 45 em de alto. La que no tiene pliegue (solo la búsqueda o un campo),
-   desde la tableta: en el celular, con un filtro elegido, «Sacar los filtros» baja de renglón y
-   pasaría el cuarto del alto. Abierta, solo desde 68,75 em y con al menos 37,5 em de alto: en el
-   celular, abierta, taparía casi toda la pantalla. Dentro de una tarjeta (Registrar donación) no
-   queda fija: lo fijo terminaría con la tarjeta. */
-@media (min-height: 45em) {
-  .listado[data-plegado="si"] {
-    position: sticky;
-    top: var(--medida-cabecera-fija);
-    z-index: var(--capa-filtros-fijos);
-    padding-block: var(--espacio-1);
-    border-bottom: 1px solid var(--color-filete);
-    background: var(--color-papel);
-    box-shadow: 0 calc(var(--espacio-1) * -0.75) 0 var(--color-papel);
-  }
-}
-
-@media (min-width: 37.5em) and (min-height: 45em) {
-  .listado[data-pliegue="no"] {
-    position: sticky;
-    top: var(--medida-cabecera-fija);
-    z-index: var(--capa-filtros-fijos);
-    padding-block: var(--espacio-1);
-    border-bottom: 1px solid var(--color-filete);
-    background: var(--color-papel);
-    box-shadow: 0 calc(var(--espacio-1) * -0.75) 0 var(--color-papel);
-  }
-}
-
-@media (min-width: 68.75em) and (min-height: 37.5em) {
-  .listado,
-  .listado[data-plegado="si"] {
-    position: sticky;
-    top: var(--medida-cabecera-fija);
-    z-index: var(--capa-filtros-fijos);
+  .listado-panel-cabeza {
     padding-block: var(--espacio-2);
-    border-bottom: 1px solid var(--color-filete);
-    background: var(--color-papel);
-    box-shadow: 0 calc(var(--espacio-1) * -0.75) 0 var(--color-papel);
+  }
+}
+
+/* Solo la barra chica queda fija mientras se recorre su listado (regla general 5; decisión del
+   usuario del 2026-12-11, que acota R11-33): la que tiene solo la búsqueda, o la búsqueda y un
+   campo, desde la tableta y con al menos 45 em de alto, sobre papel y con el filete abajo; el papel
+   sube un poco para que entre la cabecera y la barra no se vea la lista. En el celular no queda fija
+   ninguna. Dentro de una tarjeta (Registrar donación) tampoco: lo fijo terminaría con la tarjeta. */
+@media (min-width: 37.5em) and (min-height: 45em) {
+  .listado[data-fija="si"] {
+    position: sticky;
+    top: var(--medida-cabecera-fija);
+    z-index: var(--capa-filtros-fijos);
+    padding-block: var(--espacio-1);
+    border-bottom: var(--borde-fino);
+    background: var(--color-fondo-pagina);
+    box-shadow: 0 calc(var(--espacio-1) * -0.75) 0 var(--color-fondo-pagina);
   }
 }
 

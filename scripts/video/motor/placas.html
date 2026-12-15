@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Placas</title>
+<link rel="stylesheet" href="tema.css">
+<style>
+/* Placas a 1280×720 CSS (se capturan ×1,5). La esquina de abajo a la derecha (x > 1069, y > 515) queda libre: ahí puede
+   ir la cámara chica. En «persona», la cámara grande tapa el marco de reserva (157, 151, lado 373). */
+html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; background: var(--tinta); color: var(--crema); font-family: var(--texto); }
+#placa { position: absolute; inset: 0; padding: 76px 88px; }
+h1, h2, p, ul { margin: 0; }
+.grande { font-family: var(--titulos); font-weight: 800; line-height: 1; letter-spacing: -.01em; }
+.rotulo { font: 600 19px/1.2 var(--texto); letter-spacing: .1em; text-transform: uppercase; color: var(--hoja); }
+/* Entrada: fundido y 20 px hacia arriba, ease-out; con el retraso (--d), ninguna pasa de 560 ms. El marco de
+   «persona» no se anima: la cámara del montaje está quieta desde el primer cuadro. */
+.e { animation: entra 400ms cubic-bezier(.2, .7, .3, 1) var(--d, 0ms) both; }
+@keyframes entra { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+
+/* titulo */
+.titulo { display: flex; flex-direction: column; justify-content: center; gap: 30px; }
+.titulo h1 { font-size: 132px; }
+.titulo .raya { width: 120px; height: 8px; border-radius: 4px; background: var(--hoja); }
+.titulo p { max-width: 1000px; font-size: 32px; line-height: 1.35; color: var(--verde-claro); }
+.titulo p.rotulo { margin-top: -8px; font-size: 20px; color: var(--hoja); }
+
+/* parte */
+.parte { display: flex; flex-direction: column; justify-content: space-between; }
+.parte .medio { display: flex; align-items: center; gap: 38px; }
+.parte .num { flex: none; width: 128px; height: 128px; border-radius: 50%; background: var(--zanahoria); color: var(--tinta); display: flex; align-items: center; justify-content: center; font-size: 70px; }
+.parte h1 { font-size: 86px; }
+.parte .medio p { margin-top: 14px; font-size: 30px; color: var(--verde-claro); }
+.partes { display: flex; align-items: center; gap: 14px; font: 600 20px/1 var(--texto); }
+.partes span { padding: 9px 18px; border-radius: 999px; border: 1.5px solid var(--crema-40); }
+.partes span.ya { border-color: var(--hoja); }
+.partes span.aca { background: var(--hoja); border-color: var(--hoja); color: var(--tinta); }
+.partes u { width: 52px; height: 2px; background: var(--crema-40); }
+.partes u.ya { background: var(--hoja); }
+
+/* persona */
+.marco { position: absolute; left: 157px; top: 151px; width: 373px; height: 373px; border-radius: 9%; border: 3px solid var(--crema); background: var(--tinta-clara); overflow: hidden; }
+.marco svg { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; fill: var(--crema-20); }
+.quien { position: absolute; left: 584px; right: 88px; top: 337px; transform: translateY(-50%); display: flex; flex-direction: column; gap: 16px; }
+.quien h1 { font-size: 76px; overflow-wrap: break-word; }
+.quien p { font-size: 32px; line-height: 1.3; }
+
+/* cierre */
+.cierre { display: flex; flex-direction: column; gap: 34px; }
+.cierre h1 { font-size: 64px; }
+.cierre ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 16px; max-width: 960px; }
+.cierre li { position: relative; padding-left: 34px; font-size: 28px; line-height: 1.3; }
+.cierre li::before { content: ""; position: absolute; left: 0; top: .42em; width: 14px; height: 14px; border-radius: 4px; background: var(--hoja); }
+.cierre .grupo { margin-top: auto; max-width: 900px; }
+.cierre .nombres { margin-top: 12px; font-size: 24px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<main id="placa"></main>
+<script>
+const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const d = (ms) => `style="--d:${ms}ms"`;
+const fuentes = Promise.all(["800 1em Inter", "400 1em 'Inter'", "600 1em 'Inter'"].map((f) => document.fonts.load(f)));
+const SILUETA = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="40" r="17"/><path d="M14 100c0-22 16-36 36-36s36 14 36 36z"/></svg>';
+
+// Cada tipo devuelve el HTML de la placa; lo que lleva `e` entra con su retraso.
+const TIPOS = {
+  // El sub se parte en el primer « · »: la bajada arriba y los datos (cátedra, grupo) abajo, en versalitas.
+  titulo: (p) => { const [bajada, ...datos] = String(p.sub ?? "").split(" · ");
+    return `<div class="raya e"></div><h1 class="grande e" ${d(60)}>${esc(p.titulo)}</h1><p class="e" ${d(120)}>${esc(bajada)}</p>${datos.length ? `<p class="rotulo e" ${d(160)}>${datos.map(esc).join(" · ")}</p>` : ""}`; },
+  parte: (p) => `<p class="rotulo e">DonaTrack · entrega final</p>
+    <div class="medio"><div class="num grande e" ${d(40)}>${esc(p.numero)}</div>
+      <div class="e" ${d(100)}><h1 class="grande">${esc(p.titulo)}</h1>${p.sub ? `<p>${esc(p.sub)}</p>` : ""}</div></div>
+    <div class="partes e" ${d(160)}>${(p.partes || []).map((n, k) => (k ? `<u class="${k <= p.actual ? "ya" : ""}"></u>` : "") +
+      `<span class="${k < p.actual ? "ya" : k === p.actual ? "aca" : ""}">${k + 1} · ${esc(n)}</span>`).join("")}</div>`,
+  persona: (p) => `<div class="marco">${SILUETA}</div>
+    <div class="quien"><p class="rotulo e" ${d(60)}>${esc(p.parte)}</p><h1 class="grande e" ${d(110)}>${esc(p.persona)}</h1><p class="e" ${d(160)}>${esc(p.tema)}</p></div>`,
+  cierre: (p) => `<h1 class="grande e">${esc(p.titulo)}</h1>
+    <ul>${(p.lineas || []).map((l, k) => `<li class="e" ${d(40 + 30 * Math.min(k, 3))}>${esc(l)}</li>`).join("")}</ul>
+    <div class="grupo e" ${d(160)}><p class="rotulo">Grupo 5</p><p class="nombres">${(p.integrantes || []).map(esc).join(" · ")}</p></div>`,
+};
+
+// mostrar(placa): pinta la placa en el estado inicial de su entrada. avanzar(ms): la lleva a ms (0 a 560; en 560, quieta).
+window.mostrar = (p) => {
+  const f = TIPOS[p.tipo];
+  if (!f) throw new Error(`placa: tipo «${p.tipo}» desconocido`);
+  const el = document.getElementById("placa");
+  el.className = p.tipo;
+  el.innerHTML = f(p);
+  window.avanzar(0);
+  return fuentes.then(() => document.fonts.ready).then(() => true);
+};
+window.avanzar = (ms) => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = ms; } };
+</script>
+</body>
+</html>

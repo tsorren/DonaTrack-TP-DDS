@@ -1,0 +1,191 @@
+@startuml der-logistica
+' Fuente: logistica-service/src/main/java/grupo5/logistica/infrastructure/persistencia/mongo/documents — rama ENTREGA_7 (a5d3c9e47)
+' Logística corre con el perfil "mongo" (docker-compose.yml): el modelo real es de colecciones y subdocumentos.
+' El perfil alternativo "postgres" (Flyway V1..V12) no se dibuja acá.
+!include ../common/tema-lucid.puml
+skinparam linetype ortho
+left to right direction
+
+$titulo("Servicio de Logística - DER (MongoDB: colecciones y subdocumentos)")
+
+' ============================ Colecciones ============================
+entity "entregas" as entregas {
+$pk("_id", "UUID")
+$col("asignacion", "Asignacion", "EMB")
+$col("destino", "Direccion", "EMB")
+$col("idDonacion", "UUID", "UQ*")
+$col("idBeneficiaria", "UUID", "IDX")
+$col("donanteId", "UUID", "IDX")
+$col("estado", "String (EstadoEntrega)", "IDX")
+$col("horaArribo", "Date")
+$col("horaSalida", "Date")
+$col("fotosRecepcion", "FotoRecepcion[]", "EMB")
+$col("numeroRemito", "String")
+$col("reporteMotivo", "String (MotivoReporte)")
+$col("reporteDetalle", "String")
+$col("reporteCantidadRecibida", "Double")
+$col("recibidoPor", "String")
+$col("volumenTotalM3", "Double")
+$col("pesoTotalKg", "Double")
+$col("version", "Long")
+$col("historialEstado", "CambioEstado[]", "EMB")
+}
+
+entity "rutas" as rutas {
+$pk("_id", "UUID")
+$col("idChofer", "UUID", "REF")
+$col("idCamion", "UUID", "REF")
+$col("fecha", "Date", "IDX")
+$col("estado", "String (EstadoRuta)")
+$col("horaInicioReal", "Date")
+$col("horaFinReal", "Date")
+$col("version", "Long")
+$col("paradas", "Parada[]", "EMB")
+$col("historialEstado", "CambioEstado[]", "EMB")
+}
+
+entity "camiones" as camiones {
+$pk("_id", "UUID")
+$col("patente", "String", "UQ")
+$col("capacidadVolumen", "Double")
+$col("capacidadPeso", "Double")
+$col("altura", "Double")
+$col("estado", "String (EstadoCamion)", "IDX")
+$col("posicion", "PosicionCamion", "EMB")
+$col("version", "Long")
+$col("historialEstado", "CambioEstado[]", "EMB")
+}
+
+entity "choferes" as choferes {
+$pk("_id", "UUID")
+$col("nombre", "String")
+$col("apellido", "String")
+$col("licencia", "String")
+$col("telefono", "String")
+$col("estado", "String (EstadoChofer)", "IDX")
+$col("version", "Long")
+$col("historialEstado", "CambioEstado[]", "EMB")
+}
+
+entity "solicitudes_planificacion" as sol_plan {
+$pk("_id", "UUID")
+$col("fecha", "Date")
+$col("estado", "String (EstadoSolicitud)")
+$col("cantidadDonaciones", "Integer")
+$col("callbackUrl", "String")
+$col("intentosFallidos", "Integer")
+$col("motivoError", "String")
+$col("version", "Long")
+$col("rutasGeneradas", "UUID[]", "REF")
+}
+
+entity "solicitudes_transicion_entrega" as sol_trans {
+$pk("_id", "UUID")
+$col("idEntrega", "UUID", "REF, IDX")
+$col("tipoTransicion", "String (TipoTransicionEntrega)")
+$col("actor", "String")
+$col("ocurrioEn", "Date")
+$col("replanificable", "Boolean")
+$col("fotosRecepcion", "String[]")
+$col("justificacion", "String")
+}
+
+entity "eventos_entrega" as eventos {
+$pk("_id", "UUID")
+$col("idEntrega", "UUID", "REF, IDX")
+$col("idDonacion", "UUID")
+$col("idRuta", "UUID", "REF")
+$col("ocurrioEn", "Date")
+$col("tipo", "String (TipoEventoEntrega)")
+$col("justificacion", "String")
+$col("replanificable", "Boolean")
+}
+
+' ============================ Subdocumentos ============================
+entity "Asignacion <<subdocumento>>" as asignacion {
+$col("idRuta", "UUID", "REF, IDX")
+$col("fecha", "Date")
+$col("idCamion", "UUID", "REF")
+$col("patente", "String")
+}
+
+entity "Direccion <<subdocumento>>" as direccion {
+$col("calle", "String")
+$col("altura", "Integer")
+$col("piso", "Short")
+$col("departamento", "String")
+$col("codigoPostal", "String")
+$col("localidad", "String")
+$col("provincia", "String")
+$col("pais", "String")
+$col("ubicacion", "GeoJsonPoint", "2DS")
+}
+
+entity "FotoRecepcion <<subdocumento>>" as foto {
+$col("clave", "String")
+$col("subidaEn", "Date")
+}
+
+entity "CambioEstado <<subdocumento>>" as cambio {
+$col("estadoAnterior", "String")
+$col("estadoNuevo", "String")
+$col("timestamp", "Date")
+$col("actor", "String")
+}
+
+entity "Parada <<subdocumento>>" as parada {
+$col("orden", "Integer")
+$col("idEntrega", "UUID", "REF")
+$col("idDonacion", "UUID")
+$col("destino", "Direccion", "EMB")
+}
+
+entity "PosicionCamion <<subdocumento>>" as posicion {
+$col("latitud", "Double")
+$col("longitud", "Double")
+$col("registradaEn", "Date")
+}
+
+' ============================ Embebidos ============================
+entregas  ||--o| asignacion
+entregas  ||--|| direccion
+entregas  ||--o{ foto
+entregas  ||--o{ cambio
+rutas     ||--o{ parada
+rutas     ||--o{ cambio
+parada    ||--o| direccion
+camiones  ||--o| posicion
+camiones  ||--o{ cambio
+choferes  ||--o{ cambio
+
+' ============================ Referencias por id ============================
+choferes  ||..o{ rutas
+camiones  ||..o{ rutas
+asignacion }o..|| rutas : idRuta
+parada    }o..|| entregas : idEntrega
+asignacion }o..|| camiones : idCamion
+eventos   }o..o| rutas : idRuta
+entregas  ||..o{ sol_trans
+entregas  ||..o{ eventos
+sol_plan  |o..o{ rutas
+
+legend bottom left
+<font:Menlo><size:12>Motor: MongoDB (perfil <color:#2F6FDE>mongo</color>). Línea llena = subdocumento embebido; línea punteada = referencia por id, sin integridad referencial (el documento referido puede no existir).
+<font:Menlo><size:12>La relación ruta-entrega se guarda dos veces: entregas.asignacion.idRuta y rutas.paradas[].idEntrega. Copias desnormalizadas: asignacion.fecha/patente y parada.idDonacion/destino.
+<font:Menlo><size:12>Clave: <color:#2F6FDE>EMB</color> embebido · <color:#2F6FDE>REF</color> id de otro documento · <color:#2F6FDE>IDX</color> índice · <color:#2F6FDE>UQ</color> índice único · <color:#2F6FDE>2DS</color> índice 2dsphere (destino.ubicacion).
+<font:Menlo><size:12>UQ* uq_entrega_donacion_en_curso: idDonacion único <color:#2F6FDE>WHERE</color> estado <color:#2F6FDE>IN</color> (<color:#1E8E3E>'PENDIENTE', 'EN_TRASLADO', 'EN_PUERTA', 'ENTREGADA', 'NO_RECIBIDA', 'REVISION'</color>);
+<font:Menlo><size:12>INDEX entregas (<color:#1E8E3E>estado, horaArribo DESC</color>);  rutas (<color:#1E8E3E>idCamion, estado</color>);  rutas (<color:#1E8E3E>idChofer, estado</color>);
+<font:Menlo><size:12>ENUM EstadoEntrega <color:#2F6FDE>IN</color> (<color:#1E8E3E>'PENDIENTE', 'EN_TRASLADO', 'EN_PUERTA', 'ENTREGADA', 'NO_RECIBIDA', 'REVISION', 'CANCELADA'</color>);
+<font:Menlo><size:12>ENUM MotivoReporte <color:#2F6FDE>IN</color> (<color:#1E8E3E>'INCOMPLETA', 'DANADA', 'OTRO'</color>);
+<font:Menlo><size:12>ENUM EstadoRuta <color:#2F6FDE>IN</color> (<color:#1E8E3E>'PENDIENTE', 'EN_TRASLADO', 'COMPLETADA'</color>);
+<font:Menlo><size:12>ENUM EstadoCamion / EstadoChofer <color:#2F6FDE>IN</color> (<color:#1E8E3E>'DISPONIBLE', 'EN_RUTA', 'DESHABILITADO'</color>);
+<font:Menlo><size:12>ENUM EstadoSolicitud <color:#2F6FDE>IN</color> (<color:#1E8E3E>'PENDIENTE', 'PROCESADA', 'ERROR'</color>);
+<font:Menlo><size:12>ENUM TipoTransicionEntrega <color:#2F6FDE>IN</color> (<color:#1E8E3E>'CONFIRMAR_ENTREGA', 'NO_RECEPCION', 'REVISION', 'REGRESO_DEPOSITO'</color>);
+<font:Menlo><size:12>ENUM TipoEventoEntrega <color:#2F6FDE>IN</color> (<color:#1E8E3E>'RUTA_ASIGNADA', 'ENTREGA_FALLIDA', 'ENTREGA_EXITOSA'</color>);
+<font:Menlo><size:12>eventos_entrega guarda solo EventoRutaAsignada (RUTA_ASIGNADA), EntregaConfirmada (ENTREGA_EXITOSA) y EntregaFallida (ENTREGA_FALLIDA); EntregaEnPuerta y EntregaCancelada no se persisten.
+<font:Menlo><size:12>Nombres: los del documento persistido. Dominio -> documento: capacidadKG -> capacidadPeso · telefonoContacto -> telefono · choferId/camionId -> idChofer/idCamion · estadoActual -> estado · pesoTotalKG -> pesoTotalKg
+<font:Menlo><size:12>  historialEstados -> historialEstado · Ruta.entregas -> paradas[].idEntrega · Entrega.idRuta -> asignacion.idRuta · ReporteRecepcion -> reporteMotivo/Detalle/CantidadRecibida · Localidad/Provincia/Pais -> String
+<font:Menlo><size:12>  coordenadas -> ubicacion (GeoJsonPoint) · fotosRecepcion: List<String> -> FotoRecepcion{clave, subidaEn}.
+<font:Menlo><size:12>Camion.rutaId y Chofer.rutaId no se persisten: se derivan de rutas (idCamion | idChofer, estado = 'EN_TRASLADO'); por eso existen los índices rutas (idCamion, estado) y rutas (idChofer, estado).
+endlegend
+@enduml

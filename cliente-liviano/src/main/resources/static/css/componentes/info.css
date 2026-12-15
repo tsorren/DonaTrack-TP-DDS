@@ -33,12 +33,12 @@
 }
 
 .info-letra {
-  fill: var(--color-papel);
+  fill: var(--color-fondo-pagina);
 }
 
 .info-boton:hover .info-circulo,
 .info:has(.info-globo:popover-open) .info-circulo {
-  fill: var(--color-acento);
+  fill: var(--color-accion-primaria);
 }
 
 .info-boton:focus-visible {
@@ -54,7 +54,7 @@
   border-radius: var(--radio-lamina);
   background: var(--color-superficie);
   box-shadow: var(--sombra-papel);
-  color: var(--color-tinta-suave);
+  color: var(--color-texto-suave);
   font-size: 0.95rem;
   line-height: 1.45;
   text-align: start;
@@ -84,4 +84,54 @@
     position-area: top;
     position-try-fallbacks: flip-block;
   }
+}
+
+/* El globo abierto desde una etiqueta (`.info-chip`, 2026-12-12; prueba 2 de las ABC, opción C, con el
+   ajuste de la diseñadora): el disparador es un `.chip` ("Emergencia") con el ícono de información
+   chico al final. El botón es transparente y mide 48 px de alto; el margen negativo devuelve el
+   alto del chip, para que el renglón de las etiquetas no crezca. Al pasar o con el globo abierto,
+   el texto se subraya; el aro de foco rodea al chip. */
+.info-chip {
+  display: inline-grid;
+  place-items: center;
+  min-height: var(--medida-toque-minimo);
+  margin-block: calc(
+    (var(--medida-toque-minimo) - var(--tamano-chico) * var(--tamano-interlinea-texto) - var(--espacio-1)) /
+      -2
+  );
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: var(--tamano-interlinea-texto);
+  cursor: pointer;
+}
+
+.info-chip > .chip > svg {
+  width: var(--espacio-3);
+  height: var(--espacio-3);
+}
+
+.info-chip .info-circulo {
+  fill: currentcolor;
+}
+
+.info-chip .info-letra {
+  fill: var(--color-superficie);
+}
+
+.info-chip:hover > .chip,
+.info:has(.info-globo:popover-open) .info-chip > .chip {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.info-chip:focus-visible {
+  outline: none;
+}
+
+.info-chip:focus-visible > .chip {
+  outline: var(--borde-ancho-foco) solid var(--color-foco);
+  outline-offset: 2px;
 }

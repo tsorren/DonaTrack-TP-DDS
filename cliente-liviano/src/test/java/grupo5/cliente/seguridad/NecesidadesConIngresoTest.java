@@ -64,8 +64,10 @@ class NecesidadesConIngresoTest {
             "Hasta el 31 de octubre",
             "faltan 16 días",
             "Una sola vez",
+            "mes",
             null,
             40,
+            0,
             null,
             null,
             "Para el almuerzo.",
@@ -107,5 +109,22 @@ class NecesidadesConIngresoTest {
                 .string(
                     containsString(
                         "action=\"/entidad-necesidades-cambiada?necesidad=1&amp;version=3\"")));
+  }
+
+  /** Auditoría (tanda 2): las pantallas de después de un envío son de la maqueta. */
+  @Test
+  void lasPantallasDeDespuesDeUnEnvioNoExistenFueraDeLaMaqueta() throws Exception {
+    Map<String, Object> claims =
+        Map.of("roles", List.of("ENTIDAD"), "personaId", PERSONA.toString());
+    for (String pantalla : List.of("publicada", "cambiada", "baja", "publicar-error")) {
+      mvc.perform(
+              get("/entidad-necesidades-" + pantalla)
+                  .with(
+                      oidcLogin()
+                          .clientRegistration(clientes.findByRegistrationId("keycloak"))
+                          .idToken(token -> token.claims(datos -> datos.putAll(claims)))
+                          .authorities(UsuarioActual.desde(claims).autoridades())))
+          .andExpect(status().isNotFound());
+    }
   }
 }

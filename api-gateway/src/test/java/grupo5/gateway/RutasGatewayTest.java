@@ -71,12 +71,17 @@ class RutasGatewayTest {
     "GET, /api/donaciones/contadores, donaciones",
     "GET, /api/donaciones/resumen, donaciones",
     "GET, /api/donaciones/destacadas, donaciones",
+    "POST, /api/donaciones/graphql, donaciones",
     "PUT, /api/subcategorias/3, donaciones",
     "GET, /api/actividad, donaciones",
     "POST, /api/actividad, donaciones",
     "GET, /api/asignaciones/propuestas, donaciones",
     "GET, /api/logistica/proveedores, donaciones",
     "PUT, /api/logistica/proveedor-preferido, donaciones",
+    "GET, /donaciones-independientes, donaciones",
+    "GET, /donaciones-independientes/conteos, donaciones",
+    "GET, /donaciones-independientes/0b6f2c1e-4d1a-4c8e-9f3a-2b7d5e6a1c90, donaciones",
+    "PATCH, /donaciones-independientes/0b6f2c1e-4d1a-4c8e-9f3a-2b7d5e6a1c90/estado, donaciones",
     "POST, /api/notificaciones/eventos, notificaciones",
     "GET, /api/notificaciones/persona/7/no-leidas/conteo, notificaciones",
     "POST, /api/contacto, notificaciones",
@@ -103,7 +108,6 @@ class RutasGatewayTest {
   @CsvSource({
     "POST, /notificaciones",
     "GET, /notificaciones/persona/7",
-    "GET, /donaciones-independientes",
     "GET, /api/logistica/otra",
     "GET, /api/inexistente"
   })
@@ -142,6 +146,11 @@ class RutasGatewayTest {
     assertThat(devuelto).hasSize(1);
     assertThat(devuelto.getFirst()).matches("[0-9a-f]{32}");
     assertThat(respuesta.headers().firstValue(TRACE_RECIBIDO)).contains(devuelto.getFirst());
+  }
+
+  @Test
+  void laRutaDeGraphqlEstaEnLaAllowlistPublica_SPEC11() {
+    assertThat(props.rutasPublicas()).contains("POST /api/donaciones/graphql");
   }
 
   @Test

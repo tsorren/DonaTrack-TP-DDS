@@ -1,0 +1,13 @@
+query EntidadesYNecesidades(
+  $conEntidades: Boolean!, $paginaEntidades: Int!,
+  $conNecesidades: Boolean!, $paginaNecesidades: Int!, $tamanio: Int!
+) {
+  entidades(pagina: $paginaEntidades, tamanio: $tamanio) @include(if: $conEntidades) {
+    elementos { id razonSocial rubro }
+    total
+  }
+  necesidades(pagina: $paginaNecesidades, tamanio: $tamanio) @include(if: $conNecesidades) {
+    elementos { entidadId subcategoriaId descripcion cantidadNecesitada tipo fechaFin }
+    total
+  }
+}

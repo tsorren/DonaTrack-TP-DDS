@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<!--/* Raíces, Inicio de la entidad (RF-11, RF-12, RF-13, RF-04), según su ficha de flujo
-       (docs/interfaz/flujos/raices-entidad-navegable.md, sección 4.1). Ordenado por lo que hay que
-       hacer: arriba y a todo el ancho, lo que espera en la puerta, en la tierra, con un acta por
-       entrega y su botón para confirmar. Debajo, en dos columnas desde el quiebre ancho (una en el
-       celular), como el mockup 18 de la ronda del 2026-11-10: a la izquierda, lo que viene (un panel
-       cálido con la abeja de la huerta y la lista con su barra de tinta, cada entrega con su pastilla
-       de estado) y lo recibido en el mes (un fruto con la cifra, en una tarjeta clara); a la derecha,
-       tus necesidades vigentes, un renglón por necesidad con su barra de .progreso. Las donaciones
-       salen de piezas-entidad.html (datos), las mismas de Donaciones recibidas; las necesidades, de
-       Necesidades, y el día, del controller (inicio: de la maqueta o de Donaciones); las novedades
-       sin leer, de la cabecera (sinLeer). En pantalla se dice "necesidades", nunca "pedidos".
-       ?escenario=vacio (entidad recién aprobada), sin-puerta, lento y error. */-->
+<!--/* Inicio de la organización (RF-11, RF-12, RF-13, RF-04): la bandeja en tres columnas del inicio
+       de la empresa (componentes/bandeja; prueba ABC del inicio de la empresa, 7 B, replicada en la
+       organización el 2026-12-13; antes, el arquetipo A09 con la lámina de la puerta). Arriba, el
+       saludo con la hora de la lectura; las columnas: "Para tener en cuenta" (las que esperan tu
+       confirmación, que llevan a confirmarla, y las que tuvieron un problema, que llevan a su
+       detalle; la nueva salida no llega: HG-01), "En camino o por salir" (las que todavía no
+       llegaron, a su ficha en Entregas) y "Ya llegó" (las confirmadas del mes, a lo que quedó
+       asentado, con el árbol y la cuenta del mes al pie). Hasta 3 fichas por columna y "Ver todas en
+       Entregas". Debajo, tus necesidades, cada una con su barra de avance y la cuenta de hoy (HG-04).
+       Las donaciones salen de piezas-entidad.html (datos), las mismas de Donaciones recibidas; las
+       necesidades y la hora, del controller. En pantalla se dice "necesidades", nunca "pedidos".
+       ?escenario=vacio (organización recién aprobada), sin-puerta, lento y error. */-->
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout-privado :: pagina(~{::title}, 'entidad-inicio', ~{::contenido})}">
 <head>
@@ -25,21 +25,25 @@
     th:with="mesRecibido=${recibidas.mes},
              conPartes=${escenario != 'vacio' and escenario != 'error'},
              conDatos=${conPartes and escenario != 'lento'},
-             puerta=${asignadas.?[grupo == 'puerta']},
-             recibidas=${asignadas.?[grupo == 'recibida']},
+             atencion=${asignadas.?[grupo == 'puerta' or grupo == 'problema']},
+             enCamino=${asignadas.?[grupo == 'camino']},
+             porSalir=${asignadas.?[grupo == 'salir']},
+             viene=${#lists.size(enCamino) + #lists.size(porSalir)},
+             confirmadas=${asignadas.?[grupo == 'recibida']},
+             frutos=${#lists.size(confirmadas)},
              necesidades=${inicio.necesidades}">
-  <div class="inicio">
-    <header class="cabecera-entidad">
-      <p class="rotulo" th:text="${seccion}">Inicio</p>
-      <h1>Hola, <em th:text="${cuenta.nombre}">Marta</em></h1>
-      <p class="inicio-fecha"><th:block th:text="${cuenta.rol}">Comedor Barrio Ejemplo</th:block> ·
-        <th:block th:text="${inicio.fecha}">jueves 15 de octubre de 2026</th:block></p>
-      <th:block th:if="${conDatos and sinLeer > 0}">
-        <a th:replace="~{piezas-entidad :: novedades(${escenario == 'sin-puerta' ? 1 : sinLeer})}"></a>
-      </th:block>
-    </header>
+  <div class="pila" data-espacio="5">
+    <div class="pila" data-espacio="1">
+      <h1>Hola, <th:block th:text="${cuenta.nombre}">Comedor Barrio Ejemplo</th:block></h1>
+      <p th:if="${conDatos}" data-tono="suave" class="texto-chico"
+         th:text="|Actualizado hoy, ${inicio.al}.|">Actualizado hoy, 15 de octubre, 18:30.</p>
+    </div>
 
     <p th:if="${escenario == 'lento'}" class="cargando" role="status">Cargando tu inicio…</p>
+    <div th:if="${escenario == 'lento'}" class="pila" data-espacio="3" aria-hidden="true">
+      <div class="esqueleto" data-tamano="alto"></div>
+      <div class="esqueleto"></div>
+    </div>
 
     <th:block th:if="${escenario == 'error'}">
       <section th:replace="~{piezas-entidad :: error('No pudimos cargar tu inicio.',
@@ -50,132 +54,105 @@
     <!--/* Recién aprobada: un aviso con un solo paso en lugar de las partes. */-->
     <section th:if="${escenario == 'vacio'}" class="vacio" aria-labelledby="vacio-titulo">
       <h2 id="vacio-titulo">Todavía no tenés donaciones asignadas.</h2>
-      <p>Empezá por publicar lo que necesita tu organización: lo ven los donantes y el catálogo público.
-        Cuando se te asigne una donación, aparece acá.</p>
+      <p>Empezá por publicar lo que necesita tu organización: lo ven quienes donan y el catálogo
+        público. Cuando se te asigne una donación, aparece acá.</p>
       <a class="boton" data-tono="principal" href="/entidad-necesidades"
          th:href="@{/entidad-necesidades}">Publicar una necesidad</a>
     </section>
 
-    <div th:if="${conPartes}" class="inicio-partes" th:aria-busy="${escenario == 'lento'} ? 'true' : null">
-      <!--/* Lo primero: lo que espera en la puerta, en la tierra (el umbral de la entidad), con el acta
-             de cada entrega en su etiqueta de papel. */-->
-      <section class="puerta tierra-impresa" aria-labelledby="puerta-titulo">
-        <h2 id="puerta-titulo">En tu puerta</h2>
-        <div th:if="${escenario == 'lento'}" class="esqueleto" data-forma="hueco" data-tamano="bajo"></div>
-        <th:block th:if="${conDatos}">
-          <p th:if="${#lists.isEmpty(puerta)}" class="puerta-bajada">No tenés entregas para
-            confirmar.<br>Cuando una entrega llegue a tu puerta, aparece acá para que confirmes la
-            recepción.</p>
-          <th:block th:unless="${#lists.isEmpty(puerta)}">
-            <p class="puerta-bajada"
-               th:text="${#lists.size(puerta) == 1} ? '1 entrega espera tu confirmación.' : |${#lists.size(puerta)} entregas esperan tu confirmación.|">2
-              entregas esperan tu confirmación.</p>
-            <ul class="puerta-lista" role="list">
-              <li th:each="d : ${puerta}" class="tarjeta acta" data-filete="doble">
-                <h3 th:id="|puerta-${d.clave}|" class="acta-titulo">
-                  <svg th:if="${d.categoria != null}" class="categoria-icono" viewBox="0 0 100 100" role="img"
-                       th:aria-label="${d.categoriaNombre}" aria-label="Alimentos">
-                    <use href="#cat-alimentos" th:href="|#${d.categoria}|"/>
-                  </svg>
-                  <span th:text="|${d.nombre} · ${d.cuanto}|">Lentejas secas · 15 kg</span>
-                </h3>
-                <!--/* Sin el estado "Espera tu confirmación": ya lo dice la parte (ronda del 2026-11-09). */-->
-                <!--/* Fuera de la maqueta el pedido que cubre no llega (HB-17): solo cuándo llegó (HB-22). */-->
-                <p class="acta-texto" th:text="${d.pedidoNombre == null} ? ${d.llego} : |${d.llego} Para tu necesidad de ${d.pedidoNombre}.|">Llegó hoy,
-                  18:20, desde el Depósito Central. Para tu necesidad de lentejas secas.</p>
-                <a class="boton" data-tono="principal" href="/entidad-seguimiento-confirmar?entrega=lentejas"
-                   th:href="@{/entidad-seguimiento-confirmar(entrega=${d.clave})}">Confirmar
-                  recepción<span class="solo-lectores" th:text="${d.pedidoNombre == null} ? '' : |: ${d.pedidoNombre}|">: lentejas secas</span></a>
+    <!--/* La bandeja: tres columnas que pesan igual; en el celular, una debajo de la otra. */-->
+    <div th:if="${conPartes}" class="pila" data-espacio="3"
+         th:aria-busy="${escenario == 'lento'} ? 'true' : null">
+      <div th:if="${escenario == 'lento'}" class="esqueleto" data-forma="hueco" data-tamano="alto"></div>
+      <th:block th:if="${conDatos}">
+        <div class="bandeja">
+          <!--/* Lo que pide atención: primero lo que espera tu confirmación, después lo que tuvo un
+                 problema (el orden de lo asignado). */-->
+          <section class="bandeja-columna" data-tono="problema" aria-labelledby="bandeja-tener">
+            <header th:replace="~{componentes/bandeja :: cabeza('bandeja-tener', 'Para tener en cuenta', ${#lists.size(atencion)}, ${#lists.size(atencion) == 1 ? '1 entrega' : #lists.size(atencion) + ' entregas'})}"></header>
+            <ul th:unless="${#lists.isEmpty(atencion)}" class="bandeja-fichas" role="list">
+              <li th:each="d, vuelta : ${atencion}" th:if="${vuelta.index < 3}"
+                  th:with="estado=${grupos.^[clave == #root.d.grupo]},
+                           de=|De ${d.dono}${d.dono != null and #strings.endsWith(d.dono, '.') ? '' : '.'}|">
+                <th:block th:if="${d.grupo == 'puerta'}"><a th:replace="~{componentes/bandeja :: ficha(@{/entidad-seguimiento-confirmar(entrega=${d.clave})}, |${d.nombre}, ${d.cuanto}|, 'puerta', ${estado.estado}, |${de} ${d.llego != null ? d.llego : d.paso}|)}"></a></th:block>
+                <th:block th:if="${d.grupo == 'problema'}"><a th:replace="~{componentes/bandeja :: ficha(@{/entidad-entrega-problema(entrega=${d.clave})}, |${d.nombre}, ${d.cuanto}|, 'problema', ${estado.estado}, |${d.paso} Todavía sin fecha de nueva salida.|)}"></a></th:block>
               </li>
             </ul>
-          </th:block>
-        </th:block>
-      </section>
-
-      <!--/* Lo que viene (ronda del 2026-11-10, mockup 18): un panel cálido, con la abeja quieta de la
-             huerta (static/img/ilustraciones/abeja-partes.svg) al lado del título, y la lista con una
-             barra de tinta a la izquierda; cada entrega, en negrita, y debajo su estado en la pastilla
-             de .estado y cuándo llega. De lo que está más cerca de llegar a lo que no pudo. */-->
-      <section class="viene" aria-labelledby="viene-titulo">
-        <h2 id="viene-titulo"><svg viewBox="0 0 11.82 12.99" aria-hidden="true" focusable="false">
-            <use href="/img/ilustraciones/abeja-partes.svg#ala-atras" th:href="@{/img/ilustraciones/abeja-partes.svg} + '#ala-atras'"></use>
-            <use href="/img/ilustraciones/abeja-partes.svg#cuerpo-arriba" th:href="@{/img/ilustraciones/abeja-partes.svg} + '#cuerpo-arriba'"></use>
-            <use href="/img/ilustraciones/abeja-partes.svg#ala-delante" th:href="@{/img/ilustraciones/abeja-partes.svg} + '#ala-delante'"></use></svg>
-          Lo que viene</h2>
-        <div th:if="${escenario == 'lento'}" class="esqueleto" data-forma="hueco" data-tamano="bajo"></div>
-        <th:block th:if="${conDatos}"
-            th:with="lista=${asignadas.?[grupo == 'camino' or grupo == 'salir' or grupo == 'problema']}">
-          <p th:if="${#lists.isEmpty(lista)}">No hay entregas asignadas en camino.</p>
-          <th:block th:unless="${#lists.isEmpty(lista)}">
-            <p th:text="${#lists.size(lista) == 1} ? '1 entrega asignada que todavía no llegó.' : |${#lists.size(lista)} entregas asignadas que todavía no llegaron.|">3
-              entregas asignadas que todavía no llegaron.</p>
-            <ol class="viene-lista" role="list">
-              <th:block th:each="g : ${ {'camino', 'salir', 'problema'} }">
-                <li th:each="d : ${lista.?[grupo == #root.g]}" class="viene-paso"
-                    th:with="estado=${grupos.?[clave == #root.d.grupo][0]}">
-                  <b th:text="|${d.nombre}, ${d.cuanto}|">Arroz, 20 kg</b>
-                  <span class="viene-detalle"><span class="estado" th:data-estado="${d.grupo}"
-                        data-estado="camino" th:text="${estado.estado}">En camino</span>, <th:block
-                        th:text="${d.breve}">llega mañana</th:block></span>
-                </li>
+            <p th:if="${#lists.isEmpty(atencion)}" class="bandeja-vacia">No tenés entregas para
+              confirmar. Cuando llegue una, aparece acá para que confirmes la recepción.</p>
+          </section>
+          <!--/* Lo que viene: primero lo que va en camino, después lo que todavía no salió. */-->
+          <section class="bandeja-columna" aria-labelledby="bandeja-camino">
+            <header th:replace="~{componentes/bandeja :: cabeza('bandeja-camino', 'En camino o por salir', ${viene}, ${viene == 1 ? '1 entrega' : viene + ' entregas'})}"></header>
+            <ul th:unless="${viene == 0}" class="bandeja-fichas" role="list">
+              <th:block th:each="d, vuelta : ${enCamino}" th:if="${vuelta.index < 3}">
+                <li th:replace="~{entidad-inicio :: viene(${d})}"></li>
               </th:block>
-            </ol>
-          </th:block>
-          <p class="salidas">
-            <a href="/entidad-recibidas" th:href="@{/entidad-recibidas}">Ver
-              todas en Donaciones recibidas</a>
-            <a href="/entidad-seguimiento" th:href="@{/entidad-seguimiento}">Seguir
-              entregas</a>
-          </p>
-        </th:block>
-      </section>
-
-      <!--/* Tus necesidades: las vigentes de Necesidades, un renglón claro por necesidad con el ícono de
-             su categoría en su caja, hasta cuándo y, a la derecha, cuánto llegó sobre la barra de
-             .progreso (la misma de Necesidades). */-->
-      <section class="pedidos-inicio" aria-labelledby="necesidades-titulo">
-        <h2 id="necesidades-titulo">Tus necesidades</h2>
-        <div th:if="${escenario == 'lento'}" class="esqueleto" data-forma="hueco" data-tamano="bajo"></div>
-        <th:block th:if="${conDatos}">
-          <p th:text="|${#lists.size(necesidades)} necesidades vigentes.|">5 necesidades vigentes.</p>
-          <ul class="pedidos-renglones" role="list">
-            <li th:each="n : ${necesidades}">
-              <svg th:if="${n.categoria != null}" class="categoria-icono" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-                <use href="#cat-alimentos" th:href="|#${n.categoria}|"/>
-              </svg>
-              <span class="renglon-que"><b th:text="${n.nombre}">Lentejas secas</b>
-                <small th:text="${n.plazo}">Octubre, hasta el 31</small></span>
-              <span th:if="${n.recibido != null}" class="renglon-va"><span th:text="${n.recibido}">10 de 40 kg</span>
-                <progress class="progreso" th:value="${n.valor}" th:max="${n.max}" value="10" max="40" aria-hidden="true"></progress></span>
-            </li>
-          </ul>
-          <p class="salidas">
-            <a href="/entidad-necesidades" th:href="@{/entidad-necesidades}">Ver
-              tus necesidades</a>
-            <a href="/entidad-necesidades#publicar"
-               th:href="@{/entidad-necesidades#publicar}">Publicar otra necesidad</a>
-          </p>
-        </th:block>
-      </section>
-
-      <!--/* Lo recibido en el mes: en una tarjeta clara, un fruto de la rama de la portada ("Lo que está
-             confirmado"), con la cifra adentro y su período y fecha al lado. Es un resultado
-             registrado, no un efecto. */-->
-      <section class="recibido" aria-labelledby="recibido-titulo">
-        <h2 id="recibido-titulo" th:text="|Lo recibido en ${mesRecibido}|">Lo recibido en octubre</h2>
-        <div th:if="${escenario == 'lento'}" class="esqueleto" data-forma="hueco" data-tamano="bajo"></div>
-        <div th:if="${conDatos}" class="recibido-rama">
-          <p class="recibido-fruto" aria-hidden="true" th:text="${#lists.size(recibidas)}">6</p>
-          <div class="recibido-texto">
-            <p th:text="|${#lists.size(recibidas)} donaciones recibidas, confirmadas por tu organización. Al ${inicio.al}.|">6
-              donaciones recibidas, confirmadas por tu organización. Al 15 de octubre, 18:30.</p>
-            <a class="boton" data-tono="secundario" href="/entidad-recibidas?estado=recibidas"
-               th:href="@{/entidad-recibidas(estado='recibidas')}">Ver las recibidas</a>
-          </div>
+              <th:block th:each="d, vuelta : ${porSalir}" th:if="${vuelta.index < 3 - #lists.size(enCamino)}">
+                <li th:replace="~{entidad-inicio :: viene(${d})}"></li>
+              </th:block>
+            </ul>
+            <p th:if="${viene == 0}" class="bandeja-vacia">No hay entregas asignadas en camino.</p>
+          </section>
+          <!--/* Lo que ya llegó este mes, con el árbol y la cuenta del mes al pie. */-->
+          <section class="bandeja-columna" data-tono="entregada" aria-labelledby="bandeja-llego">
+            <header th:replace="~{componentes/bandeja :: cabeza('bandeja-llego', 'Ya llegó', ${frutos}, ${frutos == 1 ? '1 entrega' : frutos + ' entregas'})}"></header>
+            <ul th:unless="${#lists.isEmpty(confirmadas)}" class="bandeja-fichas" role="list">
+              <li th:each="d, vuelta : ${confirmadas}" th:if="${vuelta.index < 3}"
+                  th:with="estado=${grupos.^[clave == #root.d.grupo]},
+                           quien=${d.dono == null ? 'un donante' : (#strings.endsWith(d.dono, '.') ? #strings.substring(d.dono, 0, #strings.length(d.dono) - 1) : d.dono)}">
+                <a th:replace="~{componentes/bandeja :: ficha(@{/entidad-seguimiento-sellada(entrega=${d.clave})}, |${d.nombre}, ${d.cuanto}|, 'recibida', ${estado.estado}, ${d.dia != null} ? |De ${quien}, la recibiste el ${d.dia} de ${recibidas.mesDe(d)}.| : |De ${quien}.|)}"></a>
+              </li>
+            </ul>
+            <p data-v="cuenta"><img src="/img/ilustraciones/arbol-redondo.svg"
+                th:src="@{/img/ilustraciones/arbol-redondo.svg}" alt="" width="232" height="260" decoding="async"><span class="texto-chico"><strong
+                th:text="${frutos == 0} ? 'Todavía no hay entregas confirmadas'
+                         : (${frutos == 1} ? '1 entrega confirmada' : |${frutos} entregas confirmadas|)">6
+                entregas confirmadas</strong> <th:block th:text="|por tu organización en ${mesRecibido}.|">por tu organización en octubre.</th:block></span></p>
+          </section>
         </div>
-      </section>
+        <p><a href="/entidad-seguimiento" th:href="@{/entidad-seguimiento}">Ver todas en Entregas</a></p>
+      </th:block>
     </div>
+
+    <!--/* Tus necesidades: las vigentes, cada una con cuánto llegó en palabras y en la barra de
+           avance. La cuenta es la de donaciones de hoy (HG-04); si no llega, va sin barra. No es
+           parte de la bandeja: va debajo, como antes. */-->
+    <section th:if="${conPartes}" class="pila" data-espacio="3" aria-labelledby="necesidades-titulo"
+             th:aria-busy="${escenario == 'lento'} ? 'true' : null">
+      <h2 id="necesidades-titulo">Tus necesidades</h2>
+      <div th:if="${escenario == 'lento'}" class="esqueleto" data-forma="hueco" data-tamano="bajo"></div>
+      <th:block th:if="${conDatos}">
+        <ul class="lista" data-forma="filas" role="list">
+          <li th:each="n : ${necesidades}">
+            <div>
+              <strong th:text="${n.nombre}">Lentejas secas</strong>
+              <span th:if="${n.recibido != null}" th:text="${n.recibido}">10 de 40 kg</span>
+              <progress th:if="${n.recibido != null}" class="progreso" th:value="${n.valor}"
+                        th:max="${n.max}" th:aria-label="|Llegaron ${n.recibido}|" value="10" max="40"
+                        aria-label="Llegaron 10 de 40 kg"></progress>
+              <span th:if="${n.plazo != null}" data-tono="suave" class="texto-chico"
+                    th:text="${n.plazo}">Octubre, hasta el 31</span>
+            </div>
+          </li>
+        </ul>
+        <p data-tono="suave" class="texto-chico"
+           th:text="${#lists.size(necesidades) == 1} ? |1 necesidad vigente al ${inicio.al}.| : |${#lists.size(necesidades)} necesidades vigentes al ${inicio.al}.|">5
+          necesidades vigentes al 15 de octubre, 18:30.</p>
+        <p class="salidas">
+          <a href="/entidad-necesidades" th:href="@{/entidad-necesidades}">Ver tus necesidades</a>
+          <a class="boton" href="/entidad-necesidades#publicar"
+             th:href="@{/entidad-necesidades#publicar}">Publicar una necesidad</a>
+        </p>
+      </th:block>
+    </section>
   </div>
 </th:block>
+
+<!--/* Una entrega que todavía no llegó, como ficha de la bandeja: lleva a su ficha en Entregas. */-->
+<li th:fragment="viene(d)"
+    th:with="estado=${grupos.^[clave == #root.d.grupo]},
+             de=|De ${d.dono}${d.dono != null and #strings.endsWith(d.dono, '.') ? '' : '.'}|"><a
+    th:replace="~{componentes/bandeja :: ficha(@{|/entidad-seguimiento?estado=${estado.valor}#entrega-${d.clave}|}, |${d.nombre}, ${d.cuanto}|, ${d.grupo}, ${estado.estado}, |${d.paso} ${de}|)}"></a></li>
 </body>
 </html>

@@ -40,8 +40,11 @@ mvn test -pl cliente-liviano -Pvisual                                         # 
 - Puerto 8090. El perfil `maqueta` usa datos de ejemplo y admite `?escenario=<nombre>` (vacío,
   lento, error, sin permiso) y `?variante=<tema>-a|b` para las comparaciones A/B. `/` es la
   portada; cada pantalla se ve en `/<pantalla>` (por ejemplo, `/donante-inicio`).
-- Sin el perfil `maqueta`, cada puerto usa su adaptador REST (`cliente.datos.<puerto>=rest`, en
-  `application.properties`) con la URL de su API (`cliente.api.<api>.url`: `DONACIONES_URL`,
+- Sin el perfil `maqueta`, cada puerto usa su adaptador real (`cliente.datos.<puerto>=rest`, en
+  `application.properties`). Entidades y necesidades tiene su propia clave,
+  `cliente.datos.publico-entidades`, que admite además `graphql` y lo usa por defecto: lee por el
+  GraphQL de solo lectura de Donaciones ([ADR](../docs/adr/cliente-liviano/20261130-adaptador-graphql-de-entidades-y-necesidades-con-clave-propia-y-armado-compartido.md)).
+  Cada adaptador va con la URL de su API (`cliente.api.<api>.url`: `DONACIONES_URL`,
   `LOGISTICA_URL`, `INCENTIVOS_URL` y `NOTIFICACIONES_URL`); las pantallas que todavía no pasaron a
   datos reales se siguen sirviendo con los datos de las plantillas. Un puerto solo se elige con
   `--cliente.datos.ranking=maqueta|rest`. Quién es la cuenta lo dice el puerto `CuentaActual`: con

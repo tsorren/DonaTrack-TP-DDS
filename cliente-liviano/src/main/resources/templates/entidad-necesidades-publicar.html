@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!--/* Raíces, Necesidades: publicar una necesidad en su página, con el formulario y la vista previa
+       "Así la ven los donantes" (prueba ABC de Necesidades, 5.B, 2026-12-13;
+       docs/interfaz/flujos/raices-necesidades.md). ?escenario=error-publicar, sin-conexion y
+       entidad-inactiva. */-->
+<html lang="es-AR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout-privado :: pagina(~{::title}, 'entidad-necesidades', ~{::contenido})}">
+<head>
+  <title>Publicar una necesidad - Necesidades - DonaTrack</title>
+</head>
+<body>
+<th:block th:fragment="contenido">
+  <th:block th:replace="~{entidad-necesidades :: publicar('publicar')}"></th:block>
+</th:block>
+</body>
+</html>

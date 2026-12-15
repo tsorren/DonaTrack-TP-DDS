@@ -10,9 +10,11 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextImpl;
@@ -124,8 +126,8 @@ class SesionSerializableTest {
   void loQueElSitioGuardaPorSuCuentaEnLaSesionEsSerializable() throws Exception {
     // CuentaPorParametro y CuentaDeEjemplo guardan un UUID o un texto, y los flash attributes que
     // deja el sitio entre un POST y su redirección son un texto (el aviso), un long (el número del
-    // mensaje de contacto), un boolean ("guardado") y la contraseña provisoria cifrada, que es un
-    // texto: todos tipos del JDK.
+    // mensaje de contacto), dos boolean ("guardado" y "recien") y la contraseña provisoria cifrada,
+    // que es un texto: todos tipos del JDK.
     UUID id = UUID.randomUUID();
     String provisoria =
         new CifradoDeLaSesion("", false).cifrar("K7pQ-m4Rt-x9Wa-2Lse".getBytes(UTF_8));
@@ -134,6 +136,7 @@ class SesionSerializableTest {
     atributos.put("perfil", "pendiente");
     atributos.put("numeroDelMensaje", 4821L);
     atributos.put("guardado", true);
+    atributos.put("recien", true);
     atributos.put("provisoria", provisoria);
 
     Map<String, Object> recuperados = viajar(atributos);
@@ -143,6 +146,24 @@ class SesionSerializableTest {
         .containsEntry("perfil", "pendiente")
         .containsEntry("numeroDelMensaje", 4821L)
         .containsEntry("guardado", true)
+        .containsEntry("recien", true)
         .containsEntry("provisoria", provisoria);
+  }
+
+  @Test
+  void loQueGuardaUnAltaRechazadaEsSerializable() throws Exception {
+    // RechazoDeDatos deja en el flash los motivos (la lista inmutable de Stream.toList()) y lo
+    // escrito en el formulario (un LinkedHashMap de textos).
+    List<String> rechazo = Stream.of("El CUIT no es válido", "Falta la calle").distinct().toList();
+    Map<String, String> escritos = new LinkedHashMap<>();
+    escritos.put("razonSocial", "Comedor de Ejemplo");
+    escritos.put("cuit", "30-00000000-0");
+    Map<String, Object> atributos = new HashMap<>();
+    atributos.put("rechazo", rechazo);
+    atributos.put("escritos", escritos);
+
+    Map<String, Object> recuperados = viajar(atributos);
+
+    assertThat(recuperados).containsEntry("rechazo", rechazo).containsEntry("escritos", escritos);
   }
 }

@@ -16,6 +16,7 @@ Optimizacion logistica, trazabilidad transparente y fidelizacion de donantes par
 * [Ecosistema Tecnologico](#ecosistema-tecnologico)
 * [Garantias de Calidad y Estandares de Desarrollo](#garantias-de-calidad-y-estandares-de-desarrollo)
 * [Guia de Instalacion y Validacion Local](#guia-de-instalacion-y-validacion-local)
+* [Entrega final](#entrega-final)
 * [Equipo de Ingenieria](#equipo-de-ingenieria)
 
 ---
@@ -45,6 +46,8 @@ DonaTrack resuelve las necesidades logisticas complejas mediante modulos tecnico
 
 La plataforma se organiza bajo una arquitectura modular de servicios independientes desacoplados para asegurar una alta disponibilidad operativa:
 
+* **Sitio web (cliente-liviano):** Las pantallas del visitante, el donante, la organización y la administración. Se arman en el servidor con Thymeleaf y HTMX, y guardan la sesión en PostgreSQL para poder correr en más de una copia.
+* **API Gateway:** Entrada única del sitio a los servicios. Valida el token, limita los pedidos por cuenta o por IP (contador en Redis) y enruta también la consulta GraphQL de Donaciones.
 * **Modulo de Donaciones:** Gestiona de forma transaccional el catalogo de bienes, inventarios y necesidades operativas, procesando normalizacion semantica y algoritmos de asignacion.
 * **Modulo de Logistica:** Gestiona de forma reactiva y transaccional la flota de camiones, choferes, planificacion de rutas y ciclo de vida de entregas, publicando eventos asincronos.
 * **Modulo de Incentivos:** Registra las metricas historicas de ayuda, procesa el cumplimiento de misiones y administra los rankings y fidelizacion.
@@ -77,9 +80,11 @@ DonaTrack-TP-DDS/
 ├── notificaciones-service/       # Modulo de despacho de comunicaciones y alertas (:8081)
 ├── incentivos-service/           # Modulo de gamificacion, rankings e incentivos (:8082)
 ├── logistica-service/            # Modulo troncal de transporte, camiones, rutas y entregas (:8083)
-├── api-gateway/                  # Entrada unica del cliente a los servicios (:8086; etapa 1, sin JWT)
-├── cliente-liviano/              # [PLACEHOLDER] Directorio reservado para interfaz web
-└── auth-service/                 # Keycloak (IdP): Dockerfile, realm y tema (SPEC-06; realm real en curso)
+├── api-gateway/                  # Entrada unica del sitio a los servicios: token, limite de pedidos y rutas (:8086)
+├── cliente-liviano/              # Sitio web: Spring MVC, Thymeleaf y HTMX (:8090)
+├── auth-service/                 # Keycloak (IdP): Dockerfile, realm y tema
+├── observabilidad/               # Tableros y configuracion de metricas, trazas y registros
+└── demo/                         # Carga de datos de demostracion (seeder)
 ```
 
 ---
@@ -88,7 +93,7 @@ DonaTrack-TP-DDS/
 
 La seleccion de tecnologias responde a la necesidad de construir un producto confiable, mantenible a largo plazo y facilmente adaptable:
 
-* **Java 21 y Spring Boot 4.0.7:** Plataforma robusta y tipada que ofrece un rendimiento estable y una infraestructura segura para el desarrollo de servicios web transaccionales.
+* **Java 21 y Spring Boot 4.0.10:** Plataforma robusta y tipada que ofrece un rendimiento estable y una infraestructura segura para el desarrollo de servicios web transaccionales.
 * **RabbitMQ (AMQP 3.13):** Broker de mensajeria asincrono para desacoplar eventos logisticos de alto volumen.
 * **PostgreSQL, Flyway y MongoDB:** Persistencia relacional con migraciones versionadas (Flyway); `logistica-service` tambien cuenta con adaptadores para MongoDB.
 * **Keycloak:** Proveedor de identidad (OAuth2/JWT) del sistema, en el modulo `auth-service`; la validacion del token en los servicios esta apagada por defecto.
@@ -98,6 +103,11 @@ La seleccion de tecnologias responde a la necesidad de construir un producto con
 * **Spotless & SonarCloud:** Estandarizacion de formato y analisis estatico continuo de calidad de codigo.
 * **ArchUnit y Pitest:** Reglas de capas de Clean Architecture verificadas como tests (ArchUnit) y pruebas de mutacion (Pitest) como fitness functions arquitectonicas.
 * **Maven Reactor:** Reactor de compilacion unificado que simplifica la compilacion incremental y la administracion de dependencias.
+* **Thymeleaf y HTMX:** Las pantallas del sitio se arman en el servidor; HTMX cambia una parte de la página sin recargarla.
+* **Redis y Bucket4j:** Contador compartido del límite de pedidos del gateway.
+* **GraphQL:** Consulta de solo lectura en `donaciones-service` (necesidades, organizaciones y donaciones).
+* **OpenTelemetry y Grafana:** Métricas, trazas y registros de todos los servicios en un tablero.
+* **Docker Swarm:** Despliegue en un servidor con más de una copia del sitio, del gateway y de los servicios. En ese despliegue Logística guarda en MongoDB y la validación del token está encendida.
 
 ---
 
@@ -158,6 +168,22 @@ El repositorio cuenta con dos scripts orquestadores en Bash diseñados para auto
 ./run-preprod-tests.sh --test NombreDeClaseIT
 ```
 *Nota en Windows: son scripts Bash; ejecutarlos desde Git Bash o WSL (`bash ./run-preprod-tests.sh`), no con `powershell -File`.*
+
+---
+
+## Entrega final
+
+| Qué | Dónde |
+| :--- | :--- |
+| Índice de la documentación de la entrega | [`docs/entrega-final/`](docs/entrega-final/README.md) |
+| Casos de uso | [`07-casos-de-uso.md`](docs/entrega-final/07-casos-de-uso.md) |
+| Diagramas de clases, datos, componentes y despliegue | [`02-diagramas.md`](docs/entrega-final/02-diagramas.md) |
+| Decisiones de diseño | [`08-decisiones-de-diseno.md`](docs/entrega-final/08-decisiones-de-diseno.md) |
+| Documentación de la API | [`09-documentacion-de-la-api.md`](docs/entrega-final/09-documentacion-de-la-api.md) |
+| Bocetos de interfaz | [`10-bocetos-de-interfaz.md`](docs/entrega-final/10-bocetos-de-interfaz.md) |
+| Casos de prueba | [`04-casos-de-prueba.md`](docs/entrega-final/04-casos-de-prueba.md) |
+| Despliegue público | [`05-despliegue-azure.md`](docs/entrega-final/05-despliegue-azure.md) |
+| Datos de demostración | [`docs/testing/demo-seeder.md`](docs/testing/demo-seeder.md) |
 
 ---
 

@@ -30,8 +30,11 @@ class SeguridadConfig {
   private static final String[] PUBLICAS = {
     "/",
     "/publico-*",
+    "/fotos/*/*",
     "/error",
     "/actuator/health",
+    "/actuator/health/liveness",
+    "/actuator/health/readiness",
     "/css/**",
     "/js/**",
     "/img/**",

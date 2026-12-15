@@ -1,0 +1,407 @@
+@startuml der-donaciones
+' Fuente: donaciones-service/src/main/resources/db/migration V1..V27 — rama ENTREGA_7 (a5d3c9e47)
+!include ../common/tema-lucid.puml
+skinparam linetype ortho
+left to right direction
+
+$titulo("Servicio de Donaciones - DER")
+
+' ============================ Personas ============================
+entity "Direccion" as direccion {
+$pk("id", "UUID")
+$col("calle", "TEXT")
+$col("altura", "INTEGER")
+$col("piso", "INTEGER")
+$col("departamento", "TEXT")
+$col("codigo_postal", "TEXT")
+$col("localidad", "TEXT")
+$col("provincia", "TEXT")
+$col("pais", "TEXT")
+}
+
+entity "Persona" as persona {
+$pk("id", "UUID")
+$col("tipo_persona", "VARCHAR(10)")
+$fk("id_direccion", "UUID")
+$col("tipo_documento", "VARCHAR(15)")
+$col("nro_documento", "TEXT")
+}
+
+entity "Juridica" as juridica {
+$pk("id", "UUID", "PK, FK")
+$col("razon_social", "TEXT")
+$col("tipo_juridico", "VARCHAR(20)")
+$col("rubro", "TEXT")
+}
+
+entity "Humana" as humana {
+$pk("id", "UUID", "PK, FK")
+$col("nombre", "TEXT")
+$col("apellido", "TEXT")
+$col("genero", "VARCHAR(20)")
+$fk("representante_de", "UUID")
+$col("fecha_nacimiento", "DATE")
+}
+
+entity "Medio_de_contacto" as medio {
+$pk("id", "UUID")
+$fk("id_persona", "UUID")
+$col("es_predeterminado", "BOOLEAN")
+}
+
+entity "Telefono" as telefono {
+$pk("id", "UUID", "PK, FK")
+$col("caracteristica", "TEXT")
+$col("codigo_area", "TEXT")
+$col("numero", "TEXT")
+$col("tipo_telefono", "VARCHAR(10)")
+}
+
+entity "Correo" as correo {
+$pk("id", "UUID", "PK, FK")
+$col("direccion_correo", "TEXT")
+}
+
+entity "Donante" as donante {
+$pk("id", "UUID", "PK, FK")
+$col("activo", "BOOLEAN")
+$nueva("mostrar_nombre", "BOOLEAN")
+$nueva("fecha_alta", "TIMESTAMP")
+}
+
+entity "Entidad_beneficiaria" as entidad {
+$pk("id", "UUID", "PK, FK")
+$nueva("activo", "BOOLEAN")
+}
+
+entity "Aceptacion_legales" as legales {
+$pk("id", "UUID")
+$nueva("persona_id", "UUID", "FK")
+$nueva("version", "INTEGER")
+$nueva("aceptada_en", "TIMESTAMP")
+}
+
+' ============================ Catálogo ============================
+entity "Categoria" as categoria {
+$pk("id", "UUID")
+$col("nombre", "TEXT")
+$col("con_uso", "BOOLEAN")
+$col("con_vencimiento", "BOOLEAN")
+$col("tipo_unidad", "VARCHAR(20)")
+}
+
+entity "Subcategoria" as subcategoria {
+$pk("id", "UUID")
+$fk("id_categoria", "UUID")
+$col("nombre", "TEXT")
+$nueva("unidad", "VARCHAR(20)")
+}
+
+entity "Alias" as alias {
+$pk("id", "UUID")
+$fk("id_subcategoria", "UUID")
+$col("alias", "TEXT")
+}
+
+' ============================ Necesidades ============================
+entity "Necesidad" as necesidad {
+$pk("id", "UUID")
+$col("tipo_necesidad", "VARCHAR(20)")
+$fk("subcategoria_id", "UUID")
+$fk("entidad_beneficiaria_id", "UUID")
+$col("cantidad_necesitada", "BIGINT")
+$col("descripcion", "VARCHAR(500)")
+$col("fecha_inicio", "TIMESTAMP")
+$col("activa", "BOOLEAN")
+$col("periodo", "VARCHAR(20)")
+$col("version", "BIGINT")
+$nueva("fecha_limite", "DATE")
+$nueva("cantidad_anterior", "BIGINT")
+$nueva("fecha_ultimo_cambio", "DATE")
+}
+
+entity "Periodo_necesidad" as periodo {
+$pk("id", "UUID")
+$fk("necesidad_id", "UUID")
+$col("fecha_inicio", "TIMESTAMP")
+$col("fecha_fin", "TIMESTAMP")
+$col("cantidad_objetivo", "BIGINT")
+}
+
+' ============================ Donaciones ============================
+entity "Deposito" as deposito {
+$pk("id", "UUID")
+$fk("id_direccion", "UUID")
+$col("nombre", "TEXT")
+}
+
+entity "Donacion" as donacion {
+$pk("id", "UUID")
+$fk("id_donante", "UUID")
+$col("descripcion", "TEXT")
+$col("fecha", "TIMESTAMP")
+$col("estado_donacion", "VARCHAR(20)")
+$fk("id_deposito_donde_esta", "UUID")
+$nueva("nombre_oculto", "BOOLEAN")
+}
+
+entity "Item_donacion" as item {
+$pk("id", "UUID")
+$fk("id_donacion", "UUID")
+$col("cantidad", "BIGINT")
+$col("peso_unitario", "NUMERIC(12,3)")
+$col("volumen_unitario", "NUMERIC(12,3)")
+$col("descripcion", "TEXT")
+$col("foto_url", "TEXT")
+$col("fecha_vencimiento", "DATE")
+$col("estado", "VARCHAR(20)")
+}
+
+entity "Cambio_estado_donacion" as cambio_don {
+$pk("id", "UUID")
+$fk("id_donacion", "UUID")
+$col("estado_anterior", "VARCHAR(20)")
+$col("estado_nuevo", "VARCHAR(20)")
+$col("timestamp", "TIMESTAMP")
+}
+
+entity "Item_donacion_normalizado" as item_norm {
+$pk("id", "UUID")
+$fk("id_donacion", "UUID")
+$fk("id_subcategoria", "UUID")
+$col("bien_nombre", "TEXT")
+$col("bien_descripcion", "TEXT")
+$col("cantidad", "BIGINT")
+$col("segmentado", "BOOLEAN")
+$col("confianza_normalizacion", "DOUBLE PRECISION")
+$col("estado_normalizacion", "VARCHAR(20)")
+$col("foto_url", "TEXT")
+$col("fecha_vencimiento", "DATE")
+$col("estado", "VARCHAR(20)")
+$col("peso_unitario", "NUMERIC(12,3)")
+$col("volumen_unitario", "NUMERIC(12,3)")
+}
+
+' ====================== Donaciones independientes ======================
+entity "Donacion_independiente" as di {
+$pk("id", "UUID")
+$fk("id_donacion", "UUID")
+$fk("id_necesidad", "UUID")
+$fk("id_periodo", "UUID")
+$fk("id_beneficiario_asignado", "UUID")
+$col("estado_actual", "VARCHAR(25)")
+$col("fecha_registro", "TIMESTAMP")
+$col("version", "BIGINT")
+$nueva("cantidad_no_recibida", "INTEGER")
+$nueva("fecha_entrega", "TIMESTAMP")
+$nueva("cancelacion_pedida", "BOOLEAN")
+}
+
+entity "Item_donacion_independiente" as item_di {
+$pk("id", "UUID")
+$fk("id_donacion_independiente", "UUID")
+$fk("id_item_normalizado", "UUID")
+$col("cantidad", "BIGINT")
+$col("bien_descripcion", "TEXT")
+$nueva("orden", "INTEGER")
+}
+
+entity "Estado_donacion_independiente" as estado_di {
+$pk("id", "UUID")
+$fk("id_donacion_independiente", "UUID")
+$col("tipo", "VARCHAR(25)")
+$col("patente_camion", "TEXT")
+$col("replanificable_hasta", "TIMESTAMP")
+}
+
+entity "Cambio_estado_donacion_independiente" as cambio_di {
+$pk("id", "UUID")
+$fk("id_donacion_independiente", "UUID")
+$fk("id_estado_anterior", "UUID")
+$fk("id_estado_nuevo", "UUID")
+$col("timestamp", "TIMESTAMP")
+$col("actor", "TEXT")
+$col("justificacion", "TEXT")
+}
+
+entity "Foto_recepcion_donacion_independiente" as foto_di {
+$pk("id_donacion_independiente", "UUID", "PK, FK")
+$pk("orden", "INTEGER", "PK")
+$nueva("url", "TEXT")
+}
+
+' ============================ Propuestas ============================
+entity "Propuesta" as propuesta {
+$pk("id", "UUID")
+$fk("id_necesidad_que_satisface", "UUID")
+$col("estado", "VARCHAR(20)")
+$col("fecha_creacion", "TIMESTAMP")
+$nueva("decidida_por", "TEXT")
+$nueva("fecha_decision", "TIMESTAMP")
+$nueva("motivo_descarte", "TEXT")
+}
+
+entity "Posible_fragmentacion" as fragmentacion {
+$pk("id", "UUID")
+$fk("id_propuesta", "UUID")
+$fk("id_donacion_independiente", "UUID")
+$col("cantidad", "INTEGER")
+}
+
+entity "Sugerencia_propuesta" as sugerencia {
+$pk("id_propuesta", "UUID", "PK, FK")
+$pk("algoritmo", "VARCHAR(30)", "PK")
+$nueva("puesto", "INTEGER")
+$nueva("de_cuantas", "INTEGER")
+$nueva("eligio_las_donaciones", "BOOLEAN")
+}
+
+' ====================== Integración con Logística ======================
+entity "Solicitud_entrega" as solicitud {
+$pk("id", "UUID")
+$fk("id_donacion_independiente", "UUID")
+$col("proveedor_actual", "TEXT")
+$col("estado", "VARCHAR(20)")
+$col("ronda", "INTEGER")
+$col("fecha_creacion", "TIMESTAMP")
+$col("proveedores_descartados", "TEXT[]")
+}
+
+entity "Outbox_logistica" as outbox {
+$pk("id", "UUID")
+$fk("id_solicitud_entrega", "UUID")
+$col("proveedor_id", "TEXT")
+$col("payload", "JSONB")
+$col("trace_id", "TEXT")
+$col("intentos", "INTEGER")
+$col("max_intentos", "INTEGER")
+$col("proximo_intento", "TIMESTAMP")
+$col("estado", "VARCHAR(20)")
+$nueva("tipo", "VARCHAR(20)")
+}
+
+entity "Evento_consumido" as evento {
+$pk("id", "UUID")
+$fk("id_donacion_independiente", "UUID")
+$col("business_id", "UUID")
+$col("event_type", "TEXT")
+$col("queue_name", "TEXT")
+$col("fecha_procesamiento", "TIMESTAMP")
+}
+
+' ============================ Soporte ============================
+entity "Archivo" as archivo {
+$pk("id", "UUID")
+$col("path", "TEXT")
+$col("estado_archivo", "VARCHAR(30)")
+$nueva("total_filas", "INTEGER")
+$nueva("creadas", "INTEGER")
+$nueva("actualizadas", "INTEGER")
+$nueva("con_error", "INTEGER")
+$nueva("ultimos", "TEXT")
+$nueva("nombre_original", "VARCHAR(255)")
+$nueva("subido_en", "TIMESTAMP")
+}
+
+entity "Archivo_fila_error" as fila_error {
+$pk("id", "BIGSERIAL")
+$nueva("id_archivo", "UUID", "FK")
+$nueva("linea", "INTEGER")
+$nueva("motivo", "VARCHAR(40)")
+$nueva("codigo", "VARCHAR(20)")
+}
+
+entity "Actividad_administracion" as actividad {
+$pk("id", "UUID")
+$nueva("ocurrio_en", "TIMESTAMP")
+$nueva("autor", "TEXT")
+$nueva("accion", "VARCHAR(40)")
+$nueva("objeto_id", "TEXT")
+$nueva("detalle", "VARCHAR(200)")
+}
+
+entity "Shedlock «infraestructura»" as shedlock {
+$pk("name", "VARCHAR(64)")
+$nueva("lock_until", "TIMESTAMP")
+$nueva("locked_at", "TIMESTAMP")
+$nueva("locked_by", "VARCHAR(255)")
+}
+
+' ============================ Relaciones ============================
+direccion     |o--o{ persona
+direccion     ||--o{ deposito
+persona       ||--o| juridica
+persona       ||--o| humana
+juridica      |o--o{ humana : representante_de
+persona       ||--o{ medio
+medio         ||--o| telefono
+medio         ||--o| correo
+persona       ||--o| donante
+juridica      ||--o| entidad
+persona       ||--o{ legales
+
+categoria     ||--o{ subcategoria
+subcategoria  ||--o{ alias
+subcategoria  ||--o{ necesidad
+subcategoria  ||--o{ item_norm
+
+entidad       ||--o{ necesidad
+necesidad     ||--o{ periodo
+necesidad     ||--o{ propuesta
+necesidad     |o--o{ di
+periodo       |o--o{ di
+entidad       |o--o{ di
+
+donante       ||--o{ donacion
+deposito      |o--o{ donacion
+donacion      ||--o{ item
+donacion      ||--o{ cambio_don
+donacion      ||--o{ item_norm
+donacion      ||--o{ di
+
+di            ||--o{ item_di
+item_norm     ||--o{ item_di
+di            ||--o{ estado_di
+di            ||--o{ cambio_di
+estado_di     |o--o{ cambio_di : anterior
+estado_di     ||--o{ cambio_di : nuevo
+di            ||--o{ foto_di
+
+propuesta     ||--o{ fragmentacion
+di            ||--o{ fragmentacion
+propuesta     ||--o{ sugerencia
+
+di            ||--o{ solicitud
+solicitud     ||--o{ outbox
+di            |o--o{ evento
+
+archivo       ||--o{ fila_error
+
+legend bottom left
+<font:Menlo><size:12>CHECK estado_donacion / cambio_estado_donacion.estado_anterior, estado_nuevo <color:#2F6FDE>IN</color> (<color:#1E8E3E>'CARGADA', 'NORMALIZADA', 'SEGMENTADA'</color>);
+<font:Menlo><size:12>CHECK estado (bien) <color:#2F6FDE>IN</color> (<color:#1E8E3E>'NUEVO', 'USADO', 'DESGASTADO'</color>);
+<font:Menlo><size:12>CHECK estado_normalizacion <color:#2F6FDE>IN</color> (<color:#1E8E3E>'PENDIENTE_REVISION', 'ACEPTADO', 'RECHAZADO'</color>);
+<font:Menlo><size:12>CHECK estado (propuesta) <color:#2F6FDE>IN</color> (<color:#1E8E3E>'PENDIENTE', 'APROBADA', 'DESCARTADA'</color>);
+<font:Menlo><size:12>CHECK estado_archivo <color:#2F6FDE>IN</color> (<color:#1E8E3E>'PENDIENTE', 'PROCESANDO', 'PROCESADO', 'PROCESADO_CON_ERRORES', 'ERROR'</color>);
+<font:Menlo><size:12>CHECK estado_actual / tipo <color:#2F6FDE>IN</color> (<color:#1E8E3E>'EN_DEPOSITO', 'ASIGNACION_REALIZADA', 'LISTA_PARA_ENTREGAR', 'EN_TRASLADO', 'EN_PUERTA', 'ENTREGADA', 'ENTREGA_FALLIDA', 'VENCIDA'</color>);
+<font:Menlo><size:12>CHECK estado (solicitud) <color:#2F6FDE>IN</color> (<color:#1E8E3E>'PENDIENTE', 'ENVIADA', 'FALLIDA', 'CANCELADA'</color>);
+<font:Menlo><size:12>CHECK estado (outbox) <color:#2F6FDE>IN</color> (<color:#1E8E3E>'PENDIENTE', 'PUBLICADO', 'FALLIDO'</color>);  tipo <color:#2F6FDE>IN</color> (<color:#1E8E3E>'SOLICITUD', 'CANCELACION'</color>);
+<font:Menlo><size:12>tipo_necesidad (sin CHECK en la BD, solo comentario en V1) <color:#2F6FDE>IN</color> (<color:#1E8E3E>'EXTRAORDINARIA', 'RECURRENTE'</color>);
+<font:Menlo><size:12>CHECK tipo_persona <color:#2F6FDE>IN</color> (<color:#1E8E3E>'HUMANA', 'JURIDICA'</color>);  tipo_documento <color:#2F6FDE>IN</color> (<color:#1E8E3E>'DNI', 'PASAPORTE', 'LIBRETA', 'CUIT'</color>);
+<font:Menlo><size:12>CHECK tipo_juridico <color:#2F6FDE>IN</color> (<color:#1E8E3E>'GUBERNAMENTAL', 'ONG', 'EMPRESA', 'INSTITUCION'</color>);  tipo_telefono <color:#2F6FDE>IN</color> (<color:#1E8E3E>'WHATSAPP', 'ESTANDAR'</color>);
+<font:Menlo><size:12>CHECK genero <color:#2F6FDE>IN</color> (<color:#1E8E3E>'PREFIERO_NO_DECIR', 'HOMBRE', 'MUJER', 'NO_BINARIO'</color>);
+<font:Menlo><size:12>CHECK tipo_unidad / unidad <color:#2F6FDE>IN</color> (<color:#1E8E3E>'UNIDADES', 'KILOGRAMO', 'LITROS', 'METRO', 'METRO_CUADRADO', 'METRO_CUBICO'</color>);
+<font:Menlo><size:12>CHECK algoritmo <color:#2F6FDE>IN</color> (<color:#1E8E3E>'COMPATIBILIDAD_SEMANTICA', 'PRIORIDAD_SUBATENDIDOS'</color>);
+<font:Menlo><size:12>CHECK archivo_fila_error.motivo <color:#2F6FDE>IN</color> (<color:#1E8E3E>'FORMATO_INVALIDO', 'DATOS_INVALIDOS', 'DONANTE_DADO_DE_BAJA', 'PERSONA_DUPLICADA_EN_CONFLICTO', 'ERROR_INESPERADO'</color>);
+<font:Menlo><size:12>CHECK actividad_administracion.accion <color:#2F6FDE>IN</color> (<color:#1E8E3E>'PROPUESTA_APROBADA', 'PROPUESTA_DESCARTADA', 'ASIGNACION_CORRIDA', 'DONACION_REGISTRADA', 'DONACION_VENCIDA', 'DONANTE_REGISTRADO', 'IMPORTACION_SUBIDA',</color>
+<font:Menlo><size:12>      <color:#1E8E3E>'ORGANIZACION_APROBADA', 'ORGANIZACION_REGISTRADA', 'ADMINISTRADOR_DADO_DE_ALTA', 'CONTRASENA_PROVISORIA_NUEVA', 'CAMION_AGREGADO', 'CAMION_DESHABILITADO', 'CAMION_HABILITADO'</color>);
+<font:Menlo><size:12>CHECK donacion_independiente (id_periodo <color:#2F6FDE>IS NULL OR</color> id_necesidad <color:#2F6FDE>IS NOT NULL</color>);  cantidad_no_recibida <color:#2F6FDE>IS NULL OR</color> > 0;  sugerencia_propuesta (puesto >= 1, de_cuantas >= puesto);
+<font:Menlo><size:12>CHECK cantidad > 0 (item_donacion_independiente, posible_fragmentacion);  peso_unitario > 0, volumen_unitario > 0 (item_donacion, item_donacion_normalizado);  orden >= 0;  ronda >= 1;  intentos >= 0;  max_intentos >= 1;  cantidad_anterior <color:#2F6FDE>IS NULL OR</color> > 0;
+<font:Menlo><size:12><color:#2F6FDE>UQ</color> direccion (todas sus columnas);  persona (tipo_documento, nro_documento) <color:#2F6FDE>WHERE</color> nro_documento <color:#2F6FDE>IS NOT NULL</color>;  deposito (nombre, id_direccion);  alias (id_subcategoria, alias);  aceptacion_legales (persona_id, version);
+<font:Menlo><size:12><color:#2F6FDE>UQ</color> item_donacion_independiente (id_donacion_independiente, orden);  evento_consumido (event_type, business_id, id_donacion_independiente);  solicitud_entrega (id_donacion_independiente) <color:#2F6FDE>WHERE</color> estado <color:#2F6FDE>NOT IN</color> (<color:#1E8E3E>'FALLIDA', 'CANCELADA'</color>);
+<font:Menlo><size:12><color:#2F6FDE>INDEX</color> sobre las FK más consultadas (idx_*);  necesidad (activa);  donacion_independiente (estado_actual), (id_necesidad, id_periodo), (fecha_entrega <color:#2F6FDE>DESC</color>) parcial;  outbox_logistica (proximo_intento) <color:#2F6FDE>WHERE</color> estado = <color:#1E8E3E>'PENDIENTE'</color>;
+<font:Menlo><size:12><color:#2F6FDE>INDEX</color> listados: donante (fecha_alta), donacion (fecha), donacion_independiente (fecha_registro), archivo (subido_en), actividad_administracion (ocurrio_en | autor | accion), propuesta (estado, fecha_creacion | fecha_decision);
+<font:Menlo><size:12><color:#2F6FDE>INDEX</color> búsqueda: persona (nro_documento), correo (lower(btrim(direccion_correo))), juridica (tipo_juridico), item_donacion_normalizado (fecha_vencimiento) parcial, sugerencia_propuesta (algoritmo, puesto), archivo_fila_error (id_archivo, linea).
+<font:Menlo><size:12>Shedlock (V27) es una tabla de infraestructura (locks de tareas programadas), no del dominio.
+endlegend
+@enduml

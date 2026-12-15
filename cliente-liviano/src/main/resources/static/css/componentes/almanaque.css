@@ -1,10 +1,11 @@
 /* Bloque almanaque (segunda ronda del 2026-11-09): un año en doce meses, para la persona que dona
    (usuaria: "las personas particulares no donan todos los días, es irrealista y culpabiliza"). Es un
    `<ol class="almanaque" role="list" aria-label>` con un `li` por mes y `data-mes`: "con" (donó ese
-   mes: un enlace a su lista, con el nombre, la cuenta y una planta por donación en `[data-plantas]`),
+   mes: un enlace a su lista, con el nombre y un círculo amarillo, `[data-entregadas]`, que ocupa la
+   tarjeta y dice solo cuántas entregas se confirmaron; tanda 2, 2026-12-13),
    "sin" (pasó sin donaciones) o "por-venir". El mes sin donaciones y el que viene se ven neutros, en
    papel: nunca como falta ni racha perdida; el texto para lectores lo dice tranquilo. El mes actual
-   lleva `data-hoy` en el `li` y la marca "Este mes" (`small[data-hoy]`). Sin borde de selección. Tres
+   lleva `data-hoy` en el `li` y su tarjeta va en otro color (salvia). Sin borde de selección. Tres
    columnas en el celular, cuatro desde 37,5 em y seis desde 68,75 em. Se carga en la capa `bloques`
    desde app.css. Catálogo: docs/interfaz/componentes.md. */
 .almanaque {
@@ -29,22 +30,22 @@
   min-height: 7rem;
   padding: var(--espacio-2);
   border-radius: var(--radio-boton);
-  background: var(--color-papel);
-  color: var(--color-tinta-suave);
+  background: var(--color-fondo-pagina);
+  color: var(--color-texto-suave);
   text-decoration: none;
 }
 
 .almanaque b {
-  color: var(--color-tinta-suave);
+  color: var(--color-texto-suave);
   font: 700 0.9375rem/1.15 var(--fuente-titulo);
 }
 
-.almanaque span:not([data-plantas]) {
+.almanaque span:not([data-entregadas]) {
   font-size: 0.8125rem;
   line-height: 1.25;
 }
 
-/* El mes en que donó: la hoja clara, la tinta plena y sus plantas abajo. */
+/* El mes en que donó: la hoja clara y la tinta plena. */
 .almanaque [data-mes="con"] > a {
   background: var(--color-superficie);
   box-shadow: var(--sombra-papel);
@@ -57,34 +58,32 @@
 }
 
 .almanaque [data-mes="con"] > a:hover {
-  background: var(--color-acento-claro);
+  background: var(--color-salvia);
 }
 
-.almanaque [data-plantas] {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 0.125rem;
+/* El círculo del mes en que donó: amarillo (la raíz), todo el ancho de la tarjeta menos su relleno,
+   con el número de entregas confirmadas en el medio. */
+.almanaque [data-entregadas] {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 100%;
+  aspect-ratio: 1;
   margin-top: auto;
-  padding-top: var(--espacio-1);
-}
-
-.almanaque [data-plantas] img {
-  width: 1.5rem;
-  height: 3rem;
-  object-fit: contain;
-  object-position: bottom;
-}
-
-/* La marca del mes actual: una etiqueta de paja, redondeada. */
-.almanaque small[data-hoy] {
-  padding: 0.125rem var(--espacio-1);
-  border-radius: 999px;
-  background: var(--color-destacado);
+  border-radius: 50%;
+  background: var(--color-raiz);
   color: var(--color-tinta);
-  font-size: 0.75rem;
-  font-weight: 700;
-  white-space: nowrap;
+  font: 850 var(--tamano-titulo-2) / 1 var(--fuente-titulo);
+}
+
+/* El mes actual: la tarjeta en otro color. */
+.almanaque [data-hoy] > :is(a, div) {
+  background: var(--color-salvia);
+  color: var(--color-tinta);
+}
+
+.almanaque [data-hoy] b {
+  color: var(--color-tinta);
 }
 
 @media (min-width: 37.5em) {

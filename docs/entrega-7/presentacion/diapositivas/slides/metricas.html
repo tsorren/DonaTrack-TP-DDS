@@ -1,0 +1,14 @@
+<section id="metricas">
+<div class="banda"><p>3 · Observabilidad</p><p>Martín</p></div>
+<h2>Siete métricas de negocio además de las automáticas</h2>
+<table style="font-size:32px; width:100%;">
+<tr><th style="width:24%;">Módulo</th><th>Qué medimos</th></tr>
+<tr><td>Donaciones</td><td>Donaciones registradas · entregas fallidas y replanificadas · avisos de proveedores descartados</td></tr>
+<tr><td>Logística</td><td>Planificaciones de rutas, por resultado</td></tr>
+<tr><td>Notificaciones</td><td>Notificaciones por canal y estado</td></tr>
+<tr><td>Gateway</td><td>Pedidos rechazados por el límite · errores de Redis</td></tr>
+</table>
+<p class="suave" style="margin-top:40px;">Automáticas: pedidos HTTP, JVM de cada réplica, colas de RabbitMQ y consultas GraphQL.</p>
+<div class="avance"><p>Contexto</p><p>Despliegue</p><p class="on">Observabilidad</p><p>Tráfico y seguridad</p><p>GraphQL</p></div>
+<aside>Martín. Son siete: tres de Donaciones, una de Logística, una de Notificaciones y dos del gateway. De 16 métricas propias planeadas quedaron 6 en la revisión de simplificación; después se sumó la de planificaciones de Logística (detalle en metricas-de-negocio.md). Las dos del gateway son de Ber. Las automáticas miden cantidad, errores y latencia de los pedidos HTTP. Los módulos mandan las métricas por OTLP cada 15 s; también el cliente liviano. Las cubetas de latencia son fijas para calcular percentiles en los tableros.</aside>
+</section>

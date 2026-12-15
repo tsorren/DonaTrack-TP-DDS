@@ -78,7 +78,7 @@ def _tabla_de_cuentas(config: Config, mundo: Mundo, keycloak: Keycloak) -> None:
     for _, correo, clave in filas[1:]:
         keycloak.token_de(correo, config.clave_demo)  # falla acá si la cuenta no entra
     ancho = max(len(c) for _, c, _ in filas)
-    print("\nCuentas para la demo (todas entran con usuario y clave en http://localhost:3000):")
+    print("\nCuentas para la demo (todas entran con usuario y clave en http://localhost:8090):")
     for rol, correo, clave in filas:
         print(f"  {rol:<24} {correo:<{ancho}}  {clave}")
     print()
