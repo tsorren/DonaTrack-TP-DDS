@@ -1,0 +1,32 @@
+/* Tokens únicos del video (paleta 3, «tinta oliva»): banda, placas y páginas de escena (estas los importan desde
+   docs/entrega-final/video/paginas/estilo.css). Ningún color ni tipografía literal fuera de este archivo. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=block");
+:root {
+  /* Paleta */
+  --tinta: #2a2a22;          /* fondo de banda, placas y editor; texto sobre crema */
+  --crema: #fbf2d3;          /* texto sobre tinta, fondo de las páginas */
+  --crema-claro: #fffaea;    /* superficies */
+  --suave: #5d5c4c;          /* texto secundario sobre crema */
+  --verde: #2a7035;          /* marca del sitio */
+  --verde-hondo: #23602c;
+  --hoja: #8fcb4a;           /* recuadros, avance, palabra clave */
+  --verde-claro: #e4efc9;
+  --zanahoria: #ef7a16;      /* números y rótulos numerados */
+  --problema-fondo: #f6d0c4;  --problema: #962f16;
+  --entregada-fondo: #d4edbd; --entregada: #1f5a2a;
+  --camino-fondo: #fde3a6;    --camino: #7a4a00;
+  /* Derivados (sin colores nuevos) */
+  --tinta-clara: color-mix(in srgb, var(--crema) 9%, var(--tinta));   /* reserva de la cámara */
+  --crema-20: color-mix(in srgb, var(--crema) 20%, transparent);      /* riel de avance */
+  --crema-40: color-mix(in srgb, var(--crema) 40%, transparent);      /* bordes sobre tinta */
+  --crema-atenuada: color-mix(in srgb, var(--crema) 62%, var(--tinta)); /* números de línea y comentarios */
+  --linea: color-mix(in srgb, var(--tinta) 16%, transparent);         /* bordes sobre crema */
+  /* Tipografía */
+  --titulos: "Inter", "Segoe UI", sans-serif;
+  --texto: "Inter", "Segoe UI", system-ui, sans-serif;
+  --codigo: "JetBrains Mono", Consolas, monospace;
+  /* Forma */
+  --radio: 14px;
+  --radio-chico: 8px;
+}
+* { box-sizing: border-box; }

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Qué tiene que hacer</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+.dos { position: absolute; display: flex; align-items: center; gap: 36px; width: 1086px; }
+.lado { width: 350px; flex: none; display: flex; flex-direction: column; gap: 14px; }
+.izq { width: 700px; flex: none; display: flex; flex-direction: column; gap: 14px; }
+.izq .lamina { width: 100%; }
+/* El borde del recorte se funde: un rótulo partido por el corte («or — Docker Swarm») no se lee como texto roto. */
+.izq .lamina::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 22px 16px var(--crema-claro); border-radius: inherit; }
+.atributos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.cuerpo { position: absolute; width: 1076px; display: flex; flex-direction: column; gap: 22px; }
+.ancho { width: 1302px; }
+.fila { display: flex; gap: 16px; align-items: stretch; }
+.caja { flex: 1; border-radius: var(--radio); background: var(--crema-claro); border: 2px solid var(--linea); padding: 16px 18px; font-size: 22px; line-height: 1.3; }
+.caja b { display: block; font: 800 26px/1.15 var(--titulos); margin-bottom: 6px; }
+.grande { font: 800 46px/1 var(--titulos); color: var(--verde); }
+.editores { position: absolute; width: 1302px; display: flex; flex-direction: column; gap: 14px; }
+.editores > .nota { align-self: flex-start; margin-top: 4px; }
+.captura { display: block; width: 100%; border-radius: var(--radio); border: 2px solid var(--linea); }
+.terminal .codigo { font-size: 18px; }
+.terminal .codigo > div > i { color: var(--hoja); }
+</style>
+<style>.caja small { display: block; margin-top: 6px; font-size: 17px; color: var(--entregada); font-weight: 600; }
+.pila { display: flex; flex-wrap: wrap; gap: 10px; }</style>
+</head>
+<body data-zoom="no">
+<!-- Generada por paginas.cjs desde paginas.datos.cjs: no se edita a mano. -->
+<div class="cuerpo centrar">
+  <h1 class="titulo">Quién lo usa y qué pesó más</h1>
+  <div class="fila" data-beat="actores">
+    <div class="caja"><b>Visitante</b>ve entregas y necesidades, sin cuenta</div>
+    <div class="caja"><b>Donante</b>dona y sigue sus entregas</div>
+    <div class="caja"><b>Organización</b>pide lo que le falta y confirma lo que recibe</div>
+    <div class="caja"><b>Administración</b>registra, aprueba y asigna</div>
+  </div>
+  <div class="fila" data-beat="atributos">
+    <div class="caja"><b>Confiabilidad</b>si un servicio falla, el aviso no se pierde ni se repite<small>Nico</small></div>
+    <div class="caja"><b>Seguridad</b>cada uno ve solo lo suyo<small>Miri</small></div>
+    <div class="caja"><b>Disponibilidad</b>sigue andando si se cae una copia<small>Ber</small></div>
+    <div class="caja"><b>Observabilidad</b>se puede seguir cada pedido<small>Aylén</small></div>
+  </div>
+  <div class="pila" data-beat="stack"><span class="chip">Java 21</span><span class="chip">Spring Boot</span><span class="chip">Thymeleaf y htmx</span><span class="chip">PostgreSQL</span><span class="chip">MongoDB</span><span class="chip">RabbitMQ</span><span class="chip">Redis</span><span class="chip">Keycloak</span><span class="chip">Docker Swarm</span></div>
+</div>
+<script>
+for (const el of document.querySelectorAll(".centrar")) {
+  const r = el.getBoundingClientRect(), w = r.width, h = r.height;
+  const left = w > 1086 ? (1366 - w) / 2 : 583 - w / 2;
+  let top = (672 - h) / 2;
+  const anchos = [...el.querySelectorAll(":scope > *, .lado > *")].map((c) => c.getBoundingClientRect()).filter((c) => c.right - r.left + left > 1140);
+  const fondo = Math.max(0, ...anchos.map((c) => c.bottom - r.top));
+  if (anchos.length && top + fondo > 535) top = Math.max(12, 535 - fondo);
+  el.style.left = left + "px"; el.style.top = top + "px";
+}
+</script>
+</body>
+</html>

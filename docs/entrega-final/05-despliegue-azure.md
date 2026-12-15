@@ -171,6 +171,7 @@ El tablero de Grafana no sale a internet. Para verlo desde una PC del grupo (con
   `ENV_FILE=.env.publica bash scripts/swarm/sembrar.sh vivo`
 - **Si la máquina se reinició:** `[INFERRED]` los datos siguen en los volúmenes (sin probar). Mirar con `docker ps` que el proxy esté
   arriba; si no, levantarlo con la segunda línea del paso 4. Después, repetir el paso 5.
+
 - **Si cambió el código:** «Empezar de cero» **no** rearma las imágenes: despliega las `donatrack/*:preprod`
   que haya en la máquina. Primero, en la carpeta del repo:
 
@@ -185,6 +186,8 @@ El tablero de Grafana no sale a internet. Para verlo desde una PC del grupo (con
   Google, o el catálogo quedó a medias):
 
   ```bash
+  git log -1 --oneline                                   # la versión que se va a desplegar
+  docker compose -f docker-compose.preprod.yml build     # sin esto se despliegan las imágenes viejas
   docker compose --env-file .env.publica -f docker-compose.proxy.yml down   # sin -v: conserva el certificado
   docker stack rm donatrack
   # esperar a que `docker ps` no muestre contenedores del sistema

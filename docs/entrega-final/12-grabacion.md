@@ -1,5 +1,7 @@
 # Grabación de la pantalla con Claude Code
 
+> **Reemplazado el 2026-12-14** por el motor de [`video/`](video/README.md), que graba contra Azure. Queda como registro.
+
 > **Estado:** `[PROPOSED]`, 2026-12-12. Los programas están probados en la PC de Tade solo en lo que no pide el
 > sistema levantado: capturas fijas, láminas, la grabación de terminal y las tomas `A-01` y `A-02` contra
 > el sitio con datos de ejemplo `[VERIFIED]`. Las tomas del sitio no se

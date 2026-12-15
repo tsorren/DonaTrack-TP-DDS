@@ -1,0 +1,44 @@
+/* Clases comunes de las páginas de escena del video. Viewport 1366×672 CSS (se captura ×1,40625 = 1920×945).
+   El motor hace zoom transformando <body>; recuadra solo los componentes de las láminas y marca las líneas de código con .marcado. REGLA: la esquina x > 1140, y > 549 queda vacía (cámara).
+   Texto ≥ 18 px; código ≥ 20 px. Colores y tipografías: solo los tokens de tema.css. */
+@import url("../../../../scripts/video/motor/tema.css");
+html { background: var(--crema); }
+body { margin: 0; width: 1366px; height: 672px; overflow: hidden; position: relative; background: var(--crema); color: var(--tinta); font: 400 20px/1.35 var(--texto); }
+h1, h2, p { margin: 0; }
+
+/* Textos */
+.titulo { font: 800 34px/1.1 var(--titulos); letter-spacing: -.01em; }
+.rotulo { font: 700 18px/1.2 var(--texto); letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+.chip { display: inline-block; padding: 5px 16px; border-radius: 999px; border: 1.5px solid var(--linea); background: var(--crema-claro); font: 600 18px/1.3 var(--texto); white-space: nowrap; }
+.nota { display: inline-block; padding: 8px 18px; border-radius: 999px; background: var(--hoja); color: var(--tinta); font: 700 20px/1.3 var(--texto); }
+
+/* Tarjetas de problema: problema, mitigación y costo */
+.tarjeta { border-radius: var(--radio); padding: 16px 20px; font-size: 22px; line-height: 1.3; }
+.tarjeta b { display: block; margin-bottom: 6px; font: 700 18px/1.2 var(--texto); letter-spacing: .07em; text-transform: uppercase; }
+.tarjeta.problema { background: var(--problema-fondo); } .tarjeta.problema b { color: var(--problema); }
+.tarjeta.mitigacion { background: var(--entregada-fondo); } .tarjeta.mitigacion b { color: var(--entregada); }
+.tarjeta.costo { background: var(--camino-fondo); } .tarjeta.costo b { color: var(--camino); }
+
+/* Lámina: el SVG real dentro de un marco. `.zona` recorta una región (--x, --y, --w, --h en px del viewBox 1920×1080) y
+   `.objetivo` marca un componente para que el motor lo recuadre (--x, --y, --w, --h del componente, mismos px). */
+.lamina { position: relative; overflow: hidden; border-radius: var(--radio); border: 2px solid var(--linea); background: var(--crema-claro); }
+.lamina > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.lamina.zona { aspect-ratio: calc(var(--w) / var(--h)); }
+.zona .svg { position: absolute; aspect-ratio: 16 / 9; width: calc(1920 / var(--w) * 100%); left: calc(var(--x) / var(--w) * -100%); top: calc(var(--y) / var(--h) * -100%); }
+.zona .svg img { display: block; width: 100%; }
+.objetivo { position: absolute; left: calc(var(--x) / 1920 * 100%); top: calc(var(--y) / 1080 * 100%); width: calc(var(--w) / 1920 * 100%); height: calc(var(--h) / 1080 * 100%); }
+
+/* Editor de código (fondo tinta, pestaña con la ruta, números de línea reales) */
+.editor { border-radius: var(--radio); background: var(--tinta); color: var(--crema); overflow: hidden; }
+.pestana { display: flex; align-items: flex-end; gap: 6px; padding: 10px 18px 0; background: var(--tinta-clara); font: 400 18px/1 var(--texto); }
+.pestana span { padding: 10px 16px 11px; color: var(--crema-atenuada); }
+.pestana span:first-child { background: var(--tinta); color: var(--crema); border-radius: var(--radio-chico) var(--radio-chico) 0 0; }
+.codigo { padding: 18px 28px 20px 0; font: 400 20px/1.55 var(--codigo); font-variant-ligatures: none; }
+.codigo > div { display: grid; grid-template-columns: 76px 1fr; column-gap: 24px; }
+.codigo > div.marcado { background: color-mix(in srgb, var(--hoja) 30%, transparent); }
+.codigo > div > i { font-style: normal; text-align: right; color: var(--crema-atenuada); user-select: none; }
+.codigo > div > span { white-space: pre-wrap; padding-left: 2ch; text-indent: -2ch; }
+.kw { color: var(--zanahoria); font-weight: 700; }
+.str { color: var(--hoja); }
+.fn { color: var(--camino-fondo); }
+.com { color: var(--crema-atenuada); font-style: italic; }
