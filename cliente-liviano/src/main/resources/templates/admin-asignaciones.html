@@ -525,39 +525,41 @@
   </div>
   <p><span th:text="|La cubre: ${p.cubre}.|">La cubre: Arroz · 25 kg (de Ana Ejemplo).</span>
     <span th:text="${p.alcance}">Cubre 25 de 30 kg; el resto sigue pendiente.</span></p>
-  <p class="texto-chico" th:text="${p.nueva} ? |Propuesta de ${p.cuando}| : |Propuesta del ${p.cuando}|">Propuesta del
-    15 de octubre</p>
-  <div class="racimo">
-    <form th:unless="${sinAprobar}" action="/admin-asignaciones-aprobada" th:action="@{/admin-asignaciones-aprobada}"
-          method="post" hx-boost="true" th:hx-indicator="|#enviando-aprobar-${p.clave}|" hx-select-oob="#avisos">
-      <input type="hidden" name="propuesta" th:value="${p.clave}" value="arroz">
-      <input type="hidden" name="organizacion" th:value="${p.entidad}" value="Comedor Barrio Ejemplo">
-      <input type="hidden" name="pestana" th:value="${pestana}" value="propuestas">
-      <button class="boton" data-tono="principal" type="submit"
-              th:aria-label="|Aprobar: propuesta para ${p.entidad}|">Aprobar</button>
-      <p th:replace="~{envio :: indicador(|enviando-aprobar-${p.clave}|, 'Guardando…')}"></p>
-    </form>
-    <details th:open="${sinAprobar and p.aprobable()}">
-      <summary class="boton" data-tono="secundario"
-               th:aria-label="|Descartar: propuesta para ${p.entidad}|">Descartar</summary>
-      <form class="formulario" action="/admin-asignaciones-descartada"
-            th:action="@{/admin-asignaciones-descartada}" method="post" hx-boost="true"
-            th:hx-indicator="|#enviando-descartar-${p.clave}|" hx-select-oob="#avisos">
+  <div class="pila" data-espacio="2" data-parte="pie">
+    <p class="texto-chico" th:text="${p.nueva} ? |Propuesta de ${p.cuando}| : |Propuesta del ${p.cuando}|">Propuesta del
+      15 de octubre</p>
+    <div data-parte="acciones">
+      <form th:unless="${sinAprobar}" action="/admin-asignaciones-aprobada" th:action="@{/admin-asignaciones-aprobada}"
+            method="post" hx-boost="true" th:hx-indicator="|#enviando-aprobar-${p.clave}|" hx-select-oob="#avisos">
         <input type="hidden" name="propuesta" th:value="${p.clave}" value="arroz">
         <input type="hidden" name="organizacion" th:value="${p.entidad}" value="Comedor Barrio Ejemplo">
         <input type="hidden" name="pestana" th:value="${pestana}" value="propuestas">
-        <div class="campo">
-          <label th:for="|motivo-${p.clave}|" for="motivo-arroz">Motivo (opcional)</label>
-          <textarea th:id="|motivo-${p.clave}|" id="motivo-arroz" name="motivo" rows="3" maxlength="500"
-                    th:attr="aria-describedby=|motivo-${p.clave}-ayuda|" aria-describedby="motivo-arroz-ayuda"
-                    placeholder="Contanos el motivo"></textarea>
-          <small th:id="|motivo-${p.clave}-ayuda|" id="motivo-arroz-ayuda">Queda guardado con la propuesta. Lo ven
-            solo las cuentas de administración.</small>
-        </div>
-        <button class="boton" data-tono="quitar" type="submit">Descartar propuesta</button>
-        <p th:replace="~{envio :: indicador(|enviando-descartar-${p.clave}|, 'Guardando…')}"></p>
+        <button class="boton" data-tono="principal" type="submit"
+                th:aria-label="|Aprobar: propuesta para ${p.entidad}|">Aprobar</button>
+        <p th:replace="~{envio :: indicador(|enviando-aprobar-${p.clave}|, 'Guardando…')}"></p>
       </form>
-    </details>
+      <details th:open="${sinAprobar and p.aprobable()}" data-parte="descartar">
+        <summary class="boton" data-tono="secundario"
+                 th:aria-label="|Descartar: propuesta para ${p.entidad}|">Descartar</summary>
+        <form class="pila" data-espacio="2" action="/admin-asignaciones-descartada"
+              th:action="@{/admin-asignaciones-descartada}" method="post" hx-boost="true"
+              th:hx-indicator="|#enviando-descartar-${p.clave}|" hx-select-oob="#avisos">
+          <input type="hidden" name="propuesta" th:value="${p.clave}" value="arroz">
+          <input type="hidden" name="organizacion" th:value="${p.entidad}" value="Comedor Barrio Ejemplo">
+          <input type="hidden" name="pestana" th:value="${pestana}" value="propuestas">
+          <div class="campo">
+            <label th:for="|motivo-${p.clave}|" for="motivo-arroz">Motivo (opcional)</label>
+            <textarea th:id="|motivo-${p.clave}|" id="motivo-arroz" name="motivo" rows="3" maxlength="500"
+                      th:attr="aria-describedby=|motivo-${p.clave}-ayuda|" aria-describedby="motivo-arroz-ayuda"
+                      placeholder="Contanos el motivo"></textarea>
+            <small th:id="|motivo-${p.clave}-ayuda|" id="motivo-arroz-ayuda">Queda guardado con la propuesta. Lo ven
+              solo las cuentas de administración.</small>
+          </div>
+          <button class="boton" data-tono="quitar" type="submit">Descartar propuesta</button>
+          <p th:replace="~{envio :: indicador(|enviando-descartar-${p.clave}|, 'Guardando…')}"></p>
+        </form>
+      </details>
+    </div>
   </div>
 </article>
 

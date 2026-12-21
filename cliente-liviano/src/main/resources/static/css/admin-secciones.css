@@ -80,6 +80,40 @@
   gap: var(--espacio-1) var(--espacio-2);
 }
 
+/* Las tarjetas de una misma fila miden lo mismo y su pie (la fecha y los botones) va abajo de
+   todo: con Descartar cerrado, Aprobar y Descartar quedan a la misma altura en toda la fila (si una
+   lo abre, las vecinas se estiran y su pie baja con el de ella). El relleno de arriba es el espacio
+   de la pila, que el margen automático no deja. */
+[data-pantalla="asignaciones"] [data-lista="propuestas"] > li > .tarjeta {
+  block-size: 100%;
+}
+
+[data-pantalla="asignaciones"] .tarjeta > [data-parte="pie"] {
+  margin-block-start: auto;
+  padding-block-start: var(--espacio-3);
+}
+
+/* Aprobar y Descartar en un renglón, también con Descartar abierto: Aprobar flota al principio, el
+   botón de Descartar sigue a su lado y el motivo se abre debajo de los dos, a todo el ancho de la
+   tarjeta y sin otra caja adentro. Anda sin JavaScript. */
+[data-pantalla="asignaciones"] [data-parte="acciones"] {
+  display: flow-root;
+}
+
+[data-pantalla="asignaciones"] [data-parte="acciones"] > form {
+  float: inline-start;
+  margin-inline-end: var(--espacio-2);
+}
+
+[data-pantalla="asignaciones"] [data-parte="descartar"] > form {
+  clear: both;
+  padding-block-start: var(--espacio-2);
+}
+
+[data-pantalla="asignaciones"] [data-parte="descartar"] .boton {
+  align-self: flex-start;
+}
+
 /* Cada donación de Destino se toca entera. */
 [data-pantalla="asignaciones"] [data-parte="donacion"] {
   min-height: var(--medida-toque-minimo);
