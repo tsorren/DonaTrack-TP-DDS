@@ -54,6 +54,7 @@ import grupo5.donaciones.services.mappers.PropuestaMapper;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -92,6 +93,7 @@ public class PropuestaDeAsignacionService implements IPropuestaDeAsignacionServi
   private final ILogisticaBroker logisticaBroker;
   private final AcumuladosDeAsignacion acumulados;
   private final DonacionIndependienteMapper donacionIndependienteMapper;
+  private final DescartesDeAsignacion descartes;
 
   @Override
   public EjecucionRealizada ejecutarAsignacion() {
@@ -103,10 +105,21 @@ public class PropuestaDeAsignacionService implements IPropuestaDeAsignacionServi
             .filter(n -> !acumulados.estaSatisfecha(n))
             .toList();
 
-    List<Propuesta> propuestas =
+    // Issue #1049: los algoritmos no vuelven a proponer lo descartado mientras siga vigente
+    List<Propuesta> generadas =
         gestorPropuestas.generarPropuestas(
-            necesidades, donaciones, acumulados.datosPara(necesidades));
-    propuestas.forEach(propuestaRepository::save);
+            necesidades,
+            donaciones,
+            acumulados.datosPara(necesidades, descartes.vigentesPara(necesidades)));
+    // ...y no se guarda otra vez una propuesta que ya está pendiente. De a una, para que la
+    // comparación vea también las que se guardan en esta corrida.
+    List<Propuesta> propuestas = new ArrayList<>();
+    for (Propuesta propuesta : generadas) {
+      if (!propuestaRepository.existePendienteIgual(propuesta)) {
+        propuestaRepository.save(propuesta);
+        propuestas.add(propuesta);
+      }
+    }
 
     EjecucionAsignacion ejecucion = new EjecucionAsignacion(propuestas.size());
     asignacionRepository.save(ejecucion);

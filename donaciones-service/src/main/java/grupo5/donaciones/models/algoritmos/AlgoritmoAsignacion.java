@@ -33,7 +33,8 @@ public abstract class AlgoritmoAsignacion {
     for (Necesidad necesidad : ordenarNecesidades(necesidades, datos)) {
       if (propuestas.size() >= limitePropuestas) break;
 
-      List<DonacionIndependiente> candidatas = filtrarDonaciones(necesidad, stock.disponibles());
+      List<DonacionIndependiente> candidatas =
+          filtrarDonaciones(necesidad, sinDescartadas(necesidad, stock.disponibles(), datos));
       if (!candidatas.isEmpty()) {
         Propuesta propuesta =
             crearPropuestaDesde(necesidad, candidatas, stock, datos.asignadoA(necesidad.getId()));
@@ -42,6 +43,18 @@ public abstract class AlgoritmoAsignacion {
       }
     }
     return propuestas;
+  }
+
+  /**
+   * Saca las donaciones con un descarte vigente para la necesidad (issue #1049) antes de elegir las
+   * candidatas: así la necesidad puede recibir otras y, si no le queda ninguna, no ocupa un lugar
+   * del tope de propuestas.
+   */
+  private static List<DonacionIndependiente> sinDescartadas(
+      Necesidad necesidad, List<DonacionIndependiente> disponibles, DatosDeAsignacion datos) {
+    return disponibles.stream()
+        .filter(d -> !datos.estaDescartada(necesidad.getId(), d.getId()))
+        .toList();
   }
 
   private static Propuesta crearPropuestaDesde(

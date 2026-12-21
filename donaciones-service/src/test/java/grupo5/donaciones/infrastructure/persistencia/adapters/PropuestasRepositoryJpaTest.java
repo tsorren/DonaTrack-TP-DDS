@@ -1,6 +1,7 @@
 package grupo5.donaciones.infrastructure.persistencia.adapters;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -21,6 +22,7 @@ import grupo5.donaciones.models.entities.donacionesIndependientes.DonacionIndepe
 import grupo5.donaciones.models.entities.donacionesIndependientes.ItemDonacionIndependiente;
 import grupo5.donaciones.models.entities.itemsNormalizados.ItemDonacionNormalizado;
 import grupo5.donaciones.models.entities.necesidades.NecesidadExtraordinaria;
+import grupo5.donaciones.models.entities.propuestas.DescarteDeDonacion;
 import grupo5.donaciones.models.entities.propuestas.EstadoPropuesta;
 import grupo5.donaciones.models.entities.propuestas.PosibleFragmentacion;
 import grupo5.donaciones.models.entities.propuestas.Propuesta;
@@ -40,7 +42,10 @@ import grupo5.donaciones.models.repositories.listados.PropuestaEnListado;
 import grupo5.donaciones.models.repositories.listados.StockEnPropuestas;
 import grupo5.donaciones.models.repositories.listados.Tramo;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.Month;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
@@ -638,5 +643,94 @@ class PropuestasRepositoryJpaTest {
                 decididas(OrdenPropuestas.DECISION_ANTIGUA, BusquedaDecididas.ninguna()))));
 
     assertEquals(1, propuestas.contarDecididasSinFecha());
+  }
+
+  // Issue #1049: las dos consultas de la corrida de asignación
+
+  private static Propuesta para(
+      NecesidadExtraordinaria n, DonacionIndependiente d, int cantidad, Object... otras) {
+    Propuesta propuesta = new Propuesta();
+    propuesta.asociarNecesidad(n.getId());
+    propuesta.agregarFragmentacion(d, cantidad);
+    for (int i = 0; i < otras.length; i += 2) {
+      propuesta.agregarFragmentacion((DonacionIndependiente) otras[i], (Integer) otras[i + 1]);
+    }
+    return propuesta;
+  }
+
+  @Test
+  void existePendienteIgual_comparaNecesidadYParesSinImportarElOrden() {
+    Propuesta guardada = para(necesidad, donacion, 5, otraDonacion, 3);
+    propuestas.save(guardada);
+
+    assertTrue(propuestas.existePendienteIgual(para(necesidad, otraDonacion, 3, donacion, 5)));
+    assertFalse(propuestas.existePendienteIgual(para(necesidad, donacion, 5, otraDonacion, 4)));
+    assertFalse(propuestas.existePendienteIgual(para(necesidad, donacion, 5)));
+    assertFalse(propuestas.existePendienteIgual(para(otraNecesidad, donacion, 5, otraDonacion, 3)));
+    // Ella misma no cuenta como otra igual
+    assertFalse(propuestas.existePendienteIgual(guardada));
+  }
+
+  @Test
+  void existePendienteIgual_noMiraLasDecididas() {
+    Propuesta aprobada = para(necesidad, donacion, 5);
+    propuestas.save(aprobada);
+    Propuesta leida = propuestas.findById(aprobada.getId()).orElseThrow();
+    leida.aceptar("sub-de-ana");
+    propuestas.save(leida);
+    Propuesta descartada = para(otraNecesidad, donacion, 5);
+    propuestas.save(descartada);
+    Propuesta otraLeida = propuestas.findById(descartada.getId()).orElseThrow();
+    otraLeida.rechazar("sub-de-ana");
+    propuestas.save(otraLeida);
+
+    assertFalse(propuestas.existePendienteIgual(para(necesidad, donacion, 5)));
+    assertFalse(propuestas.existePendienteIgual(para(otraNecesidad, donacion, 5)));
+  }
+
+  private Propuesta guardadaYDecidida(Propuesta propuesta, boolean descartar, String cuando) {
+    propuestas.save(propuesta);
+    Propuesta leida = propuestas.findById(propuesta.getId()).orElseThrow();
+    if (descartar) {
+      leida.rechazar("sub-de-ana");
+    } else {
+      leida.aceptar("sub-de-ana");
+    }
+    propuestas.save(leida);
+    decididaEl(leida, cuando);
+    return leida;
+  }
+
+  /** La base guarda la hora en UTC (hibernate.jdbc.time_zone); decididaEl la escribe así. */
+  private static LocalDateTime guardadaEnUtc(LocalDateTime utc) {
+    return utc.atZone(ZoneOffset.UTC).withZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime();
+  }
+
+  @Test
+  void descartesDesde_traeCadaParConSuDescarteMasReciente() {
+    guardadaYDecidida(para(necesidad, donacion, 5, otraDonacion, 3), true, "2026-12-10 10:00:00");
+    // El mismo par descartado otra vez, más tarde y con otra cantidad
+    guardadaYDecidida(para(necesidad, donacion, 2), true, "2026-12-15 09:30:00");
+    // Fuera de la ventana, aprobada y sin fecha: no cuentan
+    guardadaYDecidida(para(otraNecesidad, donacion, 5), true, "2026-10-01 10:00:00");
+    guardadaYDecidida(para(otraNecesidad, otraDonacion, 5), false, "2026-12-12 10:00:00");
+    Propuesta sinFecha = guardadaYDecidida(para(otraNecesidad, donacion, 1), true, "2026-12-12");
+    jdbc.update(
+        "UPDATE donaciones.propuesta SET fecha_decision = NULL WHERE id = ?", sinFecha.getId());
+
+    List<DescarteDeDonacion> descartes =
+        propuestas.descartesDesde(LocalDateTime.of(2026, Month.NOVEMBER, 20, 0, 0));
+
+    assertEquals(
+        Set.of(
+            new DescarteDeDonacion(
+                necesidad.getId(),
+                donacion.getId(),
+                guardadaEnUtc(LocalDateTime.of(2026, Month.DECEMBER, 15, 9, 30))),
+            new DescarteDeDonacion(
+                necesidad.getId(),
+                otraDonacion.getId(),
+                guardadaEnUtc(LocalDateTime.of(2026, Month.DECEMBER, 10, 10, 0)))),
+        Set.copyOf(descartes));
   }
 }

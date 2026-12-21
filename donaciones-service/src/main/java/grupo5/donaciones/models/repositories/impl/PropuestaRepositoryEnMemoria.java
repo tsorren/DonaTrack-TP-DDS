@@ -5,6 +5,7 @@ import grupo5.donaciones.models.entities.categorias.Subcategoria;
 import grupo5.donaciones.models.entities.donacionesIndependientes.DonacionIndependiente;
 import grupo5.donaciones.models.entities.donacionesIndependientes.TipoEstadoDonacion;
 import grupo5.donaciones.models.entities.necesidades.Necesidad;
+import grupo5.donaciones.models.entities.propuestas.DescarteDeDonacion;
 import grupo5.donaciones.models.entities.propuestas.EstadoPropuesta;
 import grupo5.donaciones.models.entities.propuestas.PosibleFragmentacion;
 import grupo5.donaciones.models.entities.propuestas.Propuesta;
@@ -79,6 +80,39 @@ public class PropuestaRepositoryEnMemoria extends CrudRepositoryEnMemoria<Propue
   @Override
   public long contarEnEstado(EstadoPropuesta estado) {
     return storage.values().stream().filter(p -> p.getEstado() == estado).count();
+  }
+
+  @Override
+  public boolean existePendienteIgual(Propuesta propuesta) {
+    return storage.values().stream()
+        .filter(p -> p.getEstado() == EstadoPropuesta.PENDIENTE)
+        .filter(p -> !p.getId().equals(propuesta.getId()))
+        .anyMatch(p -> p.cubreLoMismoQue(propuesta));
+  }
+
+  private record Par(UUID necesidadId, UUID donacionId) {}
+
+  @Override
+  public List<DescarteDeDonacion> descartesDesde(LocalDateTime desde) {
+    Map<Par, LocalDateTime> ultimoPorPar = new HashMap<>();
+    storage.values().stream()
+        .filter(p -> p.getEstado() == EstadoPropuesta.DESCARTADA)
+        .filter(p -> p.getFechaDecision() != null && !p.getFechaDecision().isBefore(desde))
+        .forEach(
+            p ->
+                p.getPosiblesFragmentaciones()
+                    .forEach(
+                        f ->
+                            ultimoPorPar.merge(
+                                new Par(p.getNecesidadQueSatisfaceId(), f.getDonacionOriginalId()),
+                                p.getFechaDecision(),
+                                (a, b) -> a.isAfter(b) ? a : b)));
+    return ultimoPorPar.entrySet().stream()
+        .map(
+            e ->
+                new DescarteDeDonacion(
+                    e.getKey().necesidadId(), e.getKey().donacionId(), e.getValue()))
+        .toList();
   }
 
   @Override
