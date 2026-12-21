@@ -4,6 +4,7 @@ import grupo5.common.repositories.CrudRepositoryJpaAdapter;
 import grupo5.donaciones.infrastructure.persistencia.entities.propuestas.PropuestaEntity;
 import grupo5.donaciones.infrastructure.persistencia.mapper.PropuestasPersistenciaMapper;
 import grupo5.donaciones.infrastructure.persistencia.repositories.SpringDataPropuestaRepository;
+import grupo5.donaciones.models.entities.propuestas.DescarteDeDonacion;
 import grupo5.donaciones.models.entities.propuestas.EstadoPropuesta;
 import grupo5.donaciones.models.entities.propuestas.PosibleFragmentacion;
 import grupo5.donaciones.models.entities.propuestas.Propuesta;
@@ -17,7 +18,10 @@ import grupo5.donaciones.models.repositories.listados.StockEnPropuestas;
 import grupo5.donaciones.models.repositories.listados.Tramo;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -116,6 +120,30 @@ public class PropuestaRepositoryJpaAdapter
 
   private static final String DECIDIDAS =
       "p.estado IN ('" + EstadoPropuesta.APROBADA + "', '" + EstadoPropuesta.DESCARTADA + "')";
+
+  /*
+   * Issue #1049: las fragmentaciones de una propuesta como texto, "donación:cantidad" separados por
+   * coma y ordenados por donación (en orden de bytes, como compara Java) y cantidad. Dos propuestas
+   * con el mismo texto piden lo mismo.
+   */
+  private static final String PARES_DE_P =
+      "coalesce((SELECT string_agg(f.id_donacion_independiente::text || ':' || f.cantidad, ','"
+          + " ORDER BY f.id_donacion_independiente::text COLLATE \"C\", f.cantidad)"
+          + " FROM donaciones.posible_fragmentacion f WHERE f.id_propuesta = p.id), '')";
+
+  private static final String PENDIENTE_IGUAL =
+      "SELECT EXISTS (SELECT 1 FROM donaciones.propuesta p WHERE p.estado = 'PENDIENTE'"
+          + " AND p.id_necesidad_que_satisface = :necesidad AND p.id <> :id AND "
+          + PARES_DE_P
+          + " = :pares)";
+
+  // Issue #1049: usa ix_propuesta_estado_fecha_decision (V26)
+  private static final String DESCARTES =
+      "SELECT p.id_necesidad_que_satisface, f.id_donacion_independiente, max(p.fecha_decision)"
+          + " FROM donaciones.propuesta p"
+          + " JOIN donaciones.posible_fragmentacion f ON f.id_propuesta = p.id"
+          + " WHERE p.estado = 'DESCARTADA' AND p.fecha_decision >= :desde"
+          + " GROUP BY p.id_necesidad_que_satisface, f.id_donacion_independiente";
 
   private final PropuestasPersistenciaMapper mapper;
 
@@ -355,5 +383,44 @@ public class PropuestaRepositoryJpaAdapter
     long total = consulta.total(em);
     Map<UUID, StockEnPropuestas> stocks = stocksDe(ids);
     return new Tramo<>(ids.stream().map(stocks::get).filter(Objects::nonNull).toList(), total);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public boolean existePendienteIgual(Propuesta propuesta) {
+    Object existe =
+        em.createNativeQuery(PENDIENTE_IGUAL)
+            .setParameter("necesidad", propuesta.getNecesidadQueSatisfaceId())
+            .setParameter("id", propuesta.getId())
+            .setParameter("pares", paresDe(propuesta))
+            .getSingleResult();
+    return Boolean.TRUE.equals(existe);
+  }
+
+  /** Lo mismo que {@link #PARES_DE_P}, armado del lado de Java. */
+  private static String paresDe(Propuesta propuesta) {
+    return propuesta.getPosiblesFragmentaciones().stream()
+        .sorted(
+            Comparator.comparing((PosibleFragmentacion f) -> f.getDonacionOriginalId().toString())
+                .thenComparing(PosibleFragmentacion::getCantidadNecesaria))
+        .map(f -> f.getDonacionOriginalId() + ":" + f.getCantidadNecesaria())
+        .collect(Collectors.joining(","));
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<DescarteDeDonacion> descartesDesde(LocalDateTime desde) {
+    List<?> filas = em.createNativeQuery(DESCARTES).setParameter("desde", desde).getResultList();
+    return filas.stream()
+        .map(fila -> (Object[]) fila)
+        .map(
+            c ->
+                new DescarteDeDonacion(
+                    ConsultaListado.uuid(c[0]), ConsultaListado.uuid(c[1]), fechaHora(c[2])))
+        .toList();
+  }
+
+  private static LocalDateTime fechaHora(Object valor) {
+    return valor instanceof Timestamp t ? t.toLocalDateTime() : (LocalDateTime) valor;
   }
 }

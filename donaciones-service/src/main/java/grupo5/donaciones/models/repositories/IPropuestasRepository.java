@@ -1,6 +1,7 @@
 package grupo5.donaciones.models.repositories;
 
 import grupo5.common.repositories.CrudRepository;
+import grupo5.donaciones.models.entities.propuestas.DescarteDeDonacion;
 import grupo5.donaciones.models.entities.propuestas.EstadoPropuesta;
 import grupo5.donaciones.models.entities.propuestas.Propuesta;
 import grupo5.donaciones.models.entities.propuestas.SituacionPropuesta;
@@ -9,6 +10,8 @@ import grupo5.donaciones.models.repositories.listados.Paginado;
 import grupo5.donaciones.models.repositories.listados.PropuestaEnListado;
 import grupo5.donaciones.models.repositories.listados.StockEnPropuestas;
 import grupo5.donaciones.models.repositories.listados.Tramo;
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -40,4 +43,18 @@ public interface IPropuestasRepository extends CrudRepository<Propuesta> {
    */
   Tramo<StockEnPropuestas> buscarDonacionesEnPendientes(
       UUID categoriaId, boolean soloEnConflicto, Paginado paginado);
+
+  /**
+   * Si ya hay otra propuesta {@code PENDIENTE} que cubre la misma necesidad con los mismos pares
+   * (donación, cantidad), sin importar el orden (issue #1049; ver {@link
+   * Propuesta#cubreLoMismoQue}).
+   */
+  boolean existePendienteIgual(Propuesta propuesta);
+
+  /**
+   * Cada par (necesidad, donación independiente) de las propuestas {@code DESCARTADA} decididas
+   * desde {@code desde}, con la fecha del descarte más reciente del par (issue #1049). Las
+   * descartadas sin fecha de decisión no cuentan.
+   */
+  List<DescarteDeDonacion> descartesDesde(LocalDateTime desde);
 }

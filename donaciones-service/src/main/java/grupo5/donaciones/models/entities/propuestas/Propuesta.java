@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -138,6 +139,26 @@ public class Propuesta extends AgregadoConEventos<PropuestaAprobada> {
     f.setDonacionOriginalId(donacion.getId());
     f.setCantidadNecesaria(cantidad);
     posiblesFragmentaciones.add(f);
+  }
+
+  /**
+   * Si cubre la misma necesidad con las mismas fragmentaciones: los mismos pares (donación,
+   * cantidad), sin importar el orden (issue #1049). No mira el estado ni el id.
+   */
+  public boolean cubreLoMismoQue(Propuesta otra) {
+    return otra != null
+        && Objects.equals(necesidadQueSatisfaceId, otra.necesidadQueSatisfaceId)
+        && paresOrdenados().equals(otra.paresOrdenados());
+  }
+
+  private List<String> paresOrdenados() {
+    if (posiblesFragmentaciones == null) {
+      return List.of();
+    }
+    return posiblesFragmentaciones.stream()
+        .map(f -> f.getDonacionOriginalId() + ":" + f.getCantidadNecesaria())
+        .sorted()
+        .toList();
   }
 
   public boolean estaActiva() {

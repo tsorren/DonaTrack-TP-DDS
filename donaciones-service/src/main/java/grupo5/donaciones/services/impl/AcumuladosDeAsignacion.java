@@ -1,6 +1,7 @@
 package grupo5.donaciones.services.impl;
 
 import grupo5.donaciones.models.algoritmos.DatosDeAsignacion;
+import grupo5.donaciones.models.algoritmos.ParDescartado;
 import grupo5.donaciones.models.entities.necesidades.Necesidad;
 import grupo5.donaciones.models.repositories.IDonacionesIndependientesRepository;
 import java.time.LocalDateTime;
@@ -8,6 +9,7 @@ import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
@@ -87,10 +89,15 @@ public class AcumuladosDeAsignacion {
   }
 
   public DatosDeAsignacion datosPara(List<Necesidad> necesidades) {
+    return datosPara(necesidades, Set.of());
+  }
+
+  /** Con los pares (necesidad, donación) que tienen un descarte vigente (issue #1049). */
+  public DatosDeAsignacion datosPara(List<Necesidad> necesidades, Set<ParDescartado> descartados) {
     Map<UUID, Integer> asignado = asignadoA(necesidades);
     LocalDateTime desde =
         LocalDateTime.now(ZoneId.systemDefault()).minusMonths(MESES_SUB_ATENDIDOS);
     return new DatosDeAsignacion(
-        asignado, donacionesIndependientes.contarPorEntidadRegistradasDesde(desde));
+        asignado, donacionesIndependientes.contarPorEntidadRegistradasDesde(desde), descartados);
   }
 }

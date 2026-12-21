@@ -42,6 +42,7 @@ import grupo5.donaciones.models.repositories.IPersonasRepository;
 import grupo5.donaciones.models.repositories.IPropuestasRepository;
 import grupo5.donaciones.services.IDonacionesEventPublisher;
 import grupo5.donaciones.services.impl.AcumuladosDeAsignacion;
+import grupo5.donaciones.services.impl.DescartesDeAsignacion;
 import grupo5.donaciones.services.impl.PropuestaDeAsignacionService;
 import grupo5.donaciones.services.logistica.ILogisticaBroker;
 import grupo5.donaciones.services.mappers.DireccionMapper;
@@ -88,6 +89,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
   PropuestasPersistenciaMapper.class,
   PropuestaRepositoryJpaAdapter.class,
   AcumuladosDeAsignacion.class,
+  DescartesDeAsignacion.class,
   PropuestaDeAsignacionService.class
 })
 @Transactional(propagation = Propagation.NOT_SUPPORTED)

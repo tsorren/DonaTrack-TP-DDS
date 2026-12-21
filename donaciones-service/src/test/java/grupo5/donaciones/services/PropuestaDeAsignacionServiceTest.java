@@ -27,6 +27,8 @@ import grupo5.donaciones.dto.propuestas.FiltroPropuestas;
 import grupo5.donaciones.dto.propuestas.NecesidadResumenDTO;
 import grupo5.donaciones.dto.propuestas.PropuestaDTO;
 import grupo5.donaciones.dto.propuestas.ResumenPropuestasDTO;
+import grupo5.donaciones.models.algoritmos.DatosDeAsignacion;
+import grupo5.donaciones.models.algoritmos.ParDescartado;
 import grupo5.donaciones.models.entities.beneficiarios.EntidadBeneficiaria;
 import grupo5.donaciones.models.entities.donaciones.Donacion;
 import grupo5.donaciones.models.entities.donacionesIndependientes.DonacionIndependiente;
@@ -50,6 +52,7 @@ import grupo5.donaciones.models.repositories.IEntidadesBeneficiariasRepository;
 import grupo5.donaciones.models.repositories.INecesidadesRepository;
 import grupo5.donaciones.models.repositories.IPersonasRepository;
 import grupo5.donaciones.models.repositories.IPropuestasRepository;
+import grupo5.donaciones.models.repositories.impl.PropuestaRepositoryEnMemoria;
 import grupo5.donaciones.models.repositories.listados.BusquedaDecididas;
 import grupo5.donaciones.models.repositories.listados.CriterioPropuestas;
 import grupo5.donaciones.models.repositories.listados.OrdenPropuestas;
@@ -57,6 +60,7 @@ import grupo5.donaciones.models.repositories.listados.Paginado;
 import grupo5.donaciones.models.repositories.listados.PropuestaEnListado;
 import grupo5.donaciones.models.repositories.listados.Tramo;
 import grupo5.donaciones.services.impl.AcumuladosDeAsignacion;
+import grupo5.donaciones.services.impl.DescartesDeAsignacion;
 import grupo5.donaciones.services.impl.PropuestaDeAsignacionService;
 import grupo5.donaciones.services.logistica.ILogisticaBroker;
 import grupo5.donaciones.services.mappers.DireccionMapper;
@@ -64,6 +68,7 @@ import grupo5.donaciones.services.mappers.DonacionIndependienteMapper;
 import grupo5.donaciones.services.mappers.EjecucionAsignacionMapper;
 import grupo5.donaciones.services.mappers.PropuestaMapper;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.Month;
 import java.util.List;
 import java.util.Map;
@@ -93,6 +98,7 @@ class PropuestaDeAsignacionServiceTest {
   private IDonacionesEventPublisher donacionesEventPublisher;
   private ILogisticaBroker logisticaBroker;
   private AcumuladosDeAsignacion acumulados;
+  private DescartesDeAsignacion descartes;
   private PropuestaDeAsignacionService service;
 
   @BeforeEach
@@ -113,6 +119,7 @@ class PropuestaDeAsignacionServiceTest {
     donacionesEventPublisher = mock(IDonacionesEventPublisher.class);
     logisticaBroker = mock(ILogisticaBroker.class);
     acumulados = mock(AcumuladosDeAsignacion.class);
+    descartes = mock(DescartesDeAsignacion.class);
 
     service =
         new PropuestaDeAsignacionService(
@@ -132,7 +139,8 @@ class PropuestaDeAsignacionServiceTest {
             donacionesEventPublisher,
             logisticaBroker,
             acumulados,
-            mock(DonacionIndependienteMapper.class));
+            mock(DonacionIndependienteMapper.class),
+            descartes);
   }
 
   @Test
@@ -814,5 +822,161 @@ class PropuestaDeAsignacionServiceTest {
     when(propuestaRepository.contarDecididasSinFecha()).thenReturn(4L);
 
     assertEquals(new ResumenPropuestasDTO(0, 0, 0, 0, 4), service.resumen());
+  }
+
+  // Issue #1049: pendientes repetidas y descartadas
+
+  private PropuestaDeAsignacionService servicioCon(IPropuestasRepository repositorio) {
+    return new PropuestaDeAsignacionService(
+        gestorPropuestas,
+        donacionRepository,
+        necesidadRepository,
+        repositorio,
+        asignacionRepository,
+        propuestaMapper,
+        ejecucionMapper,
+        eventPublisher,
+        entidadesBeneficiariasRepository,
+        personasRepository,
+        direccionMapper,
+        donacionesRepository,
+        donantesRepository,
+        donacionesEventPublisher,
+        logisticaBroker,
+        acumulados,
+        mock(DonacionIndependienteMapper.class),
+        descartes);
+  }
+
+  private static Propuesta generada(UUID necesidadId, PosibleFragmentacion... fragmentaciones) {
+    return new Propuesta(
+        UUID.randomUUID(),
+        necesidadId,
+        EstadoPropuesta.PENDIENTE,
+        LocalDateTime.now(),
+        List.of(fragmentaciones));
+  }
+
+  private static PosibleFragmentacion de(UUID donacionId, int cantidad) {
+    return new PosibleFragmentacion(donacionId, cantidad);
+  }
+
+  /** Corre la asignación con el gestor devolviendo esas propuestas. */
+  private void correr(PropuestaDeAsignacionService s, Propuesta... generadas) {
+    when(gestorPropuestas.generarPropuestas(any(), any(), any())).thenReturn(List.of(generadas));
+    s.ejecutarAsignacion();
+  }
+
+  private List<Integer> cantidadesRegistradas(int corridas) {
+    ArgumentCaptor<EjecucionAsignacion> ejecuciones =
+        ArgumentCaptor.forClass(EjecucionAsignacion.class);
+    verify(asignacionRepository, times(corridas)).save(ejecuciones.capture());
+    return ejecuciones.getAllValues().stream()
+        .map(EjecucionAsignacion::getCantidadPropuestasGeneradas)
+        .toList();
+  }
+
+  @Test
+  void ejecutarAsignacion_dosCorridasSeguidas_laSegundaNoGuardaNiDevuelveNada() {
+    PropuestaRepositoryEnMemoria repositorio = new PropuestaRepositoryEnMemoria();
+    PropuestaDeAsignacionService s = servicioCon(repositorio);
+    UUID necesidadId = UUID.randomUUID();
+    UUID d1 = UUID.randomUUID();
+    UUID d2 = UUID.randomUUID();
+
+    correr(s, generada(necesidadId, de(d1, 5), de(d2, 3)));
+    // La misma propuesta, con las fragmentaciones en otro orden
+    correr(s, generada(necesidadId, de(d2, 3), de(d1, 5)));
+
+    assertEquals(1, repositorio.contarEnEstado(EstadoPropuesta.PENDIENTE));
+    assertEquals(List.of(1, 0), cantidadesRegistradas(2));
+    verify(propuestaMapper).toDTOsSinCalculo(List.of());
+  }
+
+  private void assertSeGuardanLasDos(Propuesta primera, Propuesta segunda) {
+    PropuestaRepositoryEnMemoria repositorio = new PropuestaRepositoryEnMemoria();
+    PropuestaDeAsignacionService s = servicioCon(repositorio);
+
+    correr(s, primera);
+    correr(s, segunda);
+
+    assertEquals(2, repositorio.contarEnEstado(EstadoPropuesta.PENDIENTE));
+    assertEquals(List.of(1, 1), cantidadesRegistradas(2));
+  }
+
+  @Test
+  void ejecutarAsignacion_conOtraCantidad_laGuarda() {
+    UUID necesidadId = UUID.randomUUID();
+    UUID d = UUID.randomUUID();
+    assertSeGuardanLasDos(generada(necesidadId, de(d, 5)), generada(necesidadId, de(d, 4)));
+  }
+
+  @Test
+  void ejecutarAsignacion_conOtraDonacion_laGuarda() {
+    UUID necesidadId = UUID.randomUUID();
+    assertSeGuardanLasDos(
+        generada(necesidadId, de(UUID.randomUUID(), 5)),
+        generada(necesidadId, de(UUID.randomUUID(), 5)));
+  }
+
+  @Test
+  void ejecutarAsignacion_paraOtraNecesidad_laGuarda() {
+    UUID d = UUID.randomUUID();
+    assertSeGuardanLasDos(
+        generada(UUID.randomUUID(), de(d, 5)), generada(UUID.randomUUID(), de(d, 5)));
+  }
+
+  @Test
+  void ejecutarAsignacion_conUnaDonacionDeMas_laGuarda() {
+    UUID necesidadId = UUID.randomUUID();
+    UUID d = UUID.randomUUID();
+    assertSeGuardanLasDos(
+        generada(necesidadId, de(d, 5)), generada(necesidadId, de(d, 5), de(UUID.randomUUID(), 2)));
+  }
+
+  @Test
+  void ejecutarAsignacion_unaAprobadaIgual_noImpideGuardarla() {
+    PropuestaRepositoryEnMemoria repositorio = new PropuestaRepositoryEnMemoria();
+    UUID necesidadId = UUID.randomUUID();
+    UUID d = UUID.randomUUID();
+    repositorio.save(
+        new Propuesta(
+            UUID.randomUUID(),
+            necesidadId,
+            EstadoPropuesta.APROBADA,
+            LocalDateTime.now(),
+            List.of(de(d, 5))));
+
+    correr(servicioCon(repositorio), generada(necesidadId, de(d, 5)));
+
+    assertEquals(1, repositorio.contarEnEstado(EstadoPropuesta.PENDIENTE));
+  }
+
+  @Test
+  void ejecutarAsignacion_dosIgualesEnLaMismaCorrida_guardaUna() {
+    PropuestaRepositoryEnMemoria repositorio = new PropuestaRepositoryEnMemoria();
+    UUID necesidadId = UUID.randomUUID();
+    UUID d = UUID.randomUUID();
+
+    correr(
+        servicioCon(repositorio), generada(necesidadId, de(d, 5)), generada(necesidadId, de(d, 5)));
+
+    assertEquals(1, repositorio.contarEnEstado(EstadoPropuesta.PENDIENTE));
+    assertEquals(List.of(1), cantidadesRegistradas(1));
+  }
+
+  @Test
+  void ejecutarAsignacion_lePasaALosAlgoritmosLosDescartesVigentes() {
+    Necesidad necesidad = mock(Necesidad.class);
+    when(necesidad.admiteAsignaciones(any())).thenReturn(true);
+    when(necesidadRepository.findActivas()).thenReturn(List.of(necesidad));
+    Set<ParDescartado> vigentes = Set.of(new ParDescartado(UUID.randomUUID(), UUID.randomUUID()));
+    when(descartes.vigentesPara(List.of(necesidad))).thenReturn(vigentes);
+    DatosDeAsignacion datos = DatosDeAsignacion.sinAsignaciones();
+    when(acumulados.datosPara(List.of(necesidad), vigentes)).thenReturn(datos);
+
+    service.ejecutarAsignacion();
+
+    verify(gestorPropuestas).generarPropuestas(List.of(necesidad), List.of(), datos);
   }
 }
