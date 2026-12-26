@@ -191,14 +191,14 @@ El repositorio cuenta con dos scripts orquestadores en Bash diseñados para auto
 
 ### UTN-FRBA - Diseño de Sistemas (2026) - Grupo 5
 
-| Nombre | Legajo | Correo |
-| :--- | :---: | :--- |
-| **Camila Aylen Suarez** | 214.170-0 | casuarez@frba.utn.edu.ar |
-| **Camila Belén Lencina** | 215.042-6 | calencina@frba.utn.edu.ar |
-| **Lara Anush Eriakian** | 213.678-8 | leriakian@frba.utn.edu.ar |
-| **Martín Ilán Zajdenberg** | 209.501-4 | mzajdenberg@frba.utn.edu.ar |
-| **Milton Christopher B. Estigarribia** | 208.731-5 | mestigarribia@frba.utn.edu.ar |
-| **Miranda Rossi** | 208.818-6 | mirossi@frba.utn.edu.ar |
-| **Nicolás Delorte** | 172.817-9 | ndelorte@frba.utn.edu.ar |
-| **Sofia Maria Deane** | 210.350-3 | sdeane@frba.utn.edu.ar |
-| **Tadeo Sorrentino** | 214.153-0 | tsorrentino@frba.utn.edu.ar |
+| Nombre |
+| :--- |
+| **Camila Aylen Suarez** |
+| **Camila Belén Lencina** |
+| **Lara Anush Eriakian** |
+| **Martín Ilán Zajdenberg** |
+| **Milton Christopher B. Estigarribia** |
+| **Miranda Rossi** |
+| **Nicolás Delorte** |
+| **Sofia Maria Deane** |
+| **Tadeo Sorrentino** |

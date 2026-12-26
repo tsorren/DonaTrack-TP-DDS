@@ -30,15 +30,15 @@ AMBAR_FONDO = "FFFBEB"
 ANCHO_TEXTO = 15.0  # cm
 
 INTEGRANTES = [
-    ("Nicolás Delorte", "172.817-9"),
-    ("Camila Belén Lencina", "215.042-6"),
-    ("Lara Anush Eriakian", "213.678-8"),
-    ("Tadeo Sorrentino", "214.153-0"),
-    ("Sofia Maria Deane", "210.350-3"),
-    ("Martín Ilán Zajdenberg", "209.501-4"),
-    ("Milton Christopher Bernardo Estigarribia", "208.731-5"),
-    ("Miranda Rossi", "208.818-6"),
-    ("Camila Aylen Suarez", "214.170-0"),
+    "Nicolás Delorte",
+    "Camila Belén Lencina",
+    "Lara Anush Eriakian",
+    "Tadeo Sorrentino",
+    "Sofia Maria Deane",
+    "Martín Ilán Zajdenberg",
+    "Milton Christopher Bernardo Estigarribia",
+    "Miranda Rossi",
+    "Camila Aylen Suarez",
 ]
 VERSION = "Versión 4.0 · 9 de octubre de 2026"
 PIE = "Arquitectura del sistema DonaTrack — Entrega 4 · v4.0"
@@ -449,18 +449,17 @@ def portada(doc):
     linea("Documento explicativo de la arquitectura (entregable 5)", 11, despues=30)
     linea("Grupo 5", 14, bold=True, color=TITULO, despues=10)
 
-    t = doc.add_table(rows=1 + len(INTEGRANTES), cols=2)
-    preparar_tabla(t, [10.5, 4.5], {"top": (4, LINEA), "bottom": (4, LINEA), "insideH": (4, LINEA)})
-    for i, (nombre, legajo) in enumerate([("Nombre", "Legajo")] + INTEGRANTES):
+    t = doc.add_table(rows=1 + len(INTEGRANTES), cols=1)
+    preparar_tabla(t, [ANCHO_TEXTO], {"top": (4, LINEA), "bottom": (4, LINEA), "insideH": (4, LINEA)})
+    for i, nombre in enumerate(["Nombre"] + INTEGRANTES):
         fila = t.rows[i]
         fila_props(fila, encabezado=(i == 0))
-        for j, txt in enumerate((nombre, legajo)):
-            c = fila.cells[j]
-            p = parrafo_celda(c)
-            r = p.add_run(txt); r.font.size = Pt(10)
-            if i == 0:
-                r.bold = True; r.font.color.rgb = rgb(TITULO)
-                celda_formato(c, fondo=ENCABEZADO)
+        c = fila.cells[0]
+        p = parrafo_celda(c)
+        r = p.add_run(nombre); r.font.size = Pt(10)
+        if i == 0:
+            r.bold = True; r.font.color.rgb = rgb(TITULO)
+            celda_formato(c, fondo=ENCABEZADO)
     linea(VERSION, 11, color=SECUNDARIO, antes=48)
 
     p = doc.add_paragraph()
